@@ -67,13 +67,18 @@ export const show = internalMutation({
 });
 
 export const keepPicture = internalMutation({
-  args: { roundId: v.id("rounds"), picture: v.id("_storage") },
+  args: { roundId: v.id("rounds"), url: v.string(), picture: v.id("_storage") },
   returns: v.null(),
-  handler: async (ctx, { roundId, picture }) => {
+  handler: async (ctx, { roundId, url, picture }) => {
     const round = await ctx.db.get("rounds", roundId);
     // A quick host may already have revealed the line. The picture can still join it.
-    if (round && (round.phase === "vote" || round.phase === "proof") && !round.picture) await ctx.db.patch("rounds", roundId, { picture });
-    else await ctx.storage.delete(picture);
+    const proofs = round?.verdict?.proofs ?? [];
+    const shown = proofs.find((p) => p.url === url);
+    // The line on screen and the page in the picture have to match, so the pictured one goes first.
+    const fits = shown && (round?.phase === "vote" || (round?.phase === "proof" && proofs[0] === shown));
+    if (round?.verdict && fits && !round.picture) {
+      await ctx.db.patch("rounds", roundId, { picture, verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
+    } else await ctx.storage.delete(picture);
     return null;
   },
 });

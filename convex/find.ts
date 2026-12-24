@@ -18,6 +18,7 @@ export const workflow = new WorkflowManager(components.workflow, {
 
 const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string() };
 const vArgument = v.object(argument);
+const vShot = v.object({ url: v.string(), quote: v.string() });
 const vLines = v.object({
   lines: v.array(proof.extend({ around: v.string() })),
   pairs: v.array(proof.extend({ around: v.string() })),
@@ -28,9 +29,9 @@ const vLines = v.object({
 export const findProof = workflow.define({ args: argument, returns: v.null() }).handler(async (step, args): Promise<null> => {
   await step.runAction(internal.find.readPages, args);
   const picked: Lines = await step.runAction(internal.find.pick, args);
-  const best = await step.runAction(internal.find.checkAgain, { ...args, picked });
+  const shots = await step.runAction(internal.find.checkAgain, { ...args, picked });
   // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
-  if (best) await step.runAction(internal.find.takePicture, { roundId: args.roundId, ...best }, { retry: false }).catch(() => null);
+  if (shots.length) await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
   return null;
 });
 
@@ -76,7 +77,7 @@ export const pick = internalAction({
 /** Step 3: a second look at each line on its own, then code makes the ruling. */
 export const checkAgain = internalAction({
   args: { ...argument, picked: vLines },
-  returns: v.union(v.object({ url: v.string(), quote: v.string() }), v.null()),
+  returns: v.array(vShot),
   handler: async (ctx, { roundId, picked, ...arg }) => {
     const ruling = await secondLook(arg, picked, model());
     await ctx.runMutation(internal.progress.show, {
@@ -86,21 +87,25 @@ export const checkAgain = internalAction({
         proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
-    const [best] = ruling.outcome === "cant_settle" ? [] : ruling.proofs;
-    return best ? { url: best.url, quote: best.quote } : null;
+    return ruling.outcome === "cant_settle" ? [] : ruling.proofs.slice(0, 3).map(({ url, quote }) => ({ url, quote }));
   },
 });
 
 /** Step 4: a picture of the real page with the line lit up, saved so every screen loads one copy. */
 export const takePicture = internalAction({
-  args: { roundId: v.id("rounds"), url: v.string(), quote: v.string() },
+  args: { roundId: v.id("rounds"), shots: v.array(vShot) },
   returns: v.null(),
-  handler: async (ctx, { roundId, url, quote }) => {
-    const picture = await pictureOf(url, quote).catch(async () => {
-      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "picture-failed" });
+  handler: async (ctx, { roundId, shots }) => {
+    // Some sites won't show us the line. The next one that proved it might.
+    for (const { url, quote } of shots) {
+      const picture = await pictureOf(url, quote).catch(async () => {
+        await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "picture-failed" });
+        return null;
+      });
+      if (!picture) continue;
+      await ctx.runMutation(internal.progress.keepPicture, { roundId, url, picture: await ctx.storage.store(picture) });
       return null;
-    });
-    if (picture) await ctx.runMutation(internal.progress.keepPicture, { roundId, picture: await ctx.storage.store(picture) });
+    }
     return null;
   },
 });
