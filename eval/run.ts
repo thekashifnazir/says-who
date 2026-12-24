@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { settle, type Source } from "../convex/lib/settle.ts";
 
 const [label = "run", model = "haiku", file = "claims"] = process.argv.slice(2);
-type Claim = { id: number; question: string; a: string; b: string; answer: string };
+type Claim = { id: number; question: string; a: string; b: string; answer: string; why?: string };
 const claims: Claim[] = JSON.parse(readFileSync(`eval/${file}.json`, "utf8"));
 
 let active = 0;
@@ -35,7 +35,8 @@ const rows = await Promise.all(claims.map(async (c) => {
   try {
     const v = await settle(c, sources, ask);
     const said = v.outcome === "a" || v.outcome === "b" ? v.outcome : "none";
-    const wrong = said !== "none" && said !== c.answer;
+    // Strict: "both wrong" also counts as a wrong verdict unless both really are.
+    const wrong = (said !== "none" && said !== c.answer) || (v.outcome === "both_wrong" && c.why !== "Both are wrong");
     return { id: c.id, question: c.question, answer: c.answer, outcome: v.outcome, wrong, settled: said !== "none" && !wrong, ms: Date.now() - t, reason: v.reason, proofs: v.proofs, rejected: v.rejected };
   } catch (e) {
     return { id: c.id, question: c.question, answer: c.answer, outcome: "error", wrong: false, settled: false, ms: Date.now() - t, reason: String(e), proofs: [], rejected: [] };

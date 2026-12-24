@@ -21,6 +21,19 @@ export function normalise(text: string): string {
     .toLowerCase();
 }
 
+/** The same words without web formatting, for people to read. */
+export function tidyQuote(quote: string): string {
+  return quote
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1")
+    .replace(/\\?\[\\?\[?\d{1,3}\\?\]\\?\]?/g, "")
+    .replace(/\\([[\]()*_.#-])/g, "$1")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export type QuoteCheck = { ok: true } | { ok: false; reason: string };
 
 /** Is this quote really on the page, word for word, and long enough to mean something? */

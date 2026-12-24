@@ -39,6 +39,7 @@ describe("settle", () => {
 it("nobody wins when sources disagree", () => {
   const p = (supports: Proof["supports"], url: string): Proof => ({ supports, url, title: "", quote: "" });
   expect(decide([p("a", "https://a.test"), p("b", "https://b.test")]).outcome).toBe("cant_settle");
-  expect(decide([p("neither", "https://a.test")]).outcome).toBe("both_wrong");
+  expect(decide([p("neither", "https://a.test")]).outcome).toBe("cant_settle");
+  expect(decide([p("neither", "https://a.test"), p("neither", "https://b.test")]).outcome).toBe("both_wrong");
   expect(decide([p("a", "https://a.test"), p("a", "https://b.test")]).reason).toContain("2 separate sites");
 });

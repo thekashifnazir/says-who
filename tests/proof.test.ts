@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canBeProof, checkQuote, relevantParts } from "../convex/lib/proof.ts";
+import { canBeProof, checkQuote, relevantParts, tidyQuote } from "../convex/lib/proof.ts";
 
 const page = `# Sharks\n\nSharks have been around for **hundreds of millions** of years, [appearing](https://x.test/a_(b)) in the fossil record before trees even existed.[1]\n\nIt isn\u2019t the \u201Coldest\u201D fish. Can lightning strike twice in one place?`;
 
@@ -34,4 +34,10 @@ it("relevantParts stays inside its budget and keeps the useful bit", () => {
   const out = relevantParts(long, "Is a day on Venus longer than its orbit?", 1000);
   expect(out.length).toBeLessThan(1100);
   expect(out).toContain("Venus takes longer");
+});
+
+it("tidyQuote keeps the words and drops the web formatting", () => {
+  expect(tidyQuote("An [octopus](https://b.test/a_(b)) has **three [hearts](https://b.test)**.[2]")).toBe("An octopus has three hearts.");
+  expect(tidyQuote("more than 33,500 feet \\[10,210 meters\\].")).toBe("more than 33,500 feet [10,210 meters].");
+  expect(tidyQuote("a snake_case_name stays")).toBe("a snake_case_name stays");
 });

@@ -15,3 +15,20 @@ Run 1: 0 wrong, 11 settled. **Failed by one.** Search spent its slots on Reddit,
 The one allowed rerun changes the search only: it now leaves those sites out and asks for 5 results. The judging code and prompts are untouched.
 
 A second set (`claims-holdout.json`) was written before the rerun. Same pass mark, run once, nothing tuned on it.
+
+## Results (24 December 2026, Claude Haiku as the test model)
+
+| Run | Settled of 15 | Wrong | Notes |
+|---|---|---|---|
+| Run 1, first set | 11 | 0 | Failed by one |
+| Run 2, first set, new search | 14 | 0 | The one allowed rerun. Pass |
+| Unseen set, first go | 13 | 1 strict | Passed as first scored. Said "both wrong" about tea or coffee |
+| After the taste fix, first set | 15 | 0 | |
+| After the taste fix, second set | 13 | 1 strict | Said "both wrong" about Edinburgh or Moscow |
+| Final code, first set, twice | 14, 15 | 0, 0 | |
+| Final code, second set, twice | 14, 13 | 0, 0 | |
+
+**Strict:** the first scorer only counted naming a side. Telling someone who's right that they're both wrong is also a wrong verdict, so it now counts, and old runs were rescored.
+The app now needs two separate sites before it says "both wrong".
+
+**Limits:** both sets have now been tuned on. The model in the live app will be different, so it needs a fresh unseen set. The questions are common pub facts with saved pages, not live arguments. The answers were written by an AI and not independently checked.
