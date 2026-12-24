@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canBeProof, findOnPage, ownerOf, plainText, relevantParts } from "../convex/lib/proof.ts";
+import { canBeProof, findOnPage, ownerOf, plainText, relevantParts } from "../shared/proof.ts";
 
 const page = `# Sharks
 

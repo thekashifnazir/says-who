@@ -45,7 +45,7 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 4. A second AI call sees only the line and says who it proves right.
 5. Code rules. If sources disagree, nobody wins. "You're both wrong" needs two separate sites.
 
-The rules are in [`convex/lib/settle.ts`](convex/lib/settle.ts) and [`convex/lib/proof.ts`](convex/lib/proof.ts).
+The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
 
 ## How well it works
 

@@ -2,7 +2,7 @@
 // Usage: node eval/run.ts <label> [model]
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { settle, type Source } from "../convex/lib/settle.ts";
+import { settle, type Source } from "../shared/settle.ts";
 
 const [label = "run", model = "haiku", file = "claims"] = process.argv.slice(2);
 type Claim = { id: number; question: string; a: string; b: string; answer: string; why?: string };

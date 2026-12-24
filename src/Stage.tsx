@@ -236,7 +236,6 @@ function Voting({ room, me, run, bar }: Step) {
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const [here, setHere] = useState(false);
   const failed = room.search?.step === "failed";
-  useEffect(() => { if (failed) Sentry.captureMessage("search-failed", "error"); }, [failed]);
   const ready = room.search?.step === "done" || failed;
   const playHere = here || Boolean(mine) || (room.demo && room.players.length === 0);
   return (

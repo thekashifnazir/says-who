@@ -4,7 +4,7 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
-import { domainOf } from "./lib/proof.ts";
+import { domainOf } from "../shared/proof.ts";
 import { verdict } from "./schema";
 
 /** What the search writes down as it goes. Every screen in the room is watching this. */
@@ -80,7 +80,10 @@ export const keepPicture = internalMutation({
 
 async function fail(ctx: MutationCtx, roundId: Id<"rounds">) {
   const now = await searching(ctx, roundId);
-  if (now) await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "failed" } });
+  if (now) {
+    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "failed" } });
+    await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "search-failed" });
+  }
   await dropPages(ctx, roundId);
 }
 

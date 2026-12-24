@@ -7,6 +7,7 @@ import { ownerKey, start } from "./helpers";
 const line = "Strictly speaking, Big Ben is the name of the bell and not of the tower.";
 let sent: { url: string; auth: string; body: Record<string, any> }[] = [];
 let quote = line;
+const reports: { url: string; body: string }[] = [];
 let onShow = true;
 let trouble = 0; // how many Firecrawl calls fail first
 
@@ -16,10 +17,13 @@ beforeEach(() => {
   quote = line;
   trouble = 0;
   onShow = true;
+  reports.length = 0;
   vi.stubEnv("FIRECRAWL_API_KEY", "fc-test");
   vi.stubEnv("ASSEMBLYAI_API_KEY", "aai-test");
   vi.stubEnv("ANTHROPIC_API_KEY", "claude-test");
+  vi.stubEnv("SENTRY_DSN", "https://pub@sentry.test/42");
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url.startsWith("https://sentry.test")) { reports.push({ url, body: String(init.body) }); return new Response("{}"); }
     if (url === "https://shots.test/1.png") return new Response(new Uint8Array(20), { headers: { "content-type": "image/png" } });
     const body = JSON.parse(String(init.body));
     sent.push({ url, auth: new Headers(init.headers).get("authorization") ?? "", body });
@@ -105,6 +109,11 @@ it("says so when the search really is down", async () => {
   const room = await argue();
   expect(room.search?.step).toBe("failed");
   expect(room.reveal?.verdict).toBeNull();
+  // Sentry hears about it, with a fixed code and nothing anybody said.
+  expect(reports).toHaveLength(1);
+  expect(reports[0].url).toBe("https://sentry.test/api/42/envelope/?sentry_version=7&sentry_key=pub");
+  expect(reports[0].body).toContain('"message":"search-failed"');
+  expect(reports[0].body.toLowerCase()).not.toContain("big ben");
 });
 
 it("does without the picture if the line isn't on show", async () => {

@@ -13,6 +13,7 @@ const app = defineApp({
     FIRECRAWL_API_KEY: v.optional(v.string()),
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AI_MODEL: v.optional(v.string()),
+    SENTRY_DSN: v.optional(v.string()),
   },
 });
 

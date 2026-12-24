@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decide, settle, type Proof } from "../convex/lib/settle.ts";
+import { decide, settle, type Proof } from "../shared/settle.ts";
 
 const arg = { question: "Which is older, sharks or trees?", a: "Sharks", b: "Trees" };
 const line = "Sharks appeared in the fossil record long before the first trees.";

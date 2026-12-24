@@ -4,8 +4,8 @@ import { components, internal } from "./_generated/api";
 import { internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, pictureOf, searchPages } from "./lib/outside.ts";
-import { canBeProof } from "./lib/proof.ts";
-import { pickLines, secondLook, type Lines } from "./lib/settle.ts";
+import { canBeProof } from "../shared/proof.ts";
+import { pickLines, secondLook, type Lines } from "../shared/settle.ts";
 import { proof } from "./schema";
 
 /**
@@ -95,7 +95,10 @@ export const takePicture = internalAction({
   args: { roundId: v.id("rounds"), url: v.string(), quote: v.string() },
   returns: v.null(),
   handler: async (ctx, { roundId, url, quote }) => {
-    const picture = await pictureOf(url, quote);
+    const picture = await pictureOf(url, quote).catch(async () => {
+      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "picture-failed" });
+      return null;
+    });
     if (picture) await ctx.runMutation(internal.progress.keepPicture, { roundId, picture: await ctx.storage.store(picture) });
     return null;
   },

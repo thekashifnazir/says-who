@@ -15,12 +15,13 @@ Copy each key, then run its line. They go to the live site and never into a file
 pbpaste | npx convex env set ANTHROPIC_API_KEY --prod
 pbpaste | npx convex env set FIRECRAWL_API_KEY --prod
 pbpaste | npx convex env set ASSEMBLYAI_API_KEY --prod
+pbpaste | npx convex env set SENTRY_DSN --prod
 ```
 Set a monthly spending cap in the Anthropic console as well. The app has its own daily limits (`convex/limits.ts`), and this is the backstop.
 
 ## 3. Put it online
 ```sh
-SITE_URL=https://YOUR-SITE.convex.site VITE_SENTRY_DSN=YOUR-DSN npm run deploy
+SITE_URL=https://YOUR-SITE.convex.site npm run deploy
 ```
 The site's name is shown on the Convex dashboard after step 1. `SITE_URL` fills in the share picture, sitemap and search address.
 

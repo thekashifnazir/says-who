@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { deal } from "../convex/solo";
 import { points } from "../convex/votes";
-import { findOnPage } from "../convex/lib/proof.ts";
+import { findOnPage } from "../shared/proof.ts";
 import { BANK, cardById } from "../shared/bank";
 import { OPPONENTS } from "../shared/opponents";
 import { HOUSE_RIVAL, RIVALS } from "../shared/rivals";

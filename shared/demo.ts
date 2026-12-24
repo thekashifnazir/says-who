@@ -1,4 +1,4 @@
-import type { Proof } from "../convex/lib/settle.ts";
+import type { Proof } from "./settle.ts";
 
 /** Works with no keys and no microphone. The verdict is copied from eval/results/run-1.json. */
 type Demo = {

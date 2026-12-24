@@ -6,10 +6,14 @@ import * as Sentry from "@sentry/react";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { api } from "../convex/_generated/api";
 import { App } from "./App";
 
-const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-if (dsn) {
+const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
+
+/** The address comes from our own server, so turning Sentry on or off never needs a new build. */
+void client.query(api.alerts.address).then((dsn) => {
+  if (!dsn) return;
   Sentry.init({
     dsn,
     dataCollection: { userInfo: false },
@@ -23,9 +27,7 @@ if (dsn) {
       exception: { values: event.exception?.values?.map((x) => ({ ...x, value: x.type === "ConvexError" ? "hidden" : x.value })) },
     }),
   });
-}
-
-const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
+}).catch(() => {});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

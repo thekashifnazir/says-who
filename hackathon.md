@@ -28,7 +28,7 @@
 Set 20 test arguments and a pass mark before writing the proof engine. The first run
 missed by one and a search change fixed it. A stricter scorer then caught two bad
 "both wrong" verdicts, which led to a two-site rule (`eval/PASS-MARK.md`,
-`convex/lib/settle.ts`). Built rooms, voting, the microphone and a demo that needs no
+`shared/settle.ts`). Built rooms, voting, the microphone and a demo that needs no
 keys. Convex features: schema, indexes, queries, mutations, actions, crons, components
 (`convex/schema.ts`, `convex/rooms.ts`, `src/Stage.tsx`).
 

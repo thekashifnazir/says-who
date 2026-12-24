@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, env } from "./_generated/server";
 import { modelFromSettings } from "./lib/outside.ts";
-import { readJson, type Argument, type AskModel } from "./lib/settle.ts";
+import { readJson, type Argument, type AskModel } from "../shared/settle.ts";
 import { allowed, TOO_BUSY } from "./limits";
 
 const LISTEN_SECONDS = 60;
@@ -35,7 +35,10 @@ export const listenPass = action({
       }),
     });
     const body = response.ok ? ((await response.json()) as { token?: unknown }) : null;
-    if (typeof body?.token !== "string") throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
+    if (typeof body?.token !== "string") {
+      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-pass-failed", status: response.status });
+      throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
+    }
     return body.token;
   },
 });
@@ -72,6 +75,7 @@ export const wrapUp = action({
         result = await understand(heard, ask);
       } catch (error) {
         console.error("Couldn't sum up:", error instanceof Error ? error.message : "unknown");
+        await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "listener-failed" });
       }
     }
     // Nothing clear? The host still gets the form, just empty.
