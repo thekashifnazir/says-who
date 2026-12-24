@@ -22,6 +22,7 @@ export function willResult(will: Will) {
   const toB = won("b");
   return { toA, toB, winner: toA === toB ? null : toA > toB ? ("a" as const) : ("b" as const) };
 }
+const deadEven = (will: Will) => { const { toA } = willResult(will); return toA ? `Dead even: ${toA} ${toA === 1 ? "mind" : "minds"} each.` : "Nobody was won over."; };
 /** What each talker earned. Changing your own mind doesn't pay. */
 const earned = (will: Will, s: Side) => 100 * willResult(will)[s === "a" ? "toA" : "toB"];
 
@@ -37,8 +38,9 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
     const face = room.players.find((p) => p.id === will.speakers[will.turn as Side])?.face;
     return (
       <section className={`body pitch ${will.turn}`}>
-        <h2 className={loud(claim(room, will.turn))}>{face} {name}, you’re up.</h2>
-        <p className="who">Your side: {quoted(claim(room, will.turn))}. 100 points for every mind you change.</p>
+        {will.devil && <p className="who">You all agree. How dull.</p>}
+        <h2>{face} {name}, you’re up.</h2>
+        <p className={`who ${claim(room, will.turn).length > 60 ? "wordy" : ""}`}>{will.devil ? "Argue the other side" : "Your side"}: {quoted(claim(room, will.turn))}. {will.speakers[will.turn] ? "100 points for every mind you change." : "No points, because you’re not playing. Do it for love."}</p>
         <Fuse key={will.turn} seconds={20} />
       </section>
     );
@@ -57,7 +59,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
   const all = will.after.a + will.after.b || 1;
   return (
     <section className="body reveal">
-      <h2 className={`ruling ${winner ?? ""}`}>{winner ? `${name || quoted(claim(room, winner))} wins by force of will.` : will.movers.length ? "Dead even." : "Nobody budged."}</h2>
+      <h2 className={`ruling ${winner ?? ""}`}>{winner ? `${name || quoted(claim(room, winner))} wins by force of will.` : will.movers.length ? deadEven(will) : "Nobody budged."}</h2>
       <div className="tug" role="img" aria-label={`Before: ${will.before.a} to ${will.before.b}. After: ${will.after.a} to ${will.after.b}.`}>
         {(["a", "b"] as const).map((s) => (
           <div key={s} className={s} style={{ flexGrow: Math.max(will.after[s] / all, 0.12) }}>
@@ -99,7 +101,7 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   if (talking) {
     const next = talking === "a" && will.speakers.b === mine.playerId;
     return myTurn
-      ? <div className="up"><h1>You’re up!</h1><p className={`tag ${talking}`}>{claim(room, talking)}</p><p className="mine">Say it out loud. 100 points for every mind you change.</p><Fuse seconds={20} /></div>
+      ? <div className="up"><h1>You’re up!</h1>{will.devil && <p className="mine">Everyone agrees, so you’re arguing the other side.</p>}<p className={`tag ${talking}`}>{claim(room, talking)}</p><p className="mine">Say it out loud. 100 points for every mind you change.</p><Fuse seconds={20} /></div>
       : <><Cloud mood="looking" /><h1>{next ? "You’re next." : `Listen to ${speaker(room, talking)}.`}</h1><p>{next ? `You’ve got twenty seconds for ${quoted(claim(room, "b"))}. Think fast.` : "Are they changing your mind? You vote again in a moment."}</p><Fuse key={talking} seconds={20} /></>;
   }
   if (will.turn === "vote") return <><h1>{mine.vote && !mine.vote.late ? "Stay or switch?" : "Pick a side."}</h1><Again room={room} mine={mine} /><Fuse seconds={15} /></>;
@@ -110,7 +112,7 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   const pay = mySide ? earned(will, mySide) : 0;
   return (
     <>
-      <h1 className={`ruling ${winner ?? ""}`}>{winner ? (winner === mySide ? "You win!" : `${speaker(room, winner) || quoted(claim(room, winner))} wins.`) : will.movers.length ? "Dead even." : "Nobody budged."}</h1>
+      <h1 className={`ruling ${winner ?? ""}`}>{winner ? (winner === mySide ? "You win!" : `${speaker(room, winner) || quoted(claim(room, winner))} wins.`) : will.movers.length ? deadEven(will) : "Nobody budged."}</h1>
       <p className="mine">{mySide ? (pay ? `You changed ${pay / 100} ${pay === 100 ? "mind" : "minds"}. +${pay}` : "You didn’t change a single mind.") : moved ? "They got you. You switched." : mine.vote ? "You stood your ground." : "You sat this one out."}</p>
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
       <Cloud mood={moved ? "pleased" : "smug"} />

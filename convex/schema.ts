@@ -41,6 +41,7 @@ export const phase = v.union(
 export const willTurn = v.union(v.literal("a"), v.literal("b"), v.literal("vote"), v.literal("done"));
 export const will = v.object({
   turn: willTurn,
+  devil: v.optional(v.boolean()), // everyone agreed, so somebody has to argue the other side
   speakers: v.object({ a: v.union(v.id("players"), v.null()), b: v.union(v.id("players"), v.null()) }),
   movers: v.array(v.object({ playerId: v.id("players"), to: side })), // empty until it's done
   after: v.object({ a: v.number(), b: v.number() }),

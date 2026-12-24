@@ -12,12 +12,15 @@ export function FinalStage({ room }: { room: Room }) {
   const top = order.filter((p) => p.score === order[0]?.score); // a tie is a tie
   const rest = order.slice(top.length);
   const [first] = order;
+  const spoon = rest.length > 1 && rest.at(-1)!.score < 0 ? rest.at(-1) : null;
   return (
     <section className="body podium">
+      <div className="confetti" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.12}s`, animationDuration: `${2.4 + (i % 5) * 0.35}s` }} />)}</div>
       <p className="champ" aria-hidden="true">{top.map((p) => p.face).join("")}</p>
       <h1>{listed(top.map((p) => p.name))} {top.length > 1 ? "win" : "wins"}.</h1>
       <p className="lede">{signed(first?.score ?? 0)} points, and unbearable until at least Tuesday.</p>
-      <ol start={top.length + 1}>{rest.slice(0, 4).map((p) => <li key={p.id}>{p.face} {p.name} <strong>{signed(p.score)}</strong></li>)}</ol>
+      <ol start={top.length + 1}>{rest.slice(0, 4).filter((p) => p !== spoon).map((p) => <li key={p.id}>{p.face} {p.name} <strong>{signed(p.score)}</strong></li>)}</ol>
+      {spoon && <p className="spoon">🥄 Wooden spoon: {spoon.name}, on {signed(spoon.score)}. Magnificent.</p>}
     </section>
   );
 }

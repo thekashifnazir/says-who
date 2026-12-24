@@ -2,6 +2,8 @@
 
 **Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.**
 
+![A group playing: two people argue, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
+
 > **Not online yet.** The demo runs with no keys. The live path is tested with stand-ins, not the real services. Working title.
 
 ## Two ways to play
@@ -36,6 +38,8 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
 | [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. Off until a DSN is set | `src/main.tsx`, `convex/alerts.ts` |
+
+Outside the partner list: Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
 
 ## How it decides
 

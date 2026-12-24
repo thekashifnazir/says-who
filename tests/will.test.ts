@@ -75,7 +75,21 @@ it("never searches the web for a matter of taste", async () => {
   expect(await t.query(api.rooms.view, { code })).toMatchObject({ phase: "vote", opinion: true, search: null });
 });
 
-it("skips a side with nobody on it, and lets latecomers pick without counting as won over", async () => {
+it("makes somebody argue the other side when everyone agrees", async () => {
+  const { t, me, ids, view, vote, again } = await debate();
+  await vote(sam, "b"); await vote(jo, "b");
+  await t.mutation(api.will.start, me);
+  const { will } = await view();
+  expect(will).toMatchObject({ turn: "a", devil: true, speakers: { b: null } });
+  expect(ids.slice(0, 2)).toContain(will!.speakers.a);
+  await t.mutation(api.will.skip, { ...me, turn: "a" });
+  expect((await view()).will?.turn).toBe("vote"); // straight to it, nobody needs the case for what they think already
+  await again(will!.speakers.a === ids[0] ? jo : sam, "a");
+  await t.mutation(api.will.skip, { ...me, turn: "vote" });
+  expect((await view()).players.map((p) => p.score).sort()).toEqual([0, 0, 100]);
+});
+
+it("skips an empty side if there's nobody to argue it, and latecomers don't count as won over", async () => {
   const { t, me, view, vote, again } = await debate();
   await vote(sam, "b");
   await t.mutation(api.will.start, me);

@@ -47,7 +47,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
   const me = room.players.find((p) => p.id === mine.playerId);
   if (room.phase === "final") return <section className="wait"><FinalPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
   if (room.phase === "proof") return <><PhoneReveal room={room} mine={mine} /><Heckle code={room.code} /></>;
-  if (room.phase === "will") return <section className="wait"><WillPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
+  if (room.phase === "will") return <section className="wait"><p className="asked">{room.question}</p><WillPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
   if (room.phase === "vote") {
     return (
       <section>

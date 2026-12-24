@@ -37,6 +37,14 @@ export const start = mutation({
     };
     const a = speaker("a", null);
     const will: Will = { turn: "a", speakers: { a, b: speaker("b", a) }, movers: [], after: { a: 0, b: 0 } };
+    const empty = !round.aName && !round.bName ? (["a", "b"] as const).find((s) => !votes.some((x) => x.side === s)) : undefined;
+    const others = players.filter((p) => votes.some((x) => x.playerId === p._id));
+    if (empty && others.length > 1) {
+      // Everyone agrees, which is no fun. One of them gets the other side, and there's no need to preach to the rest.
+      const devil = others[Math.floor(Math.random() * others.length)]._id;
+      will.devil = true;
+      will.speakers = { a: null, b: null, [empty]: devil };
+    }
     await goTo(ctx, round, will, speaks(round, will, "a") ? "a" : "b");
     return null;
   },
