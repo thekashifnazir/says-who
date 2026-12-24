@@ -2,7 +2,7 @@
 
 **Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.**
 
-![The demo: a scripted argument, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
+![The demo: a scripted argument, you pick a side on a phone, and the line that settles it goes up on the big screen](docs/media/party.gif)
 
 > **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. It runs on free plans, so live look-ups are limited each day. Working title.
 
