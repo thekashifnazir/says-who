@@ -1,21 +1,21 @@
-/** Private keys kept in this browser: one that says "I'm the host", one per voter. */
+/** Private keys kept in this browser: one that says "I'm the host", one that says "I'm this player". */
 function saved(name: string): string | null {
   try { return localStorage.getItem(name); } catch { return null; }
 }
 function save(name: string, value: string) {
+  memory.set(name, value);
   try { localStorage.setItem(name, value); } catch { /* private browsing: works until refresh */ }
 }
 const memory = new Map<string, string>();
+const read = (name: string) => memory.get(name) ?? saved(name);
 
-export function voterKey(): string {
-  const key = saved("voter") ?? memory.get("voter") ?? crypto.randomUUID();
-  memory.set("voter", key);
-  save("voter", key);
+export function playerKey(): string {
+  const key = read("player") ?? crypto.randomUUID();
+  save("player", key);
   return key;
 }
+export const lastName = () => read("name") ?? "";
+export const keepName = (name: string) => save("name", name);
 export const newHostKey = () => crypto.randomUUID() + crypto.randomUUID();
-export function keepHostKey(code: string, key: string) {
-  memory.set(`host:${code}`, key);
-  save(`host:${code}`, key);
-}
-export const hostKey = (code: string) => memory.get(`host:${code}`) ?? saved(`host:${code}`);
+export const keepHostKey = (code: string, key: string) => save(`host:${code}`, key);
+export const hostKey = (code: string) => read(`host:${code}`);

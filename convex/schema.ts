@@ -2,6 +2,9 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export const side = v.union(v.literal("a"), v.literal("b"));
+/** How sure you are: a guess, pretty sure, or swear on it. */
+export const stake = v.union(v.literal(1), v.literal(2), v.literal(3));
+export const heckle = v.union(v.literal("clap"), v.literal("laugh"), v.literal("eyeroll"));
 
 export const proof = v.object({
   url: v.string(),
@@ -14,24 +17,45 @@ export const verdict = v.object({
   outcome: v.union(v.literal("a"), v.literal("b"), v.literal("both_wrong"), v.literal("cant_settle")),
   reason: v.string(),
   proofs: v.array(proof),
-  /** How many lines the checks threw out. */
   thrownOut: v.number(),
 });
 
 export const phase = v.union(
-  v.literal("talk"), // the two people are arguing
+  v.literal("talk"), // two people argue, phones join and heckle
   v.literal("check"), // the host checks what we heard
-  v.literal("vote"), // the room picks sides while we look for proof
+  v.literal("vote"), // the room picks sides while the search runs
   v.literal("proof"), // the line is on screen
 );
+
+/** What the room sees of the search. It never hints at who's winning. */
+export const search = v.object({
+  step: v.union(v.literal("searching"), v.literal("reading"), v.literal("checking"), v.literal("done"), v.literal("failed")),
+  sites: v.array(v.string()),
+  lines: v.number(),
+  thrownOut: v.number(),
+});
+
+export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });
 
 export default defineSchema({
   rooms: defineTable({
     code: v.string(),
-    /** Only the host's browser has this. Never returned by a query. */
-    ownerKey: v.string(),
+    ownerKey: v.string(), // only the host's browser has this
     roundId: v.optional(v.id("rounds")),
+    players: v.number(),
   }).index("by_code", ["code"]),
+
+  players: defineTable({
+    roomId: v.id("rooms"),
+    key: v.string(), // only this player's browser has this
+    name: v.string(),
+    face: v.string(),
+    score: v.number(),
+    votedRound: v.optional(v.id("rounds")),
+    heckle: v.optional(v.object({ kind: heckle, count: v.number() })),
+  })
+    .index("by_room", ["roomId"])
+    .index("by_room_and_key", ["roomId", "key"]),
 
   rounds: defineTable({
     roomId: v.id("rooms"),
@@ -44,15 +68,26 @@ export default defineSchema({
     b: v.string(),
     aName: v.string(),
     bName: v.string(),
-    finding: v.union(v.literal("idle"), v.literal("running"), v.literal("done"), v.literal("failed")),
+    votes: v.object({ a: v.number(), b: v.number() }), // running totals
+    search: v.optional(search),
     verdict: v.optional(verdict),
+    results: v.optional(v.array(result)),
   }).index("by_room", ["roomId"]),
 
   votes: defineTable({
     roundId: v.id("rounds"),
-    voterKey: v.string(),
+    playerId: v.id("players"),
     side,
+    stake,
   })
     .index("by_round", ["roundId"])
-    .index("by_round_and_voter", ["roundId", "voterKey"]),
+    .index("by_round_and_player", ["roundId", "playerId"]),
+
+  /** Page text, kept only while a search is running. */
+  pages: defineTable({
+    roundId: v.id("rounds"),
+    url: v.string(),
+    title: v.string(),
+    text: v.string(),
+  }).index("by_round", ["roundId"]),
 });

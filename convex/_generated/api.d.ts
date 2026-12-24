@@ -8,17 +8,19 @@
  * @module
  */
 
+import type * as argue from "../argue.js";
 import type * as crons from "../crons.js";
 import type * as find from "../find.js";
-import type * as lib_demo from "../lib/demo.js";
-import type * as lib_model from "../lib/model.js";
+import type * as lib_host from "../lib/host.js";
+import type * as lib_outside from "../lib/outside.js";
 import type * as lib_proof from "../lib/proof.js";
-import type * as lib_search from "../lib/search.js";
 import type * as lib_settle from "../lib/settle.js";
-import type * as lib_understand from "../lib/understand.js";
 import type * as limits from "../limits.js";
+import type * as presence from "../presence.js";
+import type * as progress from "../progress.js";
 import type * as rooms from "../rooms.js";
 import type * as voice from "../voice.js";
+import type * as votes from "../votes.js";
 
 import type {
   ApiFromModules,
@@ -27,17 +29,19 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  argue: typeof argue;
   crons: typeof crons;
   find: typeof find;
-  "lib/demo": typeof lib_demo;
-  "lib/model": typeof lib_model;
+  "lib/host": typeof lib_host;
+  "lib/outside": typeof lib_outside;
   "lib/proof": typeof lib_proof;
-  "lib/search": typeof lib_search;
   "lib/settle": typeof lib_settle;
-  "lib/understand": typeof lib_understand;
   limits: typeof limits;
+  presence: typeof presence;
+  progress: typeof progress;
   rooms: typeof rooms;
   voice: typeof voice;
+  votes: typeof votes;
 }>;
 
 /**
@@ -68,5 +72,7 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+  workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
+  presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

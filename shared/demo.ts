@@ -1,8 +1,8 @@
-import type { Proof } from "./settle.ts";
+import type { Proof } from "../convex/lib/settle.ts";
 
 /** Works with no keys and no microphone. The verdict is copied from eval/results/run-1.json. */
 type Demo = {
-  question: string; a: string; b: string; aName: string; bName: string; note: string;
+  question: string; a: string; b: string; aName: string; bName: string; note: string; sites: string[];
   lines: { side: "a" | "b"; text: string }[];
   verdict: { outcome: "a" | "b" | "both_wrong" | "cant_settle"; reason: string; proofs: Proof[]; thrownOut: number };
 };
@@ -39,6 +39,7 @@ export const DEMO: Demo = {
       "text": "Says who?"
     }
   ],
+  "sites": ["nhm.ac.uk", "smithsonianmag.com"],
   "note": "The argument is scripted. The proof is a real check saved on 24 December 2026.",
   "verdict": {
     "outcome": "a",

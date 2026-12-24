@@ -1,51 +1,75 @@
-import { useMutation } from "convex/react";
+import usePresence from "@convex-dev/presence/react";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
-import { sayError } from "./App";
-import { voterKey } from "./keys";
-import { Proof } from "./Proof";
-import type { RoomView } from "./types";
+import { Search } from "./Crowd";
+import { keepName, lastName, playerKey } from "./keys";
+import { PhoneReveal } from "./Reveal";
+import { sayError, type Mine, type Room } from "./types";
+import { Vote } from "./Vote";
 
-export function Sides({ room }: { room: RoomView }) {
-  const cast = useMutation(api.rooms.castVote);
-  const [error, setError] = useState("");
-  const pick = (side: "a" | "b") => {
-    setError("");
-    cast({ code: room.code, voterKey: voterKey(), side }).catch((e: unknown) => setError(sayError(e)));
-  };
-  return (
-    <div className="sides" role="group" aria-label="Pick a side">
-      {(["a", "b"] as const).map((s) => (
-        <button key={s} className={`side ${s}`} aria-pressed={room.myVote === s} onClick={() => pick(s)}>
-          <span className="who">{s === "a" ? room.aName : room.bName} says</span>
-          <span className="claim">{s === "a" ? room.a : room.b}</span>
-          <span className="picked">{room.myVote === s ? "You’re with them ✓" : "Tap to back them"}</span>
-        </button>
-      ))}
-      {error && <p className="error" role="alert">{error}</p>}
-    </div>
-  );
-}
-
-export function Phone({ room }: { room: RoomView }) {
+export function Phone({ room }: { room: Room }) {
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   return (
     <main className="phone">
       <p className="brand">Says Who? <span className="code">{room.code}</span></p>
-      {(room.phase === "talk" || room.phase === "check") && (
-        <section className="wait">
-          <h1>You’re in.</h1>
-          <p>{room.phase === "talk" ? "They’re still arguing. You’ll pick a side in a moment." : "Getting the wording right. Nearly there."}</p>
-          {room.transcript && <p className="heard" aria-live="off">{room.transcript}</p>}
-        </section>
-      )}
-      {room.phase === "vote" && (
-        <section>
-          <h1 className="question">{room.question}</h1>
-          <Sides room={room} />
-          <p className="small" aria-live="polite">{room.myVote ? "You can switch until the proof goes up." : "Who’s right?"}</p>
-        </section>
-      )}
-      {room.phase === "proof" && <Proof room={room} />}
+      {mine === undefined ? <p aria-busy="true">Getting you in…</p> : mine === null ? <Join code={room.code} /> : <Playing room={room} mine={mine} />}
     </main>
+  );
+}
+
+function Join({ code }: { code: string }) {
+  const join = useMutation(api.presence.join);
+  const [name, setName] = useState(lastName());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <form className="name" onSubmit={(e) => {
+      e.preventDefault();
+      setBusy(true);
+      keepName(name.trim());
+      join({ code, key: playerKey(), name }).catch((x: unknown) => { setError(sayError(x)); setBusy(false); });
+    }}>
+      <h1><label htmlFor="name">Who’s this?</label></h1>
+      <input id="name" value={name} maxLength={14} autoComplete="given-name" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
+      <button className="btn big" disabled={busy || !name.trim()}>I’m in</button>
+      <p className="small">Your name shows on the big screen. It’s gone in a day.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+    </form>
+  );
+}
+
+function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
+  usePresence(api.presence, room.code, mine.playerId);
+  const me = room.players.find((p) => p.id === mine.playerId);
+  if (room.phase === "proof") return <PhoneReveal room={room} mine={mine} />;
+  if (room.phase === "vote") {
+    return (
+      <section>
+        <h1 className="question">{room.question}</h1>
+        <Vote room={room} mine={mine} />
+        {mine.vote && <><Search room={room} /><Heckle code={room.code} /></>}
+      </section>
+    );
+  }
+  return (
+    <section className="wait">
+      <p className="big-face" aria-hidden="true">{me?.face}</p>
+      <h1>You’re in, {me?.name}.</h1>
+      <p>{room.phase === "talk" ? "Listen to them argue. You’ll pick a side in a moment." : "Getting the wording right. Nearly there."}</p>
+      <Heckle code={room.code} />
+    </section>
+  );
+}
+
+function Heckle({ code }: { code: string }) {
+  const heckle = useMutation(api.presence.heckle);
+  return (
+    <div className="heckles" role="group" aria-label="Heckle">
+      {([["clap", "👏", "Clap"], ["laugh", "😂", "Laugh"], ["eyeroll", "🙄", "Roll your eyes"]] as const).map(([kind, icon, label]) => (
+        <button key={kind} aria-label={label} onClick={() => void heckle({ code, key: playerKey(), kind }).catch(() => {})}>{icon}</button>
+      ))}
+      <p className="small">Heckle. It shows on the big screen.</p>
+    </div>
   );
 }

@@ -1,49 +1,78 @@
-import { useAction, useMutation } from "convex/react";
+import usePresence from "@convex-dev/presence/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import QRCode from "qrcode";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { DEMO } from "../convex/lib/demo";
-import { sayError } from "./App";
+import { DEMO } from "../shared/demo";
+import { Crowd, Search } from "./Crowd";
+import { playerKey } from "./keys";
 import { listen, type Listening } from "./listen";
-import { Sides } from "./Phone";
-import { Proof } from "./Proof";
-import type { RoomView } from "./types";
+import { Reveal, useBeat } from "./Reveal";
+import { sayError, type Room } from "./types";
+import { Vote } from "./Vote";
 
-type Props = { room: RoomView; ownerKey: string };
-
-export function Stage({ room, ownerKey }: Props) {
-  const next = useMutation(api.rooms.nextRound);
-  const show = useMutation(api.rooms.showProof);
+export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const [error, setError] = useState("");
+  const here = usePresence(api.presence, room.code, "host");
+  const online = useMemo(() => new Set((here ?? []).filter((p) => p.online).map((p) => p.userId)), [here]);
   const me = { code: room.code, ownerKey };
   const run = (job: Promise<unknown>) => { setError(""); job.catch((e: unknown) => setError(sayError(e))); };
   return (
     <main className={`stage ${room.phase}`}>
       <header>
-        <p className="brand">Says Who?</p>
+        <p className="brand">Says Who?{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         <Invite code={room.code} />
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} me={me} /> : <Talk key={room.roundId} me={me} />)}
       {room.phase === "check" && <Check key={room.roundId} room={room} me={me} />}
-      {room.phase === "vote" && (
-        <section>
-          <h1 className="question">{room.question}</h1>
-          <Sides room={room} />
-          <div className="row">
-            <button className="btn big" disabled={!room.ready} onClick={() => run(show(me))}>{room.ready ? "Show the proof" : "Looking for proof…"}</button>
-            <p className="tally" aria-live="polite"><strong>{room.votes}</strong> {room.votes === 1 ? "vote" : "votes"} in</p>
-          </div>
-        </section>
-      )}
-      {room.phase === "proof" && (
+      {room.phase === "vote" && <Voting room={room} me={me} run={run} />}
+      {room.phase === "proof" && <After room={room} me={me} run={run} />}
+      {error && <p className="error" role="alert">{error}</p>}
+      {room.phase !== "proof" && <Crowd room={room} online={online} />}
+    </main>
+  );
+}
+
+type Run = (job: Promise<unknown>) => void;
+
+function Voting({ room, me, run }: { room: Room; me: Me; run: Run }) {
+  const reveal = useMutation(api.votes.reveal);
+  const join = useMutation(api.presence.join);
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
+  const [here, setHere] = useState(false);
+  const ready = room.search?.step === "done" || room.search?.step === "failed";
+  const playHere = room.demo || here || Boolean(mine);
+  return (
+    <section>
+      <h1 className="question">{room.question}</h1>
+      {playHere
+        ? <Vote room={room} mine={mine} join={() => join({ code: room.code, key: playerKey(), name: "You" })} />
+        : <div className="sides">{(["a", "b"] as const).map((s) => (
+            <div key={s} className={`side ${s}`}><span className="who">{s === "a" ? room.aName : room.bName} says</span><span className="claim">{s === "a" ? room.a : room.b}</span></div>
+          ))}</div>}
+      <Search room={room} />
+      <div className="row">
+        <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{ready ? "Show the proof" : "Still looking…"}</button>
+        <p className="tally"><strong>{room.votesIn}</strong> {room.votesIn === 1 ? "pick" : "picks"} in</p>
+        {!playHere && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
+      </div>
+    </section>
+  );
+}
+
+function After({ room, me, run }: { room: Room; me: Me; run: Run }) {
+  const next = useMutation(api.argue.next);
+  const beat = useBeat(room.roundId);
+  return (
+    <>
+      <Reveal room={room} />
+      {beat >= 3 && (
         <>
-          <Proof room={room} />
-          {room.demo && <p className="small demo-note">{DEMO.note}</p>}
+          {room.demo && <p className="small">{DEMO.note}</p>}
           <button className="btn big" onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>
         </>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
-    </main>
+    </>
   );
 }
 
@@ -55,7 +84,7 @@ function Invite({ code }: { code: string }) {
   }, [url]);
   return (
     <div className="invite">
-      <p>Scan to pick a side<br /><strong>{code}</strong></p>
+      <p>Scan to join<br /><strong>{code}</strong></p>
       {image && <img src={image} width={104} height={104} alt={`QR code to join room ${code}`} />}
     </div>
   );
@@ -64,7 +93,7 @@ function Invite({ code }: { code: string }) {
 type Me = { code: string; ownerKey: string };
 
 function DemoTalk({ me }: { me: Me }) {
-  const open = useMutation(api.rooms.openVote);
+  const open = useMutation(api.argue.openVote);
   const [shown, setShown] = useState(1);
   const [error, setError] = useState("");
   const done = shown >= DEMO.lines.length;
@@ -92,7 +121,7 @@ function DemoTalk({ me }: { me: Me }) {
 function Talk({ me }: { me: Me }) {
   const pass = useAction(api.voice.listenPass);
   const wrapUp = useAction(api.voice.wrapUp);
-  const hear = useMutation(api.rooms.hear);
+  const hear = useMutation(api.argue.hear);
   const [state, setState] = useState<"idle" | "starting" | "on" | "thinking">("idle");
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
@@ -171,9 +200,9 @@ function Talk({ me }: { me: Me }) {
   );
 }
 
-function Check({ room, me }: { room: RoomView; me: Me }) {
-  const open = useMutation(api.rooms.openVote);
-  const again = useMutation(api.rooms.talkAgain);
+function Check({ room, me }: { room: Room; me: Me }) {
+  const open = useMutation(api.argue.openVote);
+  const again = useMutation(api.argue.again);
   const [f, setF] = useState({ question: room.question, a: room.a, b: room.b, aName: "", bName: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

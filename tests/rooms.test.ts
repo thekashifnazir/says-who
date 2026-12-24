@@ -1,96 +1,121 @@
-import rateLimiter from "@convex-dev/rate-limiter/test";
-import { convexTest } from "convex-test";
 import { beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import schema from "../convex/schema";
+import { points } from "../convex/votes";
+import { jo, ownerKey, sam, start, words } from "./helpers";
 
-const modules = import.meta.glob("../convex/**/*.ts");
-const owner = "owner-key-0123456789";
-const v1 = "voter-key-0123456789";
-const v2 = "voter-key-9876543210";
-const words = { question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower", aName: "Jo", bName: "Sam" };
-
-function start() {
-  const t = convexTest(schema, modules);
-  rateLimiter.register(t);
-  return t;
-}
 beforeEach(() => { vi.useFakeTimers(); });
 
-it("plays the whole demo with no keys", async () => {
+/** A demo room with two players in, voting open and the replayed search finished. */
+async function voting() {
   const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" });
-  await t.mutation(api.rooms.showProof, { code, ownerKey: owner });
-  const room = await t.query(api.rooms.view, { code, voterKey: v1 });
-  expect(room?.verdict?.outcome).toBe("a");
-  expect(room?.split).toEqual({ a: 1, b: 0 });
-  expect(room?.question).toContain("sharks");
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: true });
+  const me = { code, ownerKey };
+  const samId = await t.mutation(api.presence.join, { code, key: sam, name: "Sam" });
+  const joId = await t.mutation(api.presence.join, { code, key: jo, name: "Jo" });
+  await t.mutation(api.argue.openVote, { ...me, ...words });
+  const view = async () => (await t.query(api.rooms.view, { code }))!;
+  const vote = (key: string, side: "a" | "b", stake: 1 | 2 | 3) => t.mutation(api.votes.cast, { code, key, side, stake });
+  const ready = () => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100));
+  return { t, code, me, samId, joId, view, vote, ready };
+}
+
+it("plays the whole demo with no keys, and scores it", async () => {
+  const { t, me, samId, joId, view, vote, ready } = await voting();
+  await vote(sam, "a", 3);
+  await vote(jo, "b", 2);
+  await expect(t.mutation(api.votes.reveal, me)).rejects.toThrow("Still looking");
+  await ready();
+  await t.mutation(api.votes.reveal, me);
+  const room = await view();
+  expect(room.reveal?.verdict?.outcome).toBe("a");
+  expect(room.reveal?.results).toEqual([
+    { playerId: samId, side: "a", stake: 3, points: 300 },
+    { playerId: joId, side: "b", stake: 2, points: 0 }, // nobody goes below zero
+  ]);
+  expect(room.players.map((p) => p.score)).toEqual([300, 0]);
+  await t.mutation(api.votes.reveal, me); // a second tap changes nothing
+  expect((await view()).players[0].score).toBe(300);
 });
 
-it("keeps the running score and the verdict from phones until the reveal", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" });
-  const seen = await t.query(api.rooms.view, { code, voterKey: v2 });
-  expect(seen).toMatchObject({ votes: 1, myVote: null, split: null, verdict: null });
-  expect(JSON.stringify(seen)).not.toContain(owner);
-  expect(JSON.stringify(seen)).not.toContain(v1);
+it("sends no picks, scores or verdict before the reveal", async () => {
+  const { t, code, view, vote, ready } = await voting();
+  await vote(sam, "a", 3);
+  await ready();
+  const room = await view();
+  expect(room).toMatchObject({ votesIn: 1, reveal: null, search: { step: "done" } });
+  expect(room.players.map((p) => p.voted)).toEqual([true, false]);
+  const sent = JSON.stringify(room);
+  for (const secret of [ownerKey, sam, jo, "fossil", '"side"', '"votes"']) expect(sent).not.toContain(secret);
+  expect(await t.query(api.votes.mine, { code, key: jo })).toMatchObject({ vote: null });
+  expect(await t.query(api.votes.mine, { code, key: sam })).toMatchObject({ vote: { side: "a", stake: 3 } });
 });
 
-it("counts one vote each, and lets people switch until the proof is up", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  await expect(t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" })).rejects.toThrow();
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "b" });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v2, side: "b" });
-  await t.mutation(api.rooms.showProof, { code, ownerKey: owner });
-  expect((await t.query(api.rooms.view, { code }))?.split).toEqual({ a: 0, b: 2 });
-  await expect(t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" })).rejects.toThrow();
+it("keeps the running totals right when people switch", async () => {
+  const { t, view, vote } = await voting();
+  await vote(sam, "a", 1);
+  await vote(sam, "b", 1);
+  await vote(sam, "b", 3);
+  await vote(jo, "b", 1);
+  const { roundId, votesIn } = await view();
+  expect(votesIn).toBe(2);
+  expect((await t.run((ctx) => ctx.db.get("rounds", roundId)))?.votes).toEqual({ a: 0, b: 2 });
 });
 
-it("only listens to the host", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  const ownerKey = "somebody-else-0123456789";
-  await expect(t.mutation(api.rooms.openVote, { code, ownerKey, ...words })).rejects.toThrow("Only the host");
-  await expect(t.mutation(api.rooms.showProof, { code, ownerKey })).rejects.toThrow("Only the host");
-  await expect(t.mutation(api.rooms.hear, { code, ownerKey, transcript: "x" })).rejects.toThrow("Only the host");
+it("shows the search moving without saying who's winning", async () => {
+  const { t, view } = await voting();
+  expect((await view()).search).toMatchObject({ step: "searching", sites: [] });
+  vi.advanceTimersByTime(1600);
+  await t.finishInProgressScheduledFunctions();
+  const room = await view();
+  expect(room.search).toMatchObject({ step: "reading", sites: ["nhm.ac.uk", "smithsonianmag.com"] });
+  expect(room.reveal).toBeNull();
 });
 
-it("a real argument waits for proof, and says so if the search fails", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: false });
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  await expect(t.mutation(api.rooms.showProof, { code, ownerKey: owner })).rejects.toThrow("Still looking");
-  await t.finishAllScheduledFunctions(vi.runAllTimers); // no keys here, so the search fails
-  await t.mutation(api.rooms.showProof, { code, ownerKey: owner });
-  expect(await t.query(api.rooms.view, { code })).toMatchObject({ phase: "proof", failed: true, verdict: null });
+it("only listens to the host, and only counts people who've joined", async () => {
+  const { t, code, vote } = await voting();
+  const fake = { code, ownerKey: "x".repeat(32) };
+  await expect(t.mutation(api.votes.reveal, fake)).rejects.toThrow("Only the host");
+  await expect(t.mutation(api.argue.next, fake)).rejects.toThrow("Only the host");
+  await expect(t.mutation(api.argue.hear, { ...fake, transcript: "x" })).rejects.toThrow("Only the host");
+  await expect(vote("z".repeat(32), "a", 1)).rejects.toThrow("Join the room first");
 });
 
-it("a late answer can't change a round that's finished", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  const roundId = (await t.query(api.rooms.view, { code }))!.roundId;
-  await t.mutation(internal.rooms.saveVerdict, { roundId, verdict: null });
-  await t.mutation(api.rooms.showProof, { code, ownerKey: owner });
-  expect((await t.query(api.rooms.view, { code }))?.verdict?.outcome).toBe("a");
+it("coming back keeps your face, and names are tidied", async () => {
+  const { t, code, samId, view } = await voting();
+  expect(await t.mutation(api.presence.join, { code, key: sam, name: "  Samantha   the Great and Good " })).toBe(samId);
+  const { players } = await view();
+  expect(players).toHaveLength(2);
+  expect(players[0].name).toBe("Samantha the G");
+  await expect(t.mutation(api.presence.join, { code, key: "n".repeat(32), name: "  " })).rejects.toThrow("Pop a name in");
 });
 
-it("throws rooms away after a day", async () => {
-  const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey: owner, demo: true });
-  await t.mutation(api.rooms.openVote, { code, ownerKey: owner, ...words });
-  await t.mutation(api.rooms.castVote, { code, voterKey: v1, side: "a" });
+it("heckles bounce, but not for ever", async () => {
+  const { t, code, view } = await voting();
+  for (let i = 0; i < 20; i++) await t.mutation(api.presence.heckle, { code, key: sam, kind: "clap" });
+  expect((await view()).players[0].heckle).toEqual({ kind: "clap", count: 6 });
+});
+
+it("knows who's here, and won't let you pretend to be in the room", async () => {
+  const { t, code, samId } = await voting();
+  const beat = { roomId: code, sessionId: "one", interval: 10_000 };
+  const { roomToken } = await t.mutation(api.presence.heartbeat, { ...beat, userId: samId });
+  expect(await t.query(api.presence.list, { roomToken })).toMatchObject([{ userId: samId, online: true }]);
+  await expect(t.mutation(api.presence.heartbeat, { ...beat, userId: "somebody" })).rejects.toThrow("not in this room");
+});
+
+it("throws everything away after a day", async () => {
+  const { t, code, vote } = await voting();
+  await vote(sam, "a", 1);
   await t.mutation(internal.rooms.tidy, {});
   expect(await t.query(api.rooms.view, { code })).not.toBeNull();
   vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
   await t.mutation(internal.rooms.tidy, {});
-  expect(await t.query(api.rooms.view, { code })).toBeNull();
-  expect(await t.run((ctx) => ctx.db.query("votes").collect())).toEqual([]);
+  for (const table of ["rooms", "rounds", "votes", "players"] as const) {
+    expect(await t.run((ctx) => ctx.db.query(table).collect())).toEqual([]);
+  }
+});
+
+it("pays more the surer you are, and nothing if it can't be settled", () => {
+  expect([points("a", 1, "a"), points("a", 3, "a"), points("b", 3, "a")]).toEqual([100, 300, -150]);
+  expect([points("a", 2, "both_wrong"), points("a", 3, "cant_settle"), points("a", 3, undefined)]).toEqual([-100, 0, 0]);
 });

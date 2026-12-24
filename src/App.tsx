@@ -1,15 +1,10 @@
 import { useMutation, useQuery } from "convex/react";
-import { ConvexError } from "convex/values";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { hostKey, keepHostKey, newHostKey, voterKey } from "./keys";
+import { hostKey, keepHostKey, newHostKey } from "./keys";
 import { Phone } from "./Phone";
 import { Stage } from "./Stage";
-
-export function sayError(error: unknown): string {
-  if (error instanceof ConvexError && typeof error.data === "string") return error.data;
-  return "That didn't work. Try again.";
-}
+import { sayError } from "./types";
 
 function go(path: string) {
   history.pushState(null, "", path);
@@ -24,12 +19,11 @@ export function App() {
     return () => removeEventListener("popstate", on);
   }, []);
   const code = /^\/r\/([a-z]{4})\/?$/i.exec(path)?.[1]?.toUpperCase();
-  if (code) return <Room key={code} code={code} />;
-  return <Home autoDemo={path === "/demo"} />;
+  return code ? <Room key={code} code={code} /> : <Home autoDemo={path === "/demo"} />;
 }
 
 function Room({ code }: { code: string }) {
-  const room = useQuery(api.rooms.view, { code, voterKey: voterKey() });
+  const room = useQuery(api.rooms.view, { code });
   const key = hostKey(code);
   if (room === undefined) return <main className="plain" aria-busy="true"><p>Finding the room…</p></main>;
   if (room === null) {
@@ -68,7 +62,7 @@ function Home({ autoDemo }: { autoDemo: boolean }) {
     <main className="home">
       <p className="brand">Says Who?</p>
       <h1><span className="say-a">“It is.”</span><span className="say-b">“It isn’t.”</span></h1>
-      <p className="lede">Argue out loud. The room picks a side. Then we put the exact line that settles it on screen, or admit we can’t.</p>
+      <p className="lede">Argue out loud. Everyone picks a side on their phone. Then we put the exact line that settles it on screen, or admit we can’t.</p>
       <div className="row">
         <button className="btn big" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the demo" : "Watch one get settled"}</button>
         <button className="btn big ghost" disabled={busy} onClick={() => void open(false)}>Settle ours</button>

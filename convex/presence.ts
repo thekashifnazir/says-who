@@ -1,0 +1,74 @@
+import { Presence } from "@convex-dev/presence";
+import { ConvexError, v } from "convex/values";
+import { components } from "./_generated/api";
+import { mutation, query } from "./_generated/server";
+import { asPlayer, checkKey, roomByCode, trimTo } from "./lib/host.ts";
+import { limits } from "./limits";
+import { MAX_PLAYERS } from "./rooms";
+import { heckle as heckleKind } from "./schema";
+
+const FACES = ["🦊", "🐙", "🦖", "🐝", "🦉", "🐸", "🦩", "🐢", "🦔", "🐳", "🦜", "🐌", "🦁", "🐧", "🦄", "🐻", "🦀", "🐨", "🐯", "🦋"];
+
+/** Joining gives you a name and a face on the big screen. Coming back keeps both. */
+export const join = mutation({
+  args: { code: v.string(), key: v.string(), name: v.string() },
+  returns: v.id("players"),
+  handler: async (ctx, { code, key, name }) => {
+    checkKey(key);
+    const room = await roomByCode(ctx, code);
+    if (!room) throw new ConvexError("That room has closed.");
+    const called = trimTo(name, 14);
+    if (!called) throw new ConvexError("Pop a name in first.");
+    const me = await asPlayer(ctx, room._id, key);
+    if (me) {
+      await ctx.db.patch("players", me._id, { name: called });
+      return me._id;
+    }
+    if (room.players >= MAX_PLAYERS) throw new ConvexError("This room is full.");
+    await ctx.db.patch("rooms", room._id, { players: room.players + 1 });
+    return await ctx.db.insert("players", {
+      roomId: room._id, key, name: called, face: FACES[room.players % FACES.length], score: 0,
+    });
+  },
+});
+
+/** Something for idle thumbs. It bounces your face on the big screen. */
+export const heckle = mutation({
+  args: { code: v.string(), key: v.string(), kind: heckleKind },
+  returns: v.null(),
+  handler: async (ctx, { code, key, kind }) => {
+    const room = await roomByCode(ctx, code);
+    const me = room ? await asPlayer(ctx, room._id, key) : null;
+    if (!me) return null;
+    const { ok } = await limits.limit(ctx, "heckle", { key: me._id });
+    if (ok) await ctx.db.patch("players", me._id, { heckle: { kind, count: (me.heckle?.count ?? 0) + 1 } });
+    return null;
+  },
+});
+
+// The three functions the presence component's React hook expects.
+const presence = new Presence(components.presence);
+
+export const heartbeat = mutation({
+  args: { roomId: v.string(), userId: v.string(), sessionId: v.string(), interval: v.number() },
+  handler: async (ctx, { roomId, userId, sessionId, interval }) => {
+    const room = await roomByCode(ctx, roomId);
+    if (!room) throw new ConvexError("That room has closed.");
+    if (userId !== "host") {
+      const playerId = ctx.db.normalizeId("players", userId);
+      const player = playerId ? await ctx.db.get("players", playerId) : null;
+      if (player?.roomId !== room._id) throw new ConvexError("You're not in this room.");
+    }
+    return await presence.heartbeat(ctx, room.code, userId, sessionId, Math.max(5000, Math.min(interval, 60_000)));
+  },
+});
+
+export const list = query({
+  args: { roomToken: v.string() },
+  handler: async (ctx, { roomToken }) => await presence.list(ctx, roomToken),
+});
+
+export const disconnect = mutation({
+  args: { sessionToken: v.string() },
+  handler: async (ctx, { sessionToken }) => await presence.disconnect(ctx, sessionToken),
+});

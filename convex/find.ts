@@ -1,33 +1,84 @@
-import { v } from "convex/values";
-import { internal } from "./_generated/api";
-import { internalAction } from "./_generated/server";
-import { modelFromSettings } from "./lib/model.ts";
-import { searchPages } from "./lib/search.ts";
-import { settle } from "./lib/settle.ts";
+import { start, WorkflowManager } from "@convex-dev/workflow";
+import { v, type Infer } from "convex/values";
+import { components, internal } from "./_generated/api";
+import { internalAction, type MutationCtx } from "./_generated/server";
+import { modelFromSettings, searchPages } from "./lib/outside.ts";
+import { canBeProof } from "./lib/proof.ts";
+import { pickLines, secondLook, type Lines } from "./lib/settle.ts";
+import { proof } from "./schema";
 
-/** Runs while the room votes: search, find a line, check it, rule on it. */
-export const run = internalAction({
-  args: { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string() },
+/**
+ * The proof search, run while the room votes. Each step is saved, so a hiccup
+ * repeats one step and not the whole search, and every screen can watch it move.
+ */
+const workflow = new WorkflowManager(components.workflow, {
+  workpoolOptions: { maxParallelism: 5, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 500, base: 2 } },
+});
+
+const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string() };
+const vArgument = v.object(argument);
+const vLines = v.object({
+  lines: v.array(proof),
+  rejected: v.array(v.object({ quote: v.string(), url: v.string(), why: v.string() })),
+  stop: v.union(v.string(), v.null()),
+});
+
+export const findProof = workflow.define({ args: argument, returns: v.null() }).handler(async (step, args): Promise<null> => {
+  await step.runAction(internal.find.readPages, args);
+  const picked: Lines = await step.runAction(internal.find.pick, args);
+  await step.runAction(internal.find.checkAgain, { ...args, picked });
+  return null;
+});
+
+export async function startSearch(ctx: MutationCtx, args: Infer<typeof vArgument>) {
+  await start(ctx, internal.find.findProof, args, { onComplete: internal.progress.finished, context: { roundId: args.roundId } });
+  // Whatever happens, nobody waits more than 90 seconds.
+  await ctx.scheduler.runAfter(90_000, internal.progress.giveUp, { roundId: args.roundId });
+}
+
+function model() {
+  const ask = modelFromSettings();
+  if (!ask) throw new Error("No AI model is set");
+  return ask;
+}
+
+/** Step 1: Firecrawl finds pages and returns their full text. */
+export const readPages = internalAction({
+  args: argument,
   returns: v.null(),
-  handler: async (ctx, { roundId, question, a, b }) => {
-    try {
-      const ask = modelFromSettings();
-      const key = process.env.FIRECRAWL_API_KEY;
-      if (!ask || !key) throw new Error("A key is missing");
-      const result = await settle({ question, a, b }, await searchPages(question, key), ask);
-      await ctx.runMutation(internal.rooms.saveVerdict, {
-        roundId,
-        verdict: {
-          outcome: result.outcome,
-          reason: result.reason,
-          proofs: result.proofs.slice(0, 3).map((p) => ({ ...p, title: p.title.slice(0, 160) })),
-          thrownOut: result.rejected.length,
-        },
-      });
-    } catch (error) {
-      console.error("Proof search failed:", error instanceof Error ? error.message : "unknown");
-      await ctx.runMutation(internal.rooms.saveVerdict, { roundId, verdict: null });
-    }
+  handler: async (ctx, { roundId, question }) => {
+    const pages = (await searchPages(question)).filter((p) => canBeProof(p.url));
+    await ctx.runMutation(internal.progress.keepPages, { roundId, pages });
+    return null;
+  },
+});
+
+/** Step 2: the AI offers lines, and code keeps only those really on a page. */
+export const pick = internalAction({
+  args: argument,
+  returns: vLines,
+  handler: async (ctx, { roundId, ...arg }): Promise<Lines> => {
+    const picked = await pickLines(arg, await ctx.runQuery(internal.progress.pagesFor, { roundId }), model());
+    await ctx.runMutation(internal.progress.show, {
+      roundId, step: "checking", lines: picked.lines.length, thrownOut: picked.rejected.length,
+    });
+    return picked;
+  },
+});
+
+/** Step 3: a second look at each line on its own, then code makes the ruling. */
+export const checkAgain = internalAction({
+  args: { ...argument, picked: vLines },
+  returns: v.null(),
+  handler: async (ctx, { roundId, picked, ...arg }) => {
+    const ruling = await secondLook(arg, picked, model());
+    await ctx.runMutation(internal.progress.show, {
+      roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length,
+      verdict: {
+        outcome: ruling.outcome, reason: ruling.reason, thrownOut: ruling.rejected.length,
+        proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: p.title.slice(0, 160) })),
+      },
+    });
     return null;
   },
 });

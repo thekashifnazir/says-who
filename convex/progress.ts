@@ -1,0 +1,114 @@
+import { vWorkflowId } from "@convex-dev/workflow";
+import { vResultValidator } from "@convex-dev/workpool";
+import { v } from "convex/values";
+import { DEMO } from "../shared/demo.ts";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { domainOf } from "./lib/proof.ts";
+import { verdict } from "./schema";
+
+/** What the search writes down as it goes. Every screen in the room is watching this. */
+
+const page = v.object({ url: v.string(), title: v.string(), text: v.string() });
+
+/** Only a round that's still being searched can change. Late news is ignored. */
+async function searching(ctx: MutationCtx, roundId: Id<"rounds">) {
+  const round = await ctx.db.get("rounds", roundId);
+  return round?.search && round.search.step !== "done" && round.search.step !== "failed" ? { round, search: round.search } : null;
+}
+
+async function dropPages(ctx: MutationCtx, roundId: Id<"rounds">) {
+  for (const old of await ctx.db.query("pages").withIndex("by_round", (q) => q.eq("roundId", roundId)).take(10)) {
+    await ctx.db.delete("pages", old._id);
+  }
+}
+
+export const keepPages = internalMutation({
+  args: { roundId: v.id("rounds"), pages: v.array(page) },
+  returns: v.null(),
+  handler: async (ctx, { roundId, pages }) => {
+    const now = await searching(ctx, roundId);
+    if (!now) return null;
+    await dropPages(ctx, roundId); // a repeated step starts clean
+    for (const p of pages.slice(0, 5)) await ctx.db.insert("pages", { roundId, ...p });
+    const sites = [...new Set(pages.map((p) => domainOf(p.url)))].slice(0, 5);
+    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "reading", sites } });
+    return null;
+  },
+});
+
+export const pagesFor = internalQuery({
+  args: { roundId: v.id("rounds") },
+  returns: v.array(page),
+  handler: async (ctx, { roundId }) => {
+    const pages = await ctx.db.query("pages").withIndex("by_round", (q) => q.eq("roundId", roundId)).take(5);
+    return pages.map(({ url, title, text }) => ({ url, title, text }));
+  },
+});
+
+export const show = internalMutation({
+  args: {
+    roundId: v.id("rounds"),
+    step: v.union(v.literal("reading"), v.literal("checking"), v.literal("done")),
+    lines: v.number(),
+    thrownOut: v.number(),
+    verdict: v.optional(verdict),
+  },
+  returns: v.null(),
+  handler: async (ctx, { roundId, step, lines, thrownOut, verdict: ruling }) => {
+    const now = await searching(ctx, roundId);
+    if (!now) return null;
+    await ctx.db.patch("rounds", roundId, {
+      search: { ...now.search, step, lines, thrownOut },
+      ...(ruling ? { verdict: ruling } : {}),
+    });
+    return null;
+  },
+});
+
+async function fail(ctx: MutationCtx, roundId: Id<"rounds">) {
+  const now = await searching(ctx, roundId);
+  if (now) await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "failed" } });
+  await dropPages(ctx, roundId);
+}
+
+/** The workflow always ends here, whether it worked or not. Page text is deleted. */
+export const finished = internalMutation({
+  args: { workflowId: vWorkflowId, result: vResultValidator, context: v.object({ roundId: v.id("rounds") }) },
+  returns: v.null(),
+  handler: async (ctx, { result, context }) => {
+    if (result.kind === "failed") console.error("Proof search failed:", result.error.slice(0, 300));
+    await fail(ctx, context.roundId); // does nothing to a round that's already done
+    return null;
+  },
+});
+
+export const giveUp = internalMutation({
+  args: { roundId: v.id("rounds") },
+  returns: v.null(),
+  handler: async (ctx, { roundId }) => {
+    await fail(ctx, roundId);
+    return null;
+  },
+});
+
+/** The demo replays a real saved check, and the screen says so. */
+export const replayDemo = internalMutation({
+  args: { roundId: v.id("rounds") },
+  returns: v.null(),
+  handler: async (ctx, { roundId }) => {
+    const now = await searching(ctx, roundId);
+    if (!now?.round.demo) return null;
+    const { step } = now.search;
+    const lines = DEMO.verdict.proofs.length;
+    const thrownOut = DEMO.verdict.thrownOut;
+    const next =
+      step === "searching" ? { step: "reading" as const, sites: DEMO.sites, lines: 0, thrownOut: 0 }
+      : step === "reading" ? { step: "checking" as const, sites: DEMO.sites, lines, thrownOut }
+      : { step: "done" as const, sites: DEMO.sites, lines, thrownOut };
+    await ctx.db.patch("rounds", roundId, { search: next });
+    if (next.step !== "done") await ctx.scheduler.runAfter(2000, internal.progress.replayDemo, { roundId });
+    return null;
+  },
+});
