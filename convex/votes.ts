@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { asHost, asPlayer, currentRound } from "./lib/host.ts";
 import { MAX_PLAYERS } from "./rooms";
 import { side, stake } from "./schema";
@@ -78,7 +79,24 @@ export const reveal = mutation({
       if (score !== player.score) await ctx.db.patch("players", player._id, { score });
       results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: score - player.score });
     }
-    await ctx.db.patch("rounds", round._id, { phase: "proof", results });
+    await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0 });
+    await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });
+    return null;
+  },
+});
+
+const BEATS = [2400, 3400, 2200];
+
+/** The server keeps time, so no phone can get ahead of the big screen. */
+export const nextBeat = internalMutation({
+  args: { roundId: v.id("rounds") },
+  returns: v.null(),
+  handler: async (ctx, { roundId }) => {
+    const round = await ctx.db.get("rounds", roundId);
+    if (round?.phase !== "proof" || round.beat === undefined || round.beat >= 3) return null;
+    const beat = round.beat + 1;
+    await ctx.db.patch("rounds", roundId, { beat });
+    if (beat < 3) await ctx.scheduler.runAfter(BEATS[beat], internal.votes.nextBeat, { roundId });
     return null;
   },
 });

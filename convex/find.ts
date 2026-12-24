@@ -2,6 +2,7 @@ import { start, WorkflowManager } from "@convex-dev/workflow";
 import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, type MutationCtx } from "./_generated/server";
+import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, searchPages } from "./lib/outside.ts";
 import { canBeProof } from "./lib/proof.ts";
 import { pickLines, secondLook, type Lines } from "./lib/settle.ts";
@@ -11,14 +12,14 @@ import { proof } from "./schema";
  * The proof search, run while the room votes. Each step is saved, so a hiccup
  * repeats one step and not the whole search, and every screen can watch it move.
  */
-const workflow = new WorkflowManager(components.workflow, {
+export const workflow = new WorkflowManager(components.workflow, {
   workpoolOptions: { maxParallelism: 5, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 500, base: 2 } },
 });
 
 const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string() };
 const vArgument = v.object(argument);
 const vLines = v.object({
-  lines: v.array(proof),
+  lines: v.array(proof.extend({ around: v.string() })),
   rejected: v.array(v.object({ quote: v.string(), url: v.string(), why: v.string() })),
   stop: v.union(v.string(), v.null()),
 });
@@ -31,9 +32,12 @@ export const findProof = workflow.define({ args: argument, returns: v.null() }).
 });
 
 export async function startSearch(ctx: MutationCtx, args: Infer<typeof vArgument>) {
-  await start(ctx, internal.find.findProof, args, { onComplete: internal.progress.finished, context: { roundId: args.roundId } });
+  const workflowId = await start(ctx, internal.find.findProof, args, {
+    onComplete: internal.progress.finished,
+    context: { roundId: args.roundId },
+  });
   // Whatever happens, nobody waits more than 90 seconds.
-  await ctx.scheduler.runAfter(90_000, internal.progress.giveUp, { roundId: args.roundId });
+  await ctx.scheduler.runAfter(90_000, internal.progress.giveUp, { roundId: args.roundId, workflowId });
 }
 
 function model() {
@@ -76,7 +80,7 @@ export const checkAgain = internalAction({
       roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length,
       verdict: {
         outcome: ruling.outcome, reason: ruling.reason, thrownOut: ruling.rejected.length,
-        proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: p.title.slice(0, 160) })),
+        proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
     return null;

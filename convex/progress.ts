@@ -1,8 +1,8 @@
-import { vWorkflowId } from "@convex-dev/workflow";
+import { cancel, cleanup, vWorkflowId } from "@convex-dev/workflow";
 import { vResultValidator } from "@convex-dev/workpool";
 import { v } from "convex/values";
 import { DEMO } from "../shared/demo.ts";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { domainOf } from "./lib/proof.ts";
@@ -73,21 +73,33 @@ async function fail(ctx: MutationCtx, roundId: Id<"rounds">) {
   await dropPages(ctx, roundId);
 }
 
-/** The workflow always ends here, whether it worked or not. Page text is deleted. */
+/** The workflow always ends here, whether it worked or not. Its notes and the page text are deleted. */
 export const finished = internalMutation({
   args: { workflowId: vWorkflowId, result: vResultValidator, context: v.object({ roundId: v.id("rounds") }) },
   returns: v.null(),
-  handler: async (ctx, { result, context }) => {
+  handler: async (ctx, { workflowId, result, context }) => {
     if (result.kind === "failed") console.error("Proof search failed:", result.error.slice(0, 300));
     await fail(ctx, context.roundId); // does nothing to a round that's already done
+    await ctx.scheduler.runAfter(1000, internal.progress.forget, { workflowId });
     return null;
   },
 });
 
-export const giveUp = internalMutation({
-  args: { roundId: v.id("rounds") },
+export const forget = internalMutation({
+  args: { workflowId: vWorkflowId },
   returns: v.null(),
-  handler: async (ctx, { roundId }) => {
+  handler: async (ctx, { workflowId }) => {
+    await cleanup(ctx, components.workflow, workflowId);
+    return null;
+  },
+});
+
+/** Too slow. Stop the search too, so it doesn't carry on spending. */
+export const giveUp = internalMutation({
+  args: { roundId: v.id("rounds"), workflowId: vWorkflowId },
+  returns: v.null(),
+  handler: async (ctx, { roundId, workflowId }) => {
+    if (await searching(ctx, roundId)) await cancel(ctx, components.workflow, workflowId);
     await fail(ctx, roundId);
     return null;
   },

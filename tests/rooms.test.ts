@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
+import { allowed } from "../convex/limits";
 import { points } from "../convex/votes";
 import { jo, ownerKey, sam, start, words } from "./helpers";
 
@@ -15,7 +16,7 @@ async function voting() {
   await t.mutation(api.argue.openVote, { ...me, ...words });
   const view = async () => (await t.query(api.rooms.view, { code }))!;
   const vote = (key: string, side: "a" | "b", stake: 1 | 2 | 3) => t.mutation(api.votes.cast, { code, key, side, stake });
-  const ready = () => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100));
+  const ready = () => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(500));
   return { t, code, me, samId, joId, view, vote, ready };
 }
 
@@ -26,7 +27,13 @@ it("plays the whole demo with no keys, and scores it", async () => {
   await expect(t.mutation(api.votes.reveal, me)).rejects.toThrow("Still looking");
   await ready();
   await t.mutation(api.votes.reveal, me);
-  const room = await view();
+  // The server sets the pace: picks, then the line, then the scores.
+  let room = await view();
+  expect(room.reveal).toMatchObject({ beat: 0, verdict: null });
+  expect(room.players.map((p) => p.score)).toEqual([0, 0]);
+  await ready();
+  room = await view();
+  expect(room.reveal?.beat).toBe(3);
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(room.reveal?.results).toEqual([
     { playerId: samId, side: "a", stake: 3, points: 300 },
@@ -76,7 +83,6 @@ it("only listens to the host, and only counts people who've joined", async () =>
   const fake = { code, ownerKey: "x".repeat(32) };
   await expect(t.mutation(api.votes.reveal, fake)).rejects.toThrow("Only the host");
   await expect(t.mutation(api.argue.next, fake)).rejects.toThrow("Only the host");
-  await expect(t.mutation(api.argue.hear, { ...fake, transcript: "x" })).rejects.toThrow("Only the host");
   await expect(vote("z".repeat(32), "a", 1)).rejects.toThrow("Join the room first");
 });
 
@@ -87,6 +93,14 @@ it("coming back keeps your face, and names are tidied", async () => {
   expect(players).toHaveLength(2);
   expect(players[0].name).toBe("Samantha the G");
   await expect(t.mutation(api.presence.join, { code, key: "n".repeat(32), name: "  " })).rejects.toThrow("Pop a name in");
+});
+
+it("the host can take somebody out, and their pick goes too", async () => {
+  const { t, me, samId, view, vote } = await voting();
+  await vote(sam, "a", 1);
+  await expect(t.mutation(api.presence.remove, { ...me, ownerKey: "x".repeat(32), playerId: samId })).rejects.toThrow("Only the host");
+  await t.mutation(api.presence.remove, { ...me, playerId: samId });
+  expect(await view()).toMatchObject({ votesIn: 0, players: [{ name: "Jo" }] });
 });
 
 it("heckles bounce, but not for ever", async () => {
@@ -118,4 +132,17 @@ it("throws everything away after a day", async () => {
 it("pays more the surer you are, and nothing if it can't be settled", () => {
   expect([points("a", 1, "a"), points("a", 3, "a"), points("b", 3, "a")]).toEqual([100, 300, -150]);
   expect([points("a", 2, "both_wrong"), points("a", 3, "cant_settle"), points("a", 3, undefined)]).toEqual([-100, 0, 0]);
+});
+
+it("a rush on live rooms can't close the demo, and one room can't use everyone's checks", async () => {
+  const t = start();
+  for (let i = 0; i < 1000; i++) await t.mutation(api.rooms.create, { ownerKey, demo: false });
+  await expect(t.mutation(api.rooms.create, { ownerKey, demo: false })).rejects.toThrow("demo still works");
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: true });
+  const got = await t.run(async (ctx) => {
+    let ok = 0;
+    for (let i = 0; i < 20; i++) if (await allowed(ctx, "findProof", code)) ok++;
+    return ok;
+  });
+  expect(got).toBe(5);
 });

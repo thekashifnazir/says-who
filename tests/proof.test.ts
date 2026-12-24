@@ -1,32 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { canBeProof, checkQuote, relevantParts, tidyQuote } from "../convex/lib/proof.ts";
+import { canBeProof, findOnPage, ownerOf, plainText, relevantParts } from "../convex/lib/proof.ts";
 
-const page = `# Sharks\n\nSharks have been around for **hundreds of millions** of years, [appearing](https://x.test/a_(b)) in the fossil record before trees even existed.[1]\n\nIt isn\u2019t the \u201Coldest\u201D fish. Can lightning strike twice in one place?`;
+const page = `# Sharks
 
-describe("checkQuote", () => {
-  it("finds a line through links, bold and curly quotes", () => {
-    expect(checkQuote("Sharks have been around for hundreds of millions of years, appearing in the fossil record before trees even existed.", page).ok).toBe(true);
-    expect(checkQuote(`It isn't the "oldest" fish.`, page).ok).toBe(true);
+Sharks have been around for **hundreds of millions** of years, [appearing](https://x.test/a_(b)) in the fossil record before trees even existed.[1] They are fish.
+
+It isn\u2019t the \u201Coldest\u201D fish. Can lightning strike twice in one place?`;
+const shown = (quote: string, on = page) => { const f = findOnPage(quote, on); return f.ok ? f.quote : `NO: ${f.reason}`; };
+
+describe("findOnPage", () => {
+  it("finds a line through links, bold, citations and curly quotes", () => {
+    const line = "Sharks have been around for hundreds of millions of years, appearing in the fossil record before trees even existed.";
+    expect(shown(line)).toBe(line);
+    expect(shown(`It isn't the "oldest" fish.`)).toBe("It isn\u2019t the \u201Coldest\u201D fish.");
   });
+
+  it("always shows the whole sentence, so a line can't lose its 'not'", () => {
+    const myth = "It is a common myth that Big Ben is the name of the tower. The tower is the Elizabeth Tower.";
+    expect(shown("Big Ben is the name of the tower.", myth)).toBe("It is a common myth that Big Ben is the name of the tower.");
+    expect(shown("It was invented in 1823", "Dr. Smith denies it was invented in 1823, or at all. Next.")).toBe("Dr. Smith denies it was invented in 1823, or at all.");
+    expect(shown("It is roughly 1 to", "It is roughly 1 to 2.5 million. Next one.")).toBe("It is roughly 1 to 2.5 million.");
+    expect(shown("temperature is 5 degrees outside", "The temperature is 5 degrees outside. Nice.")).toBe("The temperature is 5 degrees outside.");
+  });
+
+  it("shows the page's words and never the AI's additions", () => {
+    const plain = "Sharks are older than all trees.";
+    expect(shown("Sharks are [not] older than all trees.", plain)).toBe("NO: not on the page");
+    expect(shown("Sharks are <never at all> older than all trees.", plain)).toBe("NO: not on the page");
+    expect(shown(plain, "Sharks are [not] older than all trees.")).toBe("NO: not on the page");
+    expect(shown("There are 106 times more of them", "There are 10\u2076 times more of them.")).toBe("NO: not on the page");
+  });
+
   it.each([
     ["Sharks have been around for thousands of millions of years", "not on the page"],
     ["Sharks have been around ... before trees even existed", "has a gap in it"],
     ["before trees", "too short"],
     ["Can lightning strike twice in one place?", "is a question"],
-    ["harks have been around for hundreds of millions", "cuts a word in half"],
-    ["Sharks have been around for hundreds of mill", "cuts a word in half"],
-  ])("refuses %s", (quote, reason) => {
-    expect(checkQuote(quote, page)).toEqual({ ok: false, reason });
+    ["harks have been around for hundreds of millions", "not on the page"],
+    ["Sharks have been around for hundreds of mill", "not on the page"],
+  ])("refuses %s", (quote, reason) => expect(shown(quote)).toBe(`NO: ${reason}`));
+
+  it("hands over the text either side", () => {
+    const f = findOnPage("Big Ben is the name of the tower.", "Things people get wrong\nBig Ben is the name of the tower.\nIn fact it's the bell.");
+    expect(f).toMatchObject({ around: "Things people get wrong [THE LINE] In fact it's the bell." });
   });
 });
 
-describe("canBeProof", () => {
-  it("refuses sites anyone can post to, and lookalikes stay separate", () => {
-    expect(canBeProof("https://www.reddit.com/r/x")).toBe(false);
-    expect(canBeProof("https://old.reddit.com/r/x")).toBe(false);
-    expect(canBeProof("https://www.netflix.com/")).toBe(true);
-    expect(canBeProof("nonsense")).toBe(false);
-  });
+it("plainText keeps every word and drops the web formatting", () => {
+  expect(plainText("An [octopus](https://b.test/a_(b)) has **three [hearts](https://b.test)**.[2]")).toBe("An octopus has three hearts.");
+  expect(plainText("more than 33,500 feet \\[10,210 meters\\].")).toBe("more than 33,500 feet [10,210 meters].");
+  expect(plainText("a snake_case_name and _this_ stay, 2 * 3 * 4 too")).toBe("a snake_case_name and this stay, 2 * 3 * 4 too");
+});
+
+it("refuses sites anyone can post to, and lookalikes stay separate", () => {
+  for (const bad of ["https://www.reddit.com/r/x", "https://old.reddit.com/r/x", "https://me.blogspot.com/a", "https://me.github.io/", "nonsense"]) expect(canBeProof(bad)).toBe(false);
+  expect(canBeProof("https://www.netflix.com/")).toBe(true);
+});
+
+it("knows when two pages belong to the same owner", () => {
+  expect(ownerOf("https://en.wikipedia.org/a")).toBe(ownerOf("https://simple.wikipedia.org/a"));
+  expect(ownerOf("https://news.bbc.co.uk/a")).toBe("bbc.co.uk");
+  expect(ownerOf("https://a.co.uk")).not.toBe(ownerOf("https://b.co.uk"));
 });
 
 it("relevantParts stays inside its budget and keeps the useful bit", () => {
@@ -34,10 +68,4 @@ it("relevantParts stays inside its budget and keeps the useful bit", () => {
   const out = relevantParts(long, "Is a day on Venus longer than its orbit?", 1000);
   expect(out.length).toBeLessThan(1100);
   expect(out).toContain("Venus takes longer");
-});
-
-it("tidyQuote keeps the words and drops the web formatting", () => {
-  expect(tidyQuote("An [octopus](https://b.test/a_(b)) has **three [hearts](https://b.test)**.[2]")).toBe("An octopus has three hearts.");
-  expect(tidyQuote("more than 33,500 feet \\[10,210 meters\\].")).toBe("more than 33,500 feet [10,210 meters].");
-  expect(tidyQuote("a snake_case_name stays")).toBe("a snake_case_name stays");
 });

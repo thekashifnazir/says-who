@@ -32,3 +32,14 @@ A second set (`claims-holdout.json`) was written before the rerun. Same pass mar
 The app now needs two separate sites before it says "both wrong".
 
 **Limits:** both sets have now been tuned on. The model in the live app will be different, so it needs a fresh unseen set. The questions are common pub facts with saved pages, not live arguments. The answers were written by an AI and not independently checked.
+
+## After an independent review (24 December, later)
+
+A reviewer showed that a line could lose its "it's a myth that...". Code now shows the page's whole sentence, never the AI's wording, and the second look also sees the text around it.
+
+| Run | Settled of 15 | Wrong |
+|---|---|---|
+| Whole-sentence rules, first set | 15 | 0 |
+| Whole-sentence rules, second set | 14 | 0 |
+
+Both sets had been tuned on before this. Still to do: a fresh set, with the live model.

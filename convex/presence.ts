@@ -2,7 +2,7 @@ import { Presence } from "@convex-dev/presence";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
-import { asPlayer, checkKey, roomByCode, trimTo } from "./lib/host.ts";
+import { asHost, asPlayer, checkKey, roomByCode, trimTo } from "./lib/host.ts";
 import { limits } from "./limits";
 import { MAX_PLAYERS } from "./rooms";
 import { heckle as heckleKind } from "./schema";
@@ -29,6 +29,28 @@ export const join = mutation({
     return await ctx.db.insert("players", {
       roomId: room._id, key, name: called, face: FACES[room.players % FACES.length], score: 0,
     });
+  },
+});
+
+/** The host can take somebody out, along with their pick. */
+export const remove = mutation({
+  args: { code: v.string(), ownerKey: v.string(), playerId: v.id("players") },
+  returns: v.null(),
+  handler: async (ctx, { code, ownerKey, playerId }) => {
+    const { room, round } = await asHost(ctx, code, ownerKey);
+    const player = await ctx.db.get("players", playerId);
+    if (player?.roomId !== room._id) return null;
+    const vote = await ctx.db
+      .query("votes")
+      .withIndex("by_round_and_player", (q) => q.eq("roundId", round._id).eq("playerId", playerId))
+      .unique();
+    if (vote) {
+      await ctx.db.delete("votes", vote._id);
+      await ctx.db.patch("rounds", round._id, { votes: { ...round.votes, [vote.side]: round.votes[vote.side] - 1 } });
+    }
+    await ctx.db.delete("players", playerId);
+    await ctx.db.patch("rooms", room._id, { players: room.players - 1 });
+    return null;
   },
 });
 

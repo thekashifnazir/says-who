@@ -1,24 +1,40 @@
+import { useState, type ReactNode } from "react";
 import type { Player, Room } from "./types";
 
 const HECKLES = { clap: "👏", laugh: "😂", eyeroll: "🙄" } as const;
 
-/** Everyone in the room, along the bottom of the big screen. */
-export function Crowd({ room, online }: { room: Room; online: Set<string> }) {
-  if (room.players.length === 0) return <p className="crowd-empty">Nobody’s in yet. Scan the code to join.</p>;
+/** Always at the bottom of the big screen: who's here, who we're waiting for, and the next button. */
+export function Bar({ room, online, onRemove, children }: { room: Room; online: Set<string>; onRemove: (id: Player["id"]) => void; children: ReactNode }) {
+  const [asking, setAsking] = useState<string | null>(null);
   const voting = room.phase === "vote";
+  const beat = room.reveal?.beat ?? -1;
   const waiting = voting ? room.players.filter((p) => !p.voted && online.has(p.id)) : [];
+  const won = new Map(room.reveal?.results.map((r) => [r.playerId, r.points]));
+  const players = beat >= 3 ? [...room.players].sort((x, y) => y.score - x.score) : room.players;
+  const line = room.players.length === 0 ? "Nobody’s in yet. Scan the code to join."
+    : !voting ? "" : waiting.length === 0 ? "Everyone’s picked." : `Waiting for ${names(waiting)}`;
   return (
-    <footer className="crowd">
-      {voting && <p className="waiting" aria-live="polite">{waiting.length === 0 ? "Everyone’s picked." : `Waiting for ${names(waiting)}`}</p>}
-      <ul>
-        {room.players.map((p) => (
-          <li key={p.id} className={[online.has(p.id) ? "" : "away", voting && !p.voted ? "undecided" : ""].join(" ")}>
-            {p.heckle && <span key={p.heckle.count} className="heckle" aria-hidden="true">{HECKLES[p.heckle.kind]}</span>}
-            <span className="face" aria-hidden="true">{p.face}</span>
-            <span className="name">{p.name}{voting && p.voted ? " ✓" : ""}</span>
-          </li>
-        ))}
-      </ul>
+    <footer className="bar">
+      <div className="crowd">
+        {line && <p className="waiting" aria-live="polite">{line}</p>}
+        <ul>
+          {players.slice(0, 10).map((p) => {
+            const points = won.get(p.id) ?? 0;
+            return (
+              <li key={p.id} className={[online.has(p.id) ? "" : "away", voting && !p.voted ? "undecided" : ""].join(" ")}>
+                {p.heckle && <span key={p.heckle.count} className="heckle" aria-hidden="true">{HECKLES[p.heckle.kind]}</span>}
+                <button className="face" aria-label={`${p.name}. Tap to remove from the room`} onClick={() => setAsking(asking === p.id ? null : p.id)}>{p.face}</button>
+                {asking === p.id
+                  ? <button className="kick" onClick={() => { setAsking(null); onRemove(p.id); }}>Remove?</button>
+                  : <span className="name">{p.name}{voting && p.voted ? " ✓" : ""}</span>}
+                {room.number > 1 || beat >= 3 ? <span className="score">{p.score}{beat >= 3 && points !== 0 && <em>{points > 0 ? ` +${points}` : ` −${-points}`}</em>}</span> : null}
+              </li>
+            );
+          })}
+          {players.length > 10 && <li className="more">+{players.length - 10} more</li>}
+        </ul>
+      </div>
+      <div className="actions">{children}</div>
     </footer>
   );
 }
@@ -33,22 +49,18 @@ function names(list: Player[]) {
 export function Search({ room }: { room: Room }) {
   const s = room.search;
   if (!s) return null;
-  const at = { searching: 0, reading: 1, checking: 2, done: 3, failed: 3 }[s.step];
+  if (s.step === "failed") return <div className="search failed" role="status"><p><strong>The search fell over.</strong> No points will be lost.</p></div>;
+  const at = { searching: 0, reading: 1, checking: 2, done: 3 }[s.step];
   const steps = [
     s.sites.length ? `Found ${s.sites.length} ${s.sites.length === 1 ? "site" : "sites"} to read` : "Finding places to look",
-    at > 1 ? `Picked out ${s.lines} ${s.lines === 1 ? "line" : "lines"}${s.thrownOut && at === 2 ? `, threw out ${s.thrownOut}` : ""}` : "Reading them for a line that settles it",
+    at > 1 ? `Picked out ${s.lines} ${s.lines === 1 ? "line" : "lines"}` : "Reading for a line that settles it",
     "Checking each line a second time",
   ];
   return (
     <div className="search">
-      <p className="small">{room.demo ? "Replaying a saved check" : "Looking for proof while you pick"}</p>
-      <ol>
-        {steps.map((text, i) => (
-          <li key={i} className={i < at ? "done" : i === at ? "now" : ""}>{text}</li>
-        ))}
-      </ol>
+      <p className="small">{room.demo ? "Replaying a saved check" : "The internet is looking it up"}</p>
+      <ol>{steps.map((text, i) => <li key={i} className={i < at ? "done" : i === at ? "now" : ""}>{text}</li>)}</ol>
       {s.sites.length > 0 && <p className="sites">{s.sites.join(" · ")}</p>}
-      {s.step === "done" && <p className="ready">Ready when you are.</p>}
     </div>
   );
 }

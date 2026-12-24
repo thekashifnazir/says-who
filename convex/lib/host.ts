@@ -4,7 +4,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { DEMO } from "../../shared/demo.ts";
 
 export function trimTo(text: string, max: number): string {
-  return text.replace(/\s+/g, " ").trim().slice(0, max);
+  return text.replace(/\s+/g, " ").trim().slice(0, max).toWellFormed(); // never half an emoji
 }
 
 /** There are no accounts. A long random key in the browser is the proof of who you are. */
@@ -34,7 +34,7 @@ export async function asPlayer(ctx: QueryCtx, roomId: Id<"rooms">, key: string):
 
 export async function newRound(ctx: MutationCtx, roomId: Id<"rooms">, number: number, demo: boolean) {
   const roundId = await ctx.db.insert("rounds", {
-    roomId, number, demo, phase: "talk", transcript: "", question: "", a: "", b: "",
+    roomId, number, demo, phase: "talk", question: "", a: "", b: "",
     aName: demo ? DEMO.aName : "", bName: demo ? DEMO.bName : "", votes: { a: 0, b: 0 },
   });
   await ctx.db.patch("rooms", roomId, { roundId });

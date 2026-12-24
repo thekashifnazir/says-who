@@ -62,7 +62,6 @@ export default defineSchema({
     number: v.number(),
     demo: v.boolean(),
     phase,
-    transcript: v.string(),
     question: v.string(),
     a: v.string(),
     b: v.string(),
@@ -72,6 +71,8 @@ export default defineSchema({
     search: v.optional(search),
     verdict: v.optional(verdict),
     results: v.optional(v.array(result)),
+    /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */
+    beat: v.optional(v.number()),
   }).index("by_room", ["roomId"]),
 
   votes: defineTable({

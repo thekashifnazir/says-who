@@ -9,6 +9,16 @@ const model = (find: unknown, check: unknown) => async (system: string) =>
 const find = (quote: string, supports = "a") => ({ checkable: true, finds: [{ source: 1, quote, supports }] });
 
 describe("settle", () => {
+  it("shows the second look the text around a line", async () => {
+    let shown = "";
+    const page = [{ ...src[0], text: `Ten myths about nature\n${line}\nNone of that is true. ${"Filler words here. ".repeat(10)}` }];
+    await settle(arg, page, async (system, user) => {
+      if (system.startsWith("You find")) return JSON.stringify(find(line));
+      shown = user;
+      return JSON.stringify({ proves: "unclear" });
+    });
+    expect(shown).toContain("Ten myths about nature [THE LINE] None of that is true.");
+  });
   it("rules when the line is real and the second look agrees", async () => {
     // The second look gets the sides swapped, so side a is "second".
     const v = await settle(arg, src, model(find(line), { proves: "second" }));
@@ -38,8 +48,10 @@ describe("settle", () => {
 
 it("nobody wins when sources disagree", () => {
   const p = (supports: Proof["supports"], url: string): Proof => ({ supports, url, title: "", quote: "" });
+  expect(decide([p("neither", "https://en.wikipedia.org/a"), p("neither", "https://simple.wikipedia.org/a")]).outcome).toBe("cant_settle");
   expect(decide([p("a", "https://a.test"), p("b", "https://b.test")]).outcome).toBe("cant_settle");
   expect(decide([p("neither", "https://a.test")]).outcome).toBe("cant_settle");
   expect(decide([p("neither", "https://a.test"), p("neither", "https://b.test")]).outcome).toBe("both_wrong");
+  expect(decide([p("neither", "https://en.wikipedia.org/a"), p("neither", "https://simple.wikipedia.org/a")]).outcome).toBe("cant_settle");
   expect(decide([p("a", "https://a.test"), p("a", "https://b.test")]).reason).toContain("2 separate sites");
 });

@@ -1,7 +1,8 @@
 import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
-import { limits } from "./limits";
+import { limits, TOO_BUSY } from "./limits";
 import { heckle, phase, result, search, verdict } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
@@ -12,8 +13,9 @@ export const create = mutation({
   returns: v.string(),
   handler: async (ctx, { ownerKey, demo }) => {
     checkKey(ownerKey);
-    const { ok } = await limits.limit(ctx, "createRoom");
-    if (!ok) throw new ConvexError("Too many rooms open today. Try again tomorrow.");
+    // Counted apart, so a rush on live rooms can never close the demo.
+    const { ok } = await limits.limit(ctx, demo ? "createDemo" : "createRoom");
+    if (!ok) throw new ConvexError(demo ? "Too many rooms open today. Try again tomorrow." : TOO_BUSY);
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       if (await roomByCode(ctx, code)) continue;
@@ -26,8 +28,8 @@ export const create = mutation({
 
 /**
  * What every screen in the room shows. One answer for everybody, so it's worked
- * out once however many phones are watching. Who picked what, and the verdict,
- * aren't sent at all until the reveal.
+ * out once however many phones are watching. Who picked what isn't sent until the
+ * reveal, and the verdict isn't sent until its moment in it.
  */
 export const view = query({
   args: { code: v.string() },
@@ -39,7 +41,6 @@ export const view = query({
       number: v.number(),
       demo: v.boolean(),
       phase,
-      transcript: v.string(),
       question: v.string(),
       a: v.string(),
       b: v.string(),
@@ -55,7 +56,7 @@ export const view = query({
         voted: v.boolean(),
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
-      reveal: v.union(v.object({ verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
+      reveal: v.union(v.object({ beat: v.number(), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -63,22 +64,25 @@ export const view = query({
     if (!now) return null;
     const { room, round } = now;
     const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
-    const { number, demo, phase, transcript, question, a, b, aName, bName } = round;
+    const { number, demo, phase, question, a, b, aName, bName } = round;
+    const won = new Map((round.results ?? []).map((r) => [r.playerId, r.points]));
+    const beat = round.beat ?? 0;
+    const showing = phase === "proof";
     return {
       code: room.code,
       roundId: round._id,
-      number, demo, phase, transcript, question, a, b, aName, bName,
+      number, demo, phase, question, a, b, aName, bName,
       votesIn: round.votes.a + round.votes.b,
       search: round.search ?? null,
       players: players.map((p) => ({
         id: p._id,
         name: p.name,
         face: p.face,
-        score: p.score,
+        score: showing && beat < 3 ? p.score - (won.get(p._id) ?? 0) : p.score, // no spoilers
         voted: p.votedRound === round._id,
         heckle: p.heckle ?? null,
       })),
-      reveal: phase === "proof" ? { verdict: round.verdict ?? null, results: round.results ?? [] } : null,
+      reveal: showing ? { beat, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
     };
   },
 });
@@ -99,11 +103,12 @@ export const tidy = internalMutation({
         for (const vote of votes) await ctx.db.delete("votes", vote._id);
         await ctx.db.delete("rounds", round._id);
       }
-      if (rounds.length === 10) continue; // more to do next hour
+      if (rounds.length === 10) continue; // the rest next time round
       const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
       for (const player of players) await ctx.db.delete("players", player._id);
       await ctx.db.delete("rooms", room._id);
     }
+    if (old.length === 10) await ctx.scheduler.runAfter(0, internal.rooms.tidy, {});
     return null;
   },
 });

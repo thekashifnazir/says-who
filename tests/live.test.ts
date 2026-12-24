@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { list } from "@convex-dev/workflow";
+import { api, components } from "../convex/_generated/api";
 import { ownerKey, start } from "./helpers";
 
 // The real path, with stand-ins for Firecrawl, AssemblyAI and the AI model.
@@ -49,17 +50,21 @@ async function argue() {
   await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100), 3000);
   const search = (await view()).search;
   await t.mutation(api.votes.reveal, me);
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(500));
   const pagesLeft = (await t.run((ctx) => ctx.db.query("pages").collect())).length;
-  return { ...(await view()), search, pagesLeft };
+  const notesLeft = (await t.run((ctx) => list(ctx, components.workflow))).page.length;
+  return { ...(await view()), search, pagesLeft, notesLeft };
 }
 
 it("goes from voices to a proven line, then deletes the pages", async () => {
   const room = await argue();
   expect(room.reveal?.verdict).toMatchObject({ outcome: "a", proofs: [{ quote: line, url: "https://parliament.test/big-ben" }] });
   expect(room.search).toEqual({ step: "done", sites: ["parliament.test"], lines: 1, thrownOut: 0 });
-  expect(room.pagesLeft).toBe(0);
+  expect(room).toMatchObject({ pagesLeft: 0, notesLeft: 0 });
   expect(sent.find((s) => s.url.includes("firecrawl"))).toMatchObject({ url: "https://api.firecrawl.dev/v2/search", auth: "Bearer fc-test" });
-  expect(sent.find((s) => s.url.includes("assemblyai"))?.auth).toBe("aai-test");
+  const pass = sent.find((s) => s.url.includes("assemblyai"))!;
+  expect(pass.auth).toBe("aai-test");
+  expect(pass.body.access).toMatchObject({ llm_gateway: { enabled: false }, tts: { enabled: false } });
   expect(sent.some((s) => s.url === "https://ai.test/v1/chat/completions")).toBe(true);
 });
 
@@ -67,6 +72,19 @@ it("a made-up line never reaches the screen", async () => {
   quote = "Big Ben has always been the official name of the bell since 1859.";
   const room = await argue();
   expect(room.reveal?.verdict).toMatchObject({ outcome: "cant_settle", proofs: [], thrownOut: 1 });
+});
+
+it("a site that never answers doesn't trap the room, and the search is stopped", async () => {
+  const real = globalThis.fetch;
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) => (url.includes("firecrawl") ? new Promise(() => {}) : real(url, init)));
+  const t = start();
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
+  await t.mutation(api.argue.openVote, { code, ownerKey, question: "Bell or tower?", a: "Bell", b: "Tower", aName: "", bName: "" });
+  vi.advanceTimersByTime(500);
+  await vi.waitFor(async () => {
+    vi.advanceTimersByTime(5000);
+    expect((await t.query(api.rooms.view, { code }))?.search?.step).toBe("failed");
+  }, { timeout: 4000, interval: 10 });
 });
 
 it("one hiccup repeats that step only", async () => {

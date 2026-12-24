@@ -1,65 +1,91 @@
 /** Plain-code checks on a quote. No AI in this file. */
 
 const MIN_WORDS = 4;
-const MAX_WORDS = 70;
+const MAX_WORDS = 80;
 
-/** Makes two copies of the same words compare equal, whatever the page's formatting. */
-export function normalise(text: string): string {
-  return text
-    .normalize("NFKC")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1")
-    .replace(/\\?\[\\?\[?[\w\s]{1,14}\\?\]\\?\]?/g, " ")
-    .replace(/<[^>]{1,200}>/g, " ")
-    .replace(/[\u2018\u2019\u201B`]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/[\u2010-\u2015\u2212]/g, "-")
-    .replace(/[*_#|\\]/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/ ([.,;:!?)])/g, "$1")
-    .trim()
-    .toLowerCase();
-}
-
-/** The same words without web formatting, for people to read. */
-export function tidyQuote(quote: string): string {
-  return quote
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1")
+/**
+ * A page as a person would read it: links, bold and citation marks gone, every
+ * word kept. What we search is exactly what we show.
+ */
+export function plainText(markdown: string): string {
+  return markdown
+    .replace(/!\[[^\]]*\]\((?:[^()]|\([^)]*\))*\)/g, " ")
+    .replace(/\[([^\][]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1")
+    .replace(/<\/?(?:a|b|i|em|strong|sup|sub|span|br|p|div|img|u|code|small|mark|t[drh]|table|tbody|thead|li|ul|ol|h[1-6])(?:\s[^<>]*)?\/?>/gi, " ")
     .replace(/\\?\[\\?\[?\d{1,3}\\?\]\\?\]?/g, "")
-    .replace(/\\([[\]()*_.#-])/g, "$1")
+    .replace(/\\([[\]()*_.#+!|-])/g, "$1")
     .replace(/\*\*|__|`/g, "")
-    .replace(/(^|\W)[*_]([^*_]+)[*_](?=\W|$)/g, "$1$2")
-    .replace(/\s+/g, " ")
+    .replace(/(^|[^\w*])[*_](?=\S)([^*_\n]*[^*_\s])[*_](?=[^\w*]|$)/gm, "$1$2")
+    .replace(/^[ \t]*(?:#{1,6}|[-*+>]|\d{1,3}\.)[ \t]+/gm, "")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ +([.,;:!?)])/g, "$1")
     .trim();
 }
 
-export type QuoteCheck = { ok: true } | { ok: false; reason: string };
-
-/** Is this quote really on the page, word for word, and long enough to mean something? */
-export function checkQuote(quote: string, page: string): QuoteCheck {
-  const q = normalise(quote).replace(/^["']|["']$/g, "").trim();
-  const words = q.split(" ").filter(Boolean).length;
-  if (words < MIN_WORDS) return { ok: false, reason: "too short" };
-  if (words > MAX_WORDS) return { ok: false, reason: "too long" };
-  if (/\.\.\.|\u2026/.test(quote)) return { ok: false, reason: "has a gap in it" };
-  if (q.endsWith("?")) return { ok: false, reason: "is a question" };
-  const p = normalise(page);
-  const at = p.indexOf(q);
-  if (at < 0) return { ok: false, reason: "not on the page" };
-  const before = p[at - 1] ?? " ";
-  const after = p[at + q.length] ?? " ";
-  if (/[a-z0-9]/.test(before) || (/[a-z0-9]$/.test(q) && /[a-z0-9]/.test(after))) {
-    return { ok: false, reason: "cuts a word in half" };
-  }
-  return { ok: true };
+/** Letter for letter, so a position in one is the same position in the other. */
+function fold(text: string): string {
+  return Array.from({ length: text.length }, (_, i) => {
+    const c = text[i];
+    if (/[\u2018\u2019\u201B]/.test(c)) return "'";
+    if (/[\u201C\u201D]/.test(c)) return '"';
+    if (/[\u2010-\u2015\u2212]/.test(c)) return "-";
+    const low = c.toLowerCase();
+    return low.length === 1 ? low : c;
+  }).join("");
 }
 
-/** Sites anyone can post to. Fun to read, not proof. */
+const SHORT = /(?:\b(?:Dr|Mr|Mrs|Ms|St|Prof|No|vs|c|ca|approx|etc|e\.g|i\.e|Inc|Ltd|Jr|Sr|Mt|Fig|Vol|pp?)|\b[A-Z](?:\.[A-Z])*)\.$/;
+
+/** Where each sentence starts in a line. When unsure it doesn't split, so we show more, not less. */
+function sentenceStarts(line: string): number[] {
+  const starts = [0];
+  for (const m of line.matchAll(/[.!?]["'\u201D\u2019)\]]*\s+(?=["'\u201C\u2018(]?[A-Z0-9])/g)) {
+    if (m[0][0] === "." && SHORT.test(line.slice(0, m.index + 1))) continue;
+    starts.push(m.index + m[0].length);
+  }
+  return starts;
+}
+
+export type Found =
+  | { ok: true; quote: string; around: string }
+  | { ok: false; reason: string };
+
+/**
+ * Finds the AI's line on the page, then widens it to the whole sentence. The AI
+ * can't cut off "it's a myth that...", because we show the page's words, not its.
+ */
+export function findOnPage(offered: string, page: string): Found {
+  if (/\.\.\.|\u2026/.test(offered)) return { ok: false, reason: "has a gap in it" };
+  const q = fold(plainText(offered).replace(/\s+/g, " ")).replace(/^["']+|["']+$/g, "").trim();
+  if (q.split(" ").filter(Boolean).length < MIN_WORDS) return { ok: false, reason: "too short" };
+  const lines = plainText(page).split("\n").map((l) => l.trim()).filter(Boolean);
+  for (const [n, line] of lines.entries()) {
+    const text = fold(line);
+    const at = text.indexOf(q);
+    if (at < 0) continue;
+    const end = at + q.length;
+    if (/[\p{L}\p{N}]/u.test(text[at - 1] ?? " ") || (/[\p{L}\p{N}]$/u.test(q) && /[\p{L}\p{N}]/u.test(text[end] ?? " "))) continue;
+    const starts = sentenceStarts(line);
+    const from = starts.filter((s) => s <= at).at(-1) ?? 0;
+    const to = starts.find((s) => s >= end) ?? line.length;
+    const quote = line.slice(from, to).trim();
+    if (quote.endsWith("?")) return { ok: false, reason: "is a question" };
+    if (quote.split(" ").length > MAX_WORDS) return { ok: false, reason: "too long" };
+    const before = [lines[n - 2], lines[n - 1], line.slice(0, from)].filter(Boolean).join(" ").slice(-300);
+    const after = [line.slice(to), lines[n + 1]].filter(Boolean).join(" ").slice(0, 200);
+    return { ok: true, quote, around: `${before} [THE LINE] ${after}`.trim() };
+  }
+  return { ok: false, reason: "not on the page" };
+}
+
+/** Sites where anybody can post anything. Fun to read, not proof. */
 const NOT_PROOF = [
-  "reddit.com", "quora.com", "facebook.com", "instagram.com", "tiktok.com", "x.com",
-  "twitter.com", "youtube.com", "pinterest.com", "threads.net", "threads.com", "answers.com",
-  "yahoo.com", "medium.com", "stackexchange.com",
+  "reddit.com", "quora.com", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
+  "youtube.com", "youtu.be", "pinterest.com", "threads.net", "threads.com", "linkedin.com", "answers.com",
+  "yahoo.com", "medium.com", "stackexchange.com", "substack.com", "tumblr.com", "fandom.com",
+  "blogspot.com", "wordpress.com", "wixsite.com", "weebly.com", "sites.google.com", "docs.google.com",
+  "github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app", "notion.site",
+  "convex.site", "chatgpt.site", "web.app", "herokuapp.com", "neocities.org", "archive.org", "scribd.com",
 ];
 
 export function domainOf(url: string): string {
@@ -70,9 +96,16 @@ export function domainOf(url: string): string {
   }
 }
 
+/** en.wikipedia.org and simple.wikipedia.org are one site, and so are two bbc.co.uk pages. */
+export function ownerOf(url: string): string {
+  const parts = domainOf(url).split(".");
+  const two = /^(?:co|ac|gov|org|com|net|edu|nhs|sch)$/.test(parts.at(-2) ?? "") && (parts.at(-1) ?? "").length === 2;
+  return parts.slice(two ? -3 : -2).join(".");
+}
+
 export function canBeProof(url: string): boolean {
   const host = domainOf(url);
-  return host !== "" && !NOT_PROOF.some((d) => host === d || host.endsWith("." + d));
+  return host.includes(".") && !NOT_PROOF.some((d) => host === d || host.endsWith("." + d));
 }
 
 /** The parts of a page most likely to matter, so the AI isn't sent a whole article. */

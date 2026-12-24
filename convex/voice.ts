@@ -3,7 +3,7 @@ import { internal } from "./_generated/api";
 import { action, env } from "./_generated/server";
 import { modelFromSettings } from "./lib/outside.ts";
 import { readJson, type Argument, type AskModel } from "./lib/settle.ts";
-import { limits, TOO_BUSY } from "./limits";
+import { allowed, TOO_BUSY } from "./limits";
 
 const LISTEN_SECONDS = 60;
 
@@ -16,15 +16,22 @@ export const listenPass = action({
     if (round.phase !== "talk") throw new ConvexError("This argument has already been heard.");
     const key = env.ASSEMBLYAI_API_KEY;
     if (!key) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
-    const { ok } = await limits.limit(ctx, "listen");
-    if (!ok) throw new ConvexError(TOO_BUSY);
+    if (!(await allowed(ctx, "listen", args.code))) throw new ConvexError(TOO_BUSY);
     const response = await fetch("https://token.assemblyai.com/v1/token", {
       method: "POST",
       headers: { Authorization: key, "Content-Type": "application/json" },
       body: JSON.stringify({
         product: "streaming",
-        expires_in_seconds: 60,
+        expires_in_seconds: 10,
         max_session_duration_seconds: LISTEN_SECONDS + 15,
+        // Live speech to text only. Anything not switched off here would be open.
+        access: {
+          sync: { enabled: false },
+          dictation: { enabled: false },
+          speech_to_speech: { enabled: false },
+          tts: { enabled: false },
+          llm_gateway: { enabled: false },
+        },
       }),
     });
     const body = response.ok ? ((await response.json()) as { token?: unknown }) : null;
@@ -60,8 +67,7 @@ export const wrapUp = action({
     let result = null;
     const ask = modelFromSettings();
     if (ask && heard.length > 10) {
-      const { ok } = await limits.limit(ctx, "understand");
-      if (!ok) throw new ConvexError(TOO_BUSY);
+      if (!(await allowed(ctx, "understand", code))) throw new ConvexError(TOO_BUSY);
       try {
         result = await understand(heard, ask);
       } catch (error) {

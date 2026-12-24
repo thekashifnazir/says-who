@@ -4,21 +4,10 @@ import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { startSearch } from "./find";
 import { asHost, newRound, trimTo } from "./lib/host.ts";
-import { limits, TOO_BUSY } from "./limits";
+import { allowed, TOO_BUSY } from "./limits";
 import { phase } from "./schema";
 
 const host = { code: v.string(), ownerKey: v.string() };
-
-/** The host's microphone, shared with every phone as the words arrive. */
-export const hear = mutation({
-  args: { ...host, transcript: v.string() },
-  returns: v.null(),
-  handler: async (ctx, { code, ownerKey, transcript }) => {
-    const { round } = await asHost(ctx, code, ownerKey);
-    if (round.phase === "talk") await ctx.db.patch("rounds", round._id, { transcript: transcript.slice(0, 4000) });
-    return null;
-  },
-});
 
 /** Actions can't read the database, so they ask here who the host is. */
 export const hosting = internalQuery({
@@ -48,7 +37,7 @@ export const again = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { round } = await asHost(ctx, code, ownerKey);
-    if (round.phase === "check") await ctx.db.patch("rounds", round._id, { phase: "talk", transcript: "" });
+    if (round.phase === "check") await ctx.db.patch("rounds", round._id, { phase: "talk" });
     return null;
   },
 });
@@ -72,8 +61,7 @@ export const openVote = mutation({
     const b = trimTo(args.b, 120);
     if (!question || !a || !b) throw new ConvexError("Fill in the question and both sides first.");
     if (a.toLowerCase() === b.toLowerCase()) throw new ConvexError("Both sides say the same thing.");
-    if (!(await limits.limit(ctx, "roomFindProof", { key: room._id })).ok) throw new ConvexError("Give it a minute before the next one.");
-    if (!(await limits.limit(ctx, "findProof")).ok) throw new ConvexError(TOO_BUSY);
+    if (!(await allowed(ctx, "findProof", room.code))) throw new ConvexError(TOO_BUSY);
     await ctx.db.patch("rounds", round._id, {
       phase: "vote", question, a, b,
       aName: trimTo(args.aName, 24) || "One side",
