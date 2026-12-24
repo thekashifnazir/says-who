@@ -16,7 +16,8 @@ export const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 /** The game's id lives in the address, so refreshing or going back carries on where you were. */
 const gameIn = () => new URLSearchParams(location.search).get("g");
 
-export function Solo({ against, onHome }: { against: string | null; onHome: () => void }) {
+export function Solo({ against: sent, onHome }: { against: string | null; onHome: () => void }) {
+  const [against, setAgainst] = useState(sent);
   const start = useMutation(api.solo.start);
   const [gameId, setGameId] = useState<string | null>(gameIn);
   const [error, setError] = useState("");
@@ -33,7 +34,8 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
       setError(sayError(e));
     }
   };
-  const fresh = () => { history.replaceState(null, "", "/solo"); setGameId(null); };
+  const fresh = () => { setAgainst(null); history.replaceState(null, "", "/solo"); setGameId(null); };
+  const played = rival?.yours || (rival?.yourScore ?? null) !== null;
   const chosen = OPPONENTS.find((o) => o.id === ai)!;
   return (
     <main className="solo">
@@ -47,6 +49,11 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
               <h1>That one’s yours.</h1>
               <p className="lede">You got {rival.right} of {rival.of}, for {signed(rival.score)} points. Send the link to somebody else, or have five more.</p>
             </>
+          ) : rival && rival.yourScore !== null ? (
+            <>
+              <h1>{rival.score > rival.yourScore ? `${rival.name} beat you.` : rival.score === rival.yourScore ? `Dead heat with ${rival.name}.` : `You still beat ${rival.name}.`}</h1>
+              <p className="lede">They played your five and got {signed(rival.score)}. You got {signed(rival.yourScore)}. Have five new ones and send them back.</p>
+            </>
           ) : rival ? (
             <>
               <h1>{rival.name} got {rival.right} of {rival.of}.</h1>
@@ -59,9 +66,9 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
               <p className="lede">Five things people get wrong. Answer before the internet finds the proof.</p>
             </>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); void begin(rival && !rival.yours ? against : null); }}>
+          <form onSubmit={(e) => { e.preventDefault(); void begin(rival && !played ? against : null); }}>
             <button className="btn big main" disabled={Boolean(against) && rival === undefined}>Go on, then</button>
-            {(!rival || rival.yours) && (
+            {(!rival || played) && (
               <fieldset className="opponents">
                 <legend>An AI plays too. How hard?</legend>
                 <div>

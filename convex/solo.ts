@@ -5,7 +5,7 @@ import { HOUSE_RIVAL, rivalById, type Rival } from "../shared/rivals.ts";
 import { speedBonus } from "../shared/scoring.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { checkKey, trimTo } from "./lib/host.ts";
-import { limits } from "./limits";
+import { homeAllowed, limits } from "./limits";
 import { side, stake, survey } from "./schema";
 import { points } from "./votes";
 
@@ -51,10 +51,11 @@ export const start = mutation({
   handler: async (ctx, { key, name, against, ai, seen }) => {
     checkKey(key);
     const { ok } = await limits.limit(ctx, "playSolo");
-    if (!ok) throw new ConvexError("Too many games today. Try again tomorrow.");
+    if (!ok || !(await homeAllowed(ctx, "homeSolo"))) throw new ConvexError("Too many games today. Try again tomorrow.");
     const rivalId = against ? ctx.db.normalizeId("games", against) : null;
     const rival = rivalId ? await ctx.db.get("games", rivalId) : null;
-    if (rival?.key === key) throw new ConvexError("That’s your own game. Send it to somebody else.");
+    const source = rival?.rivalId ? await ctx.db.get("games", rival.rivalId) : null;
+    if (rival?.key === key || source?.key === key) throw new ConvexError("You’ve already played that five. Have five more.");
     const chosen = rivalById(rival?.ai ?? ai) ?? HOUSE_RIVAL;
     return await ctx.db.insert("games", {
       ai: chosen.id,
@@ -109,13 +110,16 @@ export const sign = mutation({
 /** What a friend sees before they take it on. Null if the link's wrong or the game's gone. */
 export const challenge = query({
   args: { gameId: v.string(), key: v.string() },
-  returns: v.union(v.null(), v.object({ yours: v.boolean(), name: v.string(), score: v.number(), right: v.number(), of: v.number(), aiName: v.string() })),
+  returns: v.union(v.null(), v.object({ yours: v.boolean(), yourScore: v.union(v.number(), v.null()), name: v.string(), score: v.number(), right: v.number(), of: v.number(), aiName: v.string() })),
   handler: async (ctx, { gameId, key }) => {
     const id = ctx.db.normalizeId("games", gameId);
     const game = id ? await ctx.db.get("games", id) : null;
     if (!game || game.answers.length < game.cards.length) return null;
+    const source = game.rivalId ? await ctx.db.get("games", game.rivalId) : null;
     return {
-      yours: game.key === key, name: game.name || "Your friend", score: total(game.answers), of: game.cards.length, aiName: rivalById(game.ai)?.name ?? "",
+      yours: game.key === key,
+      yourScore: source?.key === key ? total(source.answers) : null, // they played the five you sent them
+      name: game.name || "Your friend", score: total(game.answers), of: game.cards.length, aiName: rivalById(game.ai)?.name ?? "",
       right: game.answers.filter((a, i) => a.side === cardById(game.cards[i])!.right).length,
     };
   },

@@ -17,12 +17,13 @@ function speaker(room: Room, s: Side) {
 
 /** Who changed the most minds. The biggest side doesn't win, the best talker does. */
 export function willResult(will: Will) {
-  const toA = will.movers.filter((m) => m.to === "a").length;
-  const toB = will.movers.length - toA;
+  const won = (s: Side) => will.movers.filter((m) => m.to === s && m.playerId !== will.speakers[s]).length; // your own mind doesn't count
+  const toA = won("a");
+  const toB = won("b");
   return { toA, toB, winner: toA === toB ? null : toA > toB ? ("a" as const) : ("b" as const) };
 }
 /** What each talker earned. Changing your own mind doesn't pay. */
-const earned = (will: Will, s: Side) => 100 * will.movers.filter((m) => m.to === s && m.playerId !== will.speakers[s]).length;
+const earned = (will: Will, s: Side) => 100 * willResult(will)[s === "a" ? "toA" : "toB"];
 
 const Fuse = ({ seconds }: { seconds: number }) => (
   <div className="fuse" role="img" aria-label={`${seconds} seconds`}><span style={{ animationDuration: `${seconds}s` }} /></div>

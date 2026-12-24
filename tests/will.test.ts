@@ -108,3 +108,25 @@ it("tells two people with the same name apart", async () => {
   expect(players.map((p) => p.name)).toContain("sam 2");
   expect(new Set(players.map((p) => p.face)).size).toBe(4);
 });
+
+it("moves on if the speaker is taken out, and a latecomer leaving doesn't upset the count", async () => {
+  const { t, me, ids, view, vote, again } = await debate();
+  await vote(sam, "a"); await vote(jo, "b");
+  await t.mutation(api.will.start, me);
+  await t.mutation(api.presence.remove, { ...me, playerId: ids[0] });
+  expect((await view()).will).toMatchObject({ turn: "b", speakers: { a: null, b: ids[1] } });
+  await t.mutation(api.will.skip, { ...me, turn: "b" });
+  await again(ann, "a");
+  await t.mutation(api.presence.remove, { ...me, playerId: ids[2] });
+  await t.mutation(api.will.skip, { ...me, turn: "vote" });
+  expect((await view()).will).toMatchObject({ before: { a: 0, b: 1 }, after: { a: 0, b: 1 } });
+});
+
+it("matches a long typed name to its player, and never gives one person both pitches", async () => {
+  const { t, code, me, ids, view, vote } = await debate();
+  await t.mutation(api.presence.join, { code, key: sam, name: "Christopher Smith" });
+  await vote(sam, "b"); await vote(jo, "b");
+  await t.run(async (ctx) => { const r = (await ctx.db.query("rounds").first())!; await ctx.db.patch("rounds", r._id, { aName: "Christopher Smith" }); });
+  await t.mutation(api.will.start, me);
+  expect((await view()).will?.speakers).toEqual({ a: ids[0], b: ids[1] });
+});

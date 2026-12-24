@@ -156,7 +156,7 @@ function Talk(step: Step) {
     }
   }
   async function finish() {
-    if (state !== "on") return;
+    if (state !== "on" || gone.current) return;
     setState("thinking");
     const m = mic.current;
     mic.current = null;

@@ -28,14 +28,15 @@ export const start = mutation({
     if (round.votes.a + round.votes.b === 0) throw new ConvexError("Somebody has to pick a side first.");
     const votes = await votesIn(ctx, round);
     const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
-    const speaker = (s: "a" | "b") => {
+    const speaker = (s: "a" | "b", taken: Will["speakers"]["a"]) => {
       const name = s === "a" ? round.aName : round.bName;
       // Whoever was arguing it keeps arguing it, if they're playing. Otherwise somebody who picked that side.
-      if (name) return players.find((p) => p.name.toLowerCase() === name.toLowerCase())?._id ?? null;
-      const backers = votes.filter((x) => x.side === s);
+      if (name) return players.find((p) => p.name.toLowerCase() === name.slice(0, 14).trim().toLowerCase())?._id ?? null;
+      const backers = votes.filter((x) => x.side === s && x.playerId !== taken);
       return backers.length ? backers[Math.floor(Math.random() * backers.length)].playerId : null;
     };
-    const will: Will = { turn: "a", speakers: { a: speaker("a"), b: speaker("b") }, movers: [], after: { a: 0, b: 0 } };
+    const a = speaker("a", null);
+    const will: Will = { turn: "a", speakers: { a, b: speaker("b", a) }, movers: [], after: { a: 0, b: 0 } };
     await goTo(ctx, round, will, speaks(round, will, "a") ? "a" : "b");
     return null;
   },
@@ -52,7 +53,7 @@ async function goTo(ctx: MutationCtx, round: Doc<"rounds">, will: Will, turn: Ex
   await ctx.scheduler.runAfter(LASTS[turn], internal.will.timeUp, { roundId: round._id, turn });
 }
 
-async function advance(ctx: MutationCtx, round: Doc<"rounds">) {
+export async function advance(ctx: MutationCtx, round: Doc<"rounds">) {
   const { will } = round;
   if (round.phase !== "will" || !will || will.turn === "done") return;
   if (will.turn !== "vote") return await goTo(ctx, round, will, will.turn === "a" && speaks(round, will, "b") ? "b" : "vote");

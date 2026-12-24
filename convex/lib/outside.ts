@@ -120,6 +120,7 @@ export function lightUp(quote: string): string {
     CSS.highlights.set("proof", new Highlight(range));
     const css = document.createElement("style");
     css.textContent = "::highlight(proof){background:#ffe37a;color:#16231d}";
+    css.textContent += "*{pointer-events:auto!important}"; // so nothing can hide in front of the line
     document.head.append(css);
     // Cookie boxes and sticky menus only get in the way.
     for (const el of document.querySelectorAll("body *")) {
@@ -134,7 +135,7 @@ export function lightUp(quote: string): string {
     const seen = document.elementFromPoint(now.left + Math.min(now.width / 2, 40), now.top + now.height / 2);
     let faded = false;
     for (let el = last.parentElement; el; el = el.parentElement) if (+getComputedStyle(el).opacity < 0.5) faded = true;
-    return !faded && !!seen && block.contains(seen);
+    return !faded && !!seen && (last.parentElement.contains(seen) || seen.contains(last));
     }
   }
   return false;

@@ -16,6 +16,10 @@ export const limits = new RateLimiter(components.rateLimiter, {
   monthfindProof: { kind: "fixed window", rate: 90, period: 30 * DAY },
   homefindProof: { kind: "fixed window", rate: 10, period: DAY }, // per internet connection
   homeRoom: { kind: "fixed window", rate: 40, period: DAY },
+  homeDemo: { kind: "fixed window", rate: 300, period: DAY },
+  homeSolo: { kind: "fixed window", rate: 300, period: DAY },
+  homelisten: { kind: "fixed window", rate: 25, period: DAY },
+  homeunderstand: { kind: "fixed window", rate: 30, period: DAY },
   playSolo: { kind: "fixed window", rate: 20_000, period: DAY },
   roomlisten: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
   roomunderstand: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
@@ -27,18 +31,29 @@ export const TOO_BUSY = "That's all the live checks for now. The demo still work
 
 /**
  * One person with a script shouldn't be able to spend everybody's checks. We
- * count by internet connection, scrambled, and the count is gone in a day.
+ * count by internet connection, and only keep a scrambled number for it.
  */
-export async function homeAllowed(ctx: MutationCtx, what: "homefindProof" | "homeRoom") {
+export async function homeAllowed(ctx: MutationCtx | ActionCtx, what: `home${"findProof" | "listen" | "understand" | "Room" | "Demo" | "Solo"}`) {
   const { ip } = await ctx.meta.getRequestMetadata();
   if (!ip) return true;
+  const home = ip.includes(":") ? firstHalf(ip) : ip;
   let n = 0xcbf29ce484222325n;
-  for (const c of `${ip}|says-who`) n = BigInt.asUintN(64, (n ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
+  for (const c of `${home}|says-who`) n = BigInt.asUintN(64, (n ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
   return (await limits.limit(ctx, what, { key: n.toString(36) })).ok;
+}
+
+/** One household gets billions of the newer addresses. They all share the first half. */
+export function firstHalf(ip: string): string {
+  const [before, after] = ip.toLowerCase().split("::");
+  const left = before ? before.split(":") : [];
+  const right = after ? after.split(":") : [];
+  const full = after === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
 }
 
 /** The room's cap is checked first, so a greedy room doesn't touch the shared one. */
 export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand" | "findProof", code: string) {
+  if (!(await homeAllowed(ctx, `home${what}`))) return false;
   const room = await limits.limit(ctx, `room${what}`, { key: code.toUpperCase() });
   return room.ok && (await limits.limit(ctx, what)).ok;
 }

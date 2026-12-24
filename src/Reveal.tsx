@@ -12,7 +12,7 @@ function outcomeOf(room: Room) {
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const heading = !v ? "Our search fell over."
-    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `${quoted(side === "a" ? room.a : room.b)} is right.`)
+    : side ? ((side === "a" ? room.aName : room.bName) ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `${quoted(side === "a" ? room.a : room.b)} is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
   return { v, side, settled, heading };
