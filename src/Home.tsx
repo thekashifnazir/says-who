@@ -39,7 +39,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
   return (
     <main className="home">
       <section className={`hero ${side ? "answered" : ""}`}>
-        <header className="top"><p className="brand">Says Who?</p><Sound /></header>
+        <header className="top"><p className="brand">Says Who?</p><button className="sound joinlink" onClick={() => { const box = document.getElementById("code"); box?.focus({ preventScroll: true }); box?.scrollIntoView({ block: "center" }); }}>Got a code?</button><Sound /></header>
         <h1>{DEMO.question}</h1>
         <div className="halves" role="group" aria-label="Pick a side">
           {(["a", "b"] as const).map((s) => (
@@ -66,7 +66,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
           <p>Two of you argue out loud. Everyone else picks a side on their phone. Then the exact line that settles it goes up on the big screen.</p>
           <p>No right answer? Then it’s force of will. One last pitch each, everybody votes again, and whoever changes the most minds wins.</p>
           <div className="row">
-            <button className="btn main" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the demo" : "Watch the one-minute demo"}</button>
+            <button className="btn main" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the demo" : "Try the one-minute demo"}</button>
           </div>
           <form className="join" onSubmit={(e) => { e.preventDefault(); if (/^[a-z]{4}$/i.test(code)) go(`/r/${code.toUpperCase()}`); }}>
             <label htmlFor="code">Got a room code?</label>

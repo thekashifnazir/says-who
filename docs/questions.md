@@ -26,3 +26,7 @@ Each proof line and survey figure was matched word for word against its page by 
 - Sand: the survey offered three choices, sand, oil or wood.
 - Learning styles and "10% of our brains": people who chose to take an online study, mostly college educated.
 - Some of the % wrong includes "probably true" answers.
+
+## Thirteen more, 24 December 2026
+
+Twenty passed the checks and 13 went in. Left out: `barefoot`, `cats`, `celery`, `booze`, `carlight`, `laser` and `coin`, for a loose match with the survey, a weak source or a touchy subject. The full list, with every source, is in [eval/more/sources-more.md](../eval/more/sources-more.md). The new ones use our middle search time, because we haven’t timed them.

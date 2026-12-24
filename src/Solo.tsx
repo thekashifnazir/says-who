@@ -3,7 +3,7 @@ import type { FunctionReturnType } from "convex/server";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Moment } from "../shared/lines";
-import { OPPONENTS } from "../shared/opponents";
+import { OPPONENTS, OUT_OF } from "../shared/opponents";
 import { speedBonus, STAKES, type Stake } from "../shared/scoring";
 import { Internet, Sound } from "./Internet";
 import { keepName, keepSeen, lastName, playerKey, seenCards } from "./keys";
@@ -52,7 +52,7 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
             <>
               <h1>Can you beat the internet?</h1>
               {against && rival === null && <p className="lede">That challenge has gone, so here are five of your own.</p>}
-              <p className="lede">Five things most people get wrong. Answer before the internet finds the proof.</p>
+              <p className="lede">Five things people get wrong. Answer before the internet finds the proof.</p>
             </>
           )}
           <form onSubmit={(e) => { e.preventDefault(); void begin(rival ? against : null); }}>
@@ -65,7 +65,7 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
                     <label key={o.id}><input type="radio" name="ai" checked={ai === o.id} onChange={() => setAi(o.id)} />{o.level}</label>
                   ))}
                 </div>
-                <p><strong>{chosen.name}</strong> knew {chosen.right} of 16. {chosen.about}</p>
+                <p><strong>{chosen.name}</strong> knew {chosen.right} of our {OUT_OF} questions. {chosen.about}</p>
               </fieldset>
             )}
           </form>
@@ -123,7 +123,7 @@ function Asking({ card, gameId, onError }: { card: NonNullable<Game["asking"]>; 
 }
 
 /** The bet. What you'd win and what you'd lose, both in plain sight. */
-export function Sure({ picked, disabled, onPick }: { picked?: Stake; disabled?: boolean; onPick: (stake: Stake) => void }) {
+export function Sure({ picked, disabled, onPick }: { picked?: Stake | 0; disabled?: boolean; onPick: (stake: Stake) => void }) {
   return (
     <div className="sure" role="group" aria-label="How sure are you?">
       <p>How sure are you?</p>
@@ -202,7 +202,7 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
       <ol className="review" aria-label="Your answers">
         {d.marks.map((m) => <li key={m.question} className={m.right ? "ok" : "no"}><span>{m.right ? "Right" : "Wrong"}</span><p>{m.question}<strong>{m.answer}</strong></p></li>)}
       </ol>
-      <p className="small">{game.aiName} answered from memory with no searching, and gets no speed bonus. Its answers and the search times were saved on 24 December 2026. We always deal at least one it got wrong, if there is one.</p>
+      <p className="small">{game.aiName} answered from memory with no searching, and gets no speed bonus. Its answers were saved on 24 December 2026. So were 16 real search times, and the other questions use the middle one. We always deal at least one it got wrong, if there is one.</p>
     </section>
   );
 }

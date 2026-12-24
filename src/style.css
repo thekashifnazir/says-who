@@ -163,7 +163,7 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 .search .sites { font-size: 0.9rem; opacity: 0.85; overflow-wrap: anywhere; }
 .search .ready { font-weight: 800; color: var(--b); }
 
-.crowd { min-width: 0; flex: 0 1 auto; } .packed ul { gap: 0.2rem 0.4rem !important; } .packed li { min-width: 2.7rem !important; } .packed .face { font-size: 1.8rem !important; } .packed .name { max-width: 3.4rem !important; font-size: 0.85rem !important; }
+.crowd { min-width: 0; flex: 0 1 auto; }
 .crowd .waiting { font-weight: 700; font-size: 1.25rem; margin: 0 0 0.4rem; }
 .crowd ul { list-style: none; margin: 0; padding: 1rem 0 0; display: flex; gap: 0.3rem 1.1rem; overflow: hidden; }
 .crowd li { position: relative; display: grid; justify-items: center; min-width: 3.6rem; animation: pop 0.35s ease-out; }
@@ -258,3 +258,15 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 .stage .clipping .with { font-size: clamp(1.05rem, min(1.7vw, 3.4vh), 1.9rem); } .stage .clipping .page { max-height: 34vh; margin-top: 0.7rem; object-fit: cover; object-position: left center; }
 @media (max-height: 44rem) and (max-width: 48rem) { .picked-one .internet { display: none; } .solo .sure .btn { flex-basis: 5rem; font-size: 0.92rem; } .solo .side { min-height: 5.6rem; } }
 @media (min-width: 60rem) { .solo .side { min-height: min(15rem, 22vh); } }
+
+.joinlink { margin-left: auto; text-decoration: underline; text-underline-offset: 0.2em; }
+.up { color: var(--ink); background: var(--mark); border: var(--line); border-radius: 1.4rem; padding: 1.2rem; } .up h1 { font-size: 3.4rem; } .up .fuse { background: #fff; } .up .fuse span { background: var(--ink); }
+.pitch h2 { font-size: clamp(2.6rem, min(7vw, 14vh), 7rem) !important; }
+.podium { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; } .champ { font-size: clamp(5rem, 18vh, 12rem); line-height: 1; margin: 0; animation: pop 0.5s ease-out; } .podium h1 { font-size: clamp(2.6rem, min(8vw, 15vh), 8rem); margin: 0.2rem 0 0.6rem; } .podium ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 2rem; font-size: 1.3rem; }
+.bar .bubble { min-width: 11rem; }  .heckle { font-size: 3rem; }
+.stage.talk .invite img { width: clamp(104px, 11vw, 220px); height: auto; } .stage.talk .invite strong { font-size: clamp(1.6rem, 3.4vw, 3.6rem); }
+@media (max-height: 47rem) { .stage.talk .invite img { width: 104px; } }
+
+/* Six or more: a tidy list of names instead of a row of big faces, so nobody falls off the end. */
+.crowd.packed { flex: 1 1 24rem; } .packed ul { flex-wrap: wrap; gap: 0.1rem 0.9rem; padding-top: 0.2rem; overflow: visible; } .packed li { display: flex; align-items: center; gap: 0.15rem; min-width: 0; } .packed .face { font-size: 1.35rem; padding: 0; min-height: 28px; } .packed .name { font-size: 0.95rem; max-width: 6.2rem; } .packed .score { font-size: 1rem; margin-left: 0.2rem; } .packed .heckle { top: -1.6rem; }
+@media (max-width: 80rem) { .packed ~ .internet .cloud { display: none; } .packed ~ .internet .bubble::before { display: none; } .packed ~ .internet { flex-shrink: 1; } .packed ~ .internet .bubble { font-size: 0.95rem; min-width: 9rem; } }

@@ -17,6 +17,7 @@ export const LINES = {
   moved: ["Minds were changed. Mine wasn’t, but still.", "That’s how it’s done. No facts required."],
   nobody: ["Nobody budged. Magnificent. Completely pointless."],
   tied: ["They cancelled each other out. Of course they did."],
+  winner: ["We have a winner. I’d say I helped.", "All hail. Somebody screenshot this."],
   soloright: ["Fine. You knew that.", "Lucky.", "All right. No need to look so pleased.", "Correct. I was about to say that."],
   solowrong: ["Nope. Lovely confidence, though.", "Wrong. You’re in good company.", "Oh dear. Bold, though."],
   soloai: ["You beat the machine. It’s not taking it well.", "The AI swore blind. Bless it.", "All that electricity, and you got there first.", "One nil to the brain. The squishy one."],

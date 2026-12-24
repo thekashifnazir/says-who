@@ -12,3 +12,6 @@ export type Stake = keyof typeof STAKES;
 
 /** Solo only: up to 100 more for being right, draining away until the internet has found the proof. */
 export const speedBonus = (ms: number, internetMs: number) => Math.max(0, Math.round((1 - ms / internetMs) * 100));
+
+/** First to this in a group game wins the night. */
+export const TARGET = 1000;

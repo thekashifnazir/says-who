@@ -12,11 +12,14 @@ export type Card = {
   right: "a" | "b";
   proof: { url: string; site: string; quote: string };
   survey: { wrong: number; who: string; year: string; country: string; sample: string; url: string };
-  /** How long our search really took to find and read the pages, on 24 December 2026. */
-  internetMs: number;
+  /** How long our search really took to find and read the pages, on 24 December 2026. Null if we haven't timed it. */
+  internetMs: number | null;
 };
 
 export const BANK: Card[] = CARDS;
 const byId = new Map(BANK.map((c) => [c.id, c]));
 export const cardById = (id: string) => byId.get(id);
-export const internetMs = (card: Card) => card.internetMs;
+const timed = BANK.flatMap((c) => c.internetMs ?? []).sort((x, y) => x - y);
+/** Our middle time stands in for the ones we haven't timed, and the small print says so. */
+const TYPICAL = timed[Math.floor(timed.length / 2)];
+export const internetMs = (card: Card) => card.internetMs ?? TYPICAL;

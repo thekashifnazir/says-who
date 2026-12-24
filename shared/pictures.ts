@@ -11,5 +11,12 @@ export const PICTURES: Record<string, string> = {
   "sugar": "/pages/b3aa724521.webp",
   "tenpercent": "/pages/f2fb776ac2.webp",
   "shaving": "/pages/fdcb39ad1c.webp",
-  "dinos": "/pages/78c1d75950.webp"
+  "dinos": "/pages/78c1d75950.webp",
+  "memory": "/pages/694c5bbee2.webp",
+  "bears": "/pages/975e168bff.webp",
+  "george": "/pages/5a89bfcb0e.webp",
+  "crisps": "/pages/97b5f073f6.webp",
+  "northpole": "/pages/d54ed6460e.webp",
+  "dogs": "/pages/631882c3d4.webp",
+  "starsigns": "/pages/516a9acab0.webp"
 };

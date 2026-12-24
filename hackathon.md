@@ -2,7 +2,7 @@
 
 - **Project:** Says Who?
 - **Event:** Build Break
-- **What it does:** Two people argue out loud, the room votes from their phones, and the app shows a word-for-word line from a web page that settles it, or says it can't.
+- **What it does:** A party game that asks if you can beat the internet from memory. Two people argue out loud, the room votes on phones, and the app shows the word-for-word line from a web page that settles it. If nothing can settle it, whoever changes the most minds wins.
 - **Live app:** not deployed
 - **Repo:** private
 - **Frontend:** not deployed
@@ -13,14 +13,29 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T01:57:01Z
+- **Last updated:** 2026-12-24T02:38:00Z
 
 ## Partner evidence
 
-- **Convex:** live rooms, votes, scheduled proof search, hourly clean-up, rate limits (`convex/schema.ts`, `convex/rooms.ts`, `convex/find.ts`, `convex/crons.ts`, `convex/limits.ts`, `convex/convex.config.ts`)
-- **Firecrawl:** searches, returns full page text, and photographs the page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). The photo step worked on three real sites on its own. Not yet run from inside the app.
-- **AssemblyAI:** streaming speech to text with speaker labels, using a short-lived pass (`convex/voice.ts`, `src/listen.ts`). Not yet run against the live service.
-- **Sentry:** browser crash reports, plus fixed codes when the microphone or search fails. Off until a DSN is set (`src/main.tsx`, `src/Stage.tsx`)
+- **Convex:** runs all of it (`convex/schema.ts`, `convex/convex.config.ts`).
+  - The search is a workflow, so one failed step is retried on its own (`convex/find.ts`).
+  - Every screen in a room reads one shared query. It leaves out who picked what, and the verdict, until the server says it's time (`convex/rooms.ts`).
+  - Scores, and each beat of the reveal, are set by the server in one step, so no phone can get ahead of the big screen (`convex/votes.ts`).
+  - Two last pitches and a second vote run on server timers that a tap can overtake (`convex/will.ts`).
+  - Presence shows who's here. Page pictures live in file storage. An hourly job deletes old rooms, pictures included (`convex/presence.ts`, `convex/crons.ts`).
+  - Limits by room, by connection, by day and by month, so one script can't close it for everybody (`convex/limits.ts`).
+- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. Not yet run from inside the app.
+- **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). Not yet run against the live service.
+- **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). Off until its address is set.
+
+## How the proof works
+
+1. Claude reads the pages and offers at most one line from each.
+2. Code looks for that line on the page. If it isn't there, it's thrown out. If it is, the whole sentence is used, so a "not" can't go missing (`shared/proof.ts`).
+3. A second look sees only the line, with the two sides swapped.
+4. Code rules. Pages that disagree mean nobody wins. "You're both wrong" needs two separate sites (`shared/settle.ts`).
+
+On 20 arguments it had never seen, written before the run: 13 of 13 settled right, 5 of 5 matters of taste left alone, and it missed both of the "you're both wrong" ones. No wrong verdicts (`eval/PASS-MARK.md`).
 
 ## Log
 
@@ -46,3 +61,19 @@ would have been refused, so it now uses Claude's own API (`convex/lib/outside.ts
 The microphone now keeps what's said while it connects, and splits interruptions
 between speakers (`src/listen.ts`). The proof can be a picture of the real page.
 Convex features: file storage (`convex/find.ts`, `convex/progress.ts`).
+
+### 2026-12-24 - 6f1a52d
+The internet became a character: a smug cloud that sits between two loud colours,
+with an ElevenLabs voice recorded once and played from files (`src/Internet.tsx`,
+`src/voice.ts`, `shared/lines.ts`). The home page is now a question you can answer in
+one tap (`src/Home.tsx`). Added force of will for arguments with no right answer
+(`convex/will.ts`, `src/Will.tsx`).
+
+### 2026-12-24 - working tree
+AI players, a code review and a blind judge went through it. The race wasn't real, so
+speed now earns a bonus that drains away, and swearing on it can cost you
+(`shared/scoring.ts`, `convex/solo.ts`). Leaving now lets go of the microphone at once
+(`src/listen.ts`). Added limits by connection and month, and server failure reports
+(`convex/limits.ts`, `convex/alerts.ts`). A party of AI players asked for named speakers
+and a finish line, so force of will now picks who talks, pays them for every mind they
+change, and the first to 1,000 wins (`convex/will.ts`, `src/Final.tsx`). Every round is in `docs/hill-climb.md`.

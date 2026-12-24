@@ -14,6 +14,8 @@ import { Reveal } from "./Reveal";
 import { loud, sayError, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
 import { hush } from "./voice";
+import { TARGET } from "../shared/scoring";
+import { FinalStage } from "./Final";
 import { willResult, WillStage } from "./Will";
 
 type Me = { code: string; ownerKey: string };
@@ -50,12 +52,14 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       {room.phase === "vote" && <Voting {...step} />}
       {room.phase === "proof" && <After {...step} />}
       {room.phase === "will" && <ByWill {...step} />}
+      {room.phase === "final" && <Final {...step} />}
     </main>
   );
 }
 
 /** What the internet has to say about where the round has got to. */
 function momentOf(room: Room): Moment | null {
+  if (room.phase === "final") return "winner";
   if (room.phase === "talk") return room.number === 1 && !room.demo ? "hello" : null;
   if (room.phase === "vote") return room.opinion ? "opinion" : room.search?.step === "done" ? "found" : room.search?.step === "failed" ? "failed" : "search";
   if (room.phase === "proof") {
@@ -172,7 +176,7 @@ function Talk(step: Step) {
     <>
       <section className="body">
         <h1>{state === "on" ? "Go on, then." : "What are you arguing about?"}</h1>
-        <p className="heard" aria-live="off">{text || (state === "on" ? "Listening…" : "Put the phone or laptop between you and both have your say. Facts work best.")}</p>
+        <p className="heard" aria-live="off">{text || (state === "on" ? "Listening…" : <>Put the phone or laptop between you and both have your say. First to {TARGET.toLocaleString("en-GB")} points wins.</>)}</p>
         {state === "idle" && (
           <div className="starters">
             <p>Nobody arguing? We’ll start one.</p>
@@ -270,12 +274,24 @@ function After({ room, me, run, bar }: Step) {
       <Reveal room={room} />
       {bar(done && (
         <>
-          <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>
+          {!open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>}
           {open && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
         </>
       ))}
     </>
   );
+}
+
+const won = (room: Room) => room.players.some((p) => p.score >= TARGET);
+
+function Crown({ me, run }: Pick<Step, "me" | "run">) {
+  const crown = useMutation(api.argue.crown);
+  return <button className="btn big" onClick={() => run(crown(me))}>And the winner is…</button>;
+}
+
+function Final({ room, me, run, bar }: Step) {
+  const again = useMutation(api.argue.newGame);
+  return <><FinalStage room={room} />{bar(<button className="btn big" onClick={() => run(again(me))}>New game, same people</button>)}</>;
 }
 
 function ByWill({ room, me, run, bar }: Step) {
@@ -287,7 +303,7 @@ function ByWill({ room, me, run, bar }: Step) {
     <>
       <WillStage room={room} mine={mine} />
       {bar(turn === "done"
-        ? <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
+        ? won(room) ? <Crown me={me} run={run} /> : <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
         : <button className="btn ghost" onClick={() => run(skip({ ...me, turn }))}>{turn === "vote" ? "Everyone’s decided" : "They’re done"}</button>)}
     </>
   );

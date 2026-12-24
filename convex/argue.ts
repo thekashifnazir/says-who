@@ -1,12 +1,14 @@
 import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
 import { DEBATES } from "../shared/debates.ts";
+import { TARGET } from "../shared/scoring.ts";
 import { DEMO } from "../shared/demo.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { startSearch } from "./find";
 import { asHost, newRound, trimTo } from "./lib/host.ts";
 import { allowed, homeAllowed, limits, TOO_BUSY } from "./limits";
+import { MAX_PLAYERS } from "./rooms";
 import { phase } from "./schema";
 import { deal } from "./solo";
 
@@ -64,7 +66,7 @@ export const openVote = mutation({
     const b = trimTo(args.b, 120);
     if (!question || !a || !b) throw new ConvexError("Fill in the question and both sides first.");
     if (a.toLowerCase() === b.toLowerCase()) throw new ConvexError("Both sides say the same thing.");
-    const names = { aName: trimTo(args.aName, 24) || "One side", bName: trimTo(args.bName, 24) || "The other side" };
+    const names = { aName: trimTo(args.aName, 24), bName: trimTo(args.bName, 24) };
     if (args.opinion) {
       await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, question, a, b, ...names });
       return null;
@@ -115,6 +117,33 @@ export const next = mutation({
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
     if (round.phase === "proof" || round.will?.turn === "done") await newRound(ctx, room._id, round.number + 1, false);
+    return null;
+  },
+});
+
+/** Somebody has reached the target. Everything stops for them. */
+export const crown = mutation({
+  args: host,
+  returns: v.null(),
+  handler: async (ctx, { code, ownerKey }) => {
+    const { room, round } = await asHost(ctx, code, ownerKey);
+    if (round.phase !== "proof" && round.will?.turn !== "done") return null;
+    const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+    if (players.some((p) => p.score >= TARGET)) await ctx.db.patch("rounds", round._id, { phase: "final" });
+    return null;
+  },
+});
+
+/** Same people, clean slate. */
+export const newGame = mutation({
+  args: host,
+  returns: v.null(),
+  handler: async (ctx, { code, ownerKey }) => {
+    const { room, round } = await asHost(ctx, code, ownerKey);
+    if (round.phase !== "final") return null;
+    const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+    for (const player of players) await ctx.db.patch("players", player._id, { score: 0 });
+    await newRound(ctx, room._id, round.number + 1, false);
     return null;
   },
 });

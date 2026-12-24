@@ -34,12 +34,14 @@ export const phase = v.union(
   v.literal("vote"), // the room picks sides while the search runs
   v.literal("proof"), // the line is on screen
   v.literal("will"), // nothing to look up, so whoever changes the most minds wins
+  v.literal("final"), // somebody got to the target
 );
 
 /** One last pitch each, then the second vote. */
 export const willTurn = v.union(v.literal("a"), v.literal("b"), v.literal("vote"), v.literal("done"));
 export const will = v.object({
   turn: willTurn,
+  speakers: v.object({ a: v.union(v.id("players"), v.null()), b: v.union(v.id("players"), v.null()) }),
   movers: v.array(v.object({ playerId: v.id("players"), to: side })), // empty until it's done
   after: v.object({ a: v.number(), b: v.number() }),
 });
@@ -102,6 +104,7 @@ export default defineSchema({
     side,
     stake,
     second: v.optional(side), // after the last pitch
+    late: v.optional(v.boolean()), // first picked in the second vote
   })
     .index("by_round", ["roundId"])
     .index("by_round_and_player", ["roundId", "playerId"]),

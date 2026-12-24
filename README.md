@@ -6,17 +6,17 @@
 
 ## Two ways to play
 
-- **On your own:** five things people get wrong. Answer from memory, against a clock of how long our search really took, and against an AI you choose, answering from memory too. Then see how many people got it wrong when a published survey asked them.
-- **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one.
+- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey asked them.
+- **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one. No right answer? Then it’s force of will: the game picks a speaker for each side, everybody votes again, and they score for every mind they change. First to 1,000 wins.
 
-Pick your opponent. Each one really answered our 16 questions from memory, with no searching, and we saved what it said:
+Pick your opponent. Each one really answered our 29 questions from memory, with no searching, and we saved what it said:
 
 | Opponent | Size | Got right |
 |---|---|---|
-| Llama 3.1 | 8 billion parameters | 7 of 16 |
-| Ministral 3 | 8.9 billion parameters | 13 of 16 |
-| Claude Haiku 5.5 | Not published | 13 of 16, and certain every time |
-| Claude Sonnet 5.6 | Not published | 16 of 16 |
+| Llama 3.1 | 8 billion parameters | 15 of 29 |
+| Ministral 3 | 8.9 billion parameters | 23 of 29 |
+| Claude Haiku 5.5 | Not published | 25 of 29, and certain about all four it missed |
+| Claude Sonnet 5.6 | Not published | 29 of 29 |
 
 Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
 
@@ -35,7 +35,7 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 | [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Will host the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
 | [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
-| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. Off until a DSN is set | `src/main.tsx`, `src/Stage.tsx` |
+| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. Off until a DSN is set | `src/main.tsx`, `convex/alerts.ts` |
 
 ## How it decides
 
@@ -49,11 +49,13 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 
 ## How well it works
 
-Forty made-up arguments, 30 with a right side and 10 without. The final code ran on all of them twice: **no wrong verdicts in 80 checks**, and 56 of 60 settled.
+**Twenty arguments it had never seen, run once: no wrong verdicts.** It settled all 13 that had a right side and left all 5 matters of taste alone. It missed both of the ones where everybody was wrong, and said it couldn’t settle them.
+
+Before that, forty others that we did tune on: no wrong verdicts in 80 checks, and 56 of 60 settled.
 
 It didn't start there. The first run missed its pass mark by one, and earlier versions twice said "you're both wrong" when they shouldn't have. [Every run, and what changed](eval/PASS-MARK.md).
 
-**What that doesn't show:** both sets were tuned on, the questions are well-known facts, and the live app will use a different setup. It hasn't been tested on real voices or a real room.
+**What that doesn't show:** the questions are facts with an answer on the web, and these runs used the same AI but not the live app. It hasn't been tested on real voices or a real room.
 
 ## Run it
 

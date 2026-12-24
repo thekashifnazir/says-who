@@ -26,9 +26,12 @@ export const join = mutation({
     }
     if (room.players >= MAX_PLAYERS) throw new ConvexError("This room is full.");
     await ctx.db.patch("rooms", room._id, { players: room.players + 1 });
-    return await ctx.db.insert("players", {
-      roomId: room._id, key, name: called, face: FACES[room.players % FACES.length], score: 0,
-    });
+    const others = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+    const taken = (n: string) => others.some((p) => p.name.toLowerCase() === n.toLowerCase());
+    let unique = called;
+    for (let n = 2; taken(unique); n++) unique = `${called.slice(0, 11)} ${n}`; // two Sams is one too many
+    const face = FACES.find((f) => !others.some((p) => p.face === f)) ?? FACES[room.players % FACES.length];
+    return await ctx.db.insert("players", { roomId: room._id, key, name: unique, face, score: 0 });
   },
 });
 

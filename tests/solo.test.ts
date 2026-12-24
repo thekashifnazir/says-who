@@ -3,8 +3,8 @@ import { api } from "../convex/_generated/api";
 import { deal } from "../convex/solo";
 import { points } from "../convex/votes";
 import { findOnPage } from "../shared/proof.ts";
-import { BANK, cardById } from "../shared/bank";
-import { OPPONENTS } from "../shared/opponents";
+import { BANK, cardById, internetMs } from "../shared/bank";
+import { OPPONENTS, OUT_OF } from "../shared/opponents";
 import { HOUSE_RIVAL, RIVALS } from "../shared/rivals";
 import { jo, ownerKey, sam, start } from "./helpers";
 
@@ -122,12 +122,13 @@ it("the bank is sound: one right side, a real sentence, a survey with its source
     expect(c.survey.wrong).toBeGreaterThan(0);
     expect(c.survey.wrong).toBeLessThan(100);
     expect(c.survey.url).toMatch(/^https:/);
-    expect(c.internetMs, c.id).toBeGreaterThan(1000);
+    expect(internetMs(c), c.id).toBeGreaterThan(1000);
   }
 });
 
 it("the opponents' scores on the start screen are the real ones", () => {
   expect(OPPONENTS.map((o) => [o.id, o.name, o.right])).toEqual(RIVALS.map((r) => [r.id, r.name, r.right]));
+  expect(OUT_OF).toBe(BANK.length);
   for (const r of RIVALS) {
     expect(Object.keys(r.picks).sort()).toEqual(BANK.map((c) => c.id).sort());
     expect(BANK.filter((c) => r.picks[c.id].pick === c.right)).toHaveLength(r.right);

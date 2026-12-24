@@ -11,7 +11,7 @@ export function Bar({ room, online, onRemove, internet, children }: { internet: 
   const beat = room.reveal?.beat ?? -1;
   const waiting = voting ? room.players.filter((p) => !p.voted && online.has(p.id)) : [];
   const won = new Map(room.reveal?.results.map((r) => [r.playerId, r.points]));
-  const players = beat >= 3 ? [...room.players].sort((x, y) => y.score - x.score) : room.players;
+  const players = voting ? [...room.players].sort((x, y) => Number(x.voted) - Number(y.voted)) : beat >= 3 ? [...room.players].sort((x, y) => y.score - x.score) : room.players;
   const settled = beat >= 3 || room.will?.turn === "done";
   const line = settled ? "" : room.players.length === 0 ? "Nobody’s in yet. Scan the code to join."
     : !voting ? "" : waiting.length === 0 ? "Everyone’s picked." : `Waiting for ${names(waiting)}`;
@@ -29,7 +29,7 @@ export function Bar({ room, online, onRemove, internet, children }: { internet: 
                 {asking === p.id
                   ? <button className="kick" onClick={() => { setAsking(null); onRemove(p.id); }}>Remove?</button>
                   : <span className="name">{p.name}{voting && p.voted ? " ✓" : ""}</span>}
-                {room.number > 1 || beat >= 3 ? <span className="score">{signed(p.score)}{beat >= 3 && points !== 0 && <em>{points > 0 ? ` +${points}` : ` −${-points}`}</em>}</span> : null}
+                {room.number > 1 || settled ? <span className="score">{signed(p.score)}{beat >= 3 && points !== 0 && <em>{points > 0 ? ` +${points}` : ` −${-points}`}</em>}</span> : null}
               </li>
             );
           })}

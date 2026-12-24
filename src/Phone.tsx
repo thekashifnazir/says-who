@@ -7,6 +7,7 @@ import { keepName, lastName, playerKey } from "./keys";
 import { PhoneReveal } from "./Reveal";
 import { sayError, type Mine, type Room } from "./types";
 import { Vote } from "./Vote";
+import { FinalPhone } from "./Final";
 import { WillPhone } from "./Will";
 
 export function Phone({ room }: { room: Room }) {
@@ -44,7 +45,8 @@ function Join({ code }: { code: string }) {
 function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
   usePresence(api.presence, room.code, mine.playerId);
   const me = room.players.find((p) => p.id === mine.playerId);
-  if (room.phase === "proof") return <PhoneReveal room={room} mine={mine} />;
+  if (room.phase === "final") return <section className="wait"><FinalPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
+  if (room.phase === "proof") return <><PhoneReveal room={room} mine={mine} /><Heckle code={room.code} /></>;
   if (room.phase === "will") return <section className="wait"><WillPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
   if (room.phase === "vote") {
     return (

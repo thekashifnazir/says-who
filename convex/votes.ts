@@ -16,7 +16,7 @@ export const mine = query({
   args: { code: v.string(), key: v.string() },
   returns: v.union(
     v.null(),
-    v.object({ playerId: v.id("players"), vote: v.union(v.object({ side, stake, second: v.union(side, v.null()) }), v.null()) }),
+    v.object({ playerId: v.id("players"), vote: v.union(v.object({ side, stake, second: v.union(side, v.null()), late: v.boolean() }), v.null()) }),
   ),
   handler: async (ctx, { code, key }) => {
     const now = await currentRound(ctx, code);
@@ -26,15 +26,15 @@ export const mine = query({
       .query("votes")
       .withIndex("by_round_and_player", (q) => q.eq("roundId", now.round._id).eq("playerId", me._id))
       .unique();
-    return { playerId: me._id, vote: vote && { side: vote.side, stake: vote.stake, second: vote.second ?? null } };
+    return { playerId: me._id, vote: vote && { side: vote.side, stake: vote.stake, second: vote.second ?? null, late: vote.late ?? false } };
   },
 });
 
 /** Pick a side, change it, or change how sure you are, until the proof goes up. */
 export const cast = mutation({
-  args: { code: v.string(), key: v.string(), side, stake },
+  args: { code: v.string(), key: v.string(), side, stake, still: v.optional(v.boolean()) }, // still choosing how sure
   returns: v.null(),
-  handler: async (ctx, { code, key, side: pick, stake: sure }) => {
+  handler: async (ctx, { code, key, side: pick, stake: sure, still }) => {
     const now = await currentRound(ctx, code);
     if (now?.round.phase !== "vote") throw new ConvexError("Voting is closed.");
     const { room, round } = now;
@@ -48,8 +48,8 @@ export const cast = mutation({
       await ctx.db.patch("votes", before._id, { side: pick, stake: sure });
     } else {
       await ctx.db.insert("votes", { roundId: round._id, playerId: me._id, side: pick, stake: sure });
-      await ctx.db.patch("players", me._id, { votedRound: round._id });
     }
+    if (!still && me.votedRound !== round._id) await ctx.db.patch("players", me._id, { votedRound: round._id });
     if (before?.side !== pick) {
       const votes = { ...round.votes };
       votes[pick]++;
