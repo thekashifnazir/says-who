@@ -39,12 +39,14 @@ export function pointTo(right: number, all: number): string {
 }
 
 /** The big screen's version, in beats set by the server. The line itself is the star. */
-export function Reveal({ room, me }: { room: Room; me?: string }) {
+export function Reveal({ room, me, studio = false, cut = false }: { room: Room; me?: string; /** The studio is showing who picked what. */ studio?: boolean; cut?: boolean }) {
   const mine = room.reveal?.results.find((r) => r.playerId === me);
   const beat = room.reveal?.beat ?? 0;
   const { v, side, settled, heading } = outcomeOf(room);
   const results = room.reveal?.results ?? [];
   const player = new Map(room.players.map((p) => [p.id, p]));
+  if (cut) return <section className="body cutaway" aria-live="polite"><h1 className={`ruling ${side ?? ""}`}>{heading}</h1></section>;
+  if (beat === 0 && studio) return <section className="body" />;
   if (beat === 0) {
     return (
       <section className="body reveal">

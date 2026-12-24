@@ -31,4 +31,6 @@
 
 **Fonts,** all under the SIL Open Font License: Bagel Fat One, Bricolage Grotesque, Source Serif 4.
 
+**The studio** is drawn live in the browser with [three.js](https://threejs.org) (MIT licence). The set, the characters and the sound effects are made in code. There are no bought or downloaded models.
+
 **Built with** Convex, Firecrawl, AssemblyAI, Sentry and Claude. The opponents are Llama 3.1 (Meta), Qwen 2.5 (Alibaba), Ministral 3 (Mistral AI), Gemma 4 (Google), Inkling 2 Mini (Thinking Machines), GPT-6 Luna (OpenAI) and two Claude models (Anthropic). Only their answers are here, not the models.

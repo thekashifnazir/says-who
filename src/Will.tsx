@@ -10,7 +10,7 @@ type Will = NonNullable<Room["will"]>;
 type Side = "a" | "b";
 const claim = (room: Room, s: Side) => (s === "a" ? room.a : room.b);
 /** The person doing the talking: a player if they're in the room, or the name the host typed. */
-function speaker(room: Room, s: Side) {
+export function speaker(room: Room, s: Side) {
   const player = room.players.find((p) => p.id === room.will?.speakers[s]);
   return player ? player.name : s === "a" ? room.aName : room.bName;
 }

@@ -1,23 +1,20 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
-import { OPENER } from "../shared/opener";
-import { Cloud, Internet, Sound } from "./Internet";
+import { Sound } from "./Internet";
 import { hostKey, keepHostKey, newHostKey } from "./keys";
+import { Opening } from "./studio/Opening";
 import { sayError } from "./types";
 
-
-const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu", page: "/pages/6f70cc9613.webp" };
+const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu" };
 
 /** One look says what it is. Then a go at it, how it works, and which game to pick. */
 export function Home({ go }: { go: (path: string) => void }) {
   const create = useMutation(api.rooms.create);
-  const [side, setSide] = useState<"a" | "b" | null>(null);
+  const [friends, setFriends] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
-  const right = side === OPENER.right;
-  const { proof } = OPENER;
 
   async function open(kind: "demo" | "quiz" | "argue") {
     const demo = kind === "demo";
@@ -34,7 +31,6 @@ export function Home({ go }: { go: (path: string) => void }) {
     }
   }
   const solo = () => go("/solo");
-  const friends = () => document.getElementById("pick")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const demo = () => void open("demo");
 
   const top = (
@@ -59,11 +55,11 @@ export function Home({ go }: { go: (path: string) => void }) {
         <strong>Quick quiz with friends</strong><span>Ten questions, no arguing. Everyone answers on their phone.</span><small>2 or more, about 6 minutes</small>
       </button>
       <button className="mode a" disabled={busy} onClick={() => void open("argue")}>
-        <span className="pic"><img src="/shots/vote.webp" alt="" /></span>
+        <span className="pic"><img src="/shots/argue.webp" alt="" /></span>
         <strong>Argue it out</strong><span>Two argue, and score for every mind they change. Then the proof.</span><small>3 or more, with a microphone</small>
       </button>
       <button className="mode w" disabled={busy} onClick={demo}>
-        <span className="pic"><img src="/shots/vote2.webp" alt="" /></span>
+        <span className="pic"><img src="/shots/gunge.webp" alt="" /></span>
         <strong>Try the demo</strong><span>Play one round against a pretend crowd.</span><small>1 minute, no microphone</small>
       </button>
     </div>
@@ -95,40 +91,30 @@ export function Home({ go }: { go: (path: string) => void }) {
       <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="/how">How it decides</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
     </>
   );
-  const says = <><h1>Win the argument. With proof.</h1><p className="lede">The party game that finds the exact line that proves who’s right.</p></>;
   const err = error && <p className="error" role="alert">{error}</p>;
 
+  const ways = (
+    <>
+      {err}
+      {friends ? (
+        <>
+          <button className="btn big q" autoFocus disabled={busy} onClick={() => void open("quiz")}>Quick quiz</button>
+          <button className="btn big q" disabled={busy} onClick={() => void open("argue")}>Argue it out</button>
+          <button className="btn" onClick={() => setFriends(false)}>Back</button>
+        </>
+      ) : (
+        <>
+          <button className="btn big main" disabled={busy} onClick={demo}>Try the 1-minute demo</button>
+          <button className="btn" onClick={solo}>Play on your own</button>
+          <button className="btn" onClick={() => setFriends(true)}>Play with friends</button>
+        </>
+      )}
+    </>
+  );
+
   return (
-    <main className="home look1">
-      <section className="hero">
-        {top}
-        <div className="split1">
-          <div>{says}
-            <div className="row"><button className="btn big main" disabled={busy} onClick={demo}>Try the 1-minute demo</button></div>
-            <div className="row pair"><button className="btn" onClick={solo}>Play on your own</button><button className="btn" onClick={friends}>Play with friends</button></div>{err}
-          </div>
-          <figure className="scene" aria-label="An example: Mo and Ellie argue, and a web page with the proving line lit up says Mo is right">
-            <p className="q">Does the Monopoly man wear a monocle?</p>
-            <p className="said a"><b>Mo</b> He doesn’t.</p><p className="said b"><b>Ellie</b> He does! Everyone knows that.</p>
-            <div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><img className="page" src={EXAMPLE.page} alt="" /></div><p className="stamp">Mo, you’re right.</p><Cloud mood="pleased" />
-          </figure>
-        </div>
-      </section>
-      <section className={`tryone ${side ? "answered" : ""}`}>
-        <h2>Try one. {OPENER.question}</h2>
-        <div className="halves" role="group" aria-label="Pick a side">
-          {(["a", "b"] as const).map((s) => (
-            <button key={s} className={`half ${s} ${side && s === OPENER.right ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}>{OPENER[s]}</button>
-          ))}
-        </div>
-        <Internet moment={side ? (right ? "soloright" : "solowrong") : null} say={side ? undefined : "I’m the internet. I know everything. Off you go."} id={`home-${side ?? "start"}`} />
-        {side && (
-          <figure className="clipping" aria-live="polite">
-            <blockquote cite={proof.url}><mark>{proof.quote}</mark></blockquote>
-            <figcaption><a href={proof.url} target="_blank" rel="noreferrer">{proof.site}</a><span>{right ? "You beat the internet to it." : "The internet wins that one."}</span></figcaption>
-          </figure>
-        )}
-      </section>
+    <main className="home">
+      <Opening top={top} ways={ways} />
       {steps}<section className="band pick" id="pick"><h2>Pick a game</h2>{modes}</section>{rest}
     </main>
   );

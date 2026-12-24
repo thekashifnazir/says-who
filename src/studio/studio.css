@@ -1,0 +1,114 @@
+/* The studio. The scene is drawn behind; everything here is the page's own words and buttons, hung in it. */
+.studio { position: relative; overflow: clip; background: #223a98; isolation: isolate; }
+.studio.home { height: 100dvh; min-height: 34rem; }
+.studio canvas, .studio .still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.studio .still { object-fit: fill; } .studio canvas { opacity: 0; } .studio.live canvas { opacity: 1; transition: opacity 0.35s; }
+.studio.flat canvas { display: none; }
+.studio .top { position: relative; z-index: 5; padding-top: 0.7rem; }
+.sign, .plate, .proofpage, .yell, .hostsays, .argues, .guests li { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; margin: 0; }
+.flat .sign, .waiting .sign { transition: none; }
+
+.sign { container-type: size; display: grid; align-content: center; justify-items: center; text-align: center; transition: opacity 0.25s; pointer-events: none; }
+.sign h1 { font-family: var(--display); font-size: min(7.2cqw, 48cqh); line-height: 1; margin: 0; white-space: nowrap; letter-spacing: 0.002em; }
+.sign p { font-size: max(1rem, min(2.55cqw, 17cqh)); font-weight: 600; margin: 0.45em 0 0; line-height: 1.25; text-wrap: balance; }
+
+.plate { font-family: var(--display); font-size: 1rem; line-height: 1; color: var(--ink); border: 0; border-radius: 0.8rem; cursor: pointer; container-type: size; padding: 0; z-index: 2; display: grid; place-items: center; box-shadow: inset 0 0 0 4px var(--ink), inset 0 -10px 0 4px #0002; }
+.plate.a { background: #ff8a76; } .plate.b { background: #a5dbff; }
+.plate { font-size: clamp(1.6rem, 4.1vw, 4.4rem); }
+.plate:hover:not(:disabled) { background: #fff; }
+.plate:focus-visible { outline: 5px solid #fff; outline-offset: 4px; }
+.plate:disabled { cursor: default; } .plate.picked { background: #fff; }
+
+.hostsays { z-index: 3; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.3rem; padding: 0.65rem 1.3rem 0.8rem; width: max-content; max-width: min(26rem, 42vw); text-align: center; margin-top: 0.7rem; }
+.hostsays p { margin: 0; font-weight: 800; font-size: clamp(1.2rem, 2vw, 1.75rem); line-height: 1.18; letter-spacing: -0.015em; text-wrap: balance; }
+.hostsays #opener { max-width: 19ch; margin-inline: auto; } .hostsays small { display: block; font-weight: 700; font-size: 0.95rem; color: #3b4a72; }
+.hostsays::before, .yell::before, .argues :is(p, .says)::before { content: ""; position: absolute; width: 1.15rem; height: 1.15rem; background: inherit; border: var(--line); border-width: 4px 0 0 4px; }
+.hostsays[data-say="below"]::before { left: calc(var(--tail, 50%) - 0.6rem); top: -0.75rem; transform: rotate(45deg); }
+.hostsays[data-say="left"] { margin: 0 0 0 -1rem; } .hostsays[data-say="left"]::before { right: -0.78rem; top: calc(50% - 0.6rem); transform: rotate(135deg); }
+.proof .hostsays { z-index: 5; max-width: min(17rem, 64vw); } .hostsays.told p { animation: pop 0.25s ease-out; }
+
+.yell { font-weight: 800; font-size: clamp(0.95rem, 1.35vw, 1.3rem); color: var(--ink); border: var(--line); border-radius: 1rem; padding: 0.3rem 0.85rem; white-space: nowrap; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.yell.a, .argues.a :is(p, .says) { background: var(--a); } .yell.b, .argues.b :is(p, .says) { background: var(--b); }
+.yell::before, .argues :is(p, .says)::before { left: calc(var(--tail, 50%) - 0.6rem); bottom: -0.75rem; transform: rotate(225deg); }
+.live .argues, .live.ask .yell { visibility: visible; } .live.ask .yell[data-on="true"] { opacity: 1; }
+
+/* The proof is printed on the board that swings down. */
+.proofpage { z-index: 4; color: var(--ink); background: var(--paper); border-radius: 0.5rem; container-type: size; display: flex; flex-direction: column; justify-content: center; padding: 0 5.5cqw; }
+.proofpage:focus { outline: none; }
+.proofpage blockquote { margin: 0; text-wrap: balance; font-family: "Source Serif 4 Variable", Georgia, serif; font-size: min(7.3cqw, 12.6cqh); line-height: 1.28; }
+.proofpage mark { color: inherit; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.03em 0.1em; animation: swipe 1.1s 0.55s ease-out backwards; }
+.proofpage figcaption { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 4.5cqh; font-size: max(1rem, min(3cqw, 6.4cqh)); font-weight: 700; }
+.proofpage a, .proofpage .plainlink { color: var(--ground); min-height: 2.2rem; display: inline-flex; align-items: center; font-weight: 700; }
+.proofpage .stamp { position: absolute; right: -1.2cqw; top: -7.5cqh; margin: 0; background: var(--a); border: var(--line); border-radius: 0.6rem; padding: 0.1em 0.6em 0.16em; font-family: var(--display); font-size: min(5.4cqw, 11.5cqh); transform: rotate(3deg); animation: slam 0.4s 1.25s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; }
+@keyframes slam { from { opacity: 0; transform: rotate(-9deg) scale(2.1); } }
+
+.ways { position: absolute; z-index: 6; inset: auto 0 0; padding: 1rem 1rem 1.3rem; display: flex; flex-wrap: wrap; gap: 0.7rem 0.9rem; justify-content: center; align-items: center; }
+.ways .error { flex-basis: 100%; margin: 0 auto; }
+.studio .join { margin: 0; }
+
+/* The game, on the big screen. The studio is behind everything, and the words sit in front of it on boards. */
+.stage.studioed { max-width: none; } .stage.studioed .body { overflow: visible; padding: 0; } .stage.studioed > header, .stage.studioed > .body, .stage.studioed > .step { position: relative; z-index: 3; }
+.studio.talk { position: absolute; inset: 0; z-index: 0; } .stage:not(.studioed) .studio.talk { opacity: 0; pointer-events: none; }
+.stage.studioed .corner, .stage.studioed .brand, .stage.studioed .question { text-shadow: 0 2px 0 #14213d99, 0 0 1.4rem #14213d; }
+.stage.beside.studioed .studio.talk { inset: 0.7rem 21.5rem 0.7rem 0.7rem; border-radius: 1.6rem; border: var(--line); }
+.stage.studioed .bar { position: relative; z-index: 3; border: 0; margin: 0 -1.5rem; padding: 0.6rem 1.5rem 0.9rem; background: var(--ground-2); border-top: var(--line); }
+.stage.studioed .bar:not(:has(.crowd)) { background: none; border: 0; justify-content: flex-end; }
+.stage.beside.studioed .bar { margin: 0 -0.2rem 0 -0.8rem; padding: 0.5rem 1.1rem 0.8rem; border-radius: 0 0 1.4rem 1.4rem; margin-bottom: 0.9rem; }
+.stage.beside.studioed .bar:not(:has(.crowd)) { margin-bottom: 0.4rem; } .stage.beside.studioed .corner { padding-right: 0.8rem; }
+.argues { width: max-content; max-width: min(20rem, 74%); z-index: 2; }
+.argues p, .argues .says { position: relative; margin: 0 0 1rem; color: var(--ink); border: var(--line); border-radius: 1.2rem; padding: 0.5rem 1.1rem 0.65rem; font-weight: 800; font-size: clamp(1.2rem, 1.9vw, 1.75rem); line-height: 1.18; animation: pop 0.22s ease-out; text-wrap: balance; transform-origin: var(--tail, 50%) 100%; }
+.argues b, .argues small { display: block; font-size: 0.95rem; font-weight: 700; line-height: 1.3; } .argues small { margin-top: 0.3rem; font-size: 1.05rem; }
+.argues .says { text-align: center; } .argues .claim { font-size: 1.3rem; } .argues .big .claim { font-size: clamp(1.3rem, min(2vw, 3.6vh), 2.2rem); } .argues .huge .claim { font-size: clamp(2rem, min(4.2vw, 7.5vh), 4.6rem); line-height: 1; } .stage:has(.body .vote) .argues { display: none; }
+.stage.studioed .hostsays { z-index: 1; max-width: 17rem; } .stage.studioed .hostsays p { font-size: clamp(1.05rem, 1.5vw, 1.45rem); }
+.guests { list-style: none; margin: 0; padding: 0; } .guests li { font-weight: 800; font-size: 1.05rem; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 0 0.75rem; white-space: nowrap; }
+.guests button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; min-height: 1.7rem; }
+
+/* What stands in front of it. */
+.stage.studioed.vote .body, .stage.studioed.will .body { justify-content: flex-end; }
+.stage.studioed .body > .fuse { flex: none; margin: 0 0 0.8rem; }
+.stage.studioed .bar .search { flex: 1 1 0; min-width: 0; max-width: 46rem; margin: 0; padding: 0; background: none; border: 0; align-self: center; } .stage.studioed .bar .search p { margin: 0; font-size: 0.95rem; } .stage.studioed .bar .search ol { grid-template-columns: 1fr; gap: 0; margin: 0.1rem 0; } .stage.studioed .bar .search li { font-size: 1.05rem; line-height: 1.4; } .stage.studioed .bar .search .sites { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 90rem) { .stage.studioed .bar .search ol { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 1.6rem; } }
+.stage.studioed .versus { text-shadow: none; } .stage.studioed .brand .code { display: block; margin: 0; font-size: 1rem; } .stage.studioed .question { font-size: clamp(1.4rem, min(2.5vw, 5vh), 2.9rem); } .stage.studioed.beside .question { font-size: clamp(1.25rem, min(2.2vw, 4.6vh), 2.5rem); }
+.stage.studioed .body > .sides { display: none; } .stage.studioed .vote { flex: none; } .stage.studioed .vote .sides { flex: none; min-height: 9rem; }
+.stage.studioed .pitch { flex: none; margin: auto 0 0.9rem; padding: 0.6rem 1.6rem 1rem; } .stage.studioed .pitch h2 { font-size: clamp(1.8rem, min(3.6vw, 7vh), 3.6rem) !important; margin: 0; } .stage.studioed .pitch .who { margin: 0; font-size: 1.25rem; } .stage.studioed .pitch .fuse { width: 100%; margin-top: 0.6rem; }
+.stage.studioed .shout { align-self: center; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1rem; padding: 0.1em 0.6em 0.16em; margin: 0 0 0.6rem; font-size: clamp(1.6rem, min(3vw, 6vh), 3rem); }
+.stage.studioed.will .reveal { flex: none; margin: auto 0 0.8rem; background: #1c3184f0; border: var(--line); border-radius: 1.4rem; padding: 0.8rem 1.2rem; } .stage.studioed.will .reveal .ruling { font-size: clamp(1.5rem, min(2.6vw, 5vh), 2.6rem); margin: 0; } .stage.studioed.will .reveal .tug { margin: 0.6rem 0; } .stage.studioed.will .tug div { padding: 0.35rem 1rem 0.5rem; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 0.9rem; font-size: 1.1rem; } .stage.studioed.will .tug .b { justify-content: flex-end; } .stage.studioed.will .tug strong { font-size: 2.2rem; line-height: 1.1; } .stage.studioed.will .reveal .mine { margin: 0; font-size: 1.1rem; }
+.cutaway { display: flex; justify-content: center; align-items: flex-start; } .stage .cutaway .ruling { font-size: clamp(2rem, min(5.4vw, 10vh), 5.6rem); margin: 0.3rem 0 0; animation: slam 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); text-align: center; }
+.stage.studioed.proof .reveal > .clipping { animation: lower 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; } @keyframes lower { from { transform: translateY(-110vh) rotate(3deg); } }
+.stage.studioed .split > .clipping:only-child, .stage.studioed .split:not(:has(.ruling)) { grid-template-columns: minmax(0, 58rem); justify-content: center; }
+.stage.studioed .split > [aria-live]:not(:empty), .stage.studioed .reveal:not(.split) > [aria-live]:not(:empty), .stage.studioed.talk .body:not(:empty, .live), .stage.studioed.check .body, .stage.studioed .podium { background: #1c3184f0; border: var(--line); border-radius: 1.4rem; padding: 1rem 1.4rem; }
+.stage.studioed .reveal:not(.split) > [aria-live]:not(:empty) { align-self: center; max-width: 46rem; }
+.stage.studioed.talk .body:not(:empty, .live), .stage.studioed.check .body { overflow-y: auto; margin-bottom: 0.8rem; } .stage.studioed.talk .lobby { flex: none; } .stage.studioed .podium { margin-bottom: 0.8rem; background: #1c3184d9; }
+.stage.studioed.talk:not(.quiz) .body > .rules3 { margin-bottom: 0.4rem; } .stage.studioed.talk .starters { text-align: left; }
+@media (min-width: 60rem) { .stage.studioed.talk:not(.quiz) .body:has(> .starters) { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 2.4rem; align-content: center; } .stage.studioed.talk .body:has(> .starters) > :is(h1, .small) { grid-column: 1 / -1; } .stage.studioed.talk .body > .starters { display: flex; flex-direction: column; align-items: stretch; justify-content: center; } }
+.stage.studioed.beside .argues .huge .claim { font-size: clamp(1.6rem, min(2.6vw, 5vh), 3rem); } .stage.studioed.beside .hostsays { max-width: 12.5rem; padding: 0.4rem 0.8rem 0.5rem; } .stage.studioed.beside .hostsays p { font-size: clamp(0.98rem, 1.2vw, 1.3rem); }
+.stage.studioed.beside .bar .search li:not(.now) { display: none; } .stage.studioed.beside .bar .search ol:not(:has(.now)) li:last-child { display: block; } .stage.studioed.beside .crowd .waiting { max-width: 11rem; }
+.stage.studioed.talk .lobby { align-items: start; } .stage.studioed.talk.quiz .bar > .internet { position: absolute; left: 3rem; bottom: calc(100% + 1.7rem); } .stage.studioed.talk.quiz .bar > .internet .bubble { max-width: 24rem; }
+@media (min-width: 48.01rem) { .stage.studioed .check fieldset { display: grid; grid-template-columns: 1fr 2fr; gap: 0 0.8rem; padding: 0.5rem 0.9rem; } .stage.studioed .check legend { display: none; } .stage.studioed .check .field { margin-bottom: 0.4rem; } .stage.studioed .check h1 { font-size: 2rem; margin-bottom: 0.4rem; } .stage.studioed.talk:not(.quiz) .invite img { width: 104px; } .stage.studioed.talk:not(.quiz) .invite strong { font-size: 2.2rem; } }
+.stage.studioed .live { justify-content: flex-end; padding-bottom: 1rem; }
+
+@media (max-width: 48rem) {
+  .studio.home { height: 100svh; min-height: 38rem; }
+  .studio .top { display: flex; flex-wrap: nowrap; gap: 0.5rem; padding: 0.6rem 0.8rem 0; } .studio .top .brand { font-size: 1.25rem; margin-right: auto; white-space: nowrap; }
+  .studio .top .join { flex-wrap: nowrap; gap: 0.4rem; order: 0; width: auto; } .studio .top .join label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .studio .top .join input { width: 5.4rem; padding: 0.3rem 0.5rem; min-height: 44px; font-size: 1rem; letter-spacing: 0.1em; } .studio .top .join .btn { min-height: 44px; padding: 0.3rem 0.7rem; box-shadow: 0 3px 0 var(--ink); }
+  .studio .top .sound { padding: 0.3rem; font-size: 0; gap: 0; min-width: 44px; justify-content: center; }
+  .sign h1 { font-size: min(10.8cqw, 28cqh); } .sign h1 span { display: block; } .sign p { font-size: 1.02rem; max-width: 19rem; }
+  .plate { font-size: clamp(1.7rem, 8.6vw, 3.4rem); } .yell { display: none; }
+  .hostsays { max-width: calc(100% - 1.8rem); padding: 0.45rem 1rem 0.6rem; } .hostsays p { font-size: 1.22rem; }
+  .proofpage { padding: 0 5cqw; } .proofpage blockquote { font-size: min(7.4cqw, 12cqh); }
+  .ways { padding: 0.9rem; gap: 0.6rem; } .ways .btn { flex: 1 1 40%; padding-inline: 0.6rem; } .ways .btn.main { flex-basis: 100%; }
+  .stage.studioed > .bar, .stage.studioed > .bar .actions { background: none; } .stage.studioed > .bar > * { position: relative; z-index: 3; } .stage.studioed { min-height: 100dvh; } .argues { max-width: 86%; } .guests li { font-size: 0.95rem; }
+  .stage.cut .bar .internet, .stage.cut .bar .crowd { display: none; } .stage.cut { height: 100dvh; overflow: hidden; } .studio.talk { height: 100dvh; }
+}
+@media (max-width: 24rem) { .studio .top .brand { font-size: 1.05rem; } }
+@media (prefers-reduced-motion: reduce) { .studio.live canvas, .sign, .yell { transition: none; } }
+.ways { pointer-events: none; } .ways > * { pointer-events: auto; }
+.stage.studioed .btn:disabled { opacity: 1; background: #cfc27a; }
+.flat .proofpage .stamp { top: auto; bottom: -8cqh; }
+.mode:is(.a, .q, .w) .pic img { object-position: 50% 100%; } @media (max-width: 48rem) { .home .row-talk { height: auto; padding-block: 1rem; } }
+@media (min-width: 48.01rem) { .stage.studioed .split > [aria-live] { max-height: 100%; min-height: 0; overflow-y: auto; } }
+@media (min-width: 48.01rem) and (max-height: 50rem) {
+  .stage.studioed .split > [aria-live]:not(:empty) { padding: 0.6rem 1rem 0.7rem; } .stage.studioed .split .ruling { font-size: clamp(1.3rem, 2.3vw, 1.9rem); margin: 0 0 0.3rem; } .stage.studioed .split p { margin: 0.25rem 0 0; font-size: 0.98rem; line-height: 1.3; } .stage.studioed .split .checks { gap: 0; } .stage.studioed .split .crowdfact strong { font-size: 2rem; } .stage.studioed .split .small { font-size: 0.88rem; }
+  .stage.studioed.talk:not(.quiz) .body > h1 { font-size: 1.9rem; margin-bottom: 0.1rem; } .stage.studioed.talk:not(.quiz) .rules3 { font-size: 1rem; gap: 0.3rem; margin: 0.2rem 0; } .stage.studioed.talk:not(.quiz) .body { padding: 0.6rem 1.2rem; } .stage.studioed.talk .body > .small { margin: 0.2rem 0 0; font-size: 0.85rem; } .stage.studioed.talk .starters p { font-size: 1.05rem; }
+}
