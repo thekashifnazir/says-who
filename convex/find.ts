@@ -1,10 +1,11 @@
 import { start, WorkflowManager } from "@convex-dev/workflow";
 import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
-import { internalAction, type MutationCtx } from "./_generated/server";
+import { env, internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, pictureOf } from "./lib/outside.ts";
 import { findPages } from "./lib/search.ts";
+import { spare } from "./limits";
 import { canBeProof, standing } from "../shared/proof.ts";
 import { pickLines, secondLook, type Lines } from "../shared/settle.ts";
 import { proof } from "./schema";
@@ -32,8 +33,7 @@ export const findProof = workflow.define({ args: argument, returns: v.null() }).
   const picked: Lines = await step.runAction(internal.find.pick, args);
   const shots = await step.runAction(internal.find.checkAgain, { ...args, picked });
   // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
-  // It comes from Firecrawl, so a check that's on Tavily to save Firecrawl's credits goes without.
-  if (shots.length && args.via !== "tavily") await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
+  if (shots.length) await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
   return null;
 });
 
@@ -52,12 +52,12 @@ function model() {
   return ask;
 }
 
-/** Step 1: Firecrawl finds pages and returns their full text. Tavily steps in if it can't. */
+/** Step 1: Tavily finds pages and returns their full text. Firecrawl steps in if it can't. */
 export const readPages = internalAction({
   args: argument,
   returns: v.null(),
   handler: async (ctx, { roundId, question, a, b, via }) => {
-    const found = await findPages(via ?? "firecrawl", question, a, b);
+    const found = await findPages(via ?? "firecrawl", (p) => spare(ctx, p === "tavily" ? "Tavily" : "Firecrawl"), question, a, b);
     if (found.trouble) {
       const status = Number(/answered (\d{3})/.exec(found.trouble)?.[1] ?? 0);
       await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "search-fell-back", status });
@@ -100,13 +100,15 @@ export const checkAgain = internalAction({
   },
 });
 
-/** Step 4: a picture of the real page with the line lit up, saved so every screen loads one copy. */
+/** Step 4: Firecrawl opens the real page and photographs it with the line lit up, saved so every screen loads one copy. */
 export const takePicture = internalAction({
   args: { roundId: v.id("rounds"), shots: v.array(vShot) },
   returns: v.null(),
   handler: async (ctx, { roundId, shots }) => {
     // Some sites won't show us the line. The next one that proved it might.
+    if (env.SPARE_FIRECRAWL) return null;
     for (const { url, quote } of shots) {
+      if (!(await spare(ctx, "Picture"))) return null;
       const picture = await pictureOf(url, quote).catch(async () => {
         await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "picture-failed" });
         return null;

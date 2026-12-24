@@ -12,13 +12,15 @@ export const limits = new RateLimiter(components.rateLimiter, {
   createRoom: { kind: "fixed window", rate: 1000, period: DAY },
   listen: { kind: "fixed window", rate: 150, period: DAY },
   understand: { kind: "fixed window", rate: 250, period: DAY },
-  // Everything runs on free plans. A check costs around 8 Firecrawl credits out of 1,000 a month.
-  findProof: { kind: "fixed window", rate: 8, period: DAY },
-  monthfindProof: { kind: "fixed window", rate: 45, period: 30 * DAY },
-  // Tavily charges one credit a check, so it carries on when Firecrawl's share is gone.
+  // Tavily does the searching, at one credit a check. Firecrawl's 1,000 free credits a month
+  // go on photographing the page, at one each, with some kept back in case Tavily is down (about 7 a search).
+  dayPicture: { kind: "fixed window", rate: 40, period: DAY },
+  monthPicture: { kind: "fixed window", rate: 350, period: 30 * DAY },
+  dayFirecrawl: { kind: "fixed window", rate: 8, period: DAY },
+  monthFirecrawl: { kind: "fixed window", rate: 25, period: 30 * DAY },
   dayTavily: { kind: "fixed window", rate: 100, period: DAY },
   monthTavily: { kind: "fixed window", rate: 2500, period: 30 * DAY },
-  homefindProof: { kind: "fixed window", rate: 8, period: DAY }, // per internet connection
+  homefindProof: { kind: "fixed window", rate: 20, period: DAY }, // per internet connection
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
   homeRoom: { kind: "fixed window", rate: 40, period: DAY },
   homeDemo: { kind: "fixed window", rate: 300, period: DAY },
@@ -59,9 +61,13 @@ export function firstHalf(ip: string): string {
 /** Which search this check can use, or null if there's nothing left. The home and room caps come first. */
 export async function searchBudget(ctx: MutationCtx, code: string): Promise<Provider | null> {
   if (!(await homeAllowed(ctx, "homefindProof")) || !(await limits.limit(ctx, "roomfindProof", { key: code.toUpperCase() })).ok) return null;
-  const spare = async (day: "findProof" | "dayTavily", month: "monthfindProof" | "monthTavily") => (await limits.limit(ctx, day)).ok && (await limits.limit(ctx, month)).ok;
-  if (searchReady("firecrawl") && (await spare("findProof", "monthfindProof"))) return "firecrawl";
-  return searchReady("tavily") && (await spare("dayTavily", "monthTavily")) ? "tavily" : null;
+  if (searchReady("tavily") && (await spare(ctx, "Tavily"))) return "tavily";
+  return searchReady("firecrawl") && (await spare(ctx, "Firecrawl")) ? "firecrawl" : null;
+}
+
+/** Counts one use against the day and the month. False if either is used up. */
+export async function spare(ctx: MutationCtx | ActionCtx, what: "Tavily" | "Firecrawl" | "Picture"): Promise<boolean> {
+  return (await limits.limit(ctx, `day${what}`)).ok && (await limits.limit(ctx, `month${what}`)).ok;
 }
 
 /** The room's cap is checked first, so a greedy room doesn't touch the shared one. */

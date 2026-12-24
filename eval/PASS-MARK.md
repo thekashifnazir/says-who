@@ -78,3 +78,9 @@ An independent AI auditor wrote 14 new arguments and ran each once through the a
 **Rerun of all 60 saved arguments:** 41 of 43 settled, **1 wrong**. "Adults have between 206 and 213 bones" was taken as proof of 212. The same question had come out right in every earlier version we kept, and 12 more tries gave no wrong answers, so it's rare rather than new. Code now refuses a line that only gives a range around an answer. Results are in `results/odd-*.json`, and `results/range-claims.json` is the first set again with that rule.
 
 **The four refusals, run again:** all four right, in 6 to 12 seconds, searching with Tavily. We already knew these four, so it shows the fixes work, not how it does on new arguments. Results are in `results/live-4-again.json`.
+
+**The other 40 saved arguments, after the range rule:** 27 of 28 settled, none wrong (`results/range-holdout.json`, `results/range-fresh.json`). With `range-claims.json`, that's all 60: 42 of 43 settled, none wrong.
+
+## Searching with Tavily (24 December, afternoon)
+
+Tavily now does the searching and Firecrawl photographs the winning page. 26 arguments through the live services, once each: 25 right, none wrong, 1 refused (the year the Titanic sank, where both sides were wrong). Usual time 7 seconds. 16 of them were new, written by the AI that builds the app with the answers set down first: 15 right. Results are in `results/live-tavily.json`.

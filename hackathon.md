@@ -24,7 +24,7 @@
   - Two last pitches and a second vote run on server timers that a tap can overtake (`convex/will.ts`).
   - Presence shows who's here. Page pictures live in file storage. An hourly job deletes old rooms, pictures included (`convex/presence.ts`, `convex/crons.ts`).
   - Limits by room, by connection, by day and by month, so one script can't close it for everybody (`convex/limits.ts`).
-- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled its first argument in 14 seconds, and later one with a live page picture.
+- **Firecrawl:** opens the winning page and photographs it with the line lit up, and searches if Tavily is down (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled its first argument in 14 seconds, and later one with a live page picture.
 - **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). Run live on 24 December: one real person, then two AI voices arguing into the microphone. It got the words right and gave them to the right speaker. Two real people are still to be tested.
 - **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). A test report arrived on 24 December.
 
@@ -110,5 +110,10 @@ Speech now runs on AssemblyAI's European servers (`convex/voice.ts`). The demo h
 phone beside it, joined to the room, and hosting from a phone works (`src/Stage.tsx`).
 Limits are set to stay inside free plans, with an alert when they're reached
 (`convex/limits.ts`, `convex/alerts.ts`).
-If Firecrawl is down or its share is used up, Tavily searches instead
-(`convex/lib/search.ts`). The checks on each line are the same.
+
+### 2026-12-24 - working tree
+Each partner now does the job only it can do. Tavily searches (`convex/lib/search.ts`),
+which leaves Firecrawl's free credits for photographing the winning page with the line
+lit up, and for searching if Tavily is down. AssemblyAI listens, on its European
+servers. If it won't start, ElevenLabs takes over in under a second and keeps
+what's been said (`src/ears.ts`, `src/listen.ts`). The checks on each line haven't changed.

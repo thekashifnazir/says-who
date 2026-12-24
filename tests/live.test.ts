@@ -25,8 +25,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     if (url.startsWith("https://sentry.test")) { reports.push({ url, body: String(init.body) }); return new Response("{}"); }
     if (url === "https://shots.test/1.png") return new Response(new Uint8Array(20), { headers: { "content-type": "image/png" } });
-    const body = JSON.parse(String(init.body));
+    const body = JSON.parse(String(init.body ?? "{}"));
     sent.push({ url, auth: new Headers(init.headers).get("authorization") ?? "", body });
+    if (url.includes("tavily") && noTavily) return new Response("", { status: 432 });
     if (url.includes("tavily")) return Response.json({ results: [
       { url: "https://parliament.test/big-ben", title: "Big Ben", raw_content: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://nothing.test/", raw_content: null },
@@ -37,6 +38,8 @@ beforeEach(() => {
       { url: "https://parliament.test/big-ben", title: "Big Ben", markdown: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://broken.test/" },
     ] } });
+    if (url.includes("elevenlabs")) return Response.json({ token: "once" });
+    if (url.includes("assemblyai") && noCredit) return new Response("", { status: 402 });
     if (url.includes("assemblyai")) return Response.json({ token: "short-lived" });
     const system: string = body.system;
     const reply = system.startsWith("You find") ? { checkable: true, finds: [{ source: 1, quote, supports: "a" }] }
@@ -47,12 +50,27 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
+let noCredit = false;
+let noTavily = false;
+it("hands the microphone to ElevenLabs when AssemblyAI is out of credit, or didn't work", async () => {
+  vi.stubEnv("ELEVENLABS_API_KEY", "el-test");
+  const t = start();
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
+  const backup = { via: "elevenlabs", token: "once" };
+  expect(await t.action(api.voice.listenPass, { code, ownerKey, backup: true })).toEqual(backup);
+  expect(sent.some((s) => s.url.includes("assemblyai"))).toBe(false);
+  noCredit = true;
+  try { expect(await t.action(api.voice.listenPass, { code, ownerKey })).toEqual(backup); } finally { noCredit = false; }
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100));
+  expect(reports.map((r) => r.body).join()).toContain("mic-pass-failed");
+});
+
 async function argue() {
   const t = start();
   const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
   const me = { code, ownerKey };
   const view = async () => (await t.query(api.rooms.view, { code }))!;
-  expect(await t.action(api.voice.listenPass, me)).toBe("short-lived");
+  expect(await t.action(api.voice.listenPass, me)).toEqual({ via: "assemblyai", token: "short-lived" });
   expect(await t.action(api.voice.wrapUp, { ...me, transcript: "Speaker A: It's the bell. Speaker B: No, it's the tower." })).toBe(true);
   const heard = await view();
   expect(heard).toMatchObject({ phase: "check", a: "The bell", b: "The tower" });
@@ -143,22 +161,28 @@ it("puts the page in the picture first, and drops one that wouldn't match the li
   expect((await round())?.picture).toBeUndefined();
 });
 
-it("carries on with Tavily when Firecrawl is down, and tells us", async () => {
+it("searches with Tavily and keeps Firecrawl for the picture", async () => {
   vi.stubEnv("TAVILY_API_KEY", "tvly-test");
-  trouble = 99;
   const room = await argue();
   expect(room.reveal?.verdict).toMatchObject({ outcome: "a", proofs: [{ quote: line }] });
+  expect(room.reveal?.picture).toBeTruthy();
   const asked = sent.find((s) => s.url.includes("tavily"))!;
   expect(asked.auth).toBe("Bearer tvly-test");
   expect(asked.body).toMatchObject({ search_depth: "basic", include_raw_content: "markdown" });
+  expect(sent.filter((s) => s.url.includes("firecrawl")).map((s) => s.url)).toEqual(["https://api.firecrawl.dev/v2/scrape"]);
+});
+
+it("carries on with Firecrawl when Tavily is down, and tells us", async () => {
+  vi.stubEnv("TAVILY_API_KEY", "tvly-test");
+  noTavily = true;
+  try { expect((await argue()).reveal?.verdict).toMatchObject({ outcome: "a" }); } finally { noTavily = false; }
+  expect(sent.some((s) => s.url.endsWith("/v2/search") && s.url.includes("firecrawl"))).toBe(true);
   expect(reports.map((r) => r.body).join()).toContain("search-fell-back");
 });
 
 it("a practice copy spends nothing at Firecrawl", async () => {
   vi.stubEnv("TAVILY_API_KEY", "tvly-test");
   vi.stubEnv("SPARE_FIRECRAWL", "1");
-  const room = await argue();
-  expect(room.reveal?.verdict).toMatchObject({ outcome: "a" });
-  expect(sent.some((s) => s.url.includes("tavily"))).toBe(true);
+  expect((await argue()).reveal?.verdict).toMatchObject({ outcome: "a" });
   expect(sent.some((s) => s.url.includes("firecrawl"))).toBe(false);
 });

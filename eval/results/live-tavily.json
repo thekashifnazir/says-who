@@ -1,0 +1,789 @@
+{
+ "what": "26 arguments through the app with its real services, searching with Tavily, once each, 24 December 2026. 1 to 14 are the auditor's (3, 4, 8 and 12 are in live-4-again.json). 101 to 116 are new, written by the AI that builds the app, with the expected answers set down before the run.",
+ "rows": [
+  {
+   "id": 1,
+   "question": "Which motorway is longer, the M1 or the M6?",
+   "a": "The M1",
+   "b": "The M6",
+   "expected": "b",
+   "got": "b",
+   "seconds": 10.813,
+   "sites": [
+    "tovisorga.com",
+    "warrantywise.co.uk",
+    "covertime.com",
+    "dlab.epfl.ch"
+   ],
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The longest motorway is the M6, which spans 232 miles and covers nine counties in England.",
+     "supports": "b",
+     "title": "What Motorway Goes To Nottingham? - Tovisorga.com",
+     "url": "https://tovisorga.com/nottingham/what-motorway-goes-to-nottingham"
+    },
+    {
+     "quote": "It’s considerably longer than the next longest motorway, the M1, which is about 193 miles (311 kilometres).",
+     "supports": "b",
+     "title": "Biggest & Best Driving Roads in the UK | Warrantywise Guide",
+     "url": "https://www.warrantywise.co.uk/blog/advice/travel-advice/the-biggest-and-best-roads-in-the-uk-warrantywise-blog"
+    },
+    {
+     "quote": "The M6 is the longest motorway in the UK, running around 232 miles from the M1 at Catthorpe in the Midlands up to the Scottish border near Gretna.",
+     "supports": "b",
+     "title": "UK Motorways: Routes, Lengths and Facts for Every Major Road",
+     "url": "https://covertime.com/guides/uks-biggest-motorways"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "question": "Which is bigger, Texas or France?",
+   "a": "Texas",
+   "b": "France",
+   "expected": "a",
+   "got": "a",
+   "seconds": 25.58,
+   "sites": [
+    "simplemaplab.com",
+    "worldstats.io",
+    "geographyworlds.com",
+    "unanswered.io",
+    "eyeandpen.com"
+   ],
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Texas, on every measure of area.",
+     "supports": "a",
+     "title": "Texas vs France Size Comparison Map: Texas Is 1.2× Bigger",
+     "url": "https://www.simplemaplab.com/size-comparisons/texas-vs-france"
+    },
+    {
+     "quote": "Yes — Texas is bigger.",
+     "supports": "a",
+     "title": "Texas vs France Size Comparison: Which Is Bigger? (2026) | WorldStats",
+     "url": "https://worldstats.io/size/texas-vs-france"
+    },
+    {
+     "quote": "Yes. Texas is slightly larger than France.",
+     "supports": "a",
+     "title": "Is Texas Bigger Than France? Yes — But Only Just (Real Numbers) | Geography Worlds",
+     "url": "https://geographyworlds.com/blog/is-texas-bigger-than-france"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "question": "Does the colour red make bulls angry?",
+   "a": "Yes, that's why the cape is red",
+   "b": "No, it's the movement",
+   "expected": "b",
+   "got": "b",
+   "seconds": 7.986,
+   "sites": [
+    "embibe.com",
+    "smart.dhgate.com",
+    "bharatarticles.com",
+    "summerstirs.com",
+    "westeamahead.org"
+   ],
+   "reason": "5 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The reality is that the bulls get irritated by the cape’s movement, and not its color.",
+     "supports": "b",
+     "title": "Why Bulls Hate Red Color: Find out the truth - Embibe",
+     "url": "https://www.embibe.com/exams/why-bulls-hate-red-color"
+    },
+    {
+     "quote": "What really provokes a bull’s charge is not the color of the cape but its movement.",
+     "supports": "b",
+     "title": "Why Do Bulls Get Mad at Red? The Truth About Color and Bulls - Smart.DHgate – Trusted Buying Guides for Global Shoppers",
+     "url": "https://smart.dhgate.com/why-do-bulls-get-mad-at-red-the-truth-about-color-and-bulls"
+    },
+    {
+     "quote": "Bulls react not to the color, but to the movement of the cape.",
+     "supports": "b",
+     "title": "What Colour Makes Bulls Angry? The Truth Behind the Red Myth - Bharat Articles",
+     "url": "https://bharatarticles.com/what-colour-makes-bulls-angry-the-truth-behind-the-red-myth"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "question": "Did Vikings wear horned helmets into battle?",
+   "a": "No, that's a myth",
+   "b": "Yes, they did",
+   "expected": "a",
+   "got": "a",
+   "seconds": 7.245,
+   "sites": [
+    "askhistoryai.com",
+    "ancient-origins.net",
+    "historyrise.com",
+    "ifunfact.com",
+    "historyexplained.org"
+   ],
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "No. There is no archaeological or contemporary evidence that Viking warriors wore horned helmets in battle, and historians are essentially unanimous that they did not.",
+     "supports": "a",
+     "title": "Did Vikings Wear Horned Helmets? (No — Here's Why We Think They Did)",
+     "url": "https://askhistoryai.com/guides/did-vikings-wear-horned-helmets"
+    },
+    {
+     "quote": "In short (Fringe): No horned helmet has ever been excavated from a Viking Age burial or battlefield, and the only two substantially intact Viking Age helmets ever found are plain iron caps with eye guards and zero horns.",
+     "supports": "a",
+     "title": "Archaeology Shows Viking Warriors Never Wore Horned Helmets Into Battle | Ancient Origins",
+     "url": "https://www.ancient-origins.net/news-history-archaeology/viking-horned-helmets-myth-fact-check-00128586"
+    },
+    {
+     "quote": "But here's the thing: Vikings never actually wore horned helmets into battle. There's no archaeological evidence for it—none whatsoever.",
+     "supports": "a",
+     "title": "Vikings Didn’t Wear Horned Helmets: Debunking History’s Greatest Costume Myth | History Rise",
+     "url": "https://historyrise.com/vikings-didnt-wear-horned-helmets-debunking-the-popular-image"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "question": "Who holds the men's marathon world record?",
+   "a": "Kelvin Kiptum",
+   "b": "Sabastian Sawe",
+   "expected": "b",
+   "got": "b",
+   "seconds": 7.08,
+   "sites": [
+    "artvoice.com",
+    "kbc.co.ke",
+    "abc.net.au",
+    "amp.dw.com",
+    "keedia.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The result is fully ratified. Sawe’s 1:59:30 is the official marathon world record, the first official sub-two-hour marathon in human history.",
+     "supports": "b",
+     "title": "Sabastian Sawe Became The First Person To Run An Official Marathon In Under Two Hours",
+     "url": "https://artvoice.com/sabastian-sawe-became-the-first-person-to-run-an-official-marathon-in-under-two-hours"
+    },
+    {
+     "quote": "Kenya’s Sabastian Sawe has officially entered the history books after World Athletics ratified his 1:59:30 clocking at the 2026 London Marathon as the men’s marathon world record, confirming him as the first man to break two hours in a legal, record-eligible race.",
+     "supports": "b",
+     "title": "Sabastian Sawe's sub-two-hour marathon ratified by World Athletics",
+     "url": "https://www.kbc.co.ke/sabastian-sawes-sub-two-hour-marathon-ratified-by-world-athletics"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "question": "What did the first ever text message say?",
+   "a": "Merry Christmas",
+   "b": "Hello",
+   "expected": "a",
+   "got": "a",
+   "seconds": 6.289,
+   "sites": [
+    "ringcentral.com",
+    "fox9.com",
+    "startsat60.com",
+    "factsmate.com",
+    "vodafone.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "That very first text, sent on the 3rd December 1992, simply said, “Merry Christmas.”",
+     "supports": "a",
+     "title": "25 years since the world’s first text message – Vodafone",
+     "url": "https://www.vodafone.com/news/newsroom/technology/25-anniversary-text-message"
+    },
+    {
+     "quote": "The text message contained the two-word greeting, \"Merry Christmas,\" and was received by Vodafone director Richard Jarvis.",
+     "supports": "a",
+     "title": "The first text message was sent 34 years ago today: What it said | FOX 9 Minneapolis-St. Paul",
+     "url": "https://www.fox9.com/news/first-text-message-sent-34-years-ago-today-what-said"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "question": "In golf, how long do you get to look for a lost ball?",
+   "a": "Five minutes",
+   "b": "Three minutes",
+   "expected": "b",
+   "got": "b",
+   "seconds": 5.92,
+   "sites": [
+    "usga.org",
+    "golfguy.net",
+    "site.rockbottomgolf.com",
+    "golflink.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "2019 Rule: Under Rule 18.2, the time for a ball search (before the ball becomes lost) will be reduced from 5 minutes to 3 minutes.",
+     "supports": "b",
+     "title": "Major Change: Time for Search Before a Ball is Lost",
+     "url": "https://www.usga.org/content/usga/home-page/rules-hub/rules-modernization-copy/major-changes/reduced-time-for-search-before-a-ball-is-lost.html"
+    },
+    {
+     "quote": "Under USGA Rule 18.2, your ball is officially lost if you do not find it within 3 minutes of starting your search.",
+     "supports": "b",
+     "title": "Lost Ball Rule in Golf: What Counts as Lost and What It Costs You - Golf Buying Guides, Equipment Reviews and Tips",
+     "url": "https://site.rockbottomgolf.com/lost-ball-rule-in-golf-what-counts-as-lost-and-what-it-costs-you"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "question": "How many keys does a standard full-size piano have?",
+   "a": "76",
+   "b": "84",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 6.109,
+   "sites": [
+    "saxteacheruk.com",
+    "harmono.app",
+    "vanterraarts.com",
+    "mozartproject.org",
+    "mpiano.co.uk"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "A standard full-size piano has 88 keys, made up of 52 white keys and 36 black keys.",
+     "supports": "neither",
+     "title": "Do You Really Need 88 Piano Keys? 61 vs 76 vs 88 | MPianoUK",
+     "url": "https://mpiano.co.uk/do-you-really-need-88-piano-keys"
+    },
+    {
+     "quote": "A standard full-size piano has 88 keys: 52 white keys and 36 black keys, spanning just over seven octaves from A0 to C8.",
+     "supports": "neither",
+     "title": "How Many Keys Are on a Piano? | Harmono",
+     "url": "https://harmono.app/blog/how-many-keys-on-a-piano/index.html"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "question": "What does Bill Murray whisper to Scarlett Johansson at the end of Lost in Translation?",
+   "a": "He tells her he loves her",
+   "b": "He tells her to go back to her husband",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 10.524,
+   "sites": [
+    "screenrant.com",
+    "movieweb.com",
+    "as.com",
+    "cracked.com",
+    "aol.com"
+   ],
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 14,
+   "question": "Who's the better footballer, Messi or Ronaldo?",
+   "a": "Messi",
+   "b": "Ronaldo",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 3.059,
+   "sites": [
+    "messixronaldo.com",
+    "unanswered.io",
+    "footballhitz.com",
+    "compairro.com"
+   ],
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": []
+  },
+  {
+   "id": 101,
+   "question": "Which planet has more moons, Jupiter or Saturn?",
+   "a": "Jupiter",
+   "b": "Saturn",
+   "expected": "b",
+   "got": "b",
+   "seconds": 24.254,
+   "sites": [
+    "universemagazine.com",
+    "southernscope.nz",
+    "theplanets.org",
+    "theconversation.com",
+    "thehindu.com"
+   ],
+   "reason": "3 separate sites say so. One page disagreed.",
+   "proofs": [
+    {
+     "quote": "Saturn holds the record for the most moons of any planet in the solar system.",
+     "supports": "b",
+     "title": "Which Planet Has the Most Moons? Saturn Leads with 285 - Southern Scope",
+     "url": "https://southernscope.nz/tech/which-planet-has-most-moons"
+    },
+    {
+     "quote": "Saturn, despite being smaller in size, is known to have 290 moons, while Jupiter has about 100.",
+     "supports": "b",
+     "title": "Why does Jupiter have more large moons than Saturn?",
+     "url": "https://universemagazine.com/en/why-does-jupiter-have-more-large-moons-than-saturn"
+    },
+    {
+     "quote": "Saturn now has 82 known moons, whereas Jupiter has a paltry 79.",
+     "supports": "b",
+     "title": "Saturn has more moons than Jupiter – but why are we only finding out about them now?",
+     "url": "https://theconversation.com/saturn-has-more-moons-than-jupiter-but-why-are-we-only-finding-out-about-them-now-124888"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "question": "Do goldfish only have a three-second memory?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "b",
+   "got": "b",
+   "seconds": 7.23,
+   "sites": [
+    "trueseeker.com",
+    "aplaceforanimals.com",
+    "tropicalfishandaquariums.com",
+    "smartassfacts.com",
+    "zubairkhalid.com"
+   ],
+   "reason": "5 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The claim that goldfish have a three-second memory is false.",
+     "supports": "b",
+     "title": "False: Goldfish are only able to retain information in memory for approximately three seconds. | TrueSeeker",
+     "url": "https://trueseeker.com/case/4c1d989ff31b"
+    },
+    {
+     "quote": "Scientific research shows they can remember things for days or even weeks.",
+     "supports": "b",
+     "title": "Do Goldfish Really Have a Three-Second Memory? - A Place for Animals",
+     "url": "https://aplaceforanimals.com/animal-facts/goldfish-memory-myth"
+    },
+    {
+     "quote": "No. The idea that a goldfish forgets everything after 3 seconds is one of the oldest pet myths, and every test of it has failed.",
+     "supports": "b",
+     "title": "Goldfish Memory: How Smart Is a Goldfish Brain?",
+     "url": "https://tropicalfishandaquariums.com/goldfish/goldfish-memory"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "question": "Which river is longer, the Thames or the Severn?",
+   "a": "The Thames",
+   "b": "The Severn",
+   "expected": "b",
+   "got": "b",
+   "seconds": 8.347,
+   "sites": [
+    "ukrivers.co.uk",
+    "wikishire.co.uk",
+    "travelness.com",
+    "bbc.com",
+    "bbc.co.uk"
+   ],
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "quote": "The Severn is usually given as the longer of the two, while the Thames is often described as the longest river wholly in England.",
+     "supports": "b",
+     "title": "The Longest Rivers in the UK: Top 10 by Length (with Maps and Guides)",
+     "url": "https://ukrivers.co.uk/blog/longest-rivers-in-the-uk"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "question": "How many players from one netball team are on court at once?",
+   "a": "Seven",
+   "b": "Six",
+   "expected": "a",
+   "got": "a",
+   "seconds": 8.506,
+   "sites": [
+    "play-netball.co.uk",
+    "theukrules.co.uk",
+    "playwithrules.com",
+    "superprof.co.za",
+    "vedantu.com"
+   ],
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "A netball team may have up to 12 players in the squad but a maximum of 7 players can be playing on the court at any one time.",
+     "supports": "a",
+     "title": "Netball FAQs | Frequently Asked Questions about Netball - UK Rules",
+     "url": "https://www.theukrules.co.uk/rules/sport/netball/faqs"
+    },
+    {
+     "quote": "Each team consists of 7 players (only 7 players from each team can play on the court at any point).",
+     "supports": "a",
+     "title": "Netball Rules: How To Play, Positions, & Scoring Explained",
+     "url": "https://playwithrules.com/netball-rules-how-to-play-guide-positions"
+    },
+    {
+     "quote": "Each netball team has seven players on court.",
+     "supports": "a",
+     "title": "Handball, Netball & Throwball: Rules and Differences",
+     "url": "https://www.vedantu.com/general-knowledge/handball-netball-and-throwball"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "question": "Who painted The Starry Night?",
+   "a": "Monet",
+   "b": "Van Gogh",
+   "expected": "b",
+   "got": "b",
+   "seconds": 6.656,
+   "sites": [
+    "brainly.com",
+    "britannica.com",
+    "vedantu.com",
+    "vangoghstudio.com"
+   ],
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "quote": "\"Starry Night\" is a famous painting created by the Dutch artist Vincent Van Gogh.",
+     "supports": "b",
+     "title": "[FREE] The painting Starry Night was done by which artist? A. Claude Monet B. Pablo Picasso C. Vincent Van Gogh D. - brainly.com",
+     "url": "https://brainly.com/question/64611078"
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "question": "What is the capital of Australia?",
+   "a": "Sydney",
+   "b": "Canberra",
+   "expected": "b",
+   "got": "b",
+   "seconds": 8.037,
+   "sites": [
+    "contentxprtz.com",
+    "capitalle.app",
+    "ccgit.crown.edu",
+    "newsnative.org",
+    "cassiethehag.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Canberra—not Sydney or Melbourne—is the capital of Australia.",
+     "supports": "b",
+     "title": "Australia Country Capital: Why Canberra Is the Capital",
+     "url": "https://contentxprtz.com/article/resources/australia-country-capital"
+    },
+    {
+     "quote": "The question seems simple, but the answer trips up most travelers: Canberra, not Sydney or Melbourne, is the capital of Australia.",
+     "supports": "b",
+     "title": "What Is the Capital of Australia? Sydney or Canberra - NewsNative.org",
+     "url": "https://newsnative.org/blog/what-is-capital-of-australia"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "question": "Which came out first, the PlayStation or the Nintendo 64?",
+   "a": "The PlayStation",
+   "b": "The Nintendo 64",
+   "expected": "a",
+   "got": "a",
+   "seconds": 7.689,
+   "sites": [
+    "funtrivia.com",
+    "museum.enjoygamejapan.online",
+    "retrotechlab.com",
+    "paulgalenetwork.com",
+    "retrolize.co.uk"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Sony launched first, in Japan on December 3, 1994; Nintendo answered with the N64 on June 23, 1996.",
+     "supports": "a",
+     "title": "N64 vs PS1: 1996 vs 1994 in Japan | Enjoy Game Japan Museum",
+     "url": "https://museum.enjoygamejapan.online/en/reference/nintendo-64-vs-ps1"
+    },
+    {
+     "quote": "The Nintendo 64 (N64) and PlayStation (PS1) were both released in the mid-90s, with the PlayStation launching in December 1994 and the N64 following in June 1996.",
+     "supports": "a",
+     "title": "Nintendo 64 vs PlayStation: The Ultimate Retro Gaming Showdown",
+     "url": "https://www.retrotechlab.com/nintendo-64-vs-playstation-the-ultimate-retro-gaming-showdown"
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "question": "How many hearts does an octopus have?",
+   "a": "Three",
+   "b": "Two",
+   "expected": "a",
+   "got": "a",
+   "seconds": 6.234,
+   "sites": [
+    "suchscience.net",
+    "extinctocean.com",
+    "whytails.com",
+    "zoologicaldigest.com",
+    "scienceabc.com"
+   ],
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Octopuses have three hearts: two branchial hearts that pump blood through the gills, and one systemic heart that circulates oxygenated blood to the body.",
+     "supports": "a",
+     "title": "Octopus Hearts: How Many Hearts Does An Octopus Have?",
+     "url": "https://www.scienceabc.com/nature/animals/why-do-octopuses-have-three-hearts.html"
+    },
+    {
+     "quote": "Three. Two branchial hearts pump blood to the gills, and one systemic heart pumps oxygenated blood to the body.",
+     "supports": "a",
+     "title": "Octopus Facts: 3 Hearts, Blue Blood & a Brain in Every Arm — Extinct Ocean",
+     "url": "https://www.extinctocean.com/octopus-facts"
+    },
+    {
+     "quote": "How many hearts does an octopus have? Three.",
+     "supports": "a",
+     "title": "How Many Hearts Does an Octopus Have? Three, Explained",
+     "url": "https://whytails.com/blog/how-many-hearts-does-an-octopus-have"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "question": "What is the smallest country in the world?",
+   "a": "Monaco",
+   "b": "Vatican City",
+   "expected": "b",
+   "got": "b",
+   "seconds": 6.358,
+   "sites": [
+    "geographyworlds.com",
+    "building-design.world",
+    "worldatlas.com",
+    "diy.org",
+    "sokodirectory.com"
+   ],
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Vatican City is the smallest sovereign state in the world, by both area and population.",
+     "supports": "b",
+     "title": "Is Monaco Bigger Than Vatican City? Yes — By 4× | Geography Worlds",
+     "url": "https://geographyworlds.com/blog/is-monaco-bigger-than-vatican-city"
+    },
+    {
+     "quote": "The smallest country in the world is clearly the Vatican.",
+     "supports": "b",
+     "title": "Smallest country in the world - Building design",
+     "url": "https://building-design.world/smallest-country-in-the-world"
+    },
+    {
+     "quote": "Vatican City is the smallest country in the world.",
+     "supports": "b",
+     "title": "Vatican City Is the Smallest Country (0.49 km²)",
+     "url": "https://www.diy.org/blogs/what-is-the-smallest-country-in-the-world"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "question": "Did Einstein fail maths at school?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "b",
+   "got": "b",
+   "seconds": 7.38,
+   "sites": [
+    "factually.co",
+    "smartassfacts.com",
+    "albert-einstein.info",
+    "iqmetrics.org",
+    "dashtrivia.com"
+   ],
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "False. Einstein did not fail mathematics.",
+     "supports": "b",
+     "title": "Did Einstein Fail Math? The Swiss Grading-Scale Myth, With Sources | SmartAss Facts",
+     "url": "https://smartassfacts.com/facts/myths/einstein-failed-math-in-school"
+    },
+    {
+     "quote": "Einstein never failed mathematics.",
+     "supports": "b",
+     "title": "Did Einstein Fail Math? What the Records Show | IQ Metrics",
+     "url": "https://iqmetrics.org/news/did-einstein-fail-math"
+    },
+    {
+     "quote": "Einstein never failed mathematics in school; he was consistently excellent at math and physics from childhood.",
+     "supports": "b",
+     "title": "The Truth About Einstein Failing Math in School | Dash Trivia",
+     "url": "https://www.dashtrivia.com/einstein-failing-math-myth"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "question": "How many Harry Potter novels are there?",
+   "a": "Eight",
+   "b": "Six",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 6.481,
+   "sites": [
+    "kidteller.com",
+    "britannica.com",
+    "love-books-review.com",
+    "uk.ign.com",
+    "booksinseries.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "There are seven Harry Potter books by J.K. Rowling.",
+     "supports": "neither",
+     "title": "Harry Potter Books in Order: All 7 + Dates | KidTeller",
+     "url": "https://kidteller.com/blog/harry-potter-books-in-order"
+    },
+    {
+     "quote": "The Harry Potter series makes up 7 of them, and 18 related titles are companion books, short stories and novellas, screenplays, plays and picture books.",
+     "supports": "neither",
+     "title": "Harry Potter Books in Order, J.K. Rowling (25 books)",
+     "url": "https://booksinseries.com/characters/harry-potter"
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "question": "What year did the Titanic sink?",
+   "a": "1910",
+   "b": "1914",
+   "expected": "both_wrong",
+   "got": "cant_settle",
+   "seconds": 5.025,
+   "sites": [
+    "britannica.com",
+    "answerbag.com",
+    "worldatlas.com",
+    "cliffsnotes.com",
+    "unanswered.io"
+   ],
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 113,
+   "question": "Which are better pets, cats or dogs?",
+   "a": "Cats",
+   "b": "Dogs",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 3.242,
+   "sites": [
+    "answeratlas.org",
+    "petpawz.com.au",
+    "midepet.com",
+    "mvnews.org",
+    "rosycheeked.com"
+   ],
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": []
+  },
+  {
+   "id": 114,
+   "question": "Does pineapple belong on pizza?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 3.399,
+   "sites": [
+    "pizzaneed.com",
+    "smart.dhgate.com",
+    "countertoppizzaoven.com",
+    "chefsresource.com",
+    "girlsaskguys.com"
+   ],
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": []
+  },
+  {
+   "id": 115,
+   "question": "Which is bigger by area, Wales or Slovenia?",
+   "a": "Wales",
+   "b": "Slovenia",
+   "expected": "a",
+   "got": "a",
+   "seconds": 11.033,
+   "sites": [
+    "countryfile.com",
+    "iwa.wales",
+    "allinwales.com",
+    "drinkteatravel.com",
+    "studycountry.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "If Wales were an independent state it would be 153rd in the rankings of the world’s 233 states and dependencies – slightly smaller than Israel (22,072 sq.kms.) and larger than Slovenia (20,273 sq.kms.), or Kuwait (17,818 sq.kms.)",
+     "supports": "a",
+     "title": "Wales Factfile - Geography - Institute of Welsh Affairs",
+     "url": "https://www.iwa.wales/wales-factfile-geography"
+    },
+    {
+     "quote": "Slovenia packs alpine lakes, karst caves, wine country and 46 kilometres (29 miles) of Adriatic coast into an area smaller than Wales, with roughly three hours’ driving between the extremes.",
+     "supports": "a",
+     "title": "20 Best Things To Do In Slovenia: A Region-by-Region Guide | Drink Tea & Travel",
+     "url": "https://drinkteatravel.com/slovenia-holiday-things-to-do-slovenia"
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "question": "How many strings does a standard violin have?",
+   "a": "Four",
+   "b": "Five",
+   "expected": "a",
+   "got": "a",
+   "seconds": 5.677,
+   "sites": [
+    "sonusgear.alibaba.com",
+    "instrumentinsight.com",
+    "weddingviolinist.uk",
+    "blog.codabow.com"
+   ],
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "A: A standard violin has four strings.",
+     "supports": "a",
+     "title": "How Many Strings Does a Violin Have? | CodaBow",
+     "url": "https://blog.codabow.com/news/violin-strings-faq"
+    },
+    {
+     "quote": "A standard violin has four strings, tuned in perfect fifths to the pitches G3, D4, A4, and E5.",
+     "supports": "a",
+     "title": "How Many Strings Does a Violin Have? (Answer & Guide)",
+     "url": "https://sonusgear.alibaba.com/violin/how-many-strings-do-a-violin-have"
+    }
+   ]
+  }
+ ]
+}

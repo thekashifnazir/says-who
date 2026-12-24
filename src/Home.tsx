@@ -90,8 +90,8 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
       </section>
 
       <footer className="foot">
-        <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. Runs on Convex, Firecrawl, AssemblyAI and Claude. The internet’s voice is AI, made with ElevenLabs.</p>
-        <p>When you argue out loud, AssemblyAI turns your voices into words. We use its European servers, where it says it doesn’t train on them, and we don’t keep the sound. The words go to Claude to find the question, and the question goes to Firecrawl to search the web. Rooms are deleted after about a day, and solo games after 30. We keep a scrambled number for your internet connection, so one person can’t use up everybody’s searches. Best for adults and older teens.</p>
+        <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. Runs on Convex, Firecrawl, AssemblyAI, Tavily and Claude. The internet’s voice is AI, made with ElevenLabs.</p>
+        <p>When you argue out loud, AssemblyAI turns your voices into words. We use its European servers, where it says it doesn’t train on them. If AssemblyAI is down, ElevenLabs does it instead, and not on European servers. We don’t keep the sound. The words go to Claude to find the question, and the question goes to Tavily or Firecrawl to search the web. Rooms are deleted after about a day, and solo games after 30. We keep a scrambled number for your internet connection, so one person can’t use up everybody’s searches. Best for adults and older teens.</p>
       </footer>
     </main>
   );

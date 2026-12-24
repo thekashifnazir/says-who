@@ -1,4 +1,4 @@
-import { ConvexError, v } from "convex/values";
+import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, env } from "./_generated/server";
 import { modelFromSettings } from "./lib/outside.ts";
@@ -7,40 +7,62 @@ import { allowed, TOO_BUSY } from "./limits";
 
 const LISTEN_SECONDS = 60;
 
-/** A one-minute pass for the host's browser. The real AssemblyAI key never leaves the server. */
+/** AssemblyAI's own short pass. The real key never leaves the server. */
+async function assemblyaiPass(key: string): Promise<Response> {
+  // Their European servers. AssemblyAI says it doesn't train on what's sent there.
+  return await fetch("https://token.eu.assemblyai.com/v1/token", {
+    method: "POST",
+    headers: { Authorization: key, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(6000),
+    body: JSON.stringify({
+      product: "streaming",
+      expires_in_seconds: 10,
+      max_session_duration_seconds: LISTEN_SECONDS + 15,
+      // Live speech to text only. Anything not switched off here would be open.
+      access: {
+        sync: { enabled: false },
+        dictation: { enabled: false },
+        speech_to_speech: { enabled: false },
+        tts: { enabled: false },
+        llm_gateway: { enabled: false },
+      },
+    }),
+  });
+}
+
+/** The backup's pass. It works once, for live speech only. */
+async function elevenlabsPass(key: string): Promise<Response> {
+  return await fetch(`https://api.elevenlabs.io/v1/single-use-token/realtime_scribe?max_session_duration_seconds=${LISTEN_SECONDS + 15}`, {
+    method: "POST",
+    headers: { "xi-api-key": key },
+    signal: AbortSignal.timeout(6000),
+  });
+}
+
+const vPass = v.object({ via: v.union(v.literal("assemblyai"), v.literal("elevenlabs")), token: v.string() });
+
+/** A one-minute pass for the host's browser. If AssemblyAI won't give one, or gave one that didn't work, ElevenLabs does. */
 export const listenPass = action({
-  args: { code: v.string(), ownerKey: v.string() },
-  returns: v.string(),
-  handler: async (ctx, args): Promise<string> => {
+  args: { code: v.string(), ownerKey: v.string(), backup: v.optional(v.boolean()) },
+  returns: vPass,
+  handler: async (ctx, { backup, ...args }): Promise<Infer<typeof vPass>> => {
     const round = await ctx.runQuery(internal.argue.hosting, args);
     if (round.phase !== "talk") throw new ConvexError("This argument has already been heard.");
-    const key = env.ASSEMBLYAI_API_KEY;
-    if (!key) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
+    const services = [
+      { via: "assemblyai" as const, key: backup || env.SPARE_ASSEMBLYAI ? undefined : env.ASSEMBLYAI_API_KEY, ask: assemblyaiPass },
+      { via: "elevenlabs" as const, key: env.ELEVENLABS_API_KEY, ask: elevenlabsPass },
+    ];
+    if (!services.some((s) => s.key)) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
     if (!(await allowed(ctx, "listen", args.code))) throw new ConvexError(TOO_BUSY);
-    // Their European servers. AssemblyAI says it doesn't train on what's sent there.
-    const response = await fetch("https://token.eu.assemblyai.com/v1/token", {
-      method: "POST",
-      headers: { Authorization: key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        product: "streaming",
-        expires_in_seconds: 10,
-        max_session_duration_seconds: LISTEN_SECONDS + 15,
-        // Live speech to text only. Anything not switched off here would be open.
-        access: {
-          sync: { enabled: false },
-          dictation: { enabled: false },
-          speech_to_speech: { enabled: false },
-          tts: { enabled: false },
-          llm_gateway: { enabled: false },
-        },
-      }),
-    });
-    const body = response.ok ? ((await response.json()) as { token?: unknown }) : null;
-    if (typeof body?.token !== "string") {
-      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-pass-failed", status: response.status });
-      throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
+    if (backup) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-fell-back" });
+    for (const { via, key, ask } of services) {
+      if (!key) continue;
+      const response = await ask(key).catch(() => null);
+      const body = response?.ok ? ((await response.json().catch(() => null)) as { token?: unknown } | null) : null;
+      if (typeof body?.token === "string") return { via, token: body.token };
+      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-pass-failed", status: response?.status ?? 0 });
     }
-    return body.token;
+    throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
   },
 });
 

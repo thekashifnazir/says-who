@@ -5,9 +5,9 @@ import { searchFor, searchPages, SKIP } from "./outside.ts";
 export type Provider = "firecrawl" | "tavily";
 
 /**
- * The backup search. The proof check only needs pages with their full text, so
- * anything that returns those can stand in. To add another, write a function
- * like this one and put it in SEARCHES.
+ * The everyday search: one credit brings back six pages with their full text,
+ * which leaves Firecrawl's credits for photographing the page that wins. To add
+ * another search, write a function like this one and put it in SEARCHES.
  */
 async function tavily(question: string, a: string, b: string): Promise<Source[]> {
   const response = await fetch("https://api.tavily.com/search", {
@@ -37,14 +37,13 @@ const SEARCHES: Record<Provider, { ready: () => boolean; run: typeof tavily }> =
 };
 export const searchReady = (p: Provider) => SEARCHES[p].ready();
 
-/** Tries the one we planned to use. If it's down or out of credit, tries the other. */
-export async function findPages(first: Provider, question: string, a: string, b: string): Promise<{ pages: Source[]; used: Provider; trouble: string | null }> {
+/** Uses the search we planned to. If it's down or out of credit, uses the other, as long as that has some to spare. */
+export async function findPages(first: Provider, spare: (p: Provider) => Promise<boolean>, question: string, a: string, b: string): Promise<{ pages: Source[]; trouble: string | null }> {
   const second: Provider = first === "firecrawl" ? "tavily" : "firecrawl";
   try {
-    return { pages: await SEARCHES[first].run(question, a, b), used: first, trouble: null };
+    return { pages: await SEARCHES[first].run(question, a, b), trouble: null };
   } catch (e) {
-    // Only ever fall forwards to the backup. Falling back to Firecrawl would spend credits we've already said are gone.
-    if (first !== "firecrawl" || !searchReady(second)) throw e;
-    return { pages: await SEARCHES[second].run(question, a, b), used: second, trouble: e instanceof Error ? e.message : "unknown" };
+    if (!searchReady(second) || !(await spare(second))) throw e;
+    return { pages: await SEARCHES[second].run(question, a, b), trouble: e instanceof Error ? e.message : "unknown" };
   }
 }

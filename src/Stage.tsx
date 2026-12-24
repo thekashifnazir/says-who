@@ -154,7 +154,7 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
     setState("starting");
     hush();
     try {
-      const m = await listen(() => pass(me), setText, () => { mic.current = null; finishRef.current(); }, leaving.current.signal);
+      const m = await listen((backup) => pass({ ...me, backup }), setText, () => { mic.current = null; finishRef.current(); }, leaving.current.signal);
       if (gone.current) return void m.stop();
       mic.current = m;
       setState("on");
@@ -210,7 +210,7 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
             <button className="btn b" onClick={() => run(giveUsOne({ ...me, opinion: true }))}>Give us an opinion</button>
           </div>
         )}
-        <p className="small">AssemblyAI turns your voices into words, on its European servers. We don’t keep the sound.</p>
+        <p className="small">AssemblyAI turns your voices into words, on its European servers. If it’s down, ElevenLabs does it. We don’t keep the sound.</p>
       </section>
       {bar(
         <>

@@ -36,10 +36,10 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 |---|---|---|
 | [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Hosts the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
-| [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
+| [Firecrawl](https://firecrawl.dev) | Opens the winning page, finds the line, lights it up and photographs it, so you see the proof where it really lives. Searches too, if Tavily is down | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. | `src/main.tsx`, `convex/alerts.ts` |
 
-Outside the partner list: if Firecrawl is down or its free credits run out, Tavily does the searching, without the page picture. Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
+Outside the partner list: Tavily searches and returns the full text of each page. ElevenLabs listens if AssemblyAI is down. Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
 
 ## How it decides
 
@@ -53,20 +53,20 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 
 ## How well it works
 
-An independent AI auditor wrote 14 new arguments and ran each once through the real app: search, AI and all.
+Real arguments, each run through the app with its live services. The right answers were written down first.
 
-| | Result |
-|---|---|
-| Named the wrong side | **0 of 14** |
-| Right result | 10 of 14 |
-| Said it couldn't settle one it should have | 4 of 14 |
-| Usual wait | 15 seconds |
+| | First try, 14 arguments | Now, 16 new ones |
+|---|---|---|
+| Named the wrong side | **0** | **0** |
+| Right result | 10 | 15 |
+| Said it couldn't settle one it should have | 4 | 1 |
+| Usual wait | 15 seconds | 7 seconds |
 
-So it's careful to a fault. After fixes, and searching with Tavily, all four came out right. We knew those four by then, so it isn't a fresh test, and we haven't measured the difference on new arguments.
+An independent AI auditor wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
 
 Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
 
-**What this doesn't show:** 14 is a small number, and none wrong in 14 could still be hiding a real rate of one in five. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
+**What this doesn't show:** these are small numbers, and none wrong in 16 could still be hiding a real rate of about one in six. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
 
 ## Run it
 
