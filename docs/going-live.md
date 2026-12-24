@@ -1,6 +1,12 @@
 # Going live
 
-About ten minutes at the Mac. Nothing here has been run yet. Every command runs in this folder.
+**Live since 24 December 2026:** https://enchanted-avocet-117.eu-west-1.convex.site
+
+To put a new version up, from a clean copy of the repo with `CONVEX_DEPLOYMENT=prod:enchanted-avocet-117` in its `.env.local`:
+```sh
+SITE_URL=https://enchanted-avocet-117.eu-west-1.convex.site npm run deploy
+```
+Steps 1 to 3 below are done. They're kept for starting again from nothing.
 
 ## 1. Sign in and make the project
 ```sh
@@ -26,10 +32,10 @@ SITE_URL=https://YOUR-SITE.convex.site npm run deploy
 The site's name is shown on the Convex dashboard after step 1. `SITE_URL` fills in the share picture, sitemap and search address.
 
 ## 4. Check it's really working
-- [ ] Home page, one solo game, sound on
+- [x] Home page and one solo game (sound still to be heard on a phone)
 - [ ] Two real phones join by scanning the code
 - [ ] Two real voices argue, and both get the right words
-- [ ] "Look it up" finds a line, and the page picture turns up
+- [x] "Look it up" finds a line, and the page picture turns up
 - [ ] Turn the wifi off mid-game and back on
 - [ ] Paste the link into a chat: the share picture shows
 - [ ] A test error turns up in Sentry with nobody's words in it

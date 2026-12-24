@@ -4,7 +4,7 @@
 
 ![A group playing: two people argue, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
 
-> **Not online yet.** The demo runs with no keys. Search, speech, Claude and Sentry have each run live once or twice, on 24 December. Two real voices and real phones haven’t. Working title.
+> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. Search, speech, Claude and Sentry have each run live once or twice, on 24 December. Two real voices and real phones haven’t. Working title.
 
 ## Two ways to play
 

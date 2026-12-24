@@ -3,17 +3,17 @@
 - **Project:** Says Who?
 - **Event:** Build Break
 - **What it does:** A party game that asks if you can beat the internet from memory. Two people argue out loud, the room votes on phones, and the app shows the word-for-word line from a web page that settles it. If nothing can settle it, whoever changes the most minds wins.
-- **Live app:** not deployed
+- **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** private
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/workflow, @convex-dev/presence
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T10:35:00Z
+- **Last updated:** 2026-12-24T10:45:00Z
 
 ## Partner evidence
 
@@ -91,3 +91,6 @@ live miss on "which has more moons" led to a separate step for comparisons, afte
 first try gave two wrong verdicts in testing and was thrown away (`shared/settle.ts`,
 `eval/PASS-MARK.md`). The live argument now shows as big speech bubbles, one colour
 per voice, and headings use a clearer typeface (`src/Stage.tsx`, `src/listen.ts`).
+
+Put online the same morning. A typed argument was looked up on the live site in 10
+seconds, with a page picture on the big screen and a phone-sized browser in the room.
