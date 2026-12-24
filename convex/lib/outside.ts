@@ -71,6 +71,7 @@ export async function searchPages(question: string): Promise<Source[]> {
 
 /** Opens the real page, lights up the line and takes its picture. Null if the line can't be found on show. */
 export async function pictureOf(url: string, quote: string): Promise<Blob | null> {
+  if (/\.pdf($|[?#])/i.test(url)) return null; // no page to photograph, and it's charged by the sheet
   const data = (await firecrawl("scrape", {
     url,
     formats: ["markdown"],
@@ -79,12 +80,15 @@ export async function pictureOf(url: string, quote: string): Promise<Blob | null
     viewport: { width: 1000, height: 560 },
     actions: [
       { type: "executeJavascript", script: lightUp(quote) },
-      { type: "wait", milliseconds: 400 },
+      { type: "wait", milliseconds: 700 },
+      // Late pictures push the line off the screen, so find it again just before the photo.
+      { type: "executeJavascript", script: lightUp(quote) },
+      { type: "wait", milliseconds: 100 },
       { type: "screenshot" },
     ],
   }, 30_000)) as { actions?: { screenshots?: string[]; javascriptReturns?: { value?: unknown }[] } } | undefined;
   const shot = data?.actions?.screenshots?.[0];
-  if (data?.actions?.javascriptReturns?.[0]?.value !== true || !shot) return null;
+  if (data?.actions?.javascriptReturns?.at(-1)?.value !== true || !shot) return null;
   const image = await fetch(shot, { signal: AbortSignal.timeout(10_000) });
   const blob = await image.blob();
   return image.ok && blob.type.startsWith("image/") && blob.size < 3_000_000 ? blob : null;
@@ -95,12 +99,13 @@ export function lightUp(quote: string): string {
   return `(() => {
   const want = ${JSON.stringify(quote)}.toLowerCase().replace(/[^\\p{L}\\p{N}]/gu, "");
   document.documentElement.style.zoom = "1.7";
-  for (const block of document.querySelectorAll("p,li,td,blockquote,dd,figcaption,h1,h2,h3,div")) {
+  for (const block of [...document.querySelectorAll("p,li,td,blockquote,dd,figcaption,h1,h2,h3,div"), document.body]) {
     if (block.tagName === "DIV" && block.querySelector("p,li,div")) continue;
+    for (const skip of ["sup,script,style", "script,style"]) { // [1] marks go first, but 100\u00b0 might need its raised bit
     const at = []; let text = "";
     const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode()); ) {
-      if (n.parentElement.closest("sup,script,style")) continue;
+      if (n.parentElement.closest(skip)) continue;
       for (let i = 0; i < n.data.length; i++) {
         const c = n.data[i].toLowerCase();
         if (/[\\p{L}\\p{N}]/u.test(c)) { text += c; for (const _ of c) at.push([n, i]); }
@@ -119,11 +124,18 @@ export function lightUp(quote: string): string {
     // Cookie boxes and sticky menus only get in the way.
     for (const el of document.querySelectorAll("body *")) {
       const p = getComputedStyle(el).position;
-      if ((p === "fixed" || p === "sticky") && !el.contains(block)) el.style.setProperty("display", "none", "important");
+      if ((p === "fixed" || p === "sticky") && !el.contains(last)) el.style.setProperty("display", "none", "important");
     }
     const box = range.getBoundingClientRect();
-    window.scrollBy(0, box.top - Math.max(60, (window.innerHeight - box.height) / 2));
-    return true;
+    window.scrollBy({ top: box.top - Math.max(60, (window.innerHeight - box.height) / 2), behavior: "instant" });
+    // Only say yes if the line really can be seen: on the screen, with nothing on top of it.
+    const now = range.getClientRects()[0];
+    if (!now || now.top < 0 || now.bottom > window.innerHeight) return false;
+    const seen = document.elementFromPoint(now.left + Math.min(now.width / 2, 40), now.top + now.height / 2);
+    let faded = false;
+    for (let el = last.parentElement; el; el = el.parentElement) if (+getComputedStyle(el).opacity < 0.5) faded = true;
+    return !faded && !!seen && block.contains(seen);
+    }
   }
   return false;
 })()`;

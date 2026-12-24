@@ -22,6 +22,7 @@ import type * as rooms from "../rooms.js";
 import type * as solo from "../solo.js";
 import type * as voice from "../voice.js";
 import type * as votes from "../votes.js";
+import type * as will from "../will.js";
 
 import type {
   ApiFromModules,
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   solo: typeof solo;
   voice: typeof voice;
   votes: typeof votes;
+  will: typeof will;
 }>;
 
 /**

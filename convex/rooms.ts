@@ -5,7 +5,7 @@ import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
 import { limits, TOO_BUSY } from "./limits";
-import { aiPick, heckle, phase, result, search, survey, verdict } from "./schema";
+import { aiPick, heckle, phase, result, search, survey, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -59,6 +59,8 @@ export const view = query({
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
+      opinion: v.boolean(),
+      will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }) }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
     }),
   ),
@@ -77,6 +79,9 @@ export const view = query({
       roundId: round._id,
       number, demo, phase, question, a, b, aName, bName,
       saved: demo || Boolean(round.card),
+      opinion: round.opinion ?? false,
+      // The first count stays hidden until the second one is in, so nobody follows the crowd.
+      will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 } } : null,
       votesIn: round.votes.a + round.votes.b,
       search: round.search ?? null,
       players: players.map((p) => ({

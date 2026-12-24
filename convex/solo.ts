@@ -117,7 +117,7 @@ export const view = query({
       aiName: v.string(),
       asking: v.union(v.null(), v.object({ id: v.string(), question: v.string(), a: v.string(), b: v.string(), internetMs: v.number() })),
       shown: v.union(v.null(), v.object({
-        question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), ms: v.number(), internetMs: v.number(),
+        id: v.string(), question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), ms: v.number(), internetMs: v.number(),
         beatInternet: v.boolean(), proof: v.object({ url: v.string(), site: v.string(), quote: v.string() }), survey,
         ai: v.object({ claim: v.string(), right: v.boolean(), sure: stake }),
         here: v.object({ right: v.number(), wrong: v.number() }),
@@ -144,7 +144,7 @@ export const view = query({
       ...base,
       asking: null,
       shown: {
-        question: card.question, claim: card.right === "a" ? card.a : card.b,
+        id: card.id, question: card.question, claim: card.right === "a" ? card.a : card.b,
         right: last.points > 0, points: last.points, ms: last.ms, internetMs: internetMs(card), beatInternet: rows[rows.length - 1].fast,
         proof: card.proof, survey: card.survey,
         ai: { claim: ai.picks[card.id].pick === "a" ? card.a : card.b, right: !slipsOn(ai, card), sure: ai.picks[card.id].sure }, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },

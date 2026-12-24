@@ -86,7 +86,9 @@ const NOT_PROOF = [
   "blogspot.com", "wordpress.com", "wixsite.com", "weebly.com", "sites.google.com", "docs.google.com",
   "github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app", "notion.site",
   "convex.site", "chatgpt.site", "web.app", "herokuapp.com", "neocities.org", "archive.org", "scribd.com",
+  "resetera.com", "neogaf.com", "mumsnet.com",
 ];
+const FORUM = /(^|\.)(forums?|boards?|community)\./;
 
 export function domainOf(url: string): string {
   try {
@@ -105,7 +107,7 @@ export function ownerOf(url: string): string {
 
 export function canBeProof(url: string): boolean {
   const host = domainOf(url);
-  return host.includes(".") && !NOT_PROOF.some((d) => host === d || host.endsWith("." + d));
+  return host.includes(".") && !FORUM.test(host) && !NOT_PROOF.some((d) => host === d || host.endsWith("." + d));
 }
 
 /** The parts of a page most likely to matter, so the AI isn't sent a whole article. */

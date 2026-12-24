@@ -6,6 +6,12 @@ export type Room = NonNullable<FunctionReturnType<typeof api.rooms.view>>;
 export type Player = Room["players"][number];
 export type Mine = FunctionReturnType<typeof api.votes.mine> | undefined;
 
+/** Short answers get shouted. Long ones get read. */
+export function loud(...claims: string[]) {
+  const longest = Math.max(...claims.map((c) => c.length)); // both sides get the same size, or it isn’t fair
+  return longest <= 14 ? "huge" : longest <= 40 ? "big" : "long";
+}
+
 export function sayError(error: unknown): string {
   if (error instanceof ConvexError && typeof error.data === "string") return error.data;
   return "That didn’t work. Try again.";

@@ -16,7 +16,7 @@ export const mine = query({
   args: { code: v.string(), key: v.string() },
   returns: v.union(
     v.null(),
-    v.object({ playerId: v.id("players"), vote: v.union(v.object({ side, stake }), v.null()) }),
+    v.object({ playerId: v.id("players"), vote: v.union(v.object({ side, stake, second: v.union(side, v.null()) }), v.null()) }),
   ),
   handler: async (ctx, { code, key }) => {
     const now = await currentRound(ctx, code);
@@ -26,7 +26,7 @@ export const mine = query({
       .query("votes")
       .withIndex("by_round_and_player", (q) => q.eq("roundId", now.round._id).eq("playerId", me._id))
       .unique();
-    return { playerId: me._id, vote: vote && { side: vote.side, stake: vote.stake } };
+    return { playerId: me._id, vote: vote && { side: vote.side, stake: vote.stake, second: vote.second ?? null } };
   },
 });
 
@@ -66,7 +66,7 @@ export const reveal = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { round } = await asHost(ctx, code, ownerKey);
-    if (round.phase !== "vote") return null;
+    if (round.phase !== "vote" || round.opinion) return null;
     if (round.search?.step !== "done" && round.search?.step !== "failed") throw new ConvexError("Still looking. Nearly there.");
     const outcome = round.search.step === "done" ? round.verdict?.outcome : undefined;
     const votes = await ctx.db.query("votes").withIndex("by_round", (q) => q.eq("roundId", round._id)).take(MAX_PLAYERS);

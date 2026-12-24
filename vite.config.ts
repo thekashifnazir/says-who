@@ -1,4 +1,19 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
-export default defineConfig({ plugins: [react()] });
+/** Links that need the real web address. Set SITE_URL when building for the live site; without it they're left out. */
+function site(): Plugin {
+  const url = process.env.SITE_URL?.replace(/\/$/, "");
+  return {
+    name: "site-address",
+    transformIndexHtml: (html) => html.replace("<!--SITE-->", url
+      ? `<link rel="canonical" href="${url}/" /><meta property="og:url" content="${url}/" /><meta property="og:image" content="${url}/share.png" /><meta property="og:image:alt" content="Sharks or trees? A smug cartoon cloud waits for your answer." />`
+      : ""),
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nDisallow: /r/\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ""}` });
+      if (url) this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url><url><loc>${url}/solo</loc></url></urlset>\n` });
+    },
+  };
+}
+
+export default defineConfig({ plugins: [react(), site()] });

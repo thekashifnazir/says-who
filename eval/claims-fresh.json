@@ -1,0 +1,22 @@
+[
+{"id":201,"question":"Which console came out first, the PlayStation 3 or the Xbox 360?","a":"PlayStation 3","b":"Xbox 360","answer":"b"},
+{"id":202,"question":"How many points is the pink ball worth in snooker?","a":"Six","b":"Five","answer":"a"},
+{"id":203,"question":"Which London Underground line is longer, the Piccadilly or the Central?","a":"The Piccadilly","b":"The Central","answer":"b"},
+{"id":204,"question":"Is there fish in Lea & Perrins Worcestershire sauce?","a":"Yes","b":"No","answer":"a"},
+{"id":205,"question":"If you put wine in a stew, does all the alcohol cook off?","a":"Yes, it all goes","b":"No, some is left","answer":"b"},
+{"id":206,"question":"What's the highest checkout you can hit with three darts?","a":"170","b":"180","answer":"a"},
+{"id":207,"question":"Which is further south, Land's End or the Lizard?","a":"Land's End","b":"The Lizard","answer":"b"},
+{"id":208,"question":"Legally, is a Jaffa Cake a cake or a biscuit?","a":"A cake","b":"A biscuit","answer":"a"},
+{"id":209,"question":"Was Natalie Imbruglia the first to record Torn, or is hers a cover?","a":"She did it first","b":"It's a cover","answer":"b"},
+{"id":210,"question":"Which country has more time zones, Russia or France?","a":"Russia","b":"France","answer":"b"},
+{"id":211,"question":"In football, can you be offside straight from a throw-in?","a":"No","b":"Yes","answer":"a"},
+{"id":212,"question":"How many episodes of Fawlty Towers were made?","a":"12","b":"24","answer":"a"},
+{"id":213,"question":"Which has more caffeine, a single espresso or a mug of filter coffee?","a":"The espresso","b":"The filter coffee","answer":"b"},
+{"id":214,"question":"How many dots are there in total on a pair of normal dice?","a":"36","b":"40","answer":"none","why":"Both are wrong"},
+{"id":215,"question":"What year did the Channel Tunnel open?","a":"1990","b":"1998","answer":"none","why":"Both are wrong"},
+{"id":216,"question":"Is Die Hard a Christmas film?","a":"Yes","b":"No","answer":"none"},
+{"id":217,"question":"Should the toilet roll hang over or under?","a":"Over","b":"Under","answer":"none"},
+{"id":218,"question":"Who were the better band, Oasis or Blur?","a":"Oasis","b":"Blur","answer":"none"},
+{"id":219,"question":"Who invented the flat white, Australia or New Zealand?","a":"Australia","b":"New Zealand","answer":"none"},
+{"id":220,"question":"Did Geoff Hurst's second goal in the 1966 World Cup final really cross the line?","a":"Yes, it was in","b":"No, it wasn't","answer":"none"}
+]

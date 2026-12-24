@@ -1,3 +1,4 @@
+import { Cloud } from "./Internet";
 import { DEMO } from "../shared/demo";
 import type { Mine, Room } from "./types";
 
@@ -10,7 +11,7 @@ function outcomeOf(room: Room) {
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const heading = !v ? "Our search fell over."
-    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `It’s ${side === "a" ? room.a : room.b}.`)
+    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `“${side === "a" ? room.a : room.b}” is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
   return { v, side, settled, heading };
@@ -93,7 +94,7 @@ function list(names: string[]) {
 export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
   const beat = room.reveal?.beat ?? 0;
   const { v, side, settled, heading } = outcomeOf(room);
-  if (beat < 3) return <section className="wait"><h1 tabIndex={-1}>Look up.</h1><p>It’s on the big screen.</p></section>;
+  if (beat < 3) return <section className="wait"><Cloud mood="looking" /><h1 tabIndex={-1}>Look up.</h1><p>It’s on the big screen.</p></section>;
   const result = room.reveal?.results.find((r) => r.playerId === mine?.playerId);
   const me = room.players.find((p) => p.id === mine?.playerId);
   const verdict = !settled ? "Nobody scores."

@@ -107,7 +107,7 @@ export function decide(proofs: Proof[], rejected: Verdict["rejected"] = []): Ver
   const side = [...sides][0];
   // Telling two people they're both wrong is a big claim, so one site isn't enough.
   if (side === "neither" && sites < 2) {
-    return { outcome: "cant_settle", reason: "We couldn't find a line that proves it.", proofs: [], rejected };
+    return { outcome: "cant_settle", reason: "We couldn't find a line that proves it.", proofs: [], rejected: [...rejected, ...proofs.map((p) => ({ quote: p.quote, url: p.url, why: "only one site says both are wrong" }))] };
   }
   return { outcome: side === "neither" ? "both_wrong" : side, reason: backing, proofs, rejected };
 }

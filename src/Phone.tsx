@@ -7,6 +7,7 @@ import { keepName, lastName, playerKey } from "./keys";
 import { PhoneReveal } from "./Reveal";
 import { sayError, type Mine, type Room } from "./types";
 import { Vote } from "./Vote";
+import { WillPhone } from "./Will";
 
 export function Phone({ room }: { room: Room }) {
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
@@ -32,7 +33,7 @@ function Join({ code }: { code: string }) {
     }}>
       <h1><label htmlFor="name">Who’s this?</label></h1>
       <input id="name" value={name} maxLength={14} autoComplete="given-name" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
-      <button className="btn big" disabled={busy || !name.trim()}>I’m in</button>
+      <button className="btn big main" disabled={busy || !name.trim()}>I’m in</button>
       <p className="small">Your name shows on the big screen. It’s gone in a day.</p>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
@@ -43,6 +44,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
   usePresence(api.presence, room.code, mine.playerId);
   const me = room.players.find((p) => p.id === mine.playerId);
   if (room.phase === "proof") return <PhoneReveal room={room} mine={mine} />;
+  if (room.phase === "will") return <section className="wait"><WillPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
   if (room.phase === "vote") {
     return (
       <section>

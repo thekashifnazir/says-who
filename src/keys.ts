@@ -25,3 +25,5 @@ export function seenCards(): string[] {
   try { const list: unknown = JSON.parse(read("seen") ?? "[]"); return Array.isArray(list) ? list.filter((x) => typeof x === "string") : []; } catch { return []; }
 }
 export const keepSeen = (id: string) => save("seen", JSON.stringify([...new Set([...seenCards(), id])].slice(-60)));
+export const readSetting = (name: string) => read(name);
+export const saveSetting = save;

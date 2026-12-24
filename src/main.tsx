@@ -1,3 +1,4 @@
+import "@fontsource/bagel-fat-one/latin-400.css";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/source-serif-4";
 import "./style.css";

@@ -2,7 +2,7 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { playerKey } from "./keys";
-import { sayError, type Mine, type Room } from "./types";
+import { loud, sayError, type Mine, type Room } from "./types";
 
 const SURE = [[1, "Just a guess"], [2, "Pretty sure"], [3, "Swear on it"]] as const;
 
@@ -26,12 +26,12 @@ export function Vote({ room, mine, join }: { room: Room; mine: Mine; join?: () =
         {(["a", "b"] as const).map((s) => (
           <button key={s} className={`side ${s}`} aria-pressed={vote?.side === s} onClick={() => void send(s, vote?.stake ?? 1)}>
             {room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}
-            <span className="claim">{s === "a" ? room.a : room.b}</span>
+            <span className={`claim ${loud(room.a, room.b)}`}>{s === "a" ? room.a : room.b}</span>
             <span className="picked">{vote?.side === s ? "That’s your pick ✓" : "Tap to pick"}</span>
           </button>
         ))}
       </div>
-      {vote && (
+      {vote && !room.opinion && (
         <div className="sure" role="group" aria-label="How sure are you?">
           <p>How sure are you?</p>
           {SURE.map(([n, label]) => (

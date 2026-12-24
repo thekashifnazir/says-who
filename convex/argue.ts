@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
+import { DEBATES } from "../shared/debates.ts";
 import { DEMO } from "../shared/demo.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
@@ -46,7 +47,7 @@ export const again = mutation({
 
 /** The host agrees the wording. Voting opens and the search starts in the same moment. */
 export const openVote = mutation({
-  args: { ...host, question: v.string(), a: v.string(), b: v.string(), aName: v.string(), bName: v.string() },
+  args: { ...host, question: v.string(), a: v.string(), b: v.string(), aName: v.string(), bName: v.string(), opinion: v.optional(v.boolean()) },
   returns: v.null(),
   handler: async (ctx, args) => {
     const { room, round } = await asHost(ctx, args.code, args.ownerKey);
@@ -63,11 +64,14 @@ export const openVote = mutation({
     const b = trimTo(args.b, 120);
     if (!question || !a || !b) throw new ConvexError("Fill in the question and both sides first.");
     if (a.toLowerCase() === b.toLowerCase()) throw new ConvexError("Both sides say the same thing.");
+    const names = { aName: trimTo(args.aName, 24) || "One side", bName: trimTo(args.bName, 24) || "The other side" };
+    if (args.opinion) {
+      await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, question, a, b, ...names });
+      return null;
+    }
     if (!(await allowed(ctx, "findProof", room.code))) throw new ConvexError(TOO_BUSY);
     await ctx.db.patch("rounds", round._id, {
-      phase: "vote", question, a, b,
-      aName: trimTo(args.aName, 24) || "One side",
-      bName: trimTo(args.bName, 24) || "The other side",
+      phase: "vote", question, a, b, ...names,
       search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },
     });
     await startSearch(ctx, { roundId: round._id, question, a, b });
@@ -77,12 +81,19 @@ export const openVote = mutation({
 
 /** Nobody's got one? Here's an argument most people get wrong, checked in advance. */
 export const giveUsOne = mutation({
-  args: host,
+  args: { ...host, opinion: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { code, ownerKey }) => {
+  handler: async (ctx, { code, ownerKey, opinion }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
     if (round.phase !== "talk") return null;
     const had = await ctx.db.query("rounds").withIndex("by_room", (q) => q.eq("roomId", room._id)).order("desc").take(60);
+    if (opinion) {
+      const fresh = DEBATES.filter((d) => !had.some((r) => r.question === d.question));
+      const pool = fresh.length > 0 ? fresh : DEBATES;
+      const debate = pool[Math.floor(Math.random() * pool.length)];
+      await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, ...debate });
+      return null;
+    }
     const [id] = deal(Math.random, had.flatMap((r) => r.card ?? []), 1);
     const card = cardById(id)!;
     await ctx.db.patch("rounds", round._id, {
@@ -103,7 +114,7 @@ export const next = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
-    if (round.phase === "proof") await newRound(ctx, room._id, round.number + 1, false);
+    if (round.phase === "proof" || round.will?.turn === "done") await newRound(ctx, room._id, round.number + 1, false);
     return null;
   },
 });

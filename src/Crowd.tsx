@@ -4,18 +4,19 @@ import type { Player, Room } from "./types";
 const HECKLES = { clap: "👏", laugh: "😂", eyeroll: "🙄" } as const;
 
 /** Always at the bottom of the big screen: who's here, who we're waiting for, and the next button. */
-export function Bar({ room, online, onRemove, children }: { room: Room; online: Set<string>; onRemove: (id: Player["id"]) => void; children: ReactNode }) {
+export function Bar({ room, online, onRemove, internet, children }: { internet: ReactNode; room: Room; online: Set<string>; onRemove: (id: Player["id"]) => void; children: ReactNode }) {
   const [asking, setAsking] = useState<string | null>(null);
   const voting = room.phase === "vote";
   const beat = room.reveal?.beat ?? -1;
   const waiting = voting ? room.players.filter((p) => !p.voted && online.has(p.id)) : [];
   const won = new Map(room.reveal?.results.map((r) => [r.playerId, r.points]));
   const players = beat >= 3 ? [...room.players].sort((x, y) => y.score - x.score) : room.players;
-  const line = room.players.length === 0 ? "Nobody’s in yet. Scan the code to join."
+  const settled = beat >= 3 || room.will?.turn === "done";
+  const line = settled ? "" : room.players.length === 0 ? "Nobody’s in yet. Scan the code to join."
     : !voting ? "" : waiting.length === 0 ? "Everyone’s picked." : `Waiting for ${names(waiting)}`;
   return (
     <footer className="bar">
-      <div className="crowd">
+      <div className={`crowd ${players.length > 5 ? "packed" : ""}`}>
         {line && <p className="waiting" aria-live="polite">{line}</p>}
         <ul>
           {players.slice(0, 10).map((p) => {
@@ -34,6 +35,7 @@ export function Bar({ room, online, onRemove, children }: { room: Room; online: 
           {players.length > 10 && <li className="more">+{players.length - 10} more</li>}
         </ul>
       </div>
+      {internet}
       <div className="actions">{children}</div>
     </footer>
   );

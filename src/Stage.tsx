@@ -5,12 +5,15 @@ import * as Sentry from "@sentry/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
 import { DEMO } from "../shared/demo";
+import type { Moment } from "../shared/lines";
 import { Bar, Search } from "./Crowd";
+import { Internet, Sound } from "./Internet";
 import { playerKey } from "./keys";
 import { listen, type Listening } from "./listen";
 import { Reveal } from "./Reveal";
-import { sayError, type Player, type Room } from "./types";
+import { loud, sayError, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
+import { willResult, WillStage } from "./Will";
 
 type Me = { code: string; ownerKey: string };
 /** Each step draws its middle, and says which button belongs in the bar at the bottom. */
@@ -25,8 +28,10 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const me = { code: room.code, ownerKey };
   const run = (job: Promise<unknown>) => { setError(""); job.catch((e: unknown) => setError(sayError(e))); };
   const onRemove = (playerId: Player["id"]) => run(remove({ ...me, playerId }));
+  const moment = momentOf(room);
+  const internet = moment && <Internet moment={moment} id={`${room.roundId}${moment}`} />;
   const bar = (buttons: ReactNode) => (
-    <Bar room={room} online={online} onRemove={onRemove}>
+    <Bar internet={internet} room={room} online={online} onRemove={onRemove}>
       {error && <p className="error" role="alert">{error}</p>}
       {buttons}
     </Bar>
@@ -36,22 +41,37 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
     <main className={`stage ${room.phase}`}>
       <header>
         <p className="brand">Says Who?{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
-        {(room.phase === "vote" || room.phase === "proof") && <h1 className="question">{room.question}</h1>}
-        <Invite code={room.code} />
+        {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
+        <div className="corner"><Invite code={room.code} /><Sound /></div>
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} />}
       {room.phase === "vote" && <Voting {...step} />}
       {room.phase === "proof" && <After {...step} />}
+      {room.phase === "will" && <ByWill {...step} />}
     </main>
   );
+}
+
+/** What the internet has to say about where the round has got to. */
+function momentOf(room: Room): Moment | null {
+  if (room.phase === "talk") return room.number === 1 && !room.demo ? "hello" : null;
+  if (room.phase === "vote") return room.opinion ? "opinion" : room.search?.step === "done" ? "found" : room.search?.step === "failed" ? "failed" : "search";
+  if (room.phase === "proof") {
+    const outcome = room.reveal?.verdict?.outcome;
+    if ((room.reveal?.beat ?? 0) < 2 || room.search?.step === "failed") return null;
+    return outcome === "a" || outcome === "b" ? "right" : outcome === "both_wrong" ? "bothwrong" : "cantsettle";
+  }
+  if (room.phase !== "will" || !room.will) return null;
+  if (room.will.turn !== "done") return ({ a: "pitch", b: "otherside", vote: "again" } as const)[room.will.turn];
+  return room.will.movers.length === 0 ? "nobody" : willResult(room.will).winner ? "moved" : "tied";
 }
 
 function Invite({ code }: { code: string }) {
   const url = `${location.origin}/r/${code}`;
   const [image, setImage] = useState("");
   useEffect(() => {
-    void QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: "#12372a", light: "#fdf6e3" } }).then(setImage);
+    void QRCode.toDataURL(url, { margin: 1, width: 240, color: { dark: "#14213d", light: "#ffffff" } }).then(setImage);
   }, [url]);
   return (
     <div className="invite">
@@ -149,11 +169,17 @@ function Talk(step: Step) {
       <section className="body">
         <h1>{state === "on" ? "Go on, then." : "What are you arguing about?"}</h1>
         <p className="heard" aria-live="off">{text || (state === "on" ? "Listening…" : "Put the phone or laptop between you and both have your say. Facts work best.")}</p>
+        {state === "idle" && (
+          <div className="starters">
+            <p>Nobody arguing? We’ll start one.</p>
+            <button className="btn a" onClick={() => run(giveUsOne(me))}>Give us a fact</button>
+            <button className="btn b" onClick={() => run(giveUsOne({ ...me, opinion: true }))}>Give us an opinion</button>
+          </div>
+        )}
         <p className="small">Your voices go to AssemblyAI to become words. We never keep the sound.</p>
       </section>
       {bar(
         <>
-          {state === "idle" && <button className="btn ghost" onClick={() => run(giveUsOne(me))}>Give us one</button>}
           {state === "idle" && <button className="btn ghost" onClick={() => setTyping(true)}>Type it instead</button>}
           {state === "on"
             ? <button className="btn big" onClick={() => void finish()}>We’re done</button>
@@ -191,7 +217,8 @@ function Check({ room, me, run, bar, said, trouble, onBack }: Step & { said?: st
       {bar(
         <>
           <button type="button" className="btn ghost" onClick={() => (onBack ? onBack() : run(again(me)))}>{typing ? "Say it instead" : "Argue again"}</button>
-          <button className="btn big" disabled={!ready}>Put it to the room</button>
+          <button type="button" className="btn ghost" disabled={!ready} onClick={() => run(open({ ...me, ...f, opinion: true }))}>It’s just opinion</button>
+          <button className="btn big" disabled={!ready}>Look it up</button>
         </>,
       )}
     </form>
@@ -200,6 +227,7 @@ function Check({ room, me, run, bar, said, trouble, onBack }: Step & { said?: st
 
 function Voting({ room, me, run, bar }: Step) {
   const reveal = useMutation(api.votes.reveal);
+  const fight = useMutation(api.will.start);
   const join = useMutation(api.presence.join);
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const [here, setHere] = useState(false);
@@ -213,14 +241,15 @@ function Voting({ room, me, run, bar }: Step) {
         {playHere
           ? <Vote room={room} mine={mine} join={() => join({ code: room.code, key: playerKey(), name: "Host" })} />
           : <div className="sides">{(["a", "b"] as const).map((s) => (
-              <div key={s} className={`side ${s}`}>{room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}<span className="claim">{s === "a" ? room.a : room.b}</span></div>
+              <div key={s} className={`side ${s}`}>{room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}<span className={`claim ${loud(room.a, room.b)}`}>{s === "a" ? room.a : room.b}</span></div>
             ))}</div>}
         <Search room={room} />
       </section>
       {bar(
         <>
           {!playHere && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
-          <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? "Show the proof" : "Still looking…"}</button>
+          {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Last pitches" : "Pick a side first"}</button>
+            : <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? "Show the proof" : "Still looking…"}</button>}
         </>,
       )}
     </>
@@ -229,11 +258,34 @@ function Voting({ room, me, run, bar }: Step) {
 
 function After({ room, me, run, bar }: Step) {
   const next = useMutation(api.argue.next);
+  const fight = useMutation(api.will.start);
   const done = (room.reveal?.beat ?? 0) >= 3;
+  const outcome = room.reveal?.verdict?.outcome;
+  const open = done && (room.reveal?.results.length ?? 0) > 0 && (!outcome || outcome === "cant_settle");
   return (
     <>
       <Reveal room={room} />
-      {bar(done && <button className="btn big" onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>)}
+      {bar(done && (
+        <>
+          <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>
+          {open && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
+        </>
+      ))}
+    </>
+  );
+}
+
+function ByWill({ room, me, run, bar }: Step) {
+  const next = useMutation(api.argue.next);
+  const skip = useMutation(api.will.skip);
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
+  const turn = room.will!.turn;
+  return (
+    <>
+      <WillStage room={room} mine={mine} />
+      {bar(turn === "done"
+        ? <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
+        : <button className="btn ghost" onClick={() => run(skip({ ...me, turn }))}>{turn === "vote" ? "Everyone’s decided" : "They’re done"}</button>)}
     </>
   );
 }

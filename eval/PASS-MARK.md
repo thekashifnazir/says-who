@@ -43,3 +43,16 @@ A reviewer showed that a line could lose its "it's a myth that...". Code now sho
 | Whole-sentence rules, second set | 14 | 0 |
 
 Both sets had been tuned on before this. Still to do: a fresh set, with the live model.
+
+## A fresh set nobody had tuned on (24 December, 2am)
+
+Twenty new arguments, written before anything was searched and run once: 13 with a right side, 2 where both are wrong, 5 with no answer.
+
+| | Result |
+|---|---|
+| Right side | 13 of 13 |
+| Both wrong | 0 of 2, both ended "can't settle" |
+| No answer | 5 of 5 left alone |
+| **Wrong verdicts** | **0 of 20** |
+
+**What this doesn't show:** it used Claude Haiku through the command line, not the live app, and most pages were fetched directly rather than through Firecrawl. One right answer leaned on a forum post. Forums are now refused as proof, a change made after this run. Sources are in `claims-fresh-sources.md`.

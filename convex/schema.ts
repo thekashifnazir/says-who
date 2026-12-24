@@ -33,7 +33,16 @@ export const phase = v.union(
   v.literal("check"), // the host checks what we heard
   v.literal("vote"), // the room picks sides while the search runs
   v.literal("proof"), // the line is on screen
+  v.literal("will"), // nothing to look up, so whoever changes the most minds wins
 );
+
+/** One last pitch each, then the second vote. */
+export const willTurn = v.union(v.literal("a"), v.literal("b"), v.literal("vote"), v.literal("done"));
+export const will = v.object({
+  turn: willTurn,
+  movers: v.array(v.object({ playerId: v.id("players"), to: side })), // empty until it's done
+  after: v.object({ a: v.number(), b: v.number() }),
+});
 
 /** What the room sees of the search. It never hints at who's winning. */
 export const search = v.object({
@@ -70,6 +79,7 @@ export default defineSchema({
     number: v.number(),
     demo: v.boolean(),
     card: v.optional(v.string()), // set when the host asked for a ready-made one
+    opinion: v.optional(v.boolean()), // taste, so there's no search
     phase,
     question: v.string(),
     a: v.string(),
@@ -83,6 +93,7 @@ export default defineSchema({
     results: v.optional(v.array(result)),
     /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */
     beat: v.optional(v.number()),
+    will: v.optional(will),
   }).index("by_room", ["roomId"]),
 
   votes: defineTable({
@@ -90,6 +101,7 @@ export default defineSchema({
     playerId: v.id("players"),
     side,
     stake,
+    second: v.optional(side), // after the last pitch
   })
     .index("by_round", ["roundId"])
     .index("by_round_and_player", ["roundId", "playerId"]),
