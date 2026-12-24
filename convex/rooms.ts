@@ -7,7 +7,7 @@ import { QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
-import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
+import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits, TOO_BUSY } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
 import { aiPick, heckle, phase, result, search, survey, verdict, will } from "./schema";
@@ -74,8 +74,8 @@ export const view = query({
       lineup: v.array(standing), // how every AI would have done on the same questions, once it's over
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
-      will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }) }), v.null()),
-      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
+      will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -98,7 +98,7 @@ export const view = query({
       lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.
-      will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 } } : null,
+      will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 }, proofNext: proofToCome(round) } : null,
       votesIn: round.votes.a + round.votes.b,
       search: round.search ?? null,
       players: players.map((p) => ({
@@ -110,7 +110,7 @@ export const view = query({
         scripted: p.scripted ?? false,
         heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
     };
   },
 });

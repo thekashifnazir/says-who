@@ -10,7 +10,7 @@ _Built for Build Break, December 2026_
 ![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
 ![Firecrawl](https://img.shields.io/badge/photographs_proof-Firecrawl-ff6f57)
 ![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
-![Tests: 90](https://img.shields.io/badge/tests-90-4c9a2a)
+![Tests: 92](https://img.shields.io/badge/tests-92-4c9a2a)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
 [**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
@@ -51,11 +51,13 @@ _Built for Build Break, December 2026_
 | | You need | What happens |
 |---|---|---|
 | **Quick quiz** | 2 or more, a big screen, your phones, 6 minutes | Ten questions people get wrong, no arguing. It runs itself, then shows how eight AIs did on the same ten |
-| **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes, the proof settles it. First to 1,000 points |
+| **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes before and after, then the proof settles it. First to 1,000 points |
 | **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
 | **The demo** | 1 minute, no microphone | One full round against two pretend players |
 
-**No right answer?** Then it’s force of will. The game picks a speaker for each side, everybody votes again, and they score for every mind they change.
+**Why argue?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
+
+**No right answer?** Then changing minds is all there is.
 
 <details>
 <summary><b>The AIs you can play against, and what they really knew</b></summary>

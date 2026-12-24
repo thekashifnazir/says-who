@@ -5,7 +5,7 @@ import { DEMO } from "../shared/demo.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { startSearch } from "./find";
-import { asHost, newRound, trimTo } from "./lib/host.ts";
+import { asHost, newRound, proofToCome, trimTo } from "./lib/host.ts";
 import { limits, searchBudget, TOO_BUSY } from "./limits";
 import { MAX_PLAYERS } from "./rooms";
 import { phase } from "./schema";
@@ -110,7 +110,7 @@ export const next = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
-    if (room.quiz || (round.phase !== "proof" && round.will?.turn !== "done")) return null;
+    if (room.quiz || proofToCome(round) || (round.phase !== "proof" && round.will?.turn !== "done")) return null;
     if (round.demo) {
       const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
       // The demo's over. Everybody goes home, and the real room starts from nothing.
@@ -130,7 +130,7 @@ export const crown = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
-    if (round.phase !== "proof" && round.will?.turn !== "done") return null;
+    if (proofToCome(round) || (round.phase !== "proof" && round.will?.turn !== "done")) return null;
     const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
     if (players.some((p) => p.score >= TARGET)) await ctx.db.patch("rounds", round._id, { phase: "final" });
     return null;

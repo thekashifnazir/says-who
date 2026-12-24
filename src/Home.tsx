@@ -60,7 +60,7 @@ export function Home({ go }: { go: (path: string) => void }) {
       </button>
       <button className="mode a" disabled={busy} onClick={() => void open("argue")}>
         <span className="pic"><img src="/shots/vote.webp" alt="" /></span>
-        <strong>Argue it out</strong><span>Two argue about anything. Everyone votes, the proof settles it.</span><small>3 or more, with a microphone</small>
+        <strong>Argue it out</strong><span>Two argue, and score for every mind they change. Then the proof.</span><small>3 or more, with a microphone</small>
       </button>
       <button className="mode w" disabled={busy} onClick={demo}>
         <span className="pic"><img src="/shots/vote2.webp" alt="" /></span>
@@ -76,7 +76,7 @@ export function Home({ go }: { go: (path: string) => void }) {
         <li><img src="/shots/vote.webp" alt="A phone asking you to pick a side" /><h3>Vote</h3><p>Everyone picks a side on their phone.</p></li>
         <li><div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><p className="from">{EXAMPLE.site}</p></div><h3>Prove it</h3><p>The exact line that settles it goes on screen.</p></li>
       </ol>
-      <p className="nora"><strong>No right answer?</strong> Whoever changes the most minds wins.</p>
+      <p className="nora"><strong>Why argue?</strong> 100 points for every mind you change, even if you’re wrong.</p>
     </section>
   );
   const rest = (

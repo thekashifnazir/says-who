@@ -243,7 +243,8 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
           <ol className="rules3">
             <li><strong>Everyone else joins.</strong> Scan the code. Three or more is best.</li>
             <li><strong>Two of you argue.</strong> Out loud, near this screen’s microphone.</li>
-            <li><strong>The room votes.</strong> Then the proof goes up. First to {TARGET.toLocaleString("en-GB")} points wins.</li>
+            <li><strong>Change their minds.</strong> The room votes before and after. You get 100 points for each mind you change, even if you’re wrong.</li>
+            <li><strong>The proof goes up.</strong> First to {TARGET.toLocaleString("en-GB")} points wins.</li>
           </ol>
         )}
         {state === "idle" && (
@@ -312,6 +313,7 @@ function Voting({ room, me, run, bar }: Step) {
   const [here, setHere] = useState(false);
   const failed = room.search?.step === "failed";
   const ready = room.search?.step === "done" || failed;
+  const pitch = !room.demo && room.votesIn >= 2; // with nobody to win over, go straight to the proof
   const playHere = here || Boolean(mine) || (room.demo && !matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches);
   return (
     <>
@@ -327,7 +329,7 @@ function Voting({ room, me, run, bar }: Step) {
         <>
           {!playHere && !room.demo && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
           {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Now change their minds" : "Pick a side first"}</button>
-            : <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? "Show the proof" : "Still looking…"}</button>}
+            : <><button className={pitch ? "btn ghost" : "btn big"} disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? pitch ? "Skip to the proof" : "Show the proof" : "Still looking…"}</button>{pitch && <button className="btn big" onClick={() => run(fight(me))}>Now change their minds</button>}</>}
         </>,
       )}
     </>
@@ -341,7 +343,7 @@ function After({ room, me, run, bar }: Step) {
   const hurry = useMutation(api.quiz.next);
   const done = (room.reveal?.beat ?? 0) >= 3;
   const outcome = room.reveal?.verdict?.outcome;
-  const open = done && (room.reveal?.results.length ?? 0) > 0 && (!outcome || outcome === "cant_settle");
+  const open = done && !room.reveal?.swayed && (room.reveal?.results.length ?? 0) > 0 && (!outcome || outcome === "cant_settle");
   return (
     <>
       <Reveal room={room} me={mine?.playerId} />
@@ -370,13 +372,15 @@ function Final({ room, me, run, bar }: Step) {
 function ByWill({ room, me, run, bar }: Step) {
   const next = useMutation(api.argue.next);
   const skip = useMutation(api.will.skip);
+  const reveal = useMutation(api.votes.reveal);
+  const looked = room.search?.step === "done" || room.search?.step === "failed";
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const turn = room.will!.turn;
   return (
     <>
       <WillStage room={room} mine={mine} />
       {bar(turn === "done"
-        ? won(room) ? <Crown me={me} run={run} /> : <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
+        ? room.will!.proofNext ? <button className="btn big" disabled={!looked} onClick={() => run(reveal(me))}>{looked ? "So who’s right?" : "Still looking…"}</button> : won(room) ? <Crown me={me} run={run} /> : <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
         : <button className="btn ghost" onClick={() => run(skip({ ...me, turn }))}>{turn === "vote" ? "Everyone’s decided" : "They’re done"}</button>)}
     </>
   );

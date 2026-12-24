@@ -14,8 +14,9 @@ const LASTS = { a: 20_000, b: 20_000, vote: 15_000 };
 const PER_MIND = 100;
 
 /**
- * Force of will: when there's nothing to look up, one person from each side gets
- * a last pitch, then everyone votes again. They're paid for every mind they change.
+ * Force of will: one person from each side gets a last pitch, then everyone votes
+ * again. They're paid for every mind they change, even if they turn out to be wrong.
+ * It comes before the proof, or on its own when there's nothing to look up.
  */
 export const start = mutation({
   args: { code: v.string(), ownerKey: v.string() },
@@ -23,8 +24,8 @@ export const start = mutation({
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
     if (round.phase === "will") return null;
-    const unsettled = round.phase === "proof" && round.beat === 3 && (!round.verdict || round.verdict.outcome === "cant_settle");
-    if (!unsettled && !(round.phase === "vote" && round.opinion)) throw new ConvexError("That one’s already settled.");
+    const unsettled = round.phase === "proof" && round.beat === 3 && !round.will && (!round.verdict || round.verdict.outcome === "cant_settle");
+    if (room.quiz || round.demo || (!unsettled && round.phase !== "vote")) throw new ConvexError("That one’s already settled.");
     if (round.votes.a + round.votes.b === 0) throw new ConvexError("Somebody has to pick a side first.");
     const votes = await votesIn(ctx, round);
     const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);

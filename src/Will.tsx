@@ -59,7 +59,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
   const all = will.after.a + will.after.b || 1;
   return (
     <section className="body reveal">
-      <h2 className={`ruling ${winner ?? ""}`}>{winner ? `${name || quoted(claim(room, winner))} wins by force of will.` : will.movers.length ? deadEven(will) : "Nobody budged."}</h2>
+      <h2 className={`ruling ${winner ?? ""}`}>{winner ? will.proofNext ? `${name || quoted(claim(room, winner))} changed the most minds.` : `${name || quoted(claim(room, winner))} wins by force of will.` : will.movers.length ? deadEven(will) : "Nobody budged."}</h2>
       <div className="tug" role="img" aria-label={`Before: ${will.before.a} to ${will.before.b}. After: ${will.after.a} to ${will.after.b}.`}>
         {(["a", "b"] as const).map((s) => (
           <div key={s} className={s} style={{ flexGrow: Math.max(will.after[s] / all, 0.12) }}>
@@ -68,6 +68,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
           </div>
         ))}
       </div>
+      {will.proofNext && <p className="mine">But are they right?</p>}
       {will.movers.length > 0 && <p className="mine">Changed sides: {will.movers.flatMap((m) => room.players.find((p) => p.id === m.playerId) ?? []).map((p) => `${p.face} ${p.name}`).join(", ")}</p>}
     </section>
   );
@@ -112,9 +113,10 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   const pay = mySide ? earned(will, mySide) : 0;
   return (
     <>
-      <h1 className={`ruling ${winner ?? ""}`}>{winner ? (winner === mySide ? "You win!" : `${speaker(room, winner) || quoted(claim(room, winner))} wins.`) : will.movers.length ? deadEven(will) : "Nobody budged."}</h1>
+      <h1 className={`ruling ${winner ?? ""}`}>{winner ? (will.proofNext ? `${winner === mySide ? "You" : speaker(room, winner) || quoted(claim(room, winner))} changed the most minds.` : winner === mySide ? "You win!" : `${speaker(room, winner) || quoted(claim(room, winner))} wins.`) : will.movers.length ? deadEven(will) : "Nobody budged."}</h1>
       <p className="mine">{mySide ? (pay ? `You changed ${pay / 100} ${pay === 100 ? "mind" : "minds"}. +${pay}` : "You didn’t change a single mind.") : moved ? "They got you. You switched." : mine.vote ? "You stood your ground." : "You sat this one out."}</p>
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
+      {will.proofNext && <p>Now for the proof. If you switched, your bet went with you.</p>}
       <Cloud mood={moved ? "pleased" : "smug"} />
     </>
   );

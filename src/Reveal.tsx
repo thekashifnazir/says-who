@@ -19,6 +19,18 @@ function outcomeOf(room: Room) {
   return { v, side, settled, heading };
 }
 
+/** Who talked whom into what, now that we know who was right. */
+export function swayedLines(room: Room, side: "a" | "b" | null): string[] {
+  const will = room.reveal?.swayed;
+  if (!will || !side) return [];
+  return ([side === "a" ? "b" : "a", side] as const).flatMap((s) => {
+    const n = will.movers.filter((m) => m.to === s && m.playerId !== will.speakers[s]).length;
+    if (!n) return [];
+    const who = room.players.find((p) => p.id === will.speakers[s])?.name || (s === "a" ? room.aName : room.bName) || "Somebody";
+    return [`${who} talked ${n} ${n === 1 ? "person" : "people"} ${s === side ? "into" : "out of"} the right answer.`];
+  });
+}
+
 /** Why the score at the top just moved. */
 export function pointTo(right: number, all: number): string {
   if (all === 1) return right ? "The room wins this round." : "The internet wins this round.";
@@ -77,6 +89,7 @@ export function Reveal({ room, me }: { room: Room; me?: string }) {
             {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
+            {swayedLines(room, side).map((line) => <p key={line} className="why">{line}</p>)}
             {beat >= 3 && side && results.length > 0 && <p className="why">{room.quiz ? `${results.filter((r) => r.side === side).length} of ${results.length} of you got it.` : pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
@@ -122,6 +135,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
     <section className="reveal">
       <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
       <p className="mine">{verdict}</p>
+      {swayedLines(room, side).map((line) => <p key={line}>{line}</p>)}
       {beaten.length > 0 && <p className="mine">You beat {list(beaten)}.</p>}
       {survey && <Survey survey={survey} beaten={won ? "got this wrong. Not you." : result ? "got this wrong too." : undefined} />}
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}

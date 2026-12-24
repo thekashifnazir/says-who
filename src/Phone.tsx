@@ -71,7 +71,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
       <p className="big-face" aria-hidden="true">{me?.face}</p>
       <h1>{besideDemo ? "You’re in." : `You’re in, ${me?.name}.`}</h1>
       <p>{room.quiz ? "Waiting for everyone. The questions will come up right here." : room.phase === "check" ? "Getting the wording right. Nearly there." : room.demo ? "Listen to them argue. You’ll pick a side in a moment." : "Two people are about to argue. Listen, then pick who’s right."}</p>
-      <p className="tag rules">{room.quiz ? "Most points wins." : "First to 1,000 wins."} A guess is free. Swear you’re right and it’s 300 up or 400 down.</p>
+      <p className="tag rules">{room.quiz ? "Most points wins." : "First to 1,000 wins."} A guess is free. Swear you’re right and it’s 300 up or 400 down.{!room.quiz && " Up to speak? 100 for each mind you change."}</p>
       <Heckle code={room.code} />
     </section>
   );

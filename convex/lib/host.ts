@@ -32,6 +32,9 @@ export async function asPlayer(ctx: QueryCtx, roomId: Id<"rooms">, key: string):
   return await ctx.db.query("players").withIndex("by_room_and_key", (q) => q.eq("roomId", roomId).eq("key", key)).unique();
 }
 
+/** Minds have been changed, but there's a right answer and it hasn't been shown yet. */
+export const proofToCome = (round: Doc<"rounds">) => round.phase === "will" && !round.opinion && !round.results;
+
 export async function newRound(ctx: MutationCtx, roomId: Id<"rooms">, number: number, demo: boolean) {
   const roundId = await ctx.db.insert("rounds", {
     roomId, number, demo, phase: "talk", question: "", a: "", b: "",

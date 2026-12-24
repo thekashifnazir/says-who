@@ -135,3 +135,10 @@ has 153 spoken lines, up from 53, and says them all before repeating one
 (`shared/lines.ts`, `src/voice.ts`). Transcribing every recording found that 11 older
 ones began with the word "undefined", so those were recorded again. A drawing of how it
 all fits together is in the README and at `/how`.
+
+### 2026-12-24 - after ec80d02
+Arguing now pays. The room votes in secret, each side gets a last 20 seconds, the room
+votes again, and only then does the proof go up. Speakers earn 100 for every mind they
+change, right or wrong, and a voter's bet moves with them (`convex/will.ts`,
+`convex/votes.ts`). The big screen then says who talked how many people out of the right
+answer (`src/Reveal.tsx`).

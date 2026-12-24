@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
+import { BANK } from "../shared/bank";
 import { DEBATES } from "../shared/debates";
 import { jo, ownerKey, sam, start } from "./helpers";
 
@@ -143,4 +144,59 @@ it("matches a long typed name to its player, and never gives one person both pit
   await t.run(async (ctx) => { const r = (await ctx.db.query("rounds").first())!; await ctx.db.patch("rounds", r._id, { aName: "Christopher Smith" }); });
   await t.mutation(api.will.start, me);
   expect((await view()).will?.speakers).toEqual({ a: ids[0], b: ids[1] });
+});
+
+/** A question with a right answer: vote, pitch, vote again, and only then the proof. */
+async function fact() {
+  const t = start();
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
+  const me = { code, ownerKey };
+  const ids = [];
+  for (const [key, name] of [[sam, "Sam"], [jo, "Jo"], [ann, "Ann"]]) ids.push(await t.mutation(api.presence.join, { code, key, name }));
+  await t.mutation(api.argue.giveUsOne, me);
+  const view = async () => (await t.query(api.rooms.view, { code }))!;
+  const { question } = await view();
+  const yes = BANK.find((c) => c.question === question)!.right;
+  const no = yes === "a" ? ("b" as const) : ("a" as const);
+  const vote = (key: string, side: "a" | "b", stake: 1 | 2 | 3 = 1) => t.mutation(api.votes.cast, { code, key, side, stake });
+  const wait = async (ms: number) => { for (let i = 0; i < ms; i += 500) { vi.advanceTimersByTime(500); await t.finishInProgressScheduledFunctions(); } };
+  const talk = async () => { await t.mutation(api.will.start, me); while ((await view()).will!.turn !== "vote") await t.mutation(api.will.skip, { ...me, turn: (await view()).will!.turn }); };
+  return { t, code, me, ids, view, yes, no, vote, wait, talk };
+}
+
+it("pays a bluffer for minds changed, and moves the bet of whoever fell for it", async () => {
+  const { t, code, me, ids, view, yes, no, vote, wait, talk } = await fact();
+  await vote(sam, no, 1); await vote(jo, yes, 3); await vote(ann, yes, 1);
+  await talk();
+  await t.mutation(api.will.again, { code, key: jo, side: no }); // Sam's bluff works on Jo
+  await t.mutation(api.will.skip, { ...me, turn: "vote" });
+  const moved = await view();
+  expect(moved.will).toMatchObject({ turn: "done", proofNext: true });
+  expect(moved.players.map((p) => p.score)).toEqual([100, 0, 0]);
+  const quote = BANK.find((c) => c.question === moved.question)!.proof.quote;
+  expect(JSON.stringify(moved)).not.toContain(quote); // still no hint of who's right
+  await t.mutation(api.argue.next, me); // the proof can't be skipped by mistake
+  expect((await view()).phase).toBe("will");
+  await t.mutation(api.votes.reveal, me);
+  expect((await view()).reveal?.swayed).toBeNull();
+  await wait(9000);
+  const end = await view();
+  expect(end.players.map((p) => p.score)).toEqual([100, -400, 100]); // Jo's bet went with the switch
+  expect(end.reveal?.results.find((r) => r.playerId === ids[1])).toMatchObject({ side: no, points: -400 });
+  expect(end.reveal?.swayed?.movers).toEqual([{ playerId: ids[1], to: no }]);
+  await expect(t.mutation(api.will.start, me)).rejects.toThrow("already settled");
+  await t.mutation(api.argue.next, me);
+  expect(await view()).toMatchObject({ phase: "talk", number: 2 });
+});
+
+it("can go straight to the proof, and never pitches in a quick quiz", async () => {
+  const { t, me, view, yes, vote } = await fact();
+  await vote(sam, yes);
+  await t.mutation(api.votes.reveal, me);
+  expect((await view()).phase).toBe("proof");
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false, quiz: true });
+  await t.mutation(api.presence.join, { code, key: sam, name: "Sam" });
+  await t.mutation(api.quiz.begin, { code, ownerKey });
+  await t.mutation(api.votes.cast, { code, key: sam, side: "a", stake: 1 });
+  await expect(t.mutation(api.will.start, { code, ownerKey })).rejects.toThrow("already settled");
 });

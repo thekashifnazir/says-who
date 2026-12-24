@@ -3,7 +3,7 @@ import { points, QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
-import { asHost, asPlayer, currentRound } from "./lib/host.ts";
+import { asHost, asPlayer, currentRound, proofToCome } from "./lib/host.ts";
 import { MAX_PLAYERS } from "./rooms";
 import { side, stake } from "./schema";
 
@@ -67,7 +67,8 @@ export const reveal = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
-    if (round.phase !== "vote" || round.opinion) return null;
+    const persuaded = proofToCome(round) && round.will?.turn === "done";
+    if (round.opinion || (round.phase !== "vote" && !persuaded)) return null;
     if (round.search?.step !== "done" && round.search?.step !== "failed") throw new ConvexError("Still looking. Nearly there.");
     await settle(ctx, room, round);
     return null;
@@ -82,10 +83,11 @@ export async function settle(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"r
   for (const vote of votes) {
     const player = await ctx.db.get("players", vote.playerId);
     if (!player) continue;
-    const won = points(vote.side, vote.stake, outcome);
+    const side = vote.second ?? vote.side; // if they were talked round, the bet goes with them
+    const won = points(side, vote.stake, outcome);
     const score = player.score + won; // can go below zero, or swearing on it would be free
     if (won !== 0) await ctx.db.patch("players", player._id, { score });
-    results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: won });
+    results.push({ playerId: player._id, side, stake: vote.stake, points: won });
   }
   // The room gets one if most of it knew. If not, the internet does. A split room is nobody's.
   const versus = room.versus ?? { room: 0, internet: 0 };
