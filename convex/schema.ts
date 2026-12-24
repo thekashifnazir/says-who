@@ -65,6 +65,7 @@ export default defineSchema({
     roundId: v.optional(v.id("rounds")),
     players: v.number(),
     versus: v.optional(v.object({ room: v.number(), internet: v.number() })), // the running score between them
+    quiz: v.optional(v.number()), // set for a quick quiz: how many questions
   }).index("by_code", ["code"]),
 
   players: defineTable({

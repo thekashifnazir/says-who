@@ -26,7 +26,7 @@ const deadEven = (will: Will) => { const { toA } = willResult(will); return toA 
 /** What each talker earned. Changing your own mind doesn't pay. */
 const earned = (will: Will, s: Side) => 100 * willResult(will)[s === "a" ? "toA" : "toB"];
 
-const Fuse = ({ seconds }: { seconds: number }) => (
+export const Fuse = ({ seconds }: { seconds: number }) => (
   <div className="fuse" role="img" aria-label={`${seconds} seconds`}><span style={{ animationDuration: `${seconds}s` }} /></div>
 );
 

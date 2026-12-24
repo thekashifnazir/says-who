@@ -383,3 +383,10 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 .versus small { background: var(--ink); color: #fff; text-align: center; font-size: 0.75rem; padding: 0.05rem 0.5rem; } .mypoints { font-weight: 800; font-size: 1.35rem; margin: 0 0 0.6rem; } .outcome { font-size: clamp(1.6rem, 3vw, 2.4rem) !important; margin: 0 0 0.9rem; } .outcome span { white-space: nowrap; opacity: 0.85; } .poster h2 { margin: 0 0 0.6rem; font-size: clamp(1.5rem, 2.6vw, 2.2rem); } .sure small { font-weight: 500; }
 @media (min-width: 60rem) { .solo .intro form { display: flex; align-items: center; gap: 2.4rem; } .solo .intro form .opponents { flex: 1; margin: 0; } } @media (max-width: 48rem) { .steps .clipping { height: auto; min-height: 11rem; } }
 @media (min-width: 60rem) and (max-height: 50rem) { .poster h2 { font-size: 1.6rem; } .outcome { margin-bottom: 0.6rem; } }
+
+/* The quick quiz, and how you'd have done against every AI. */
+.modes { grid-template-columns: repeat(4, 1fr); } .mode.q { background: var(--paper); }
+@media (max-width: 75rem) { .modes { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 48rem) { .modes { grid-template-columns: 1fr; } }
+.lineup { max-width: 34rem; margin: 1.2rem 0; } .lineup h2 { margin: 0 0 0.6rem; font-size: 1.5rem; } .lineup ol { list-style: none; margin: 0; padding: 0; border: var(--line); border-radius: 1rem; overflow: hidden; color: var(--ink); font-size: 1rem; }
+.lineup li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0.9rem; background: var(--paper); font-weight: 600; } .lineup li + li { border-top: 2px solid var(--ink); } .lineup .me { background: var(--mark); font-weight: 800; }

@@ -2,19 +2,22 @@ import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
 import { DEMO } from "../shared/demo.ts";
 import { HOUSE_RIVAL } from "../shared/rivals.ts";
+import { QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
-import { internalMutation, mutation, query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits, TOO_BUSY } from "./limits";
+import { lineup, standing } from "./lib/lineup.ts";
 import { aiPick, heckle, phase, result, search, survey, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
 
 export const create = mutation({
-  args: { ownerKey: v.string(), demo: v.boolean(), crowd: v.optional(v.boolean()) },
+  args: { ownerKey: v.string(), demo: v.boolean(), crowd: v.optional(v.boolean()), quiz: v.optional(v.boolean()) },
   returns: v.string(),
-  handler: async (ctx, { ownerKey, demo, crowd }) => {
+  handler: async (ctx, { ownerKey, demo, crowd, quiz }) => {
     checkKey(ownerKey);
     // Counted apart, so a rush on live rooms can never close the demo.
     const { ok } = await limits.limit(ctx, demo ? "createDemo" : "createRoom");
@@ -23,7 +26,7 @@ export const create = mutation({
       const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       if (await roomByCode(ctx, code)) continue;
       const pretend = demo && crowd ? DEMO.crowd : [];
-      const roomId = await ctx.db.insert("rooms", { code, ownerKey, players: pretend.length });
+      const roomId = await ctx.db.insert("rooms", { code, ownerKey, players: pretend.length, ...(quiz && !demo ? { quiz: QUIZ.questions } : {}) });
       for (const [i, { name }] of pretend.entries()) {
         await ctx.db.insert("players", { roomId, key: crypto.randomUUID(), name, face: ["🦖", "🦉"][i], score: 0, scripted: true });
       }
@@ -66,6 +69,8 @@ export const view = query({
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
+      quiz: v.union(v.number(), v.null()),
+      lineup: v.array(standing), // how every AI would have done on the same questions, once it's over
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }) }), v.null()),
@@ -88,6 +93,8 @@ export const view = query({
       number, demo, phase, question, a, b, aName, bName,
       versus: (showing && beat < 3 ? round.versusBefore : undefined) ?? room.versus ?? { room: 0, internet: 0 }, // no spoilers here either
       saved: demo || Boolean(round.card),
+      quiz: room.quiz ?? null,
+      lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.
       will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 } } : null,
@@ -106,6 +113,12 @@ export const view = query({
     };
   },
 });
+
+/** The questions in the quiz that's just finished. */
+async function askedIn(ctx: QueryCtx, roomId: Id<"rooms">, quiz: number) {
+  const rounds = await ctx.db.query("rounds").withIndex("by_room", (q) => q.eq("roomId", roomId)).order("desc").take(quiz);
+  return rounds.flatMap((r) => r.card ?? []);
+}
 
 /** Rooms are thrown away after a day, and solo games after 30, a few at a time. */
 export const tidy = internalMutation({

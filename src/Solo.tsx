@@ -6,6 +6,7 @@ import type { Moment } from "../shared/lines";
 import { OPPONENTS, OUT_OF } from "../shared/opponents";
 import { speedBonus, STAKES, type Stake } from "../shared/scoring";
 import { Internet, Sound } from "./Internet";
+import { Lineup } from "./Final";
 import { keepName, keepSeen, lastName, playerKey, seenCards } from "./keys";
 import { Survey } from "./Reveal";
 import { loud, quoted, sayError } from "./types";
@@ -241,6 +242,7 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
       <ol className="review" aria-label="Your answers">
         {d.marks.map((m) => <li key={m.question} className={m.right ? "ok" : "no"}><span>{m.right ? "Right" : "Wrong"}</span><p>{m.question}<strong>{m.right ? m.answer : `It’s ${quoted(m.answer)}. You said ${quoted(m.picked)}.`}</strong></p></li>)}
       </ol>
+      <Lineup of="Same five questions, from memory. No speed bonus for you or them." you={{ name: "You", score: d.plain }} ais={d.lineup} />
       <p className="small">{game.aiName} answered from memory with no searching, and gets no speed bonus. We always deal at least one it got wrong, if there is one.</p>
     </section>
   );

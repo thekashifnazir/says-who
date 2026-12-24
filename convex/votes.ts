@@ -1,15 +1,11 @@
 import { ConvexError, v } from "convex/values";
-import { STAKES } from "../shared/scoring.ts";
+import { points, QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
-import { internalMutation, mutation, query } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { asHost, asPlayer, currentRound } from "./lib/host.ts";
 import { MAX_PLAYERS } from "./rooms";
 import { side, stake } from "./schema";
-
-export function points(pick: "a" | "b", sure: 1 | 2 | 3, outcome: string | undefined): number {
-  if (outcome === "a" || outcome === "b") return pick === outcome ? STAKES[sure].win : 0 - STAKES[sure].lose;
-  return outcome === "both_wrong" ? 0 - STAKES[sure].lose : 0;
-}
 
 /** Just your own pick. Kept apart so the room's view can be shared by everyone. */
 export const mine = query({
@@ -56,6 +52,11 @@ export const cast = mutation({
       if (before) votes[before.side]--;
       await ctx.db.patch("rounds", round._id, { votes });
     }
+    if (room.quiz && !still) {
+      const everyone = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+      // Nobody left to wait for, so don't make them watch the clock.
+      if (everyone.every((p) => p.votedRound === round._id)) await ctx.scheduler.runAfter(QUIZ.grace, internal.quiz.timeUp, { roundId: round._id });
+    }
     return null;
   },
 });
@@ -68,28 +69,33 @@ export const reveal = mutation({
     const { room, round } = await asHost(ctx, code, ownerKey);
     if (round.phase !== "vote" || round.opinion) return null;
     if (round.search?.step !== "done" && round.search?.step !== "failed") throw new ConvexError("Still looking. Nearly there.");
-    const outcome = round.search.step === "done" ? round.verdict?.outcome : undefined;
-    const votes = await ctx.db.query("votes").withIndex("by_round", (q) => q.eq("roundId", round._id)).take(MAX_PLAYERS);
-    const results = [];
-    for (const vote of votes) {
-      const player = await ctx.db.get("players", vote.playerId);
-      if (!player) continue;
-      const won = points(vote.side, vote.stake, outcome);
-      const score = player.score + won; // can go below zero, or swearing on it would be free
-      if (won !== 0) await ctx.db.patch("players", player._id, { score });
-      results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: won });
-    }
-    // The room gets one if most of it knew. If not, the internet does. A split room is nobody's.
-    const versus = room.versus ?? { room: 0, internet: 0 };
-    if ((outcome === "a" || outcome === "b") && results.length > 0) {
-      const knew = results.filter((r) => r.side === outcome).length * 2 - results.length;
-      if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
-    }
-    await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0, versusBefore: versus });
-    await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });
+    await settle(ctx, room, round);
     return null;
   },
 });
+
+/** Scores and picks, once, in the same step the proof goes up. */
+export async function settle(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"rounds">) {
+  const outcome = round.search?.step === "done" ? round.verdict?.outcome : undefined;
+  const votes = await ctx.db.query("votes").withIndex("by_round", (q) => q.eq("roundId", round._id)).take(MAX_PLAYERS);
+  const results = [];
+  for (const vote of votes) {
+    const player = await ctx.db.get("players", vote.playerId);
+    if (!player) continue;
+    const won = points(vote.side, vote.stake, outcome);
+    const score = player.score + won; // can go below zero, or swearing on it would be free
+    if (won !== 0) await ctx.db.patch("players", player._id, { score });
+    results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: won });
+  }
+  // The room gets one if most of it knew. If not, the internet does. A split room is nobody's.
+  const versus = room.versus ?? { room: 0, internet: 0 };
+  if ((outcome === "a" || outcome === "b") && results.length > 0) {
+    const knew = results.filter((r) => r.side === outcome).length * 2 - results.length;
+    if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
+  }
+  await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0, versusBefore: versus });
+  await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });
+}
 
 const BEATS = [2400, 3400, 2200];
 
@@ -103,6 +109,7 @@ export const nextBeat = internalMutation({
     const beat = round.beat + 1;
     await ctx.db.patch("rounds", roundId, { beat });
     if (beat < 3) await ctx.scheduler.runAfter(BEATS[beat], internal.votes.nextBeat, { roundId });
+    else if ((await ctx.db.get("rooms", round.roomId))?.quiz) await ctx.scheduler.runAfter(QUIZ.reading * 1000, internal.quiz.moveOn, { roundId });
     return null;
   },
 });

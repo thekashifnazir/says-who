@@ -14,9 +14,9 @@ import { Reveal } from "./Reveal";
 import { loud, sayError, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
 import { hush } from "./voice";
-import { TARGET } from "../shared/scoring";
+import { QUIZ, TARGET } from "../shared/scoring";
 import { FinalStage } from "./Final";
-import { willResult, WillStage } from "./Will";
+import { Fuse, willResult, WillStage } from "./Will";
 
 type Me = { code: string; ownerKey: string };
 /** Each step draws its middle, and says which button belongs in the bar at the bottom. */
@@ -57,11 +57,11 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   return (
     <main className={`stage ${room.phase} ${beside ? "beside" : ""}`}>
       <header>
-        <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
+        <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.quiz && room.phase !== "talk" ? <span className="code">Question {room.number} of {room.quiz}</span> : room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
         <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
       </header>
-      {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
+      {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
       {room.phase === "vote" && <Voting {...step} />}
       {room.phase === "proof" && <After {...step} />}
@@ -75,6 +75,8 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
 /** What the internet has to say about where the round has got to. */
 function momentOf(room: Room): Moment | null {
   if (room.phase === "final") return "winner";
+  if (room.quiz && room.phase === "talk") return "lobby";
+  if (room.quiz && room.phase === "vote") return room.number === room.quiz ? "lastone" : "ask";
   if (room.phase === "talk") return room.number === 1 && !room.demo ? "hello" : null;
   if (room.phase === "vote") return room.opinion ? "opinion" : room.search?.step === "done" ? "found" : room.search?.step === "failed" ? "failed" : "search";
   if (room.phase === "proof") {
@@ -102,6 +104,32 @@ function Invite({ code }: { code: string }) {
       <p>Scan to join<br /><strong>{code}</strong></p>
       {image && <img src={image} width={104} height={104} alt={`QR code to join room ${code}`} />}
     </div>
+  );
+}
+
+/** The quick quiz, before it starts. One button, then it runs itself. */
+function Lobby({ room, me, run, bar }: Step) {
+  const begin = useMutation(api.quiz.begin);
+  const join = useMutation(api.presence.join);
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
+  const nobody = room.players.length === 0;
+  return (
+    <>
+      <section className="body">
+        <h1>{room.quiz} questions most people get wrong.</h1>
+        <ol className="rules3">
+          <li><strong>Everyone scans the code.</strong> Your phone is your buzzer.</li>
+          <li><strong>{QUIZ.seconds} seconds each.</strong> Pick a side, then bet on it.</li>
+          <li><strong>The proof goes up.</strong> Then the next one, all by itself. Most points wins.</li>
+        </ol>
+      </section>
+      {bar(
+        <>
+          {!mine && <button className="btn ghost" onClick={() => run(join({ code: room.code, key: playerKey(), name: "Host" }))}>Play on this screen too</button>}
+          <button className="btn big" disabled={nobody} onClick={() => run(begin(me))}>{nobody ? "Waiting for players" : "Start the quiz"}</button>
+        </>,
+      )}
+    </>
   );
 }
 
@@ -292,9 +320,9 @@ function Voting({ room, me, run, bar }: Step) {
           : <div className="sides">{(["a", "b"] as const).map((s) => (
               <div key={s} className={`side ${s}`}>{room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}<span className={`claim ${loud(room.a, room.b)}`}>{s === "a" ? room.a : room.b}</span></div>
             ))}</div>}
-        <Search room={room} />
+        {room.quiz ? <Fuse key={room.roundId} seconds={QUIZ.seconds} /> : <Search room={room} />}
       </section>
-      {bar(
+      {bar(room.quiz ? <button className="btn ghost" onClick={() => run(reveal(me))}>Show the answer now</button> :
         <>
           {!playHere && !room.demo && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
           {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Now change their minds" : "Pick a side first"}</button>
@@ -309,13 +337,14 @@ function After({ room, me, run, bar }: Step) {
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const next = useMutation(api.argue.next);
   const fight = useMutation(api.will.start);
+  const hurry = useMutation(api.quiz.next);
   const done = (room.reveal?.beat ?? 0) >= 3;
   const outcome = room.reveal?.verdict?.outcome;
   const open = done && (room.reveal?.results.length ?? 0) > 0 && (!outcome || outcome === "cant_settle");
   return (
     <>
       <Reveal room={room} me={mine?.playerId} />
-      {bar(done && (
+      {bar(done && (room.quiz ? <button className="btn big" onClick={() => run(hurry(me))}>{room.number >= room.quiz ? "Who won?" : "Next question"}</button> :
         <>
           {room.demo ? <><a className="btn ghost" href="/solo">Play on your own</a><button className="btn big" onClick={() => run(next(me))}>Play with friends</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}
           {open && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}

@@ -19,12 +19,13 @@ export function Home({ go }: { go: (path: string) => void }) {
   const right = side === OPENER.right;
   const { proof } = OPENER;
 
-  async function open(demo: boolean) {
+  async function open(kind: "demo" | "quiz" | "argue") {
+    const demo = kind === "demo";
     setBusy(true);
     setError("");
     try {
       const ownerKey = newHostKey();
-      const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}) });
+      const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}), ...(kind === "quiz" ? { quiz: true } : {}) });
       keepHostKey(made, ownerKey);
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
@@ -33,8 +34,8 @@ export function Home({ go }: { go: (path: string) => void }) {
     }
   }
   const solo = () => go("/solo");
-  const friends = () => void open(false);
-  const demo = () => void open(true);
+  const friends = () => document.getElementById("pick")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const demo = () => void open("demo");
 
   const top = (
     <header className="top">
@@ -53,9 +54,13 @@ export function Home({ go }: { go: (path: string) => void }) {
         <span className="pic"><img src="/shots/solo.webp" alt="" /></span>
         <strong>Play on your own</strong><span>Five questions most people get wrong. Beat the internet, and an AI.</span><small>1 player, 2 minutes</small>
       </button>
-      <button className="mode a" disabled={busy} onClick={friends}>
+      <button className="mode q" disabled={busy} onClick={() => void open("quiz")}>
+        <span className="pic"><img src="/shots/quiz.webp" alt="" /></span>
+        <strong>Quick quiz with friends</strong><span>Ten questions, no arguing. Everyone answers on their phone.</span><small>2 or more, about 6 minutes</small>
+      </button>
+      <button className="mode a" disabled={busy} onClick={() => void open("argue")}>
         <span className="pic"><img src="/shots/vote.webp" alt="" /></span>
-        <strong>Play with friends</strong><span>Two argue, everyone votes, the proof settles it.</span><small>3 or more, one big screen, your phones</small>
+        <strong>Argue it out</strong><span>Two argue about anything. Everyone votes, the proof settles it.</span><small>3 or more, with a microphone</small>
       </button>
       <button className="mode w" disabled={busy} onClick={demo}>
         <span className="pic"><img src="/shots/vote2.webp" alt="" /></span>
@@ -100,7 +105,7 @@ export function Home({ go }: { go: (path: string) => void }) {
         <div className="split1">
           <div>{says}
             <div className="row"><button className="btn big main" disabled={busy} onClick={demo}>Try the 1-minute demo</button></div>
-            <div className="row pair"><button className="btn" onClick={solo}>Play on your own</button><button className="btn" disabled={busy} onClick={friends}>Play with friends</button></div>{err}
+            <div className="row pair"><button className="btn" onClick={solo}>Play on your own</button><button className="btn" onClick={friends}>Play with friends</button></div>{err}
           </div>
           <figure className="scene" aria-label="An example: Mo and Ellie argue, and a web page with the proving line lit up says Mo is right">
             <p className="q">Does the Monopoly man wear a monocle?</p>
@@ -124,7 +129,7 @@ export function Home({ go }: { go: (path: string) => void }) {
           </figure>
         )}
       </section>
-      {steps}<section className="band pick"><h2>Pick a game</h2>{modes}</section>{rest}
+      {steps}<section className="band pick" id="pick"><h2>Pick a game</h2>{modes}</section>{rest}
     </main>
   );
 }

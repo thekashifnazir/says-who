@@ -36,13 +36,25 @@ export function setMuted(off: boolean) {
   tell();
 }
 
-function pick(moment: Moment, key: string) {
-  let n = 0;
-  for (const c of key + moment) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  return n % LINES[moment].length;
+const said = new Map<string, number>(); // which line each moment got, so a redraw never changes its mind
+const heard = new Map<Moment, number[]>();
+
+/** Any line you haven't heard yet. Once you've heard them all it starts again, but never with the same one twice running. */
+export function pick(moment: Moment, key: string): number {
+  const id = `${key}:${moment}`;
+  const before = said.get(id);
+  if (before !== undefined) return before;
+  const all = LINES[moment].map((_, i) => i);
+  let past = heard.get(moment) ?? [];
+  if (past.length >= all.length) past = past.slice(-1);
+  const fresh = all.filter((i) => !past.includes(i));
+  const n = fresh[Math.floor(Math.random() * fresh.length)] ?? 0;
+  heard.set(moment, [...past, n]);
+  said.set(id, n);
+  return n;
 }
 
-/** What the internet says at this moment. Same key, same line, so a redraw never changes its mind. */
+/** What the internet says at this moment. Same key, same line. */
 export function useLine(moment: Moment | null, key: string): string {
   const n = useMemo(() => (moment ? pick(moment, key) : 0), [moment, key]);
   useEffect(() => {

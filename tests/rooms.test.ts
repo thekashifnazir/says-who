@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { allowed } from "../convex/limits";
-import { points } from "../convex/votes";
+import { points } from "../shared/scoring";
 import { jo, ownerKey, sam, start, words } from "./helpers";
 
 beforeEach(() => { vi.useFakeTimers(); });

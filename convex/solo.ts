@@ -2,12 +2,12 @@ import { ConvexError, v } from "convex/values";
 import { BANK, cardById, internetMs, type Card } from "../shared/bank.ts";
 import { PICTURES } from "../shared/pictures.ts";
 import { HOUSE_RIVAL, rivalById, type Rival } from "../shared/rivals.ts";
-import { speedBonus } from "../shared/scoring.ts";
+import { points, speedBonus } from "../shared/scoring.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { checkKey, trimTo } from "./lib/host.ts";
+import { aiPoints, lineup, standing } from "./lib/lineup.ts";
 import { homeAllowed, limits } from "./limits";
 import { side, stake, survey } from "./schema";
-import { points } from "./votes";
 
 /**
  * Five quick arguments against the clock, on your own. You answer from memory
@@ -137,7 +137,6 @@ export const next = mutation({
   },
 });
 
-const aiPoints = (ai: Rival, c: Card) => points(ai.picks[c.id].pick, ai.picks[c.id].sure, c.right);
 const asked = (c: Card) => ({ id: c.id, question: c.question, a: c.a, b: c.b, internetMs: internetMs(c) });
 
 export const view = query({
@@ -160,6 +159,7 @@ export const view = query({
       })),
       done: v.union(v.null(), v.object({
         right: v.number(), beatInternet: v.number(), marks: v.array(v.object({ right: v.boolean(), question: v.string(), answer: v.string(), picked: v.string(), stake, points: v.number(), wrong: v.number() })), quicker: v.number(),
+        lineup: v.array(standing), plain: v.number(), // your score without the speed bonus, to be fair to the AIs
         rival: v.union(v.null(), v.object({ name: v.string(), score: v.number(), finished: v.boolean() })),
       })),
     }),
@@ -188,6 +188,7 @@ export const view = query({
       done: answers.length < cards.length ? null : {
         right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, quicker: rows.reduce((n, r) => (r.fast ? n + r.saved : n), 0),
         marks: rows.map((r, i) => { const c = cardById(cards[i])!; return { right: r.ok, question: c.question, answer: c.right === "a" ? c.a : c.b, picked: answers[i].side === "a" ? c.a : c.b, stake: answers[i].stake, points: answers[i].points, wrong: c.survey.wrong }; }),
+        lineup: lineup(cards), plain: answers.reduce((n, a, i) => n + points(a.side, a.stake, cardById(cards[i])!.right), 0),
         rival: rival && { name: rival.name || "Your friend", score: total(rival.answers), finished: rival.answers.length === rival.cards.length },
       },
     };

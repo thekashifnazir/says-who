@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { deal } from "../convex/solo";
-import { points } from "../convex/votes";
+import { points } from "../shared/scoring";
 import { findOnPage } from "../shared/proof.ts";
 import { BANK, cardById, internetMs } from "../shared/bank";
 import { OPPONENTS, OUT_OF } from "../shared/opponents";

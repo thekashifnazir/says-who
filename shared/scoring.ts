@@ -15,3 +15,12 @@ export const speedBonus = (ms: number, internetMs: number) => Math.max(0, Math.r
 
 /** First to this in a group game wins the night. */
 export const TARGET = 1000;
+
+/** The quick quiz: how many questions, how long to answer, and how long the proof stays up. */
+export const QUIZ = { questions: 10, seconds: 20, reading: 9, /* ms to change your mind once everybody's in */ grace: 1200 } as const;
+
+/** The outcome is a side, "both_wrong", or anything else, which scores nothing. */
+export function points(pick: "a" | "b", sure: 1 | 2 | 3, outcome: string | undefined): number {
+  if (outcome === "a" || outcome === "b") return pick === outcome ? STAKES[sure].win : 0 - STAKES[sure].lose;
+  return outcome === "both_wrong" ? 0 - STAKES[sure].lose : 0;
+}
