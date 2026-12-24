@@ -7,9 +7,9 @@ import { api } from "../convex/_generated/api";
 import { DEMO } from "../shared/demo";
 import type { Moment } from "../shared/lines";
 import { Bar, Search } from "./Crowd";
-import { Internet, Sound } from "./Internet";
+import { Cloud, Internet, Sound } from "./Internet";
 import { playerKey } from "./keys";
-import { listen, type Listening } from "./listen";
+import { bubbles, listen, type Listening } from "./listen";
 import { Reveal } from "./Reveal";
 import { loud, sayError, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
@@ -24,6 +24,7 @@ type Step = { room: Room; me: Me; run: (job: Promise<unknown>) => void; bar: (bu
 
 export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const [error, setError] = useState("");
+  const [heard, setHeard] = useState<{ round: string; text: string } | null>(null); // stays in this browser, never saved
   const remove = useMutation(api.presence.remove);
   const here = usePresence(api.presence, room.code, "host");
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() }); // the host can play on this screen too
@@ -32,7 +33,9 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const run = (job: Promise<unknown>) => { setError(""); job.catch((e: unknown) => setError(sayError(e))); };
   const onRemove = (playerId: Player["id"]) => run(remove({ ...me, playerId }));
   const moment = momentOf(room);
-  const internet = moment && <Internet moment={moment} id={`${room.roundId}${moment}`} />;
+  const [listening, setListening] = useState(false);
+  // It keeps its mouth shut while the microphone is on, or it would end up in the argument.
+  const internet = listening ? <div className="internet"><Cloud mood="looking" /><p className="bubble">I’m listening. Make it good.</p></div> : moment && <Internet moment={moment} id={`${room.roundId}${moment}`} />;
   const bar = (buttons: ReactNode) => (
     <Bar internet={internet} room={room} online={online} onRemove={onRemove}>
       {error && <p className="error" role="alert">{error}</p>}
@@ -47,8 +50,8 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
         <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>You lot <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}<Invite code={room.code} /><Sound /></div>
       </header>
-      {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} />)}
-      {room.phase === "check" && <Check key={room.roundId} {...step} />}
+      {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
+      {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
       {room.phase === "vote" && <Voting {...step} />}
       {room.phase === "proof" && <After {...step} />}
       {room.phase === "will" && <ByWill {...step} />}
@@ -115,7 +118,7 @@ function DemoTalk({ me, run, bar }: Step) {
   );
 }
 
-function Talk(step: Step) {
+function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string) => void; onListening: (on: boolean) => void }) {
   const { me, run, bar } = step;
   const giveUsOne = useMutation(api.argue.giveUsOne);
   const pass = useAction(api.voice.listenPass);
@@ -134,6 +137,7 @@ function Talk(step: Step) {
     leaving.current = new AbortController();
     return () => { gone.current = true; leaving.current.abort(); void mic.current?.stop(); };
   }, []);
+  useEffect(() => { onListening(state !== "idle"); return () => onListening(false); }, [state, onListening]);
   useEffect(() => {
     if (state !== "on") return;
     const t = setTimeout(() => finishRef.current(), 60_000);
@@ -165,6 +169,7 @@ function Talk(step: Step) {
     const m = mic.current;
     mic.current = null;
     const heard = (m ? await m.stop() : "") || text;
+    onHeard(heard);
     try {
       await wrapUp({ ...me, transcript: heard });
     } catch (e) {
@@ -176,11 +181,24 @@ function Talk(step: Step) {
   finishRef.current = () => void finish();
 
   if (typing) return <Check {...step} said={text} trouble={error} onBack={() => { setError(""); setTyping(false); }} />;
+  const said = bubbles(text);
+  if (state !== "idle" && said.length > 0) {
+    return (
+      <>
+        <section className="body live">
+          <ol className="lines" aria-live="off">
+            {said.slice(-3).map((l, i, list) => <li key={said.length - list.length + i} className={l.side}>{l.text.length > 150 ? `…${l.text.slice(-150)}` : l.text}</li>)}
+          </ol>
+        </section>
+        {bar(<button className="btn big" disabled={state !== "on"} onClick={() => void finish()}>{state === "on" ? "We’re done" : "Working out who said what…"}</button>)}
+      </>
+    );
+  }
   return (
     <>
       <section className="body">
         <h1>{state === "on" ? "Go on, then." : "What are you arguing about?"}</h1>
-        <p className="heard" aria-live="off">{text || (state === "on" ? "Listening…" : <>Put the phone or laptop between you and both have your say. First to {TARGET.toLocaleString("en-GB")} points wins.</>)}</p>
+        <p className="heard" aria-live="off">{(state === "on" ? "Listening…" : <>Put the phone or laptop between you and both have your say. First to {TARGET.toLocaleString("en-GB")} points wins.</>)}</p>
         {state === "idle" && (
           <div className="starters">
             <p>Nobody arguing? We’ll start one.</p>
@@ -212,19 +230,21 @@ function Check({ room, me, run, bar, said, trouble, onBack }: Step & { said?: st
   const box = (k: keyof typeof f, label: string, max: number, placeholder: string, focus = false) => (
     <label className={`field ${k}`}>{label}<input value={f[k]} maxLength={max} placeholder={placeholder} autoFocus={focus} onChange={set(k)} /></label>
   );
+  const back = said && <p className="heardback"><strong>We heard</strong> {said}</p>;
   const ready = f.question.trim() && f.a.trim() && f.b.trim();
   return (
     <form className="step" onSubmit={(e) => { e.preventDefault(); if (ready) run(open({ ...me, ...f })); }}>
       <section className="body check">
-        <h1>{typing ? "What’s the argument?" : room.question ? "Have we got this right?" : "We couldn’t split that up on our own."}</h1>
+        <h1>{typing ? "What’s the argument?" : room.question ? "Have we got this right?" : said === "" ? "We didn’t hear anything." : "We heard you, but not an argument."}</h1>
         {trouble && <p className="error" role="alert">{trouble}</p>}
-        {!typing && <p>{room.question ? "Fix anything we misheard. This is what we’ll look up." : "Tell us the question and what each of you says."}</p>}
-        {said && <p className="small">We heard: {said}</p>}
+        {!typing && <p>{room.question ? "Fix anything we misheard. This is what we’ll look up." : said === "" ? "Check the microphone and argue again, or type it here." : "Have another go, with each of you taking a side. Or type it here."}</p>}
+        {!room.question && back}
         {box("question", "The question", 200, "Is Big Ben the bell or the tower?", true)}
         <div className="two">
           <fieldset className="a"><legend>One side</legend>{box("aName", "Name", 24, "Sam")}{box("a", "Says", 120, "The tower")}</fieldset>
           <fieldset className="b"><legend>The other</legend>{box("bName", "Name", 24, "Jo")}{box("b", "Says", 120, "The bell")}</fieldset>
         </div>
+        {room.question && back}
       </section>
       {bar(
         <>

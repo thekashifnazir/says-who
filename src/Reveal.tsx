@@ -51,7 +51,7 @@ export function Reveal({ room }: { room: Room }) {
       {first && (
         <figure className="clipping">
           {/* The words are always ours, checked by code. The picture is the page's own, so it never stands alone. */}
-          <blockquote cite={first.url} className={picture ? "with" : ""}><mark>{first.quote}</mark></blockquote>
+          <blockquote cite={first.url} className={picture ? "with" : ""}><mark>{first.quote}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
           {picture && <img className="page" src={picture} alt={`The line, lit up on the page at ${site(first.url)}`} />}
           <figcaption>
             <a href={first.url} target="_blank" rel="noreferrer">{site(first.url)}</a>
@@ -117,7 +117,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
       {first && (
         <figure className="clipping more">
-          <blockquote cite={first.url}><mark>{first.quote}</mark></blockquote>
+          <blockquote cite={first.url}><mark>{first.quote}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
           <figcaption><a href={first.url} target="_blank" rel="noreferrer">Read it on {site(first.url)}</a></figcaption>
         </figure>
       )}

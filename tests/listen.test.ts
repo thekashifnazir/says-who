@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { whoSaid } from "../src/listen";
+import { bubbles, whoSaid } from "../src/listen";
 const w = (text: string, speaker?: string) => ({ text, speaker });
 
 it("gives interrupters their own words", () => {
@@ -9,4 +9,10 @@ it("gives interrupters their own words", () => {
 it("never shows PENDING as a name", () => {
   expect(whoSaid({ transcript: "Hello?", end_of_turn: true, speaker_label: "PENDING" })).toBe("Hello?");
   expect(whoSaid({ transcript: "Yeah no it is", end_of_turn: true, words: [w("Yeah", "PENDING"), w("no", "B"), w("it", "B"), w("is", "B")] })).toBe("Speaker B: Yeah no it is");
+});
+
+it("gives each voice its own colour, and joins up what one person says", () => {
+  expect(bubbles("Speaker B: It's the bell.\nSpeaker B: Always was.\nSpeaker A: The tower!\nNo it")).toEqual([
+    { side: "a", text: "It's the bell. Always was." }, { side: "b", text: "The tower!" }, { side: "other", text: "No it" },
+  ]);
 });

@@ -20,6 +20,7 @@ const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(),
 const vArgument = v.object(argument);
 const vLines = v.object({
   lines: v.array(proof.extend({ around: v.string() })),
+  pairs: v.array(proof.extend({ around: v.string() })),
   rejected: v.array(v.object({ quote: v.string(), url: v.string(), why: v.string() })),
   stop: v.union(v.string(), v.null()),
 });

@@ -10,6 +10,7 @@ export const proof = v.object({
   url: v.string(),
   title: v.string(),
   quote: v.string(),
+  also: v.optional(v.string()), // the other half of a comparison
   supports: v.union(v.literal("a"), v.literal("b"), v.literal("neither")),
 });
 

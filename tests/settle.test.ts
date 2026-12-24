@@ -34,6 +34,24 @@ describe("settle", () => {
     expect((await settle(arg, src, model(find(line), { proves: "first" }))).outcome).toBe("cant_settle");
     expect((await settle(arg, src, model(find(line), { proves: "unclear" }))).outcome).toBe("cant_settle");
   });
+  describe("two lines from one page", () => {
+    const page = [{ url: "https://space.test/moons", title: "Moons", text: `Saturn has 293 known moons.\nIt also has rings. ${"More about rings. ".repeat(10)}\nJupiter has 97 known moons.` }];
+    const moons = { question: "Which has more known moons?", a: "Saturn", b: "Jupiter" };
+    const run = (over: { one?: string; other?: string; single?: object; same?: boolean; compares?: boolean }) => settle(moons, page, async (system) => JSON.stringify(
+      system.startsWith("You help settle") ? { compares: over.compares ?? true, finds: [{ source: 1, one: over.one ?? "Saturn has 293 known moons.", other: over.other ?? "Jupiter has 97 known moons.", supports: "a" }] }
+      : system.startsWith("You are shown two") ? { same_measure: over.same ?? true, proves: "second" }
+      : system.startsWith("You find") ? { checkable: true, finds: over.single ? [over.single] : [] } : { proves: "unclear" }));
+    it("settles a comparison no single sentence makes", async () => {
+      expect(await run({})).toMatchObject({ outcome: "a", proofs: [{ quote: "Saturn has 293 known moons.", also: "Jupiter has 97 known moons." }] });
+    });
+    it("needs both halves to be real, different, and have a number in", async () => {
+      for (const other of ["Jupiter has 12 known moons in total.", "Saturn has 293 known moons.", "It also has rings."]) expect((await run({ other })).outcome).toBe("cant_settle");
+    });
+    it("needs the second look to say they measure the same thing", async () => {
+      expect((await run({ same: false })).outcome).toBe("cant_settle");
+      expect((await run({ compares: false })).outcome).toBe("cant_settle");
+    });
+  });
   it("leaves opinions alone", async () => {
     expect((await settle(arg, src, model({ checkable: false, finds: [] }, {}))).outcome).toBe("cant_settle");
   });

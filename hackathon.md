@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T03:35:00Z
+- **Last updated:** 2026-12-24T10:35:00Z
 
 ## Partner evidence
 
@@ -24,9 +24,9 @@
   - Two last pitches and a second vote run on server timers that a tap can overtake (`convex/will.ts`).
   - Presence shows who's here. Page pictures live in file storage. An hourly job deletes old rooms, pictures included (`convex/presence.ts`, `convex/crons.ts`).
   - Limits by room, by connection, by day and by month, so one script can't close it for everybody (`convex/limits.ts`).
-- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. Not yet run from inside the app.
-- **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). Not yet run against the live service.
-- **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). Off until its address is set.
+- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled one argument in 14 seconds. A page picture hasn’t come through live yet.
+- **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). First run live on 24 December, with one person talking. Two voices are still to be tested.
+- **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). A test report arrived on 24 December.
 
 ## How the proof works
 
@@ -84,3 +84,10 @@ corrected and every AI opponent's raw answers are saved (`eval/results/opponents
 The internet now keeps score against the whole room (`convex/votes.ts`,
 `src/Final.tsx`), and a page picture that turns up late can still join the reveal
 (`convex/progress.ts`).
+
+### 2026-12-24 - working tree
+First live runs. Search, Claude, speech and Sentry all answered from inside the app. A
+live miss on "which has more moons" led to a separate step for comparisons, after a
+first try gave two wrong verdicts in testing and was thrown away (`shared/settle.ts`,
+`eval/PASS-MARK.md`). The live argument now shows as big speech bubbles, one colour
+per voice, and headings use a clearer typeface (`src/Stage.tsx`, `src/listen.ts`).

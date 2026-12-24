@@ -14,7 +14,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   // Firecrawl's free plan is about 1,000 credits a month. A check costs around 8, and at most 13.
   findProof: { kind: "fixed window", rate: 20, period: DAY },
   monthfindProof: { kind: "fixed window", rate: 90, period: 30 * DAY },
-  homefindProof: { kind: "fixed window", rate: 10, period: DAY }, // per internet connection
+  homefindProof: { kind: "fixed window", rate: 15, period: DAY }, // per internet connection
   homeRoom: { kind: "fixed window", rate: 40, period: DAY },
   homeDemo: { kind: "fixed window", rate: 300, period: DAY },
   homeSolo: { kind: "fixed window", rate: 300, period: DAY },

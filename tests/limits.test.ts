@@ -16,7 +16,7 @@ it("one connection with a script can't use up everybody's checks", async () => {
     const code = await from(ip).mutation(api.rooms.create, { ownerKey, demo: false });
     await from(ip).mutation(api.argue.openVote, { code, ownerKey, ...typed });
   };
-  for (let i = 0; i < 10; i++) await check("203.0.113.1");
+  for (let i = 0; i < 15; i++) await check("203.0.113.1");
   await expect(check("203.0.113.1")).rejects.toThrow("live checks");
   await check("203.0.113.2"); // somebody else is fine
 });

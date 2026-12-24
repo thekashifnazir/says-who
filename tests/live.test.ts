@@ -101,7 +101,7 @@ it("one hiccup repeats that step only", async () => {
   const room = await argue();
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(sent.filter((s) => s.url.endsWith("/search"))).toHaveLength(2);
-  expect(sent.filter((s) => s.url.includes("anthropic"))).toHaveLength(3); // listen, pick, check
+  expect(sent.filter((s) => s.url.includes("anthropic"))).toHaveLength(4); // listen, pick one line, pick two, check
 });
 
 it("says so when the search really is down", async () => {

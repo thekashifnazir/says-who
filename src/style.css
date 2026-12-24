@@ -306,3 +306,13 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 @media (min-width: 60rem) and (max-height: 50rem) { .hero h1 { font-size: clamp(1.8rem, 3.6vw, 3.2rem); margin: 0.2rem auto 0.7rem; } .hero .half { font-size: clamp(2.6rem, 9vw, 8rem); padding-bottom: 3rem; } .hero .cloud { width: 8.5rem; } .hero .pitchline { padding: 0.4rem 1rem 0.9rem; } }
 @media (max-width: 48rem) and (max-height: 44rem) { .hero h1 { font-size: 1.6rem; margin: 0.2rem auto 0.6rem; } .hero .pitchline .lede { display: none; } .hero { grid-template-rows: auto auto minmax(8rem, 1fr) auto auto auto; } .hero .cloud { width: 6rem; } .hero .bubble { font-size: 0.95rem; padding: 0.4rem 0.8rem; margin-top: 2rem; } .hero .btn.big { font-size: 1.05rem; min-height: 44px; padding: 0.35rem 1rem; } .hero .pitchline { padding-bottom: 0.8rem; } .hero .clipping blockquote { font-size: 1rem; } }
 @media (max-height: 50rem) { .champ { font-size: 4.4rem; } .podium .lede { margin-bottom: 0.5rem; } .spoon { margin-top: 0.4rem; } }
+.heardback { white-space: pre-line; max-height: 6.2rem; overflow-y: auto; max-width: 60rem; background: var(--ground-2); border-radius: 0.8rem; padding: 0.6rem 0.9rem; font-size: 1rem; } .heardback strong { display: block; }
+.lines li.other { background: var(--paper); justify-self: center; } .live { justify-content: center; }
+
+/* The chunky letters are for shouting: the logo, scores and short answers. Anything you have to read gets the clear face. */
+:root { --read: "Bricolage Grotesque Variable", system-ui, sans-serif; }
+h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: var(--read); font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
+.ruling { line-height: 1.15; } .crowdfact strong, .scores strong { letter-spacing: 0; } .brand { letter-spacing: 0.01em; }
+.heardback { max-height: 7.4rem; } .check .heardback { margin-bottom: 0.6rem; }
+.stage.check .body:has(.heardback) h1 { font-size: 1.8rem; } .stage.check .body:has(.heardback) h1 + p { margin-bottom: 0.4rem; }
+@media (max-height: 52rem) { .heardback { max-height: 4.2rem; font-size: 0.92rem; } }

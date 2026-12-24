@@ -21,6 +21,24 @@ export function whoSaid(m: Message): string {
   return lines.map((l) => (l.who ? `Speaker ${l.who}: ` : "") + l.words.join(" ")).join("\n");
 }
 
+export type Said = { side: "a" | "b" | "other"; text: string };
+/** Turns the running words into speech bubbles. The first voice we hear gets the first colour. */
+export function bubbles(text: string): Said[] {
+  const voices: string[] = [];
+  const out: Said[] = [];
+  for (const line of text.split("\n")) {
+    const [, voice, words] = /^Speaker (\w+): (.*)$/.exec(line) ?? [null, null, line];
+    if (!words?.trim()) continue;
+    if (voice && !voices.includes(voice)) voices.push(voice);
+    const n = voice ? voices.indexOf(voice) : -1; // not sure whose yet
+    const side = n === 0 ? "a" : n === 1 ? "b" : "other";
+    const last = out.at(-1);
+    if (last && last.side === side && side !== "other") last.text += ` ${words}`;
+    else out.push({ side, text: words });
+  }
+  return out;
+}
+
 export type Listening = { stop: () => Promise<string> };
 
 export async function listen(getPass: () => Promise<string>, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {

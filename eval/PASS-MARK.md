@@ -56,3 +56,14 @@ Twenty new arguments, written before anything was searched and run once: 13 with
 | **Wrong verdicts** | **0 of 20** |
 
 **What this doesn't show:** it used Claude Haiku through the command line, not the live app, and most pages were fetched directly rather than through Firecrawl. One right answer leaned on a forum post. Forums are now refused as proof, a change made after this run. Sources are in `claims-fresh-sources.md`.
+
+## Comparisons, and the first live runs (24 December, morning)
+
+The first real check through the app got Big Ben right in 14 seconds. The second, "which has more known moons, Jupiter or Saturn?", ended "can't settle". NASA's page gives both numbers, but no one sentence compares them.
+
+| Change | Settled of 43 | Wrong of 60 | |
+|---|---|---|---|
+| Told the main instructions they could use two lines | 36 | 2 | Thrown away |
+| Left them alone, and added a separate step for comparisons | 41 | 0 | Kept |
+
+The separate step only counts when no single line did the job. Both lines have to be on the same page, word for word, with a number in each, and a second look has to agree they measure the same thing. Results are in `results/pair-*.json`. All three sets had been used before, so this shows nothing broke, not how it does on new questions.
