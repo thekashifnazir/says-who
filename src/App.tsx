@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Home } from "./Home";
 import { besideDemo, hostKey } from "./keys";
+import { Credits, How, Privacy } from "./Pages";
 import { Phone } from "./Phone";
 import { Solo } from "./Solo";
 import { Stage } from "./Stage";
@@ -22,7 +23,9 @@ export function App() {
   }, []);
   const code = /^\/r\/([a-z]{4})\/?$/i.exec(path)?.[1]?.toUpperCase();
   if (path === "/solo") return <Solo against={new URLSearchParams(location.search).get("vs")} onHome={() => go("/")} />;
-  return code ? <Room key={code} code={code} /> : <Home autoDemo={path === "/demo"} go={go} />;
+  const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
+  if (Page) return <Page />;
+  return code ? <Room key={code} code={code} /> : <Home go={go} />;
 }
 
 function Room({ code }: { code: string }) {

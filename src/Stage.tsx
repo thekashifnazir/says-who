@@ -45,13 +45,21 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   // On your own with a big enough screen? Here's your phone, for real, joined to this room.
   const [wide] = useState(() => matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches);
   const beside = room.demo && wide;
+  // Only got the one screen? Then you play on this one.
+  const join = useMutation(api.presence.join);
+  const joining = useRef(false);
+  useEffect(() => {
+    if (!room.demo || wide || mine !== null || joining.current) return;
+    joining.current = true;
+    join({ code: room.code, key: playerKey(), name: "You" }).catch(() => {});
+  }, [room.demo, room.code, wide, mine, join]);
   const step = { room, me, run, bar };
   return (
     <main className={`stage ${room.phase} ${beside ? "beside" : ""}`}>
       <header>
-        <p className="brand">Says Who?{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
+        <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>You lot <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
+        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
@@ -59,7 +67,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       {room.phase === "proof" && <After {...step} />}
       {room.phase === "will" && <ByWill {...step} />}
       {room.phase === "final" && <Final {...step} />}
-      {beside && <aside className="handset"><p>This is your phone. Have a go.</p><div><iframe title="Your phone, joined to this room" src={`/r/${room.code}?beside`} /></div></aside>}
+      {beside && <aside className="handset"><p>This is your phone. You’re playing too.</p><div><iframe title="Your phone, joined to this room" src={`/r/${room.code}?beside`} /></div></aside>}
     </main>
   );
 }
@@ -117,7 +125,7 @@ function DemoTalk({ me, run, bar }: Step) {
           ))}
         </ol>
       </section>
-      {bar(<button className="btn big" disabled={!done} onClick={() => run(open({ ...me, question, a, b, aName, bName }))}>{done ? "Put it to the room" : "They’re still going…"}</button>)}
+      {bar(<button className="btn big" disabled={!done} onClick={() => run(open({ ...me, question, a, b, aName, bName }))}>{done ? "Let the room vote" : "They’re still going…"}</button>)}
     </>
   );
 }
@@ -201,23 +209,29 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
   return (
     <>
       <section className="body">
-        <h1>{state === "on" ? "Go on, then." : "What are you arguing about?"}</h1>
-        <p className="heard" aria-live="off">{(state === "on" ? "Listening…" : <>Put the phone or laptop between you and both have your say. First to {TARGET.toLocaleString("en-GB")} points wins.</>)}</p>
+        <h1>{state === "on" ? "Go on, then." : "Two of you argue. We’ll settle it."}</h1>
+        {state === "on" ? <p className="heard" aria-live="off">Listening…</p> : (
+          <ol className="rules3">
+            <li><strong>Everyone else joins.</strong> Scan the code. Three or more is best.</li>
+            <li><strong>Two of you argue.</strong> Out loud, near this screen’s microphone.</li>
+            <li><strong>The room votes.</strong> Then the proof goes up. First to {TARGET.toLocaleString("en-GB")} points wins.</li>
+          </ol>
+        )}
         {state === "idle" && (
           <div className="starters">
-            <p>Nobody arguing? We’ll start one.</p>
-            <button className="btn a" onClick={() => run(giveUsOne(me))}>Give us a fact</button>
-            <button className="btn b" onClick={() => run(giveUsOne({ ...me, opinion: true }))}>Give us an opinion</button>
+            <p>Nothing to argue about? Have one of ours.</p>
+            <button className="btn a" onClick={() => run(giveUsOne(me))}>One with a right answer</button>
+            <button className="btn b" onClick={() => run(giveUsOne({ ...me, opinion: true }))}>One that’s just opinion</button>
           </div>
         )}
-        <p className="small">AssemblyAI turns your voices into words, on its European servers. If it’s down, ElevenLabs does it. We don’t keep the sound.</p>
+        <p className="small">AssemblyAI turns your voices into words, or ElevenLabs if it’s down. We don’t keep the sound. <a href="/privacy" target="_blank">Privacy</a></p>
       </section>
       {bar(
         <>
           {state === "idle" && <button className="btn ghost" onClick={() => setTyping(true)}>Type it instead</button>}
           {state === "on"
             ? <button className="btn big" onClick={() => void finish()}>We’re done</button>
-            : <button className="btn big" disabled={state !== "idle"} onClick={() => void start()}>{state === "starting" ? "Starting…" : state === "thinking" ? "Working out who said what…" : "Start arguing"}</button>}
+            : <button className="btn big" disabled={state !== "idle"} onClick={() => void start()}>{state === "starting" ? "Starting…" : state === "thinking" ? "Working out who said what…" : "Turn on the mic and argue"}</button>}
         </>,
       )}
     </>
@@ -302,7 +316,7 @@ function After({ room, me, run, bar }: Step) {
       <Reveal room={room} />
       {bar(done && (
         <>
-          {!open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Your turn" : "Next argument"}</button>}
+          {room.demo ? <><a className="btn ghost" href="/solo">Play on your own</a><button className="btn big" onClick={() => run(next(me))}>Play with friends</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}
           {open && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
         </>
       ))}

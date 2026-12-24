@@ -171,5 +171,5 @@ it("fills the demo room with two scripted players, who vote, then go home", asyn
   await t.mutation(api.votes.reveal, me); await ready();
   expect((await view()).players.map((p) => p.score)).toEqual([-400, 200, 0]);
   await t.mutation(api.argue.next, me);
-  expect((await view()).players.map((p) => p.name)).toEqual(["You"]);
+  expect(await view()).toMatchObject({ players: [], number: 1, demo: false, versus: { room: 0, internet: 0 } });
 });

@@ -124,9 +124,11 @@ export const next = mutation({
     if (round.phase !== "proof" && round.will?.turn !== "done") return null;
     if (round.demo) {
       const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
-      const pretend = players.filter((p) => p.scripted);
-      for (const p of pretend) await ctx.db.delete("players", p._id); // the demo's over, so they go home
-      await ctx.db.patch("rooms", room._id, { players: room.players - pretend.length });
+      // The demo's over. Everybody goes home, and the real room starts from nothing.
+      for (const p of players) await ctx.db.delete("players", p._id);
+      await ctx.db.patch("rooms", room._id, { players: 0, versus: undefined });
+      await newRound(ctx, room._id, 1, false);
+      return null;
     }
     await newRound(ctx, room._id, round.number + 1, false);
     return null;

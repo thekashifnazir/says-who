@@ -19,6 +19,12 @@ function outcomeOf(room: Room) {
   return { v, side, settled, heading };
 }
 
+/** Why the score at the top just moved. */
+export function pointTo(right: number, all: number): string {
+  const got = `${right} of ${all} of you got it.`;
+  return right * 2 > all ? `${got} Point to the room.` : right * 2 < all ? `${got} Point to the internet.` : `${got} That’s half, so no point to anyone.`;
+}
+
 /** The big screen's version, in beats set by the server. The line itself is the star. */
 export function Reveal({ room }: { room: Room }) {
   const beat = room.reveal?.beat ?? 0;
@@ -68,6 +74,7 @@ export function Reveal({ room }: { room: Room }) {
             {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
+            {beat >= 3 && side && results.length > 0 && <p className="why">{pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
         )}

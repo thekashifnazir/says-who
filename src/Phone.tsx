@@ -39,7 +39,8 @@ function Join({ code }: { code: string }) {
       keepName(name.trim());
       join({ code, key: playerKey(), name }).catch((x: unknown) => { setError(sayError(x)); setBusy(false); });
     }}>
-      <h1><label htmlFor="name">Who’s this?</label></h1>
+      <p className="lede">Two people argue. You decide who’s right, and score if you are.</p>
+      <h1><label htmlFor="name">What’s your name?</label></h1>
       <input id="name" value={name} maxLength={14} autoComplete="given-name" placeholder="Your name" onChange={(e) => setName(e.target.value)} />
       <button className="btn big main" disabled={busy || !name.trim()}>I’m in</button>
       <p className="small">Your name shows on the big screen. It’s gone in a day.</p>
@@ -67,8 +68,8 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
     <section className="wait">
       <p className="big-face" aria-hidden="true">{me?.face}</p>
       <h1>{besideDemo ? "You’re in." : `You’re in, ${me?.name}.`}</h1>
-      <p>{room.phase === "check" ? "Getting the wording right. Nearly there." : room.demo ? "Listen to them argue. You’ll pick a side in a moment." : "Next argument coming up. You’ll pick a side in a moment."}</p>
-      <p className="tag rules">First to 1,000 wins. Guess and it’s free. Swear on it and it’s 300 up or 400 down.</p>
+      <p>{room.phase === "check" ? "Getting the wording right. Nearly there." : room.demo ? "Listen to them argue. You’ll pick a side in a moment." : "Two people are about to argue. Listen, then pick who’s right."}</p>
+      <p className="tag rules">First to 1,000 wins. A guess is free. Swear you’re right and it’s 300 up or 400 down.</p>
       <Heckle code={room.code} />
     </section>
   );
@@ -81,7 +82,7 @@ function Heckle({ code }: { code: string }) {
       {([["clap", "👏", "Clap"], ["laugh", "😂", "Laugh"], ["eyeroll", "🙄", "Roll your eyes"]] as const).map(([kind, icon, label]) => (
         <button key={kind} aria-label={label} onClick={() => void heckle({ code, key: playerKey(), kind }).catch(() => {})}>{icon}</button>
       ))}
-      <p className="small">Heckle. It shows on the big screen.</p>
+      <p className="small">Tap to heckle. It shows on the big screen.</p>
     </div>
   );
 }

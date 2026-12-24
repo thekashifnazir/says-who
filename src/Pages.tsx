@@ -1,0 +1,55 @@
+import type { ReactNode } from "react";
+
+/** The detail, for anyone who wants it. The home page only links here. */
+function Page({ title, children }: { title: string; children: ReactNode }) {
+  return <main className="page-text"><p className="brand"><a className="plainlink" href="/">Says Who?</a></p><h1>{title}</h1>{children}<p><a className="btn" href="/">Back to the game</a></p></main>;
+}
+
+export const How = () => (
+  <Page title="How it decides">
+    <ol className="rules3">
+      <li><strong>It searches.</strong> Sites anyone can post to, like Reddit, are left out.</li>
+      <li><strong>An AI picks a line.</strong> Or none, if nothing settles it.</li>
+      <li><strong>Our code checks it.</strong> If the line isn’t on the page word for word, it’s thrown out.</li>
+      <li><strong>A second look has to agree.</strong> With the two sides swapped, so it can’t play favourites.</li>
+      <li><strong>Code makes the ruling.</strong> If sources disagree, nobody wins, unless three agree and only one doesn’t.</li>
+    </ol>
+    <h2>It can still be wrong</h2>
+    <p>So can the web. Every proof has a link, so follow it and see for yourself. Matters of taste get “can’t settle this one”.</p>
+    <h2>Playing on your own</h2>
+    <p>These questions were checked in advance. The AI answered them all from memory, with no searching, and gets no speed bonus. Your bonus drains at the speed our search really took. We timed 16 of the 29 questions, and the rest use the middle time.</p>
+  </Page>
+);
+
+export const Privacy = () => (
+  <Page title="Privacy">
+    <h2>When you use the microphone</h2>
+    <ul>
+      <li>AssemblyAI turns your voices into words on its European servers, where it says it doesn’t train on them.</li>
+      <li>If AssemblyAI is down, ElevenLabs does it instead, and not on European servers.</li>
+      <li>We don’t keep the sound.</li>
+      <li>Rather not? Type the argument instead.</li>
+    </ul>
+    <h2>Where the words go</h2>
+    <ul>
+      <li>To Claude, to work out the question and the two sides.</li>
+      <li>The question and the two answers go to Tavily or Firecrawl, to search the web.</li>
+    </ul>
+    <h2>What we keep, and for how long</h2>
+    <ul>
+      <li>Rooms, names and votes: about a day.</li>
+      <li>Games on your own: 30 days.</li>
+      <li>A scrambled number for your internet connection, so one person can’t use up everybody’s searches.</li>
+      <li>If something breaks, Sentry gets a report, with what you said left out.</li>
+    </ul>
+    <p>Best for adults and older teens.</p>
+  </Page>
+);
+
+export const Credits = () => (
+  <Page title="Credits">
+    <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
+    <p>The pages and lines we quote belong to their owners, and each one links back to its source. If one’s yours and you’d like it gone, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
+    <p>The internet’s voice is AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
+  </Page>
+);
