@@ -4,7 +4,7 @@
   font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; color: var(--paper); background: var(--baize);
   font-size: clamp(16px, 0.5vw + 14px, 21px); line-height: 1.45;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; min-height: 100dvh; }
 main { max-width: 68rem; margin: 0 auto; padding: 1.25rem; min-height: 100dvh; }
 h1 { font-size: clamp(1.9rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
