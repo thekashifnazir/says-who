@@ -19,7 +19,8 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const [error, setError] = useState("");
   const remove = useMutation(api.presence.remove);
   const here = usePresence(api.presence, room.code, "host");
-  const online = useMemo(() => new Set((here ?? []).filter((p) => p.online).map((p) => p.userId)), [here]);
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() }); // the host can play on this screen too
+  const online = useMemo(() => new Set([...(here ?? []).filter((p) => p.online).map((p) => p.userId), ...(mine ? [mine.playerId] : [])]), [here, mine]);
   const me = { code: room.code, ownerKey };
   const run = (job: Promise<unknown>) => { setError(""); job.catch((e: unknown) => setError(sayError(e))); };
   const onRemove = (playerId: Player["id"]) => run(remove({ ...me, playerId }));
@@ -85,7 +86,8 @@ function DemoTalk({ me, run, bar }: Step) {
 }
 
 function Talk(step: Step) {
-  const { me, bar } = step;
+  const { me, run, bar } = step;
+  const giveUsOne = useMutation(api.argue.giveUsOne);
   const pass = useAction(api.voice.listenPass);
   const wrapUp = useAction(api.voice.wrapUp);
   const [state, setState] = useState<"idle" | "starting" | "on" | "thinking">("idle");
@@ -148,6 +150,7 @@ function Talk(step: Step) {
       </section>
       {bar(
         <>
+          {state === "idle" && <button className="btn ghost" onClick={() => run(giveUsOne(me))}>Give us one</button>}
           {state === "idle" && <button className="btn ghost" onClick={() => setTyping(true)}>Type it instead</button>}
           {state === "on"
             ? <button className="btn big" onClick={() => void finish()}>We’re done</button>
@@ -206,7 +209,7 @@ function Voting({ room, me, run, bar }: Step) {
         {playHere
           ? <Vote room={room} mine={mine} join={() => join({ code: room.code, key: playerKey(), name: "Host" })} />
           : <div className="sides">{(["a", "b"] as const).map((s) => (
-              <div key={s} className={`side ${s}`}><span className="who">{s === "a" ? room.aName : room.bName} says</span><span className="claim">{s === "a" ? room.a : room.b}</span></div>
+              <div key={s} className={`side ${s}`}>{room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}<span className="claim">{s === "a" ? room.a : room.b}</span></div>
             ))}</div>}
         <Search room={room} />
       </section>

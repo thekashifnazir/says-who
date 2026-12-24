@@ -10,7 +10,7 @@ function outcomeOf(room: Room) {
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const heading = !v ? "Our search fell over."
-    : side ? `${side === "a" ? room.aName : room.bName}, you’re right.`
+    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `It’s ${side === "a" ? room.a : room.b}.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
   return { v, side, settled, heading };
@@ -32,7 +32,8 @@ export function Reveal({ room }: { room: Room }) {
               <div key={s} className={`camp ${s}`}>
                 <p className="claim">{s === "a" ? room.a : room.b}</p>
                 <ul>{backers.map((r) => <li key={r.playerId}>{player.get(r.playerId)?.face} {player.get(r.playerId)?.name}{r.stake === 3 ? " swears on it" : ""}</li>)}</ul>
-                {backers.length === 0 && <p>Nobody backed this.</p>}
+                {room.reveal?.ai?.side === s && <p className="ailine">🤖 The AI, from memory{room.reveal.ai.sure === 3 ? ", swears on it" : ""}</p>}
+                {backers.length === 0 && room.reveal?.ai?.side !== s && <p>Nobody backed this.</p>}
               </div>
             );
           })}
@@ -58,13 +59,32 @@ export function Reveal({ room }: { room: Room }) {
             <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
-            {settled && <p className="checks"><span>✓ Word for word on the page</span><span>✓ A second look agreed</span></p>}
+            {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span></p>}
+            {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 The AI got it wrong.</p>}
+            {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
         )}
       </div>
     </section>
   );
+}
+
+type Asked = NonNullable<NonNullable<Room["reveal"]>["survey"]>;
+
+/** Always says who was asked. One survey isn't "the population". */
+export function Survey({ survey: s, beaten }: { survey: Asked; beaten?: string }) {
+  return (
+    <div className="crowdfact">
+      <p><strong>{s.wrong}%</strong> {beaten ?? "got this wrong."}</p>
+      <p className="small">{s.sample} in {s.country}, {s.year}. <a href={s.url} target="_blank" rel="noreferrer">{s.who}</a></p>
+    </div>
+  );
+}
+
+function list(names: string[]) {
+  if (names.length > 3) return `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`;
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
 }
 
 /** Phones look up first, then find out how they did. */
@@ -79,10 +99,15 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
     : side === result.side ? `You called it. +${result.points}`
     : result.points < 0 ? `Wrong side. −${-result.points}` : "Wrong side. Lucky you had no points to lose.";
   const first = settled?.proofs[0];
+  const won = settled && result && side === result.side;
+  const beaten = won ? (room.reveal?.results ?? []).filter((r) => r.side !== side).flatMap((r) => room.players.find((p) => p.id === r.playerId)?.name ?? []).concat(room.reveal?.ai && room.reveal.ai.side !== side ? ["the AI"] : []) : [];
+  const survey = room.reveal?.survey;
   return (
     <section className="reveal">
       <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
       <p className="mine">{verdict}</p>
+      {beaten.length > 0 && <p className="mine">You beat {list(beaten)}.</p>}
+      {survey && <Survey survey={survey} beaten={won ? "got this wrong. Not you." : result ? "got this wrong too." : undefined} />}
       {me && <p>{me.face} You’re on <strong>{me.score}</strong>.</p>}
       {first && (
         <figure className="clipping more">

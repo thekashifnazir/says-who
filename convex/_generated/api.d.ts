@@ -19,6 +19,7 @@ import type * as limits from "../limits.js";
 import type * as presence from "../presence.js";
 import type * as progress from "../progress.js";
 import type * as rooms from "../rooms.js";
+import type * as solo from "../solo.js";
 import type * as voice from "../voice.js";
 import type * as votes from "../votes.js";
 
@@ -40,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   presence: typeof presence;
   progress: typeof progress;
   rooms: typeof rooms;
+  solo: typeof solo;
   voice: typeof voice;
   votes: typeof votes;
 }>;

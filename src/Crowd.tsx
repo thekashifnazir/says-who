@@ -50,6 +50,7 @@ export function Search({ room }: { room: Room }) {
   const s = room.search;
   if (!s) return null;
   if (s.step === "failed") return <div className="search failed" role="status"><p><strong>The search fell over.</strong> No points will be lost.</p></div>;
+  if (room.saved && !room.demo) return <div className="search"><p>We checked this one earlier, so there’s no waiting. An AI has picked a side from memory too.</p></div>;
   const at = { searching: 0, reading: 1, checking: 2, done: 3 }[s.step];
   const steps = [
     s.sites.length ? `Found ${s.sites.length} ${s.sites.length === 1 ? "site" : "sites"} to read` : "Finding places to look",

@@ -1,7 +1,6 @@
 import { cancel, cleanup, vWorkflowId } from "@convex-dev/workflow";
 import { vResultValidator } from "@convex-dev/workpool";
 import { v } from "convex/values";
-import { DEMO } from "../shared/demo.ts";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
@@ -111,14 +110,16 @@ export const replayDemo = internalMutation({
   returns: v.null(),
   handler: async (ctx, { roundId }) => {
     const now = await searching(ctx, roundId);
-    if (!now?.round.demo) return null;
+    const saved = now?.round.verdict;
+    if (!now || !saved) return null;
     const { step } = now.search;
-    const lines = DEMO.verdict.proofs.length;
-    const thrownOut = DEMO.verdict.thrownOut;
+    const sites = [...new Set(saved.proofs.map((p) => domainOf(p.url)))];
+    const lines = saved.proofs.length;
+    const thrownOut = saved.thrownOut;
     const next =
-      step === "searching" ? { step: "reading" as const, sites: DEMO.sites, lines: 0, thrownOut: 0 }
-      : step === "reading" ? { step: "checking" as const, sites: DEMO.sites, lines, thrownOut }
-      : { step: "done" as const, sites: DEMO.sites, lines, thrownOut };
+      step === "searching" ? { step: "reading" as const, sites, lines: 0, thrownOut: 0 }
+      : step === "reading" ? { step: "checking" as const, sites, lines, thrownOut }
+      : { step: "done" as const, sites, lines, thrownOut };
     await ctx.db.patch("rounds", roundId, { search: next });
     if (next.step !== "done") await ctx.scheduler.runAfter(2000, internal.progress.replayDemo, { roundId });
     return null;

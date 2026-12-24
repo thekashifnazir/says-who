@@ -20,6 +20,14 @@ export const verdict = v.object({
   thrownOut: v.number(),
 });
 
+/** A published survey showing how many people got it wrong, and who was asked. */
+export const survey = v.object({
+  wrong: v.number(), who: v.string(), year: v.string(), country: v.string(), sample: v.string(), url: v.string(),
+});
+
+/** What the AI said from memory, for the ready-made arguments. */
+export const aiPick = v.object({ side, sure: stake });
+
 export const phase = v.union(
   v.literal("talk"), // two people argue, phones join and heckle
   v.literal("check"), // the host checks what we heard
@@ -61,6 +69,7 @@ export default defineSchema({
     roomId: v.id("rooms"),
     number: v.number(),
     demo: v.boolean(),
+    card: v.optional(v.string()), // set when the host asked for a ready-made one
     phase,
     question: v.string(),
     a: v.string(),
@@ -83,6 +92,19 @@ export default defineSchema({
   })
     .index("by_round", ["roundId"])
     .index("by_round_and_player", ["roundId", "playerId"]),
+
+  /** One person's hand of five. */
+  games: defineTable({
+    key: v.string(), // only this player's browser has this
+    name: v.string(),
+    cards: v.array(v.string()),
+    answers: v.array(v.object({ side, stake, points: v.number(), ms: v.number() })),
+    dealtAt: v.union(v.number(), v.null()), // null while an answer is on screen
+    rivalId: v.optional(v.id("games")),
+  }),
+
+  /** How everybody has done on each saved question. No names, just counts. */
+  tallies: defineTable({ card: v.string(), right: v.number(), wrong: v.number() }).index("by_card", ["card"]),
 
   /** Page text, kept only while a search is running. */
   pages: defineTable({

@@ -25,9 +25,9 @@ export function Vote({ room, mine, join }: { room: Room; mine: Mine; join?: () =
       <div className="sides" role="group" aria-label="Pick a side">
         {(["a", "b"] as const).map((s) => (
           <button key={s} className={`side ${s}`} aria-pressed={vote?.side === s} onClick={() => void send(s, vote?.stake ?? 1)}>
-            <span className="who">{s === "a" ? room.aName : room.bName} says</span>
+            {room.aName && <span className="who">{s === "a" ? room.aName : room.bName} says</span>}
             <span className="claim">{s === "a" ? room.a : room.b}</span>
-            <span className="picked">{vote?.side === s ? "You’re with them ✓" : "Tap to back them"}</span>
+            <span className="picked">{vote?.side === s ? "That’s your pick ✓" : "Tap to pick"}</span>
           </button>
         ))}
       </div>

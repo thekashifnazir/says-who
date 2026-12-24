@@ -33,6 +33,18 @@ input, textarea { font: inherit; color: var(--ink); background: var(--paper); bo
 
 /* The big screen never scrolls away from its own button: header, middle, bar. */
 .stage { max-width: 90rem; height: 100dvh; min-height: 0; display: flex; flex-direction: column; padding: 1rem 1.5rem 0; }
+.plainlink { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; } .brand .plainlink { text-decoration: none; font-weight: 800; }
+.solo { max-width: 46rem; } .solo .brand { margin-bottom: 1.4rem; } .solo .code { letter-spacing: 0; }
+.solo h1:focus { outline: none; }
+.solo .question { font-size: clamp(1.8rem, 5vw, 3rem); }
+.solo .field { font-weight: 600; } .solo .field input { margin-top: 0.3rem; }
+.race { height: 0.9rem; border-radius: 999px; background: var(--baize-2); overflow: hidden; margin: 0.4rem 0 0.5rem; }
+.race span { display: block; height: 100%; background: var(--b); transform-origin: left; animation: race linear forwards; }
+.solo .clipping { transform: rotate(-0.4deg); } .solo .clipping blockquote { font-size: clamp(1.25rem, 3.4vw, 1.8rem); }
+.ruling.good { color: var(--ink); background: var(--b); padding: 0.08em 0.3em 0.14em; border-radius: 0.2em; }
+.crowdfact { margin: 1rem 0 1.4rem; } .crowdfact p { margin: 0 0 0.3rem; font-size: 1.25rem; } .crowdfact strong { font-size: 2.4rem; line-height: 1; color: var(--b); } .crowdfact .small { font-size: 0.95rem; } .crowdfact a { color: inherit; }
+.ailine { font-size: 1.2rem; }
+.marks { display: flex; gap: 0.5rem; } .marks span { width: 2.6rem; height: 2.6rem; border-radius: 0.6rem; background: var(--a); } .marks .ok { background: #7ed9a0; }
 .stage header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.6rem; }
 .stage .body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.4rem 0.6rem 1rem; }
 .stage .step { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -138,12 +150,13 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 .phone { max-width: 34rem; } .phone .brand { margin-bottom: 1.5rem; }
 .phone .question { font-size: 1.8rem; }
 @keyframes in { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes race { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); } }
 @keyframes bob { 50% { transform: translateY(-0.25rem) rotate(-4deg); } }
 @keyframes beat { 50% { opacity: 0.35; } }
 @keyframes float { 0% { opacity: 0; transform: translateY(0.6rem) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-2.4rem) scale(1.2); } }
 @keyframes swipe { from { background-size: 0 100%; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *:not(.race span) { animation: none !important; } }
 @media (max-height: 30rem) and (orientation: landscape) {
   .phone { max-width: none; } .phone .question { font-size: 1.3rem; }
   .sides { grid-template-columns: 1fr 1fr; } .side { min-height: 5.5rem; padding: 0.7rem 0.9rem; } .claim { font-size: 1.3rem; }

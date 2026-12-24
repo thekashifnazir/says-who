@@ -1,9 +1,10 @@
 import { ConvexError, v } from "convex/values";
+import { cardById } from "../shared/bank.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
 import { limits, TOO_BUSY } from "./limits";
-import { heckle, phase, result, search, verdict } from "./schema";
+import { aiPick, heckle, phase, result, search, survey, verdict } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -56,7 +57,8 @@ export const view = query({
         voted: v.boolean(),
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
-      reveal: v.union(v.object({ beat: v.number(), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
+      saved: v.boolean(),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -68,10 +70,12 @@ export const view = query({
     const won = new Map((round.results ?? []).map((r) => [r.playerId, r.points]));
     const beat = round.beat ?? 0;
     const showing = phase === "proof";
+    const card = round.card ? cardById(round.card) : undefined;
     return {
       code: room.code,
       roundId: round._id,
       number, demo, phase, question, a, b, aName, bName,
+      saved: demo || Boolean(round.card),
       votesIn: round.votes.a + round.votes.b,
       search: round.search ?? null,
       players: players.map((p) => ({
@@ -82,12 +86,12 @@ export const view = query({
         voted: p.votedRound === round._id,
         heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { beat, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
+      reveal: showing ? { ai: card ? { side: card.ai.pick, sure: card.ai.sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
     };
   },
 });
 
-/** Rooms are thrown away after a day, a few at a time. */
+/** Rooms are thrown away after a day, and solo games after 30, a few at a time. */
 export const tidy = internalMutation({
   args: {},
   returns: v.null(),
@@ -108,7 +112,12 @@ export const tidy = internalMutation({
       for (const player of players) await ctx.db.delete("players", player._id);
       await ctx.db.delete("rooms", room._id);
     }
-    if (old.length === 10) await ctx.scheduler.runAfter(0, internal.rooms.tidy, {});
+    const games = await ctx.db
+      .query("games")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - 30 * 24 * 60 * 60 * 1000))
+      .take(100);
+    for (const game of games) await ctx.db.delete("games", game._id);
+    if (old.length === 10 || games.length === 100) await ctx.scheduler.runAfter(0, internal.rooms.tidy, {});
     return null;
   },
 });

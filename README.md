@@ -1,8 +1,15 @@
 # Says Who?
 
-**Argue out loud. The room picks a side. Then the exact line that settles it goes up on screen.**
+**Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.**
 
 > **Not online yet.** The demo runs with no keys. The live path is tested with stand-ins, not the real services. Working title.
+
+## Two ways to play
+
+- **On your own:** five things people get wrong. Answer from memory, against a clock of how long our search really took, and against an AI answering from memory too. Then see how many people got it wrong when a published survey asked them.
+- **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one.
+
+The AI opponent is Claude Haiku with no searching. Asked twice, it got 13 of our 16 questions right. On the other three it was wrong and certain, both times. A bigger Claude got them all right, so this isn't "beating the best AI". Every solo hand has at least one it missed.
 
 ## The short version
 

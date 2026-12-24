@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { hostKey, keepHostKey, newHostKey } from "./keys";
 import { Phone } from "./Phone";
+import { Solo } from "./Solo";
 import { Stage } from "./Stage";
 import { sayError } from "./types";
 
@@ -19,6 +20,7 @@ export function App() {
     return () => removeEventListener("popstate", on);
   }, []);
   const code = /^\/r\/([a-z]{4})\/?$/i.exec(path)?.[1]?.toUpperCase();
+  if (path === "/solo") return <Solo against={new URLSearchParams(location.search).get("vs")} onHome={() => go("/")} />;
   return code ? <Room key={code} code={code} /> : <Home autoDemo={path === "/demo"} />;
 }
 
@@ -62,12 +64,12 @@ function Home({ autoDemo }: { autoDemo: boolean }) {
     <main className="home">
       <p className="brand">Says Who?</p>
       <h1><span className="say-a">“It is.”</span><span className="say-b">“It isn’t.”</span></h1>
-      <p className="lede">Argue out loud. Everyone picks a side on their phone. Then we put the exact line that settles it on screen, or admit we can’t.</p>
+      <p className="lede">Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.</p>
       <div className="row">
-        <button className="btn big" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the demo" : "Watch one get settled"}</button>
-        <button className="btn big ghost" disabled={busy} onClick={() => void open(false)}>Settle ours</button>
+        <button className="btn big" onClick={() => go("/solo")}>Play on my own</button>
+        <button className="btn big ghost" disabled={busy} onClick={() => void open(false)}>Play with friends</button>
       </div>
-      <p className="small">The demo takes a minute. No sign-in and no microphone.</p>
+      <p className="small">No sign-in. Friends join on their phones. <button className="plainlink" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the group demo" : "Watch a one-minute group demo"}</button></p>
       {error && <p className="error" role="alert">{error}</p>}
       <form className="join" onSubmit={(e) => { e.preventDefault(); if (/^[a-z]{4}$/i.test(code)) go(`/r/${code.toUpperCase()}`); }}>
         <label htmlFor="code">Got a room code?</label>

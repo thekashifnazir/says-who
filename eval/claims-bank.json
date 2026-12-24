@@ -1,0 +1,114 @@
+[
+ {
+  "id": "monocle",
+  "question": "Does the Monopoly man wear a monocle?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "vader",
+  "question": "What does Darth Vader say to Luke in The Empire Strikes Back?",
+  "a": "“Luke, I am your father”",
+  "b": "“No, I am your father”",
+  "answer": "b"
+ },
+ {
+  "id": "darcy",
+  "question": "Pride and Prejudice, 1995: do we see Colin Firth’s Mr Darcy climb out of the lake?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "cornucopia",
+  "question": "Has the Fruit of the Loom logo ever had a horn-shaped basket in it?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "looney",
+  "question": "How is Bugs Bunny’s cartoon series spelled?",
+  "a": "Looney Tunes",
+  "b": "Looney Toons",
+  "answer": "a"
+ },
+ {
+  "id": "miami",
+  "question": "Which city is further west: Miami, Florida or Lima, Peru?",
+  "a": "Lima",
+  "b": "Miami",
+  "answer": "b"
+ },
+ {
+  "id": "sand",
+  "question": "After water, what does the world use most of: oil or sand?",
+  "a": "Sand",
+  "b": "Oil",
+  "answer": "a"
+ },
+ {
+  "id": "boil",
+  "question": "High up a mountain, does water boil at a lower temperature than at sea level?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "a"
+ },
+ {
+  "id": "lightyear",
+  "question": "What does a light-year measure: time or distance?",
+  "a": "Time",
+  "b": "Distance",
+  "answer": "b"
+ },
+ {
+  "id": "tv",
+  "question": "Does sitting too close to the TV damage your eyes?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "sugar",
+  "question": "Does sugar make children hyperactive?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "shaving",
+  "question": "After you shave, does hair grow back thicker or the same?",
+  "a": "The same",
+  "b": "Thicker",
+  "answer": "a"
+ },
+ {
+  "id": "water",
+  "question": "Is there scientific proof that you need eight glasses of water a day?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "tenpercent",
+  "question": "How much of our brains do we use?",
+  "a": "About 10%",
+  "b": "Nearly all of it",
+  "answer": "b"
+ },
+ {
+  "id": "styles",
+  "question": "Do people learn better when taught in their own “learning style”?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "b"
+ },
+ {
+  "id": "dinos",
+  "question": "Did the dinosaurs die out before the first humans?",
+  "a": "Yes",
+  "b": "No",
+  "answer": "a"
+ }
+]

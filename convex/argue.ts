@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { cardById } from "../shared/bank.ts";
 import { DEMO } from "../shared/demo.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
@@ -6,6 +7,7 @@ import { startSearch } from "./find";
 import { asHost, newRound, trimTo } from "./lib/host.ts";
 import { allowed, TOO_BUSY } from "./limits";
 import { phase } from "./schema";
+import { deal } from "./solo";
 
 const host = { code: v.string(), ownerKey: v.string() };
 
@@ -69,6 +71,29 @@ export const openVote = mutation({
       search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },
     });
     await startSearch(ctx, { roundId: round._id, question, a, b });
+    return null;
+  },
+});
+
+/** Nobody's got one? Here's an argument most people get wrong, checked in advance. */
+export const giveUsOne = mutation({
+  args: host,
+  returns: v.null(),
+  handler: async (ctx, { code, ownerKey }) => {
+    const { room, round } = await asHost(ctx, code, ownerKey);
+    if (round.phase !== "talk") return null;
+    const had = await ctx.db.query("rounds").withIndex("by_room", (q) => q.eq("roomId", room._id)).order("desc").take(60);
+    const [id] = deal(Math.random, had.flatMap((r) => r.card ?? []), 1);
+    const card = cardById(id)!;
+    await ctx.db.patch("rounds", round._id, {
+      phase: "vote", card: id, question: card.question, a: card.a, b: card.b, aName: "", bName: "",
+      // Checked in advance, so there's no search to show and no waiting.
+      search: { step: "done", sites: [card.proof.site], lines: 1, thrownOut: 0 },
+      verdict: {
+        outcome: card.right, reason: "", thrownOut: 0,
+        proofs: [{ url: card.proof.url, title: card.proof.site, quote: card.proof.quote, supports: card.right }],
+      },
+    });
     return null;
   },
 });

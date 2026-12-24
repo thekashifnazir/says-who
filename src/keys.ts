@@ -19,3 +19,9 @@ export const keepName = (name: string) => save("name", name);
 export const newHostKey = () => crypto.randomUUID() + crypto.randomUUID();
 export const keepHostKey = (code: string, key: string) => save(`host:${code}`, key);
 export const hostKey = (code: string) => read(`host:${code}`);
+
+/** Questions this browser has already had, so solo doesn't repeat itself. */
+export function seenCards(): string[] {
+  try { const list: unknown = JSON.parse(read("seen") ?? "[]"); return Array.isArray(list) ? list.filter((x) => typeof x === "string") : []; } catch { return []; }
+}
+export const keepSeen = (id: string) => save("seen", JSON.stringify([...new Set([...seenCards(), id])].slice(-60)));
