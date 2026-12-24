@@ -20,9 +20,12 @@ export const LINES = {
   winner: ["We have a winner. I’d say I helped.", "All hail. Somebody screenshot this."],
   soloright: ["Fine. You knew that.", "Lucky.", "All right. No need to look so pleased.", "Correct. I was about to say that."],
   solowrong: ["Nope. Lovely confidence, though.", "Wrong. You’re in good company.", "Oh dear. Bold, though."],
+  guesswrong: ["Well, you did say it was a guess.", "Wrong, but humble. I’ll allow it."],
   soloai: ["You beat the machine. It’s not taking it well.", "The AI swore blind. Bless it.", "All that electricity, and you got there first.", "One nil to the brain. The squishy one."],
   late: ["Found it. Your bonus is gone. Take your time.", "Got it. No more bonus for you."],
   perfect: ["Five out of five. I feel threatened."],
+  nought: ["Nought out of five. That takes a kind of talent."],
+  great: ["Four out of five. Were you looking things up?"],
   good: ["Not bad. For a person."],
   bad: ["I’ll be honest. I expected more."],
 } as const;

@@ -37,9 +37,9 @@ it("plays the whole demo with no keys, and scores it", async () => {
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(room.reveal?.results).toEqual([
     { playerId: samId, side: "a", stake: 3, points: 300 },
-    { playerId: joId, side: "b", stake: 2, points: -100 },
+    { playerId: joId, side: "b", stake: 2, points: -150 },
   ]);
-  expect(room.players.map((p) => p.score)).toEqual([300, -100]);
+  expect(room.players.map((p) => p.score)).toEqual([300, -150]);
   await t.mutation(api.votes.reveal, me); // a second tap changes nothing
   expect((await view()).players[0].score).toBe(300);
 });
@@ -130,8 +130,8 @@ it("throws everything away after a day", async () => {
 });
 
 it("pays more the surer you are, and nothing if it can't be settled", () => {
-  expect([points("a", 1, "a"), points("a", 3, "a"), points("b", 3, "a")]).toEqual([100, 300, -300]);
-  expect([points("a", 2, "both_wrong"), points("a", 3, "cant_settle"), points("a", 3, undefined)]).toEqual([-100, 0, 0]);
+  expect([points("a", 1, "a"), points("a", 3, "a"), points("b", 3, "a")]).toEqual([100, 300, -400]);
+  expect([points("a", 2, "both_wrong"), points("a", 3, "cant_settle"), points("a", 3, undefined)]).toEqual([-150, 0, 0]);
 });
 
 it("a rush on live rooms can't close the demo, and one room can't use everyone's checks", async () => {

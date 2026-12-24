@@ -270,3 +270,12 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 /* Six or more: a tidy list of names instead of a row of big faces, so nobody falls off the end. */
 .crowd.packed { flex: 1 1 24rem; } .packed ul { flex-wrap: wrap; gap: 0.1rem 0.9rem; padding-top: 0.2rem; overflow: visible; } .packed li { display: flex; align-items: center; gap: 0.15rem; min-width: 0; } .packed .face { font-size: 1.35rem; padding: 0; min-height: 28px; } .packed .name { font-size: 0.95rem; max-width: 6.2rem; } .packed .score { font-size: 1rem; margin-left: 0.2rem; } .packed .heckle { top: -1.6rem; }
 @media (max-width: 80rem) { .packed ~ .internet .cloud { display: none; } .packed ~ .internet .bubble::before { display: none; } .packed ~ .internet { flex-shrink: 1; } .packed ~ .internet .bubble { font-size: 0.95rem; min-width: 9rem; } }
+
+.poster { background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.2rem; padding: 1.1rem 1.3rem; box-shadow: 0.4rem 0.5rem 0 var(--ink); transform: rotate(-1deg); margin: 0.4rem 0.4rem 1.2rem 0; } .poster h1 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); margin-bottom: 0.7rem; } .poster p { margin: 0; display: flex; gap: 0.7rem; } .poster strong { background: var(--mark); border-radius: 0.5rem; padding: 0.1rem 0.7rem; font-size: 1.15rem; } .poster strong + strong { background: var(--a); }
+.tallies { margin: 0.6rem 0 0.9rem; } .tallies p { margin: 0 0 0.2rem !important; } .tallies small { font-weight: 500; font-size: 0.95rem; }
+.summary .field { display: block; } .summary .row { margin: 0.8rem 0; gap: 0.7rem; } .summary .btn.big:not(.main) { font-size: 1rem; padding: 0.6rem 1rem; } .summary .internet { margin: 0.5rem 0; } .summary .lede { margin-bottom: 0.6rem; font-size: 1.15rem; }
+@media (min-width: 60rem) { .shown .crowdfact { grid-row: auto; } }
+
+.summary .internet { margin-bottom: 0.7rem; } @media (min-width: 60rem) and (max-height: 50rem) { .summary .cloud { width: 5.6rem; } .poster { margin-bottom: 0.6rem; padding: 0.8rem 1.1rem; } .poster h1 { font-size: 1.8rem; margin-bottom: 0.4rem; } .review li { padding: 0.35rem 0; } }
+@media (max-width: 23rem) { .solo .btn.big { font-size: 1.05rem; padding: 0.65rem 1rem; } }
+.poster .about { display: block; font-weight: 600; line-height: 1.3; margin-bottom: 0.4rem; }

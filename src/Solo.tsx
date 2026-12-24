@@ -11,7 +11,6 @@ import { Survey } from "./Reveal";
 import { loud, quoted, sayError } from "./types";
 
 type Game = NonNullable<FunctionReturnType<typeof api.solo.view>>;
-const secs = (ms: number) => (ms / 1000).toFixed(1);
 export const signed = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 
 /** The game's id lives in the address, so refreshing or going back carries on where you were. */
@@ -23,11 +22,11 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
   const [error, setError] = useState("");
   const [ai, setAi] = useState("llama");
   const game = useQuery(api.solo.view, gameId ? { gameId, key: playerKey() } : "skip");
-  const rival = useQuery(api.solo.challenge, against && !gameId ? { gameId: against } : "skip");
-  const begin = async (from: string | null) => {
+  const rival = useQuery(api.solo.challenge, against && !gameId ? { gameId: against, key: playerKey() } : "skip");
+  const begin = async (from: string | null, level = ai) => {
     setError("");
     try {
-      const id = await start({ key: playerKey(), name: lastName(), ai, seen: seenCards(), ...(from ? { against: from } : {}) });
+      const id = await start({ key: playerKey(), name: lastName(), ai: level, seen: seenCards(), ...(from ? { against: from } : {}) });
       history.replaceState(null, "", `/solo?g=${id}`);
       setGameId(id);
     } catch (e) {
@@ -43,7 +42,12 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
       {!gameId ? (
         <section className="intro">
           <Internet moment="hello" id="solo" />
-          {rival ? (
+          {rival?.yours ? (
+            <>
+              <h1>That one’s yours.</h1>
+              <p className="lede">You got {rival.right} of {rival.of}, for {signed(rival.score)} points. Send the link to somebody else, or have five more.</p>
+            </>
+          ) : rival ? (
             <>
               <h1>{rival.name} got {rival.right} of {rival.of}.</h1>
               <p className="lede">That’s {signed(rival.score)} points. Same five questions, same AI ({rival.aiName}). Beat that.</p>
@@ -55,9 +59,9 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
               <p className="lede">Five things people get wrong. Answer before the internet finds the proof.</p>
             </>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); void begin(rival ? against : null); }}>
+          <form onSubmit={(e) => { e.preventDefault(); void begin(rival && !rival.yours ? against : null); }}>
             <button className="btn big main" disabled={Boolean(against) && rival === undefined}>Go on, then</button>
-            {!rival && (
+            {(!rival || rival.yours) && (
               <fieldset className="opponents">
                 <legend>An AI plays too. How hard?</legend>
                 <div>
@@ -73,7 +77,7 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
       ) : game === undefined ? <p aria-busy="true">Dealing…</p>
         : game === null ? <section className="intro"><h1>That game has gone.</h1><button className="btn big main" onClick={fresh}>Start a new one</button></section>
         : game.asking ? <Asking key={game.asking.id} card={game.asking} gameId={gameId} onError={setError} />
-        : game.shown ? <Shown key={game.shown.id} game={game} gameId={gameId} onAgain={() => void begin(null)} onHarder={fresh} /> : null}
+        : game.shown ? <Shown key={game.shown.id} game={game} gameId={gameId} onAgain={() => void begin(null, game.aiId)} onHarder={fresh} /> : null}
       <p className="sr" role="status">{game?.shown ? `${game.shown.right ? "Right" : "Wrong"}. The answer is ${game.shown.claim}. ${signed(game.shown.points)} points.` : ""}</p>
       {error && <p className="error" role="alert">{error}</p>}
     </main>
@@ -84,19 +88,27 @@ function Asking({ card, gameId, onError }: { card: NonNullable<Game["asking"]>; 
   const answer = useMutation(api.solo.answer);
   const [side, setSide] = useState<"a" | "b" | null>(null);
   const [sent, setSent] = useState(false);
-  const [bonus, setBonus] = useState(100);
+  // Kept for this visit, so a refresh can't wind the clock back.
+  const slot = `dealt:${gameId}:${card.id}`;
+  const [from] = useState(() => {
+    try {
+      const at = Number(sessionStorage.getItem(slot)) || Date.now();
+      sessionStorage.setItem(slot, String(at));
+      return at;
+    } catch { return Date.now(); }
+  });
+  const [bonus, setBonus] = useState(() => speedBonus(Date.now() - from, card.internetMs));
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
     keepSeen(card.id);
-    const from = Date.now();
     const t = setInterval(() => {
       const left = speedBonus(Date.now() - from, card.internetMs);
       setBonus(left);
       if (left === 0) clearInterval(t);
     }, 200);
     return () => clearInterval(t);
-  }, [card.id, card.internetMs]);
+  }, [from, card.id, card.internetMs]);
   const send = (stake: Stake) => {
     if (!side) return;
     setSent(true);
@@ -144,23 +156,34 @@ function Shown({ game, gameId, onAgain, onHarder }: { game: Game; gameId: string
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => { button.current?.focus({ preventScroll: true }); }, [s.question, summary]);
   if (summary && game.done) return <Summary game={game} gameId={gameId} onAgain={onAgain} onHarder={onHarder} />;
-  const moment: Moment = !s.right ? "solowrong" : !s.ai.right ? "soloai" : "soloright";
+  const moment: Moment = !s.right ? (s.stake === 1 ? "guesswrong" : "solowrong") : !s.ai.right ? "soloai" : "soloright";
   return (
     <section className="shown">
       <h1 className={`ruling ${s.right ? "good" : "bad"}`}>{s.right ? (!s.ai.right ? `You beat ${game.aiName}.` : s.beatInternet ? "You beat the internet." : "You’re right.") : `It was ${quoted(s.claim)}.`}</h1>
       <Internet moment={moment} id={s.id} />
-      <p className="mine">{s.points > 0 ? `+${s.points}` : signed(s.points)}{s.bonus > 0 ? `, with ${s.bonus} for speed. ${secs(s.internetMs - s.ms)} seconds quicker than the internet.` : s.right ? ". No bonus, the internet got there first." : s.points === 0 ? " points. At least you said it was a guess." : ". That’s what you get for being sure."}</p>
-      <p className="ailine">🤖 {game.aiName} said {quoted(s.ai.claim)}{s.ai.sure === 3 ? " and swore on it" : ""}. {s.ai.right ? "It was right." : <strong>It was wrong.</strong>}</p>
-      <Survey survey={s.survey} beaten={s.right ? "got this wrong. Not you." : "got this wrong too."} />
+      <div className="tallies">
+        <p className="mine">You: {s.points > 0 ? "+" : ""}{signed(s.points)}{s.bonus > 0 && <small> with {s.bonus} for speed</small>}{s.right && s.bonus === 0 && <small> with no bonus, the internet beat you to it</small>}</p>
+        <p className="ailine">🤖 {game.aiName} {s.ai.sure === 3 ? "swore it was" : s.ai.sure === 1 ? "guessed" : "said"} {quoted(s.ai.claim)}: {s.ai.points > 0 ? "+" : ""}{signed(s.ai.points)}</p>
+      </div>
       <figure className="clipping">
         <blockquote cite={s.proof.url}><mark>{s.proof.quote}</mark></blockquote>
         <figcaption><a href={s.proof.url} target="_blank" rel="noreferrer">{s.proof.site}</a></figcaption>
         {s.picture && <img className="page" src={s.picture} width={1000} height={560} loading="lazy" alt={`The line, lit up on the page at ${s.proof.site}`} />}
       </figure>
+      <Survey survey={s.survey} beaten={s.right ? "got this wrong. Not you." : "got this wrong too."} />
       {everyone >= 20 && <p className="small">Here, {Math.round((s.here.wrong / everyone) * 100)}% of {everyone} players got it wrong.</p>}
       <button ref={button} className="btn big main next" onClick={() => (game.done ? setSummary(true) : void next({ gameId, key: playerKey() }))}>{game.done ? "How did I do?" : "Next one"}</button>
     </section>
   );
+}
+
+type Mark = NonNullable<Game["done"]>["marks"][number];
+/** The line people remember. Your worst moment if you had one, and your best if you didn't. */
+export function verdictOn(marks: Mark[]): { about: string; line: string } {
+  const worst = marks.reduce((x, y) => (y.points < x.points ? y : x));
+  if (worst.points < 0) return { about: worst.question, line: `${worst.stake === 3 ? "Swore blind it was" : "Was pretty sure it was"} ${quoted(worst.picked)}. It was ${quoted(worst.answer)}. ${signed(worst.points)}.` };
+  const best = marks.filter((m) => m.right).reduce<Mark | null>((x, y) => (!x || y.wrong > x.wrong ? y : x), null);
+  return best ? { about: best.question, line: `Knew it was ${quoted(best.answer)}. ${best.wrong}% of people didn’t.` } : { about: "Five questions.", line: "Guessed every one, and got every one wrong." };
 }
 
 function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: string; onAgain: () => void; onHarder: () => void }) {
@@ -172,7 +195,9 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
   useEffect(() => { heading.current?.focus(); scrollTo(0, 0); }, []);
   const url = `${location.origin}/solo?vs=${gameId}`;
   const won = game.score > game.aiScore;
-  const text = `${d.marks.map((m) => (m.right ? "🟨" : "🟥")).join("")} I got ${d.right} of ${game.of} from memory${won ? ` and beat ${game.aiName}` : ""}. ${signed(game.score)} points. Your turn.`;
+  const r = d.rival;
+  const verdict = verdictOn(d.marks);
+  const text = `${d.marks.map((m) => (m.right ? "🟨" : "🟥")).join("")} ${d.right} of ${game.of}, ${signed(game.score)} points. ${verdict.about} ${verdict.line} ${r?.finished && game.score > r.score ? `That beats you, ${r.name}.` : "Your turn."}`;
   async function share() {
     keepName(name.trim());
     sign({ gameId, key: playerKey(), name }).catch(() => {}); // not waited for: phones only share straight after a tap
@@ -181,23 +206,26 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
       else { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); }
     } catch { /* they changed their mind */ }
   }
-  const r = d.rival;
   return (
     <section className="summary">
       <div>
-        <h1 ref={heading} tabIndex={-1}>{d.right} of {game.of}. {signed(game.score)} points.</h1>
-        <Internet moment={d.right === game.of ? "perfect" : d.right >= 3 ? "good" : "bad"} id={gameId} />
-        {r && <p className="lede"><strong>{!r.finished ? `${r.name} hasn’t finished yet.` : game.score > r.score ? `You beat ${r.name}, who got ${signed(r.score)}.` : game.score === r.score ? `Dead heat with ${r.name}.` : `${r.name} got ${signed(r.score)}. Go again?`}</strong></p>}
-        <p className="lede">{won ? `You beat ${game.aiName}, which got ${signed(game.aiScore)}.` : game.score === game.aiScore ? `Level with ${game.aiName}.` : `${game.aiName} got ${signed(game.aiScore)}.`}{d.quicker > 0 && ` And you were ${Math.round(d.quicker / 1000)} seconds quicker than the internet.`}</p>
+        <div className="poster">
+          <p className="about">{verdict.about}</p>
+          <h1 ref={heading} tabIndex={-1}>{verdict.line}</h1>
+          <p><strong>{d.right} of {game.of}</strong> <strong>{signed(game.score)} points</strong></p>
+        </div>
+        <Internet moment={(["nought", "bad", "bad", "good", "great", "perfect"] as const)[d.right] ?? "good"} id={gameId} />
         <form onSubmit={(e) => { e.preventDefault(); void share(); }}>
-          <label className="field">Your name, so they know who beat them<input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => { setName(e.target.value); setCopied(false); }} /></label>
+          <label className="field">Your name, so they know who sent it<input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => { setName(e.target.value); setCopied(false); }} /></label>
           <div className="row">
-            <button className="btn big main">Challenge a friend</button>
+            <button className="btn big main">{r ? `Send it back to ${r.name}` : "Challenge a friend"}</button>
             <button type="button" className="btn big" onClick={onAgain}>Five more</button>
             <button type="button" className="btn big" onClick={onHarder}>Change the AI</button>
           </div>
           <p role="status">{copied ? "Copied. Paste it to a friend. They’ll get the same five." : ""}</p>
         </form>
+        {r && <p className="lede"><strong>{!r.finished ? `${r.name} hasn’t finished yet.` : game.score > r.score ? `You beat ${r.name}, who got ${signed(r.score)}.` : game.score === r.score ? `Dead heat with ${r.name}.` : `${r.name} got ${signed(r.score)}. Go again?`}</strong></p>}
+        <p className="lede">{won ? `You beat ${game.aiName}, which got ${signed(game.aiScore)}.` : game.score === game.aiScore ? `Level with ${game.aiName}.` : `You lost to ${game.aiName}, which got ${signed(game.aiScore)}.`}{won && d.quicker > 0 && ` And you were ${Math.round(d.quicker / 1000)} seconds quicker than the internet.`}</p>
       </div>
       <ol className="review" aria-label="Your answers">
         {d.marks.map((m) => <li key={m.question} className={m.right ? "ok" : "no"}><span>{m.right ? "Right" : "Wrong"}</span><p>{m.question}<strong>{m.answer}</strong></p></li>)}

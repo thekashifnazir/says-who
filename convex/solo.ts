@@ -108,14 +108,14 @@ export const sign = mutation({
 
 /** What a friend sees before they take it on. Null if the link's wrong or the game's gone. */
 export const challenge = query({
-  args: { gameId: v.string() },
-  returns: v.union(v.null(), v.object({ name: v.string(), score: v.number(), right: v.number(), of: v.number(), aiName: v.string() })),
-  handler: async (ctx, { gameId }) => {
+  args: { gameId: v.string(), key: v.string() },
+  returns: v.union(v.null(), v.object({ yours: v.boolean(), name: v.string(), score: v.number(), right: v.number(), of: v.number(), aiName: v.string() })),
+  handler: async (ctx, { gameId, key }) => {
     const id = ctx.db.normalizeId("games", gameId);
     const game = id ? await ctx.db.get("games", id) : null;
     if (!game || game.answers.length < game.cards.length) return null;
     return {
-      name: game.name || "Your friend", score: total(game.answers), of: game.cards.length, aiName: rivalById(game.ai)?.name ?? "",
+      yours: game.key === key, name: game.name || "Your friend", score: total(game.answers), of: game.cards.length, aiName: rivalById(game.ai)?.name ?? "",
       right: game.answers.filter((a, i) => a.side === cardById(game.cards[i])!.right).length,
     };
   },
@@ -145,16 +145,17 @@ export const view = query({
       of: v.number(),
       score: v.number(),
       aiScore: v.number(),
+      aiId: v.string(),
       aiName: v.string(),
       asking: v.union(v.null(), v.object({ id: v.string(), question: v.string(), a: v.string(), b: v.string(), internetMs: v.number() })),
       shown: v.union(v.null(), v.object({
         id: v.string(), question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), bonus: v.number(), ms: v.number(), internetMs: v.number(),
         beatInternet: v.boolean(), proof: v.object({ url: v.string(), site: v.string(), quote: v.string() }), picture: v.union(v.string(), v.null()), survey,
-        ai: v.object({ claim: v.string(), right: v.boolean(), sure: stake }),
+        stake, ai: v.object({ claim: v.string(), right: v.boolean(), sure: stake, points: v.number() }),
         here: v.object({ right: v.number(), wrong: v.number() }),
       })),
       done: v.union(v.null(), v.object({
-        right: v.number(), beatInternet: v.number(), marks: v.array(v.object({ right: v.boolean(), question: v.string(), answer: v.string() })), quicker: v.number(),
+        right: v.number(), beatInternet: v.number(), marks: v.array(v.object({ right: v.boolean(), question: v.string(), answer: v.string(), picked: v.string(), stake, points: v.number(), wrong: v.number() })), quicker: v.number(),
         rival: v.union(v.null(), v.object({ name: v.string(), score: v.number(), finished: v.boolean() })),
       })),
     }),
@@ -164,7 +165,7 @@ export const view = query({
     if (!game) return null;
     const { cards, answers } = game;
     const ai = rivalById(game.ai) ?? HOUSE_RIVAL;
-    const base = { aiName: ai.name, number: Math.min(answers.length + (game.dealtAt === null ? 0 : 1), cards.length), of: cards.length, score: total(answers), aiScore: total(answers.map((_, i) => ({ points: aiPoints(ai, cardById(cards[i])!) }))) };
+    const base = { aiId: ai.id, aiName: ai.name, number: Math.min(answers.length + (game.dealtAt === null ? 0 : 1), cards.length), of: cards.length, score: total(answers), aiScore: total(answers.map((_, i) => ({ points: aiPoints(ai, cardById(cards[i])!) }))) };
     if (game.dealtAt !== null) return { ...base, asking: asked(cardById(cards[answers.length])!), shown: null, done: null };
     const last = answers[answers.length - 1];
     const card = cardById(cards[answers.length - 1])!;
@@ -178,11 +179,11 @@ export const view = query({
         id: card.id, question: card.question, claim: card.right === "a" ? card.a : card.b,
         right: last.side === card.right, points: last.points, bonus: last.side === card.right ? speedBonus(last.ms, internetMs(card)) : 0, ms: last.ms, internetMs: internetMs(card), beatInternet: rows[rows.length - 1].fast,
         proof: card.proof, picture: PICTURES[card.id] ?? null, survey: card.survey,
-        ai: { claim: ai.picks[card.id].pick === "a" ? card.a : card.b, right: !slipsOn(ai, card), sure: ai.picks[card.id].sure }, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },
+        ai: { claim: ai.picks[card.id].pick === "a" ? card.a : card.b, right: !slipsOn(ai, card), sure: ai.picks[card.id].sure, points: aiPoints(ai, card) }, stake: last.stake, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },
       },
       done: answers.length < cards.length ? null : {
         right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, quicker: rows.reduce((n, r) => (r.fast ? n + r.saved : n), 0),
-        marks: rows.map((r, i) => { const c = cardById(cards[i])!; return { right: r.ok, question: c.question, answer: c.right === "a" ? c.a : c.b }; }),
+        marks: rows.map((r, i) => { const c = cardById(cards[i])!; return { right: r.ok, question: c.question, answer: c.right === "a" ? c.a : c.b, picked: answers[i].side === "a" ? c.a : c.b, stake: answers[i].stake, points: answers[i].points, wrong: c.survey.wrong }; }),
         rival: rival && { name: rival.name || "Your friend", score: total(rival.answers), finished: rival.answers.length === rival.cards.length },
       },
     };

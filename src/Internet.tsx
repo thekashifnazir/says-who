@@ -40,7 +40,7 @@ export function Cloud({ mood }: { mood: Mood }) {
 const MOODS: Record<Moment, Mood> = {
   hello: "smug", search: "looking", found: "smug", right: "smug", bothwrong: "pleased", cantsettle: "cross", failed: "cross",
   opinion: "smug", pitch: "looking", otherside: "looking", again: "smug", moved: "shocked", nobody: "pleased", tied: "cross", winner: "pleased",
-  soloright: "cross", solowrong: "pleased", soloai: "shocked", late: "smug", perfect: "shocked", good: "smug", bad: "pleased",
+  soloright: "cross", solowrong: "pleased", soloai: "shocked", late: "smug", perfect: "shocked", guesswrong: "smug", nought: "pleased", great: "cross", good: "smug", bad: "pleased",
 };
 
 /** The cloud and what it's saying. The words are always there, sound or no sound. */

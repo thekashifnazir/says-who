@@ -47,7 +47,7 @@ it("beats the internet only if you're right and quicker, by the server's clock",
   expect((await view()).shown).toMatchObject({ right: true, points: 100, bonus: 0, beatInternet: false });
   await next();
   await answer(false, 500, 2);
-  expect(await view()).toMatchObject({ score: first, shown: { right: false, points: -100, beatInternet: false } });
+  expect(await view()).toMatchObject({ score: first + 100 - 150, shown: { right: false, points: -150, beatInternet: false } });
 });
 
 it("finishes after five, counts everyone, and lets a friend play the same five", async () => {
@@ -58,8 +58,8 @@ it("finishes after five, counts everyone, and lets a friend play the same five",
   expect(done!.marks.map((m) => m.right)).toEqual([true, true, false, true, true]);
   expect(score).toBeGreaterThan(400 + 4 * 90); // a wrong guess costs nothing
   await t.mutation(api.solo.sign, { gameId, key: jo, name: "Not Sam" });
-  expect(await t.query(api.solo.challenge, { gameId })).toMatchObject({ name: "Sam", score, right: 4, of: 5 });
-  expect(await t.query(api.solo.challenge, { gameId: "nonsense" })).toBeNull();
+  expect(await t.query(api.solo.challenge, { gameId, key: jo })).toMatchObject({ name: "Sam", score, right: 4, of: 5 });
+  expect(await t.query(api.solo.challenge, { gameId: "nonsense", key: jo })).toBeNull();
   const rows = await t.run((ctx) => ctx.db.query("tallies").collect());
   expect(rows.reduce((n, r) => n + r.right, 0)).toBe(4);
   expect(rows.reduce((n, r) => n + r.wrong, 0)).toBe(1);
@@ -138,5 +138,5 @@ it("the opponents' scores on the start screen are the real ones", () => {
 it("makes swearing on it a real bet", () => {
   const worth = (sure: 1 | 2 | 3, chance: number) => chance * points("a", sure, "a") + (1 - chance) * points("b", sure, "a");
   const best = (chance: number) => ([1, 2, 3] as const).reduce((x, y) => (worth(y, chance) > worth(x, chance) ? y : x));
-  expect([0.4, 0.6, 0.8].map(best)).toEqual([1, 2, 3]);
+  expect([0.5, 0.65, 0.8].map(best)).toEqual([1, 2, 3]);
 });
