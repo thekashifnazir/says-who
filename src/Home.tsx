@@ -40,7 +40,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
     <main className="home">
       <section className={`hero ${side ? "answered" : ""}`}>
         <header className="top"><p className="brand">Says Who?</p><Sound /></header>
-        <h1>{DEMO.question.replace("Which have", "Which has").replace("have been", "has been")}</h1>
+        <h1>{DEMO.question}</h1>
         <div className="halves" role="group" aria-label="Pick a side">
           {(["a", "b"] as const).map((s) => (
             <button key={s} className={`half ${s} ${side && s === DEMO.verdict.outcome ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}>{DEMO[s]}</button>

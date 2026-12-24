@@ -12,6 +12,9 @@ export function loud(...claims: string[]) {
   return longest <= 14 ? "huge" : longest <= 40 ? "big" : "long";
 }
 
+/** Some answers are already a quote. */
+export const quoted = (claim: string) => (/^[“"]/.test(claim) ? claim : `“${claim}”`);
+
 export function sayError(error: unknown): string {
   if (error instanceof ConvexError && typeof error.data === "string") return error.data;
   return "That didn’t work. Try again.";

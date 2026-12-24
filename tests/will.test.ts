@@ -37,6 +37,8 @@ it("gives the win to whoever changes the most minds, not the bigger side", async
   await wait(15_001);
   expect((await view()).will).toEqual({ turn: "done", movers: [{ playerId: ids[0], to: "b" }], before: { a: 2, b: 1 }, after: { a: 1, b: 2 } });
   await expect(again(jo, "b")).rejects.toThrow("closed");
+  await t.mutation(api.presence.remove, { ...me, playerId: ids[1] }); // the result stays as it was
+  expect((await view()).will).toMatchObject({ before: { a: 2, b: 1 }, after: { a: 1, b: 2 } });
   await t.mutation(api.argue.next, me);
   expect(await view()).toMatchObject({ phase: "talk", number: 2, will: null });
 });

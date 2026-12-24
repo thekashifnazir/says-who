@@ -23,19 +23,27 @@ export function whoSaid(m: Message): string {
 
 export type Listening = { stop: () => Promise<string> };
 
-export async function listen(getPass: () => Promise<string>, onText: (text: string) => void, onLost: () => void): Promise<Listening> {
+export async function listen(getPass: () => Promise<string>, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
   const audio = new AudioContext();
+  let socket: WebSocket | undefined;
+  const waiting: ArrayBuffer[] = [];
   const release = () => {
+    waiting.length = 0;
     stream.getTracks().forEach((t) => t.stop());
     if (audio.state !== "closed") void audio.close();
   };
+  // They've gone to another page. Let go of the microphone now, whatever we were waiting for.
+  const quit = new Promise<never>((_, reject) => {
+    const go = () => { release(); socket?.close(); reject(new Error("Left before it started.")); };
+    if (left.aborted) go(); else left.addEventListener("abort", go, { once: true });
+  });
+  quit.catch(() => {});
   try {
-    await audio.audioWorklet.addModule("/mic-worklet.js");
+    await Promise.race([quit, audio.audioWorklet.addModule("/mic-worklet.js")]);
     // Start keeping sound now. People don't wait for a connection before they speak.
-    const waiting: ArrayBuffer[] = [];
     let send = (sound: ArrayBuffer) => { waiting.push(sound); if (waiting.length > 80) waiting.shift(); };
     const mic = new AudioWorkletNode(audio, "mic");
     mic.port.onmessage = (e: MessageEvent<ArrayBuffer>) => send(e.data);
@@ -46,22 +54,24 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
 
     const query = new URLSearchParams({
       sample_rate: "16000", speech_model: MODEL, speaker_labels: "true", max_speakers: "3",
-      language_codes: JSON.stringify(["en"]), token: await getPass(),
+      language_codes: JSON.stringify(["en"]), token: await Promise.race([quit, getPass()]),
     });
-    const socket = new WebSocket(`wss://streaming.assemblyai.com/v3/ws?${query}`);
-    socket.binaryType = "arraybuffer";
+    const line = new WebSocket(`wss://streaming.assemblyai.com/v3/ws?${query}`);
+    socket = line;
+    line.binaryType = "arraybuffer";
     const turns = new Map<number, string>();
     let stopping = false;
     let ended: () => void = () => {};
     const finished = new Promise<void>((resolve) => (ended = resolve));
     const text = () => [...turns.entries()].sort((x, y) => x[0] - y[0]).map(([, t]) => t).join("\n");
 
-    await new Promise<void>((resolve, reject) => {
-      socket.onopen = () => resolve();
-      socket.onerror = () => reject(new Error("The microphone service didn't answer."));
-      socket.onclose = () => reject(new Error("The microphone service hung up."));
-    });
-    socket.onmessage = (event) => {
+    await Promise.race([quit, new Promise<void>((resolve, reject) => {
+      setTimeout(() => reject(new Error("The microphone service took too long.")), 10_000);
+      line.onopen = () => resolve();
+      line.onerror = () => reject(new Error("The microphone service didn't answer."));
+      line.onclose = () => reject(new Error("The microphone service hung up."));
+    })]);
+    line.onmessage = (event) => {
       if (typeof event.data !== "string") return;
       const m = JSON.parse(event.data) as Message;
       if (m.type === "Turn" && typeof m.turn_order === "number" && m.transcript) {
@@ -70,13 +80,13 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
       }
       if (m.type === "Termination") ended();
     };
-    socket.onclose = () => {
+    line.onclose = () => {
       ended();
       release();
       if (!stopping) onLost();
     };
 
-    send = (sound) => { if (socket.readyState === WebSocket.OPEN && !stopping) socket.send(sound); };
+    send = (sound) => { if (line.readyState === WebSocket.OPEN && !stopping) line.send(sound); };
     for (const sound of waiting.splice(0)) send(sound);
 
     return {
@@ -85,16 +95,17 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
         await new Promise((r) => setTimeout(r, 350));
         stopping = true;
         release();
-        if (socket.readyState === WebSocket.OPEN) {
-          socket.send(JSON.stringify({ type: "Terminate" }));
+        if (line.readyState === WebSocket.OPEN) {
+          line.send(JSON.stringify({ type: "Terminate" }));
           await Promise.race([finished, new Promise((r) => setTimeout(r, 4000))]);
-          socket.close();
+          line.close();
         }
         return text();
       },
     };
   } catch (error) {
     release();
+    socket?.close();
     throw error;
   }
 }

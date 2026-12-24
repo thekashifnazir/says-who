@@ -44,7 +44,7 @@ export const remove = mutation({
       .query("votes")
       .withIndex("by_round_and_player", (q) => q.eq("roundId", round._id).eq("playerId", playerId))
       .unique();
-    if (vote) {
+    if (vote && round.will?.turn !== "done") { // a result that's up stays as it was
       await ctx.db.delete("votes", vote._id);
       await ctx.db.patch("rounds", round._id, { votes: { ...round.votes, [vote.side]: round.votes[vote.side] - 1 } });
     }

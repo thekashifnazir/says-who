@@ -2,9 +2,8 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { playerKey } from "./keys";
+import { Sure } from "./Solo";
 import { loud, sayError, type Mine, type Room } from "./types";
-
-const SURE = [[1, "Just a guess"], [2, "Pretty sure"], [3, "Swear on it"]] as const;
 
 /** One job at a time: pick a side, then say how sure you are. */
 export function Vote({ room, mine, join }: { room: Room; mine: Mine; join?: () => Promise<unknown> }) {
@@ -32,14 +31,7 @@ export function Vote({ room, mine, join }: { room: Room; mine: Mine; join?: () =
         ))}
       </div>
       {vote && !room.opinion && (
-        <div className="sure" role="group" aria-label="How sure are you?">
-          <p>How sure are you?</p>
-          {SURE.map(([n, label]) => (
-            <button key={n} className="btn" aria-pressed={vote.stake === n} onClick={() => void send(vote.side, n)}>
-              {label}<small>+{n * 100} or −{n * 50}</small>
-            </button>
-          ))}
-        </div>
+        <Sure picked={vote.stake} onPick={(n) => void send(vote.side, n)} />
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </div>

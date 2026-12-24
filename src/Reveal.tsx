@@ -1,6 +1,7 @@
 import { Cloud } from "./Internet";
+import { signed } from "./Solo";
 import { DEMO } from "../shared/demo";
-import type { Mine, Room } from "./types";
+import { loud, quoted, type Mine, type Room } from "./types";
 
 function site(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }
@@ -11,7 +12,7 @@ function outcomeOf(room: Room) {
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const heading = !v ? "Our search fell over."
-    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `“${side === "a" ? room.a : room.b}” is right.`)
+    : side ? (room.aName ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `${quoted(side === "a" ? room.a : room.b)} is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
   return { v, side, settled, heading };
@@ -31,7 +32,7 @@ export function Reveal({ room }: { room: Room }) {
             const backers = results.filter((r) => r.side === s && player.has(r.playerId));
             return (
               <div key={s} className={`camp ${s}`}>
-                <p className="claim">{s === "a" ? room.a : room.b}</p>
+                <p className={`claim ${loud(room.a, room.b)}`}>{s === "a" ? room.a : room.b}</p>
                 <ul>{backers.map((r) => <li key={r.playerId}>{player.get(r.playerId)?.face} {player.get(r.playerId)?.name}{r.stake === 3 ? " swears on it" : ""}</li>)}</ul>
                 {room.reveal?.ai?.side === s && <p className="ailine">🤖 Claude Haiku, from memory{room.reveal.ai.sure === 3 ? ", swears on it" : ""}</p>}
                 {backers.length === 0 && room.reveal?.ai?.side !== s && <p>Nobody backed this.</p>}
@@ -43,13 +44,14 @@ export function Reveal({ room }: { room: Room }) {
     );
   }
   const [first, ...others] = settled?.proofs ?? [];
+  const picture = room.demo ? "/pages/demo.webp" : room.reveal?.picture;
   return (
     <section className={`body reveal ${first ? "split" : ""}`}>
       {first && (
         <figure className="clipping">
-          {room.reveal?.picture
-            ? <img className="page" src={room.reveal.picture} alt={`${site(first.url)} says: ${first.quote}`} />
-            : <blockquote cite={first.url}><mark>{first.quote}</mark></blockquote>}
+          {/* The words are always ours, checked by code. The picture is the page's own, so it never stands alone. */}
+          <blockquote cite={first.url} className={picture ? "with" : ""}><mark>{first.quote}</mark></blockquote>
+          {picture && <img className="page" src={picture} alt={`The line, lit up on the page at ${site(first.url)}`} />}
           <figcaption>
             <a href={first.url} target="_blank" rel="noreferrer">{site(first.url)}</a>
             {others.length > 0 && <span>Also on {others.map((p, i) => <span key={p.url}>{i > 0 && ", "}<a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></span>)}</span>}
@@ -100,7 +102,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
   const verdict = !settled ? "Nobody scores."
     : !result ? "You sat that one out."
     : side === result.side ? `You called it. +${result.points}`
-    : result.points < 0 ? `Wrong side. −${-result.points}` : "Wrong side. Lucky you had no points to lose.";
+    : result.points < 0 ? `Wrong side. −${-result.points}` : "Wrong side. Good job it was only a guess.";
   const first = settled?.proofs[0];
   const won = settled && result && side === result.side;
   const beaten = won ? (room.reveal?.results ?? []).filter((r) => r.side !== side).flatMap((r) => room.players.find((p) => p.id === r.playerId)?.name ?? []).concat(room.reveal?.ai && room.reveal.ai.side !== side ? ["Claude Haiku"] : []) : [];
@@ -111,7 +113,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
       <p className="mine">{verdict}</p>
       {beaten.length > 0 && <p className="mine">You beat {list(beaten)}.</p>}
       {survey && <Survey survey={survey} beaten={won ? "got this wrong. Not you." : result ? "got this wrong too." : undefined} />}
-      {me && <p>{me.face} You’re on <strong>{me.score}</strong>.</p>}
+      {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
       {first && (
         <figure className="clipping more">
           <blockquote cite={first.url}><mark>{first.quote}</mark></blockquote>

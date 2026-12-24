@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Cloud } from "./Internet";
 import { playerKey } from "./keys";
-import { loud, sayError, type Mine, type Room } from "./types";
+import { loud, quoted, sayError, type Mine, type Room } from "./types";
 
 type Will = NonNullable<Room["will"]>;
 const claim = (room: Room, s: "a" | "b") => (s === "a" ? room.a : room.b);
@@ -43,7 +43,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
   const all = will.after.a + will.after.b || 1;
   return (
     <section className="body reveal">
-      <h2 className={`ruling ${winner ?? ""}`}>{winner ? (name ? `${name} wins by force of will.` : `“${claim(room, winner)}” wins by force of will.`) : will.movers.length ? "Dead even." : "Nobody budged."}</h2>
+      <h2 className={`ruling ${winner ?? ""}`}>{winner ? (name ? `${name} wins by force of will.` : `${quoted(claim(room, winner))} wins by force of will.`) : will.movers.length ? "Dead even." : "Nobody budged."}</h2>
       <div className="tug" role="img" aria-label={`Before: ${will.before.a} to ${will.before.b}. After: ${will.after.a} to ${will.after.b}.`}>
         <div className="a" style={{ flexGrow: Math.max(will.after.a / all, 0.12) }}><strong>{will.after.a}</strong><span>{room.a}</span><small>was {will.before.a}</small></div>
         <div className="b" style={{ flexGrow: Math.max(will.after.b / all, 0.12) }}><strong>{will.after.b}</strong><span>{room.b}</span><small>was {will.before.b}</small></div>
@@ -82,7 +82,7 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   const moved = will.movers.find((m) => m.playerId === mine.playerId);
   return (
     <>
-      <h1 className={`ruling ${winner ?? ""}`}>{winner ? `${speaker(room, winner) || `“${claim(room, winner)}”`} wins.` : will.movers.length ? "Dead even." : "Nobody budged."}</h1>
+      <h1 className={`ruling ${winner ?? ""}`}>{winner ? `${speaker(room, winner) || quoted(claim(room, winner))} wins.` : will.movers.length ? "Dead even." : "Nobody budged."}</h1>
       <p className="mine">{moved ? "They got you. You switched." : mine.vote ? "You stood your ground." : "You sat this one out."}</p>
       <p>No points for this one. Only glory.</p>
       <Cloud mood={moved ? "pleased" : "smug"} />

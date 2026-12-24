@@ -59,7 +59,7 @@ export async function searchPages(question: string): Promise<Source[]> {
       formats: ["markdown"],
       onlyMainContent: true,
       maxAge: 7 * 24 * 60 * 60 * 1000, // a week-old copy is fine for facts, and quicker
-      parsers: [{ type: "pdf", maxPages: 5 }],
+      parsers: [{ type: "pdf", maxPages: 1 }] // charged by the sheet,
     },
   }, 30_000)) as { web?: unknown } | undefined;
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => {

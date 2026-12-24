@@ -17,12 +17,15 @@ const setTalking = (now: boolean) => { if (talking !== now) { talking = now; tel
 if (audio) {
   audio.onplaying = () => setTalking(audio.src !== SILENCE);
   audio.onended = audio.onpause = audio.onerror = () => setTalking(false);
-  addEventListener("pointerdown", () => {
+  addEventListener("click", () => {
     if (awake) return;
     awake = true;
     if (audio.paused) { audio.src = SILENCE; audio.play().catch(() => { awake = false; }); }
   }, true);
 }
+
+/** Quiet, please: the microphone is about to open. */
+export const hush = () => { if (audio && !audio.paused) audio.pause(); };
 
 export const useMuted = () => useSyncExternalStore(watch, () => muted);
 export const useTalking = () => useSyncExternalStore(watch, () => talking);

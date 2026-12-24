@@ -1,14 +1,14 @@
 import { ConvexError, v } from "convex/values";
+import { STAKES } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { asHost, asPlayer, currentRound } from "./lib/host.ts";
 import { MAX_PLAYERS } from "./rooms";
 import { side, stake } from "./schema";
 
-/** Being right pays 100 for each step of "how sure". Being wrong costs half that. */
 export function points(pick: "a" | "b", sure: 1 | 2 | 3, outcome: string | undefined): number {
-  if (outcome === "a" || outcome === "b") return pick === outcome ? 100 * sure : -50 * sure;
-  return outcome === "both_wrong" ? -50 * sure : 0;
+  if (outcome === "a" || outcome === "b") return pick === outcome ? STAKES[sure].win : 0 - STAKES[sure].lose;
+  return outcome === "both_wrong" ? 0 - STAKES[sure].lose : 0;
 }
 
 /** Just your own pick. Kept apart so the room's view can be shared by everyone. */
@@ -75,9 +75,9 @@ export const reveal = mutation({
       const player = await ctx.db.get("players", vote.playerId);
       if (!player) continue;
       const won = points(vote.side, vote.stake, outcome);
-      const score = Math.max(0, player.score + won);
-      if (score !== player.score) await ctx.db.patch("players", player._id, { score });
-      results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: score - player.score });
+      const score = player.score + won; // can go below zero, or swearing on it would be free
+      if (won !== 0) await ctx.db.patch("players", player._id, { score });
+      results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: won });
     }
     await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0 });
     await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });

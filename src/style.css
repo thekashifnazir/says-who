@@ -73,12 +73,12 @@ input, textarea { font: inherit; color: var(--ink); background: var(--paper); bo
 .solo h1:focus { outline: none; }
 .solo .question { font-size: clamp(1.8rem, 5vw, 3rem); }
 .solo .field { font-weight: 600; } .solo .field input { margin-top: 0.3rem; }
-.opponents { background: none; border: 0; padding: 0; display: grid; gap: 0.5rem; margin-bottom: 1.2rem; } .opponents legend { font-size: 1.15rem; }
-.opponents label { display: flex; gap: 0.8rem; align-items: center; background: var(--ground-2); border: var(--line); border-radius: 0.9rem; padding: 0.6rem 1rem; cursor: pointer; }
-.opponents label:has(:checked) { background: var(--paper); color: var(--ink); } .opponents label:has(:checked) em { color: inherit; } .opponents label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
-.opponents input { width: 1.2rem; height: 1.2rem; min-height: 0; accent-color: var(--ink); flex: none; } .opponents em { font-style: normal; color: var(--b); font-weight: 600; } .opponents small { display: block; opacity: 0.85; font-size: 0.9rem; }
+.intro form { margin-top: 1.2rem; } .opponents { background: none; border: 0; padding: 0; margin-top: 1.8rem; } .opponents legend { font-size: 1.15rem; } .opponents div { display: grid; grid-template-columns: repeat(4, 1fr); border: var(--line); border-radius: 1rem; overflow: hidden; background: var(--ink); gap: 4px; }
+.opponents label { position: relative; background: var(--ground-2); min-height: 48px; display: grid; place-items: center; font-weight: 700; cursor: pointer; } .opponents input { position: absolute; inset: 0; opacity: 0; min-height: 0; cursor: pointer; } .opponents label:has(:checked) { background: var(--paper); color: var(--ink); } .opponents label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: -7px; outline-color: var(--b); } .opponents p { margin: 0.7rem 0 0; }
+.clock { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem; align-items: center; } .clock .race { margin: 0; } .clock strong { font-family: var(--display); font-weight: 400; font-size: 1.5rem; min-width: 4.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+.review { list-style: none; margin: 1rem 0; padding: 0; } .review li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.9rem; align-items: start; padding: 0.6rem 0; border-top: 3px solid var(--ground-2); } .review span { color: var(--ink); background: var(--a); border-radius: 0.5rem; text-align: center; font-weight: 700; padding: 0.15rem 0; } .review .ok span { background: var(--mark); } .review p { margin: 0; line-height: 1.3; } .review strong { display: block; font-size: 1.1rem; }
 .race, .fuse { height: 1.4rem; border: var(--line); border-radius: 999px; background: var(--ground-2); overflow: hidden; margin: 0.4rem 0 0.8rem; } .fuse { margin: 1rem 0 0; height: 1.6rem; flex: none; }
-.race span, .fuse span { display: block; height: 100%; background: var(--paper); transform-origin: left; animation: race linear forwards; } .fuse span { animation-direction: reverse; }
+.race span, .fuse span { display: block; height: 100%; background: var(--paper); transform-origin: left; } .race span { background: var(--mark); transition: width 0.2s linear; } .fuse span { animation: race linear forwards reverse; }
 .solo .clipping { transform: rotate(-0.4deg); } .solo .clipping blockquote { font-size: clamp(1.25rem, 3.4vw, 1.8rem); }
 .ruling.good { color: var(--ink); background: var(--mark); padding: 0.08em 0.3em 0.14em; border-radius: 0.2em; }
 .crowdfact { margin: 1rem 0 1.4rem; } .crowdfact p { margin: 0 0 0.3rem; font-size: 1.25rem; } .crowdfact strong { font-family: var(--display); font-weight: 400; font-size: 2.8rem; line-height: 1; color: var(--mark); } .crowdfact .small { font-size: 0.95rem; } .crowdfact a { color: inherit; }
@@ -220,7 +220,6 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 @media (max-width: 48rem) { .stage { height: auto; min-height: 100dvh; } .stage .body { overflow: visible; } .stage .split, .stage .search ol { grid-template-columns: 1fr; } .stage header { flex-wrap: wrap; } .stage .question { order: 3; flex-basis: 100%; } .crowd ul { flex-wrap: wrap; } .bar { position: sticky; bottom: 0; background: var(--ground); flex-wrap: wrap; } }
 @media (max-width: 30rem) { .invite img { width: 76px; height: 76px; } .invite { font-size: 0.85rem; } }
 
-.opponents ~ button { margin-top: 1rem; }
 
 @media (max-width: 48rem) {
   .stage .sides { min-height: 40dvh; }
@@ -228,7 +227,7 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
   .pitchline .btn { flex: 1 1 100%; } .pitchline .row { width: 100%; } .how dl div { grid-template-columns: 1fr; }
 }
 @media (max-width: 48rem) { .bar .internet { order: -1; width: 100%; } }
-.crowd .waiting { white-space: nowrap; } .stage .small { margin-top: 0.8rem; }
+.crowd .waiting { max-width: 22rem; } .crowd { flex-shrink: 1; min-width: 9rem; } .stage .small { margin-top: 0.8rem; }
 .stage .sides { min-height: min(11rem, 24vh); }
 @media (max-height: 47rem) and (min-width: 48.01rem) {
   .stage .body { padding-top: 0; padding-bottom: 0.5rem; } .stage .search { margin-top: 0.6rem; padding: 0.4rem 0.9rem; } .stage .search li { font-size: 1rem; } .stage h1 { margin-bottom: 0.5rem; } .stage .heard { font-size: 1.15rem; min-height: 0; margin-bottom: 0.5rem; }
@@ -243,7 +242,19 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
   .solo .question { font-size: 1.65rem; margin-bottom: 0.6rem; } .shown .page { display: none; } .shown .next { width: 100%; } .shown .clipping blockquote { font-size: 1.1rem; } .shown p { margin-bottom: 0.6rem; } .shown .mine, .shown .ailine { font-size: 1.1rem; }
 }
 @media (min-width: 60rem) {
-  .solo { max-width: 72rem; } .intro { display: grid; grid-template-columns: 1fr 1.1fr; gap: 0 3.5rem; align-items: start; } .intro > * { grid-column: 1; } .intro form { grid-column: 2; grid-row: 1 / span 5; } .intro .cloud { width: 11rem; }
+  .solo { max-width: 72rem; } .intro { max-width: 44rem; margin: 4vh auto 0; } .intro .cloud { width: 11rem; } .summary { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 3rem; } .summary .small { grid-column: 1 / -1; }
   .solo .side { min-height: min(15rem, 30vh); align-items: center; text-align: center; } .solo .internet { margin: 0.6rem 0; } .solo .question { font-size: clamp(2rem, 6vh, 3rem); margin-bottom: 0.6rem; } .solo .sure { flex-wrap: nowrap; align-items: center; } .solo .sure p { width: auto; margin-right: 1rem; }
-  .shown { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 2.6rem; align-items: start; grid-template-rows: repeat(7, auto) 1fr; } .shown > * { grid-column: 2; } .shown .clipping { grid-column: 1; grid-row: 1 / span 8; margin: 0.4rem 0 1rem; } .shown .clipping blockquote { font-size: 1.5rem; } .shown .page { max-height: 42vh; object-fit: cover; } .shown .ruling { margin: 0; font-size: 2.2rem; } .shown p { margin-bottom: 0.5rem; } .shown .crowdfact { margin: 0.3rem 0 0.8rem; } .shown .internet { margin: 0.4rem 0; } .shown .cloud { width: 5.6rem; } .shown .ailine, .shown .mine { font-size: 1.1rem; } .intro .opponents { gap: 0.35rem; } .intro .opponents label { padding: 0.35rem 0.9rem; } .shown .next { justify-self: start; }
+  .shown { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0 2.6rem; align-items: start; grid-template-rows: repeat(7, auto) 1fr; } .shown > * { grid-column: 2; } .shown .clipping { grid-column: 1; grid-row: 1 / span 8; margin: 0.4rem 0 1rem; } .shown .clipping blockquote { font-size: 1.5rem; } .shown .page { max-height: 42vh; object-fit: cover; } .shown .ruling { margin: 0; font-size: 2.2rem; } .shown p { margin-bottom: 0.5rem; } .shown .crowdfact { margin: 0.3rem 0 0.8rem; } .shown .internet { margin: 0.4rem 0; } .shown .cloud { width: 5.6rem; } .shown .ailine, .shown .mine { font-size: 1.1rem; } .shown .next { justify-self: start; }
 }
+
+/* The reveal fills the room too. */
+.stage .reveal { display: flex; flex-direction: column; justify-content: center; } .stage .reveal.split { display: grid; }
+.stage .picks { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: var(--line); border-radius: 1.6rem; overflow: hidden; background: var(--ink); } .stage .camp { border: 0; border-radius: 0; padding: 1rem clamp(1.2rem, 3vw, 3rem); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.stage .camp.a { clip-path: polygon(0 0, 100% 0, calc(100% - 2vw) 100%, 0 100%); margin-right: calc(-1vw + 2px); } .stage .camp.b { clip-path: polygon(2vw 0, 100% 0, 100% 100%, 0 100%); margin-left: calc(-1vw + 2px); }
+.stage .camp .claim { margin-bottom: 0.8rem; } .stage .camp ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.2rem; font-size: clamp(1.2rem, 2vw, 2rem); }
+@media (min-width: 48.01rem) and (max-height: 56rem) { .answered.hero .halves { max-height: 30vh; } .answered .half { padding-bottom: 2.4rem; font-size: clamp(2.4rem, 8vw, 7rem); } .answered.hero h1 { font-size: clamp(1.8rem, 3.8vw, 3.4rem); margin: 0.3rem auto 0.7rem; } .answered.hero { grid-template-rows: auto auto minmax(8rem, 1fr) auto auto auto; } .answered .cloud { width: 8rem; } .answered.hero .internet { margin-top: -2.6rem; } .answered .pitchline { padding: 0.3rem 1rem 0.8rem; } .hero.answered .clipping { margin-top: 0.7rem; padding: 0.8rem 1.2rem; } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.stage .clipping .with { font-size: clamp(1.05rem, min(1.7vw, 3.4vh), 1.9rem); } .stage .clipping .page { max-height: 34vh; margin-top: 0.7rem; object-fit: cover; object-position: left center; }
+@media (max-height: 44rem) and (max-width: 48rem) { .picked-one .internet { display: none; } .solo .sure .btn { flex-basis: 5rem; font-size: 0.92rem; } .solo .side { min-height: 5.6rem; } }
+@media (min-width: 60rem) { .solo .side { min-height: min(15rem, 22vh); } }

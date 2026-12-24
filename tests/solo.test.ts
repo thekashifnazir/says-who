@@ -37,28 +37,34 @@ it("never sends the answer, proof or survey with the question", async () => {
 it("beats the internet only if you're right and quicker, by the server's clock", async () => {
   const { view, answer, next } = await play();
   await answer(true, 1000, 3);
-  expect((await view()).shown).toMatchObject({ right: true, points: 300, ms: 1000, beatInternet: true });
+  expect((await view()).shown).toMatchObject({ right: true, points: 300 + (await view()).shown!.bonus, ms: 1000, beatInternet: true });
   const { shown, aiScore } = await view();
+  expect(shown!.bonus).toBeGreaterThan(90);
+  const first = shown!.points;
   expect(aiScore > 0).toBe(shown!.ai.right);
   await next();
   await answer(true, 120_000);
-  expect((await view()).shown).toMatchObject({ right: true, beatInternet: false });
+  expect((await view()).shown).toMatchObject({ right: true, points: 100, bonus: 0, beatInternet: false });
   await next();
   await answer(false, 500, 2);
-  expect(await view()).toMatchObject({ score: 300, shown: { right: false, points: -100, beatInternet: false } });
+  expect(await view()).toMatchObject({ score: first, shown: { right: false, points: -100, beatInternet: false } });
 });
 
 it("finishes after five, counts everyone, and lets a friend play the same five", async () => {
   const { t, gameId, view, answer, next } = await play();
   for (let i = 0; i < 5; i++) { await answer(i !== 2); if (i < 4) await next(); }
   const { done, score } = await view();
-  expect(done).toMatchObject({ right: 4, beatInternet: 4, marks: [true, true, false, true, true], rival: null });
-  expect(score).toBe(350);
+  expect(done).toMatchObject({ right: 4, beatInternet: 4, rival: null });
+  expect(done!.marks.map((m) => m.right)).toEqual([true, true, false, true, true]);
+  expect(score).toBeGreaterThan(400 + 4 * 90); // a wrong guess costs nothing
+  await t.mutation(api.solo.sign, { gameId, key: jo, name: "Not Sam" });
+  expect(await t.query(api.solo.challenge, { gameId })).toMatchObject({ name: "Sam", score, right: 4, of: 5 });
+  expect(await t.query(api.solo.challenge, { gameId: "nonsense" })).toBeNull();
   const rows = await t.run((ctx) => ctx.db.query("tallies").collect());
   expect(rows.reduce((n, r) => n + r.right, 0)).toBe(4);
   expect(rows.reduce((n, r) => n + r.wrong, 0)).toBe(1);
   const theirs = await t.mutation(api.solo.start, { key: jo, name: "Jo", ai: "sonnet", seen: [], against: gameId });
-  expect((await t.run((ctx) => ctx.db.get("games", theirs)))?.cards).toEqual(done!.cards);
+  expect((await t.run((ctx) => ctx.db.get("games", theirs)))?.cards).toEqual((await t.run((ctx) => ctx.db.query("games").first()))!.cards);
 });
 
 it("a double tap counts once, and nobody can play somebody else's game", async () => {
@@ -81,7 +87,7 @@ it("doesn't repeat questions until they run out", () => {
     expect(hand).toHaveLength(5);
     expect(again.every((id) => HOUSE_RIVAL.picks[id].pick !== cardById(id)!.right)).toBe(true);
     // Five right and sworn on always beats the AI.
-    const ai = hand.reduce((n, id) => Math.max(0, n + points(HOUSE_RIVAL.picks[id].pick, HOUSE_RIVAL.picks[id].sure, cardById(id)!.right)), 0);
+    const ai = hand.reduce((n, id) => n + points(HOUSE_RIVAL.picks[id].pick, HOUSE_RIVAL.picks[id].sure, cardById(id)!.right), 0);
     expect(ai).toBeLessThan(1500);
   }
   expect(deal(Math.random, BANK.map((c) => c.id))).toHaveLength(5);
@@ -126,4 +132,10 @@ it("the opponents' scores on the start screen are the real ones", () => {
     expect(Object.keys(r.picks).sort()).toEqual(BANK.map((c) => c.id).sort());
     expect(BANK.filter((c) => r.picks[c.id].pick === c.right)).toHaveLength(r.right);
   }
+});
+
+it("makes swearing on it a real bet", () => {
+  const worth = (sure: 1 | 2 | 3, chance: number) => chance * points("a", sure, "a") + (1 - chance) * points("b", sure, "a");
+  const best = (chance: number) => ([1, 2, 3] as const).reduce((x, y) => (worth(y, chance) > worth(x, chance) ? y : x));
+  expect([0.4, 0.6, 0.8].map(best)).toEqual([1, 2, 3]);
 });

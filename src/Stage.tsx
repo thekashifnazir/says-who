@@ -13,6 +13,7 @@ import { listen, type Listening } from "./listen";
 import { Reveal } from "./Reveal";
 import { loud, sayError, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
+import { hush } from "./voice";
 import { willResult, WillStage } from "./Will";
 
 type Me = { code: string; ownerKey: string };
@@ -116,12 +117,14 @@ function Talk(step: Step) {
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState("");
   const mic = useRef<Listening | null>(null);
+  const leaving = useRef(new AbortController());
   const gone = useRef(false);
   const finishRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     gone.current = false;
-    return () => { gone.current = true; void mic.current?.stop(); };
+    leaving.current = new AbortController();
+    return () => { gone.current = true; leaving.current.abort(); void mic.current?.stop(); };
   }, []);
   useEffect(() => {
     if (state !== "on") return;
@@ -133,8 +136,9 @@ function Talk(step: Step) {
     setError("");
     setText("");
     setState("starting");
+    hush();
     try {
-      const m = await listen(() => pass(me), setText, () => { mic.current = null; finishRef.current(); });
+      const m = await listen(() => pass(me), setText, () => { mic.current = null; finishRef.current(); }, leaving.current.signal);
       if (gone.current) return void m.stop();
       mic.current = m;
       setState("on");

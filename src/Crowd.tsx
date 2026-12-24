@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { signed } from "./Solo";
 import type { Player, Room } from "./types";
 
 const HECKLES = { clap: "👏", laugh: "😂", eyeroll: "🙄" } as const;
@@ -28,7 +29,7 @@ export function Bar({ room, online, onRemove, internet, children }: { internet: 
                 {asking === p.id
                   ? <button className="kick" onClick={() => { setAsking(null); onRemove(p.id); }}>Remove?</button>
                   : <span className="name">{p.name}{voting && p.voted ? " ✓" : ""}</span>}
-                {room.number > 1 || beat >= 3 ? <span className="score">{p.score}{beat >= 3 && points !== 0 && <em>{points > 0 ? ` +${points}` : ` −${-points}`}</em>}</span> : null}
+                {room.number > 1 || beat >= 3 ? <span className="score">{signed(p.score)}{beat >= 3 && points !== 0 && <em>{points > 0 ? ` +${points}` : ` −${-points}`}</em>}</span> : null}
               </li>
             );
           })}

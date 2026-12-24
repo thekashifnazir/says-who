@@ -14,6 +14,7 @@ export function Phone({ room }: { room: Room }) {
   return (
     <main className="phone">
       <p className="brand">Says Who? <span className="code">{room.code}</span></p>
+      <p className="sr" role="status">{mine && (room.phase === "vote" ? "Pick a side." : room.will?.turn === "vote" ? "Vote again. You have fifteen seconds." : room.phase === "will" ? "Last pitches. Listen." : "")}</p>
       {mine === undefined ? <p aria-busy="true">Getting you in…</p> : mine === null ? <Join code={room.code} /> : <Playing room={room} mine={mine} />}
     </main>
   );

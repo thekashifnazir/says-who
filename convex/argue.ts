@@ -6,7 +6,7 @@ import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { startSearch } from "./find";
 import { asHost, newRound, trimTo } from "./lib/host.ts";
-import { allowed, TOO_BUSY } from "./limits";
+import { allowed, homeAllowed, limits, TOO_BUSY } from "./limits";
 import { phase } from "./schema";
 import { deal } from "./solo";
 
@@ -69,7 +69,7 @@ export const openVote = mutation({
       await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, question, a, b, ...names });
       return null;
     }
-    if (!(await allowed(ctx, "findProof", room.code))) throw new ConvexError(TOO_BUSY);
+    if (!(await homeAllowed(ctx, "homefindProof")) || !(await allowed(ctx, "findProof", room.code)) || !(await limits.limit(ctx, "monthfindProof")).ok) throw new ConvexError(TOO_BUSY);
     await ctx.db.patch("rounds", round._id, {
       phase: "vote", question, a, b, ...names,
       search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },

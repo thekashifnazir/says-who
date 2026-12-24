@@ -8,7 +8,7 @@ type Demo = {
 };
 
 export const DEMO: Demo = {
-  "question": "Which have been around longer, sharks or trees?",
+  "question": "Which has been around longer, sharks or trees?",
   "a": "Sharks",
   "b": "Trees",
   "aName": "Mo",

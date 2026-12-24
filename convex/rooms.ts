@@ -4,7 +4,7 @@ import { HOUSE_RIVAL } from "../shared/rivals.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
-import { limits, TOO_BUSY } from "./limits";
+import { homeAllowed, limits, TOO_BUSY } from "./limits";
 import { aiPick, heckle, phase, result, search, survey, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
@@ -17,7 +17,7 @@ export const create = mutation({
     checkKey(ownerKey);
     // Counted apart, so a rush on live rooms can never close the demo.
     const { ok } = await limits.limit(ctx, demo ? "createDemo" : "createRoom");
-    if (!ok) throw new ConvexError(demo ? "Too many rooms open today. Try again tomorrow." : TOO_BUSY);
+    if (!ok || !(await homeAllowed(ctx, "homeRoom"))) throw new ConvexError(demo ? "Too many rooms open today. Try again tomorrow." : TOO_BUSY);
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       if (await roomByCode(ctx, code)) continue;

@@ -1,6 +1,8 @@
 import { ConvexError, v } from "convex/values";
 import { BANK, cardById, internetMs, type Card } from "../shared/bank.ts";
+import { PICTURES } from "../shared/pictures.ts";
 import { HOUSE_RIVAL, rivalById, type Rival } from "../shared/rivals.ts";
+import { speedBonus } from "../shared/scoring.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { checkKey, trimTo } from "./lib/host.ts";
 import { limits } from "./limits";
@@ -9,8 +11,7 @@ import { points } from "./votes";
 
 /**
  * Five quick arguments against the clock, on your own. You answer from memory
- * while the internet looks it up. The server keeps the answers and the time, so
- * "you beat the internet" can't be faked from the browser.
+ * while the internet looks it up. The server keeps the answers and the time.
  */
 const HAND = 5;
 
@@ -41,7 +42,7 @@ async function mine(ctx: QueryCtx, gameId: string, key: string) {
   return game && game.key === key ? game : null;
 }
 
-const total = (answers: { points: number }[]) => answers.reduce((sum, a) => Math.max(0, sum + a.points), 0);
+const total = (answers: { points: number }[]) => answers.reduce((sum, a) => sum + a.points, 0);
 
 /** A new hand. With a friend's game id you get their five, so it's a fair fight. */
 export const start = mutation({
@@ -49,10 +50,11 @@ export const start = mutation({
   returns: v.id("games"),
   handler: async (ctx, { key, name, against, ai, seen }) => {
     checkKey(key);
-    const { ok } = await limits.limit(ctx, "createDemo");
+    const { ok } = await limits.limit(ctx, "playSolo");
     if (!ok) throw new ConvexError("Too many games today. Try again tomorrow.");
     const rivalId = against ? ctx.db.normalizeId("games", against) : null;
     const rival = rivalId ? await ctx.db.get("games", rivalId) : null;
+    if (rival?.key === key) throw new ConvexError("That’s your own game. Send it to somebody else.");
     const chosen = rivalById(rival?.ai ?? ai) ?? HOUSE_RIVAL;
     return await ctx.db.insert("games", {
       ai: chosen.id,
@@ -80,13 +82,42 @@ export const answer = mutation({
     if (!game) throw new ConvexError("That game has gone. Start a new one.");
     // A double tap, or a slow phone sending twice, only counts once.
     if (game.cards[game.answers.length] !== card || game.dealtAt === null) return null;
-    const right = cardById(card)!.right === pick;
+    const it = cardById(card)!;
+    const right = it.right === pick;
+    const ms = Date.now() - game.dealtAt;
+    const bonus = right ? speedBonus(ms, internetMs(it)) : 0; // the AI doesn't get one, it doesn't have to read
     await ctx.db.patch("games", game._id, {
-      answers: [...game.answers, { side: pick, stake: sure, points: points(pick, sure, cardById(card)!.right), ms: Date.now() - game.dealtAt }],
+      answers: [...game.answers, { side: pick, stake: sure, points: points(pick, sure, it.right) + bonus, ms }],
       dealtAt: null,
     });
     await tally(ctx, card, right);
     return null;
+  },
+});
+
+/** Put a name to your game, so a friend knows who they're up against. */
+export const sign = mutation({
+  args: { gameId: v.string(), key: v.string(), name: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { gameId, key, name }) => {
+    const game = await mine(ctx, gameId, key);
+    if (game) await ctx.db.patch("games", game._id, { name: trimTo(name, 14) });
+    return null;
+  },
+});
+
+/** What a friend sees before they take it on. Null if the link's wrong or the game's gone. */
+export const challenge = query({
+  args: { gameId: v.string() },
+  returns: v.union(v.null(), v.object({ name: v.string(), score: v.number(), right: v.number(), of: v.number(), aiName: v.string() })),
+  handler: async (ctx, { gameId }) => {
+    const id = ctx.db.normalizeId("games", gameId);
+    const game = id ? await ctx.db.get("games", id) : null;
+    if (!game || game.answers.length < game.cards.length) return null;
+    return {
+      name: game.name || "Your friend", score: total(game.answers), of: game.cards.length, aiName: rivalById(game.ai)?.name ?? "",
+      right: game.answers.filter((a, i) => a.side === cardById(game.cards[i])!.right).length,
+    };
   },
 });
 
@@ -117,13 +148,13 @@ export const view = query({
       aiName: v.string(),
       asking: v.union(v.null(), v.object({ id: v.string(), question: v.string(), a: v.string(), b: v.string(), internetMs: v.number() })),
       shown: v.union(v.null(), v.object({
-        id: v.string(), question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), ms: v.number(), internetMs: v.number(),
-        beatInternet: v.boolean(), proof: v.object({ url: v.string(), site: v.string(), quote: v.string() }), survey,
+        id: v.string(), question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), bonus: v.number(), ms: v.number(), internetMs: v.number(),
+        beatInternet: v.boolean(), proof: v.object({ url: v.string(), site: v.string(), quote: v.string() }), picture: v.union(v.string(), v.null()), survey,
         ai: v.object({ claim: v.string(), right: v.boolean(), sure: stake }),
         here: v.object({ right: v.number(), wrong: v.number() }),
       })),
       done: v.union(v.null(), v.object({
-        right: v.number(), beatInternet: v.number(), marks: v.array(v.boolean()), cards: v.array(v.string()),
+        right: v.number(), beatInternet: v.number(), marks: v.array(v.object({ right: v.boolean(), question: v.string(), answer: v.string() })), quicker: v.number(),
         rival: v.union(v.null(), v.object({ name: v.string(), score: v.number(), finished: v.boolean() })),
       })),
     }),
@@ -138,19 +169,20 @@ export const view = query({
     const last = answers[answers.length - 1];
     const card = cardById(cards[answers.length - 1])!;
     const row = await ctx.db.query("tallies").withIndex("by_card", (q) => q.eq("card", card.id)).unique();
-    const rows = answers.map((a, i) => ({ ok: a.points > 0, fast: a.points > 0 && a.ms < internetMs(cardById(cards[i])!) }));
+    const rows = answers.map((a, i) => ({ ok: a.side === cardById(cards[i])!.right, fast: a.side === cardById(cards[i])!.right && a.ms < internetMs(cardById(cards[i])!), saved: internetMs(cardById(cards[i])!) - a.ms }));
     const rival = game.rivalId ? await ctx.db.get("games", game.rivalId) : null;
     return {
       ...base,
       asking: null,
       shown: {
         id: card.id, question: card.question, claim: card.right === "a" ? card.a : card.b,
-        right: last.points > 0, points: last.points, ms: last.ms, internetMs: internetMs(card), beatInternet: rows[rows.length - 1].fast,
-        proof: card.proof, survey: card.survey,
+        right: last.side === card.right, points: last.points, bonus: last.side === card.right ? speedBonus(last.ms, internetMs(card)) : 0, ms: last.ms, internetMs: internetMs(card), beatInternet: rows[rows.length - 1].fast,
+        proof: card.proof, picture: PICTURES[card.id] ?? null, survey: card.survey,
         ai: { claim: ai.picks[card.id].pick === "a" ? card.a : card.b, right: !slipsOn(ai, card), sure: ai.picks[card.id].sure }, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },
       },
       done: answers.length < cards.length ? null : {
-        right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, marks: rows.map((r) => r.ok), cards,
+        right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, quicker: rows.reduce((n, r) => (r.fast ? n + r.saved : n), 0),
+        marks: rows.map((r, i) => { const c = cardById(cards[i])!; return { right: r.ok, question: c.question, answer: c.right === "a" ? c.a : c.b }; }),
         rival: rival && { name: rival.name || "Your friend", score: total(rival.answers), finished: rival.answers.length === rival.cards.length },
       },
     };
