@@ -55,11 +55,11 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   }, [room.demo, room.code, wide, mine, join]);
   const step = { room, me, run, bar };
   return (
-    <main className={`stage ${room.phase} ${beside ? "beside" : ""}`}>
+    <main className={`stage ${room.phase} ${beside ? "beside" : ""} ${room.quiz ? "quiz" : ""}`}>
       <header>
         <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.quiz && room.phase !== "talk" ? <span className="code">Question {room.number} of {room.quiz}</span> : room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
+        <div className="corner">{!room.quiz && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
       </header>
       {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
@@ -115,13 +115,14 @@ function Lobby({ room, me, run, bar }: Step) {
   const nobody = room.players.length === 0;
   return (
     <>
-      <section className="body">
-        <h1>{room.quiz} questions most people get wrong.</h1>
+      <section className="body lobby">
+        <div><h1>{room.quiz} questions people get wrong.</h1>
         <ol className="rules3">
           <li><strong>Everyone scans the code.</strong> Your phone is your buzzer.</li>
           <li><strong>{QUIZ.seconds} seconds each.</strong> Pick a side, then bet on it.</li>
           <li><strong>The proof goes up.</strong> Then the next one, all by itself. Most points wins.</li>
-        </ol>
+        </ol></div>
+        <Invite code={room.code} />
       </section>
       {bar(
         <>

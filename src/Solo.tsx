@@ -76,13 +76,13 @@ export function Solo({ against: sent, onHome }: { against: string | null; onHome
             <button className="btn big main" disabled={Boolean(against) && rival === undefined}>Start</button>
             {(!rival || played) && (
               <fieldset className="opponents">
-                <legend>Pick the AI you’re up against</legend>
+                <legend>Pick the AI you’re up against <small>and how many of our {OUT_OF} questions it got right</small></legend>
                 <div>
                   {OPPONENTS.map((o) => (
-                    <label key={o.id}><input type="radio" name="ai" checked={ai === o.id} onChange={() => setAi(o.id)} />{o.level}</label>
+                    <label key={o.id}><input type="radio" name="ai" checked={ai === o.id} onChange={() => setAi(o.id)} /><strong>{o.name}</strong><small>{o.right} of {OUT_OF}</small></label>
                   ))}
                 </div>
-                <p><strong>{chosen.name}</strong> knew {chosen.right} of our {OUT_OF} questions. {chosen.about}</p>
+                <p><strong>{chosen.name}</strong> {chosen.about}</p>
               </fieldset>
             )}
           </form>
@@ -239,10 +239,12 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
         {r && <p className="lede"><strong>{!r.finished ? `${r.name} hasn’t finished yet.` : game.score > r.score ? `You beat ${r.name}, who got ${signed(r.score)}.` : game.score === r.score ? `Dead heat with ${r.name}.` : `${r.name} got ${signed(r.score)}. Go again?`}</strong></p>}
         {won && d.quicker > 0 && <p className="lede">And you were {Math.round(d.quicker / 1000)} seconds quicker than the internet.</p>}
       </div>
+      <div>
       <ol className="review" aria-label="Your answers">
         {d.marks.map((m) => <li key={m.question} className={m.right ? "ok" : "no"}><span>{m.right ? "Right" : "Wrong"}</span><p>{m.question}<strong>{m.right ? m.answer : `It’s ${quoted(m.answer)}. You said ${quoted(m.picked)}.`}</strong></p></li>)}
       </ol>
-      <Lineup of="Same five questions, from memory. No speed bonus for you or them." you={{ name: "You", score: d.plain }} ais={d.lineup} />
+      <Lineup of="Same five questions, from memory. You get the speed bonus, they don’t." you={{ name: "You", score: game.score }} ais={d.lineup} />
+      </div>
       <p className="small">{game.aiName} answered from memory with no searching, and gets no speed bonus. We always deal at least one it got wrong, if there is one.</p>
     </section>
   );

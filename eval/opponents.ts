@@ -46,7 +46,9 @@ async function worker() {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const { c, swapped } = job;
     const [a, b] = swapped ? [c.b, c.a] : [c.a, c.b];
-    const said = await ask[via](`${c.question}\na: ${a}\nb: ${b}`).catch((e) => `error: ${e}`);
+    const put = `${c.question}\na: ${a}\nb: ${b}`;
+    let said = await ask[via](put).catch((e) => `error: ${e}`);
+    if (!said.includes("{")) said = await ask[via](put).catch((e) => `error: ${e}`); // it never answered, so there's nothing to cherry-pick
     try {
       const { pick, sure } = JSON.parse(said.slice(said.indexOf("{"), said.lastIndexOf("}") + 1)) as { pick: string; sure: number };
       if (!["a", "b"].includes(pick) || ![1, 2, 3].includes(sure)) throw new Error("not an answer");
@@ -57,7 +59,7 @@ async function worker() {
     }
   }
 }
-await Promise.all(Array.from({ length: via === "ollama" ? 2 : 8 }, worker));
+await Promise.all(Array.from({ length: via === "ollama" ? 2 : 6 }, worker));
 
 const place = new Map(BANK.map((c, i) => [c.id, i]));
 answers.sort((x, y) => place.get(x.id)! - place.get(y.id)! || Number(x.swapped) - Number(y.swapped));

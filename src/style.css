@@ -390,3 +390,12 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 @media (max-width: 48rem) { .modes { grid-template-columns: 1fr; } }
 .lineup { max-width: 34rem; margin: 1.2rem 0; } .lineup h2 { margin: 0 0 0.6rem; font-size: 1.5rem; } .lineup ol { list-style: none; margin: 0; padding: 0; border: var(--line); border-radius: 1rem; overflow: hidden; color: var(--ink); font-size: 1rem; }
 .lineup li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0.9rem; background: var(--paper); font-weight: 600; } .lineup li + li { border-top: 2px solid var(--ink); } .lineup .me { background: var(--mark); font-weight: 800; }
+.opponents legend small { display: block; font-size: 1rem; font-weight: 500; } .opponents div { margin-top: 0.6rem; } .opponents label { padding: 0.45rem 0.4rem; text-align: center; line-height: 1.2; align-content: center; } .opponents label small { font-weight: 500; }
+.solo .intro form { display: block; } .solo .intro form .opponents { margin-top: 1.4rem; }
+@media (max-width: 40rem) { .opponents div { grid-template-columns: repeat(2, 1fr); } }
+.lobby { display: grid; grid-template-columns: 1fr auto; gap: 2rem 4rem; align-items: center; } .stage.talk .lobby .invite { flex-direction: column-reverse; text-align: center; gap: 0.6rem; } .stage.talk .lobby .invite img { width: min(34vh, 20rem); height: auto; } .stage.talk .lobby .invite p { font-size: 1.4rem; text-align: center; display: block; } .stage.talk .lobby .invite strong { font-size: 3.4rem; }
+.phone .fuse { margin: 0.4rem 0 0.9rem; }
+@media (max-width: 48rem) { .lobby { grid-template-columns: 1fr; } }
+.podium .champ-side { display: flex; flex-direction: column; align-items: center; }
+@media (min-width: 60rem) { .podium:has(.lineup) { display: grid; grid-template-columns: 1fr 25rem; gap: 2.5rem; align-items: center; } }
+.podium .lineup { margin: 0; text-align: left; width: 100%; } .podium .lineup ol { display: block; } .podium .lineup li { font-size: 1rem; padding: 0.22rem 0.9rem; border-radius: 0; color: var(--ink); } .podium .lineup h2 { font-size: 1.4rem; margin: 0 0 0.5rem; } .podium .lineup .small { margin: 0.4rem 0 0; }

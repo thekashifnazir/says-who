@@ -52,7 +52,7 @@ export function Home({ go }: { go: (path: string) => void }) {
     <div className="modes">
       <button className="mode b" onClick={solo}>
         <span className="pic"><img src="/shots/solo.webp" alt="" /></span>
-        <strong>Play on your own</strong><span>Five questions most people get wrong. Beat the internet, and an AI.</span><small>1 player, 2 minutes</small>
+        <strong>Play on your own</strong><span>Five questions people get wrong. Beat the internet, and an AI.</span><small>1 player, 2 minutes</small>
       </button>
       <button className="mode q" disabled={busy} onClick={() => void open("quiz")}>
         <span className="pic"><img src="/shots/quiz.webp" alt="" /></span>

@@ -10,7 +10,7 @@ _Built for Build Break, December 2026_
 ![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
 ![Firecrawl](https://img.shields.io/badge/photographs_proof-Firecrawl-ff6f57)
 ![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
-![Tests: 86](https://img.shields.io/badge/tests-86-4c9a2a)
+![Tests: 90](https://img.shields.io/badge/tests-90-4c9a2a)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
 [**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
@@ -46,11 +46,12 @@ _Built for Build Break, December 2026_
 
 ## <a name="games"></a>1. 🎮 The games
 
-**Play with friends in a room, on your own against an AI, or try the demo.**
+**Quiz your friends, argue it out, play on your own against an AI, or try the demo.**
 
 | | You need | What happens |
 |---|---|---|
-| **With friends** | 3 or more, a big screen, your phones | Two argue, the room votes, the proof settles it. First to 1,000 points |
+| **Quick quiz** | 2 or more, a big screen, your phones, 6 minutes | Ten questions people get wrong, no arguing. It runs itself, then shows how eight AIs did on the same ten |
+| **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes, the proof settles it. First to 1,000 points |
 | **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
 | **The demo** | 1 minute, no microphone | One full round against two pretend players |
 
@@ -61,14 +62,22 @@ _Built for Build Break, December 2026_
 
 <br>
 
-Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents.json).
+Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents), and [this asked them](eval/opponents.ts).
 
-| Opponent | Size | Got right |
-|---|---|---|
-| Llama 3.1 | 8 billion parameters | 15 of 29 |
-| Ministral 3 | 8.9 billion parameters | 23 of 29 |
-| Claude Haiku 5.5 | Not published | 25 of 29, and certain about all four it missed |
-| Claude Sonnet 5.6 | Not published | 29 of 29 |
+| Opponent | Made by | Parameters | Got right |
+|---|---|---|---|
+| Llama 3.1 | Meta | 8 billion | 15 of 29 |
+| Qwen 2.5 3B | Alibaba | 3 billion | 17 of 29 |
+| Ministral 3 | Mistral | 8.9 billion | 23 of 29 |
+| Gemma 4 12B | Google | 12 billion | 25 of 29 |
+| Inkling 2 Mini | Thinking Machines | 26 billion | 25 of 29 |
+| Claude Haiku 5.5 | Anthropic | Not published | 25 of 29 |
+| GPT-6 Luna | OpenAI | Not published | 27 of 29 |
+| Claude Sonnet 5.6 | Anthropic | Not published | 29 of 29 |
+
+We also asked Gemma 3 12B (21), Qwen 3.5 9B (22), Qwen 4 35B (23), GPT-6.1 Sol (29), Claude Opus 5.6 (29), Claude Fable 5.2 (29). They aren't in the game, to keep the list short.
+
+The open ones ran on a laptop. Claude and GPT were asked through their makers' own command-line tools, with GPT on low effort. It's one go each on 29 questions, so it's a game and not a ranking.
 
 Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
 
@@ -82,20 +91,12 @@ After each question you see how many people got it wrong when a published survey
 
 **An AI offers the line. Code decides whether to believe it.**
 
-```mermaid
-flowchart LR
-  A[Two people argue] --> B[Words, with who said what]
-  B --> C[One question, two sides]
-  C --> D[Search the web]
-  D --> E[AI offers a line]
-  E --> F{Is it on the page,<br>word for word?}
-  F -- no --> X[Thrown out]
-  F -- yes --> G{Does a second look agree?}
-  G -- no --> X
-  G -- yes --> H[Proof on the big screen]
-  C --> V[Everyone votes on their phone]
-  V --> H
-```
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
+    <img src="docs/media/how-it-works-wide.svg" width="100%" alt="How an argument gets settled. Two people argue and AssemblyAI turns it into words. Claude works out the question and two sides. Then everyone votes on their phones while Tavily searches, Claude offers a line, our code checks it is on the page word for word, Claude takes a second look, our code rules and Firecrawl photographs the page. The proof goes up on the big screen and the scores move. Convex runs all of it.">
+  </picture>
+</p>
 
 <details>
 <summary><b>The rules, step by step</b></summary>
@@ -125,7 +126,7 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 | [Firecrawl](https://firecrawl.dev) | Opens the winning page, lights up the line and photographs it | The line shows as text | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Tells us when something breaks, with what people said left out | The game carries on | `convex/alerts.ts` |
 | Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
-| Claude | Finds the line, and takes the second look | No points lost | `shared/settle.ts` |
+| Claude | Turns the argument into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/settle.ts` |
 
 The cloud’s voice is an ElevenLabs one, recorded once and played from files.
 
@@ -176,7 +177,7 @@ The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
 
 - **It can be wrong, and so can the web.** Every proof has a link, so follow it.
 - **Two real people haven’t tried it yet.** Two AI voices arguing into the microphone were heard and settled correctly.
-- **Live look-ups are limited each day,** because it runs on free plans and credits. The demo and the solo game always work.
+- **Live look-ups are limited each day,** because it runs on free plans and credits. The demo, the quiz and the solo game don’t need them.
 - **English only.**
 
 ---

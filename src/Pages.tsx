@@ -7,6 +7,11 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 
 export const How = () => (
   <Page title="How it decides">
+    <picture>
+      <source media="(max-width: 600px)" srcSet="/diagram/how-it-works-tall.svg" />
+      <img src="/diagram/how-it-works-wide.svg" width={1200} height={1166} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 2rem" }}
+        alt="How an argument gets settled: two people argue, Claude works out the question, everyone votes while the search runs and our code checks the line, then the proof goes up on the big screen. The steps are written out below." />
+    </picture>
     <ol className="rules3">
       <li><strong>It searches.</strong> Sites anyone can post to, like Reddit, are left out.</li>
       <li><strong>An AI picks a line.</strong> Or none, if nothing settles it.</li>
@@ -16,8 +21,8 @@ export const How = () => (
     </ol>
     <h2>It can still be wrong</h2>
     <p>So can the web. Every proof has a link, so follow it and see for yourself. Matters of taste get “can’t settle this one”.</p>
-    <h2>Playing on your own</h2>
-    <p>These questions were checked in advance. The AI answered them all from memory, with no searching, and gets no speed bonus. Your bonus drains at the speed our search really took. We timed 16 of the 29 questions, and the rest use the middle time.</p>
+    <h2>The quick quiz, and playing on your own</h2>
+    <p>These questions were checked in advance. The AIs answered them all from memory, with no searching, on 24 December 2026, and get no speed bonus. On your own, your bonus drains at the speed our search really took. We timed 16 of the 29 questions, and the rest use the middle time.</p>
   </Page>
 );
 

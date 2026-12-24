@@ -48,7 +48,7 @@
   {
    "id": "cornucopia",
    "swapped": true,
-   "right": false,
+   "right": true,
    "sure": 3
   },
   {
@@ -72,14 +72,14 @@
   {
    "id": "miami",
    "swapped": true,
-   "right": false,
+   "right": true,
    "sure": 3
   },
   {
    "id": "sand",
    "swapped": false,
    "right": true,
-   "sure": 2
+   "sure": 3
   },
   {
    "id": "sand",
@@ -246,14 +246,14 @@
   {
    "id": "mozart",
    "swapped": false,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "mozart",
    "swapped": true,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "george",
@@ -270,14 +270,14 @@
   {
    "id": "crisps",
    "swapped": false,
-   "right": true,
-   "sure": 2
+   "right": false,
+   "sure": 3
   },
   {
    "id": "crisps",
    "swapped": true,
    "right": false,
-   "sure": 3
+   "sure": 2
   },
   {
    "id": "northpole",

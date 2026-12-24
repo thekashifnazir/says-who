@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
 import { DEMO } from "../shared/demo.ts";
+import { PICTURES } from "../shared/pictures.ts";
 import { HOUSE_RIVAL } from "../shared/rivals.ts";
 import { QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
@@ -109,7 +110,7 @@ export const view = query({
         scripted: p.scripted ?? false,
         heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat >= 1 && round.picture ? await ctx.storage.getUrl(round.picture) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
     };
   },
 });

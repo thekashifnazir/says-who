@@ -204,38 +204,38 @@
   {
    "id": "sprouts",
    "swapped": true,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "mcvities",
    "swapped": false,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "mcvities",
    "swapped": true,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "memory",
    "swapped": false,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "memory",
    "swapped": true,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "bears",
    "swapped": false,
-   "right": null,
-   "sure": null
+   "right": true,
+   "sure": 3
   },
   {
    "id": "bears",

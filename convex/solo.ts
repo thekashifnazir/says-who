@@ -159,7 +159,7 @@ export const view = query({
       })),
       done: v.union(v.null(), v.object({
         right: v.number(), beatInternet: v.number(), marks: v.array(v.object({ right: v.boolean(), question: v.string(), answer: v.string(), picked: v.string(), stake, points: v.number(), wrong: v.number() })), quicker: v.number(),
-        lineup: v.array(standing), plain: v.number(), // your score without the speed bonus, to be fair to the AIs
+        lineup: v.array(standing),
         rival: v.union(v.null(), v.object({ name: v.string(), score: v.number(), finished: v.boolean() })),
       })),
     }),
@@ -188,7 +188,7 @@ export const view = query({
       done: answers.length < cards.length ? null : {
         right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, quicker: rows.reduce((n, r) => (r.fast ? n + r.saved : n), 0),
         marks: rows.map((r, i) => { const c = cardById(cards[i])!; return { right: r.ok, question: c.question, answer: c.right === "a" ? c.a : c.b, picked: answers[i].side === "a" ? c.a : c.b, stake: answers[i].stake, points: answers[i].points, wrong: c.survey.wrong }; }),
-        lineup: lineup(cards), plain: answers.reduce((n, a, i) => n + points(a.side, a.stake, cardById(cards[i])!.right), 0),
+        lineup: lineup(cards),
         rival: rival && { name: rival.name || "Your friend", score: total(rival.answers), finished: rival.answers.length === rival.cards.length },
       },
     };

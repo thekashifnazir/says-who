@@ -74,10 +74,10 @@ export function Reveal({ room, me }: { room: Room; me?: string }) {
             {beat >= 3 && settled && mine && <p className={"mypoints"}>{side === mine.side ? "You called it." : "You got it wrong."} {mine.points > 0 ? "+" : ""}{signed(mine.points)}</p>}
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
-            {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
+            {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
-            {beat >= 3 && side && results.length > 0 && <p className="why">{pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
+            {beat >= 3 && side && results.length > 0 && <p className="why">{room.quiz ? `${results.filter((r) => r.side === side).length} of ${results.length} of you got it.` : pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
         )}

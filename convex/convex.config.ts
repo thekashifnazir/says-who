@@ -13,7 +13,7 @@ const app = defineApp({
     FIRECRAWL_API_KEY: v.optional(v.string()),
     ELEVENLABS_API_KEY: v.optional(v.string()), // backup microphone
     SPARE_ASSEMBLYAI: v.optional(v.string()), // set on a practice copy, like SPARE_FIRECRAWL
-    TAVILY_API_KEY: v.optional(v.string()), // backup search
+    TAVILY_API_KEY: v.optional(v.string()), // the search. Firecrawl stands in if it's missing
     SPARE_FIRECRAWL: v.optional(v.string()), // set on a practice copy, so testing leaves Firecrawl for players
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AI_MODEL: v.optional(v.string()),

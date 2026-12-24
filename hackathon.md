@@ -11,9 +11,9 @@
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, scheduled functions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none
-- **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
+- **AI models:** claude-haiku-5-5 finds and checks the lines. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T15:25:00Z
+- **Last updated:** 2026-12-24T16:50:00Z
 
 ## Partner evidence
 
@@ -80,7 +80,7 @@ change, and the first to 1,000 wins (`convex/will.ts`, `src/Final.tsx`). Every r
 
 ### 2026-12-24 - acae126
 A second blind judge found four claims that said more than we could show, so those are
-corrected and every AI opponent's results are saved (`eval/results/opponents.json`).
+corrected and every AI opponent's results are saved (`eval/results/opponents/`).
 The internet now keeps score against the whole room (`convex/votes.ts`,
 `src/Final.tsx`), and a page picture that turns up late can still join the reveal
 (`convex/progress.ts`).
@@ -125,3 +125,13 @@ game opens with three steps, scores say why they moved (`src/Reveal.tsx`), the d
 you in it on a phone (`src/Stage.tsx`), and privacy, how it decides and credits have
 their own pages (`src/Pages.tsx`). A second cold visitor then described it correctly in
 five seconds. Both visitors were AI agents.
+
+### 2026-12-24 - after 17cb62e
+Playing it asked for a game with no arguing, so there's now a quick quiz: ten questions
+on everybody's phone, run by the server's own clock (`convex/quiz.ts`). It moves on when
+everyone has answered or time runs out, and ends with how eight AIs from seven makers would
+have scored on the same ten (`convex/lib/lineup.ts`, `eval/opponents.ts`). The internet
+has 153 spoken lines, up from 53, and says them all before repeating one
+(`shared/lines.ts`, `src/voice.ts`). Transcribing every recording found that 11 older
+ones began with the word "undefined", so those were recorded again. A drawing of how it
+all fits together is in the README and at `/how`.
