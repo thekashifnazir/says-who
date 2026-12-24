@@ -28,9 +28,9 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const remove = useMutation(api.presence.remove);
   const here = usePresence(api.presence, room.code, "host");
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() }); // the host can play on this screen too
-  const online = useMemo(() => new Set([...(here ?? []).filter((p) => p.online).map((p) => p.userId), ...(mine ? [mine.playerId] : [])]), [here, mine]);
+  const online = useMemo(() => new Set([...(here ?? []).filter((p) => p.online).map((p) => p.userId), ...(mine ? [mine.playerId] : []), ...room.players.filter((p) => p.scripted).map((p) => p.id)]), [here, mine, room.players]);
   const me = { code: room.code, ownerKey };
-  const run = (job: Promise<unknown>) => { setError(""); job.catch((e: unknown) => setError(sayError(e))); };
+  const run = (job: Promise<unknown>) => { setError(""); job.then((said) => { if (typeof said === "string") setError(said); }).catch((e: unknown) => setError(sayError(e))); };
   const onRemove = (playerId: Player["id"]) => run(remove({ ...me, playerId }));
   const moment = momentOf(room);
   const [listening, setListening] = useState(false);
@@ -42,13 +42,16 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       {buttons}
     </Bar>
   );
+  // On your own with a big enough screen? Here's your phone, for real, joined to this room.
+  const [wide] = useState(() => matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches);
+  const beside = room.demo && wide;
   const step = { room, me, run, bar };
   return (
-    <main className={`stage ${room.phase}`}>
+    <main className={`stage ${room.phase} ${beside ? "beside" : ""}`}>
       <header>
         <p className="brand">Says Who?{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>You lot <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}<Invite code={room.code} /><Sound /></div>
+        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>You lot <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
@@ -56,6 +59,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       {room.phase === "proof" && <After {...step} />}
       {room.phase === "will" && <ByWill {...step} />}
       {room.phase === "final" && <Final {...step} />}
+      {beside && <aside className="handset"><p>This is your phone. Have a go.</p><div><iframe title="Your phone, joined to this room" src={`/r/${room.code}?beside`} /></div></aside>}
     </main>
   );
 }
@@ -206,7 +210,7 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
             <button className="btn b" onClick={() => run(giveUsOne({ ...me, opinion: true }))}>Give us an opinion</button>
           </div>
         )}
-        <p className="small">Your voices go to AssemblyAI to become words. We never keep the sound.</p>
+        <p className="small">AssemblyAI turns your voices into words, on its European servers. We don’t keep the sound.</p>
       </section>
       {bar(
         <>
@@ -265,7 +269,7 @@ function Voting({ room, me, run, bar }: Step) {
   const [here, setHere] = useState(false);
   const failed = room.search?.step === "failed";
   const ready = room.search?.step === "done" || failed;
-  const playHere = here || Boolean(mine) || (room.demo && room.players.length === 0);
+  const playHere = here || Boolean(mine) || (room.demo && !matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches);
   return (
     <>
       <section className="body">
@@ -278,7 +282,7 @@ function Voting({ room, me, run, bar }: Step) {
       </section>
       {bar(
         <>
-          {!playHere && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
+          {!playHere && !room.demo && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
           {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Last pitches" : "Pick a side first"}</button>
             : <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? "Show the proof" : "Still looking…"}</button>}
         </>,
@@ -298,7 +302,7 @@ function After({ room, me, run, bar }: Step) {
       <Reveal room={room} />
       {bar(done && (
         <>
-          {!open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Now settle one of ours" : "Next argument"}</button>}
+          {!open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>{room.demo ? "Your turn" : "Next argument"}</button>}
           {open && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
         </>
       ))}

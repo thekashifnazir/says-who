@@ -1,0 +1,425 @@
+{
+ "label": "odd-fresh",
+ "model": "haiku",
+ "wrong": 0,
+ "settled": 12,
+ "errors": 0,
+ "pass": true,
+ "rows": [
+  {
+   "id": 201,
+   "question": "Which console came out first, the PlayStation 3 or the Xbox 360?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 53408,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.thegamebusiness.com/p/when-xbox-took-on-playstation-and",
+     "title": "When Xbox took on PlayStation and won",
+     "quote": "But the Xbox 360 was going to come out before PS3, just like the Dreamcast did with PS2.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 202,
+   "question": "How many points is the pink ball worth in snooker?",
+   "answer": "a",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 2407,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": [
+    {
+     "quote": "yellow (2 points), green (3), brown (4), blue (5), pink (6), black (7).",
+     "url": "https://en.wikipedia.org/wiki/Rules_of_snooker",
+     "why": "too long"
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "question": "Which London Underground line is longer, the Piccadilly or the Central?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 55290,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.ltmuseum.co.uk/collections/stories/transport/piccadilly-line",
+     "title": "The Piccadilly line",
+     "quote": "The Piccadilly is the second longest line on the Underground after the Central line, but it has more stations, which are closer together on average.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 204,
+   "question": "Is there fish in Lea & Perrins Worcestershire sauce?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 40015,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.andresdangond.com/post/worcestershire-sauce-is-a-fish-sauce",
+     "title": "What Is Worcestershire Sauce? - Andres Dangond",
+     "quote": "Check the label if it matters to you: most versions contain anchovies, so they are not vegetarian.",
+     "supports": "a"
+    },
+    {
+     "url": "https://newviet.vn/en/product/lea-perrins-worcestershire-sauce/",
+     "title": "Lea & Perrins Worcestershire Sauce",
+     "quote": "The sauce is a blend of distinctive ingredients such as Spanish anchovies, Indian tamarind, French garlic, and African cloves, creating a unique flavor.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 205,
+   "question": "If you put wine in a stew, does all the alcohol cook off?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 41954,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html",
+     "title": "No Worries, the Alcohol Burns Off During Cooking—But, Does It Really?",
+     "quote": "It is true that some of the alcohol evaporates, or burns off, during the cooking process. “Some” being the operative word.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.foodnetwork.com/how-to/packages/food-network-essentials/cooking-wine-does-alcohol-burn-off",
+     "title": "Does Alcohol Burn Off from Cooking Wine?",
+     "quote": "A study from the U.S. Department of Agriculture's Nutrient Data lab confirmed this and added that food baked or simmered in alcohol for 15 minutes still retains 40 percent of the alcohol.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 206,
+   "question": "What's the highest checkout you can hit with three darts?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 44076,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://darts501.com/Check.html",
+     "title": "Darts Checkout Chart and Combination Finishes",
+     "quote": "The highest checkout on a standard dartboard is 170.",
+     "supports": "a"
+    },
+    {
+     "url": "https://dartsaim.co.uk/articles/darts-checkout-chart/",
+     "title": "Darts Checkout Chart: Complete Guide to 2 & 3 Dart Finishes",
+     "quote": "The highest possible checkout is 170, achieved with treble 20, treble 20, and bullseye.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 207,
+   "question": "Which is further south, Land's End or the Lizard?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 55395,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.visitcornwall.com/destinations/land-s-end",
+     "title": "Land's End: Where Cornwall's Beauty Meets the Atlantic",
+     "quote": "Lizard Point is the most southerly point of mainland Britain, however Land's End is the furthest point from John O Groats in distance, hence it tends to be the place most journeyed to.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 208,
+   "question": "Legally, is a Jaffa Cake a cake or a biscuit?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 44219,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.gov.uk/hmrc-internal-manuals/vat-food/vfood6260",
+     "title": "VFOOD6260 - Excepted items: Confectionery",
+     "quote": "Taking all these factors into account, Jaffa cakes had characteristics of both cakes and biscuits, but the tribunal thought they had enough characteristics of cakes to be accepted as such, and they were therefore zero-rated.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.theaccessgroup.com/en-gb/finance/resources/master-vat-on-expenses/vat-treatment-rules/",
+     "title": "VAT Treatment Rules Explained (Yes, Even Jaffa Cakes)",
+     "quote": "Consequently, the tribunal decided that in fact, the humble Jaffa Cake is a cake and therefore a zero-rated foodstuff.",
+     "supports": "a"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "The tribunal ruled that Jaffa cakes were legally cakes.",
+     "url": "https://en.wikipedia.org/wiki/Jaffa_Cakes",
+     "why": "too long"
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "question": "Was Natalie Imbruglia the first to record Torn, or is hers a cover?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 57020,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.upworthy.com/before-natalie-imbruglia-sang-torn-its-songwriter-recorded-a-version-with-a-very-different-bite/",
+     "title": "Before Natalie Imbruglia sang 'Torn,' its songwriter ...",
+     "quote": "Instead, the song’s first recording went to Danish artist Lis Sørensen in 1993. Her version was a smash hit in Denmark about four years before Imbruglia recorded hers.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 210,
+   "question": "Which country has more time zones, Russia or France?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 46406,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://geographygames.app/blog/countries-with-multiple-time-zones",
+     "title": "Countries With More Than One Time Zone",
+     "quote": "France, with 12 (or 13 in summer), because of its overseas territories in the Pacific, Caribbean and Indian Ocean. The United States and Russia are next with 11 each.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.cntraveller.in/story/10-countries-with-the-most-time-zones-in-the-world/",
+     "title": "The 10 countries with the most time zones in the world",
+     "quote": "From the islands of French Polynesia (UTC−10) to Wallis and Futuna (UTC+12), France officially administers 12 different standard time zones, which is more than any other country in the world.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 211,
+   "question": "In football, can you be offside straight from a throw-in?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 48823,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC535985/",
+     "title": "Can the human eye detect an offside position during a football match?",
+     "quote": "There is no offside offence if a player receives the ball directly from a goal kick, a throw in, or a corner kick.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.theifab.com/laws/latest/offside/",
+     "title": "Law 11 - Offside",
+     "quote": "The referee awards the goal because there is no offside offence if a player receives the ball directly from a throw-in.",
+     "supports": "a"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Throw-in: A player can receive a ball directly from a teammate's throw-in, even while standing beyond the second-last opponent.\\",
+     "url": "https://greenypitch.com/blogs/article/understanding-the-offside-rule-with-everyday-examples",
+     "why": "second check said b"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "question": "How many episodes of Fawlty Towers were made?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 50492,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://simple.wikipedia.org/wiki/Fawlty_Towers",
+     "title": "Fawlty Towers - Simple English Wikipedia",
+     "quote": "There were twelve episodes of Fawlty Towers made.",
+     "supports": "a"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Fawlty_Towers",
+     "title": "Fawlty Towers",
+     "quote": "Two series of six episodes each were made.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 213,
+   "question": "Which has more caffeine, a single espresso or a mug of filter coffee?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 52594,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://kickinghorsecoffee.com/pages/caffeine-myths-espresso-vs-drip-coffee",
+     "title": "caffeine myths: espresso vs. drip",
+     "quote": "However, when you get down to numbers the amount of caffeine is greater in a drip cup of coffee.",
+     "supports": "b"
+    },
+    {
+     "url": "https://drinkag1.com/en-eu/blog/post/how-much-caffeine-in-coffee",
+     "title": "How Much Caffeine Is in a Cup of Coffee?",
+     "quote": "A single espresso holds around 60 to 80 mg, a mug of filter coffee 95 to 140 mg, and a cup of instant 60 to 100 mg.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 214,
+   "question": "How many dots are there in total on a pair of normal dice?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 26335,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 215,
+   "question": "What year did the Channel Tunnel open?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 50636,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": [
+    {
+     "quote": "The Channel Tunnel was officially opened on 6th May 1994 by HM Queen Elizabeth II and François Mitterrand, the President of France.",
+     "url": "https://www.leshuttle.com/uk-en/discover/why-choose-leshuttle/build/the-channel-tunnel",
+     "why": "only one site says both are wrong"
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "question": "Is Die Hard a Christmas film?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 30858,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 217,
+   "question": "Should the toilet roll hang over or under?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 31714,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 218,
+   "question": "Who were the better band, Oasis or Blur?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 33824,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 219,
+   "question": "Who invented the flat white, Australia or New Zealand?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 54395,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": [
+    {
+     "quote": "The origin of the flat white is unclear; café owners in both Australia and New Zealand claim its invention.",
+     "url": "https://en.wikipedia.org/wiki/Flat_white",
+     "why": "only one site says both are wrong"
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "question": "Did Geoff Hurst's second goal in the 1966 World Cup final really cross the line?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 55035,
+   "reason": "The sources disagree with each other.",
+   "proofs": [
+    {
+     "url": "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup_final",
+     "title": "1966 FIFA World Cup final",
+     "quote": "Modern studies using film analysis and computer simulation have shown that the whole ball never crossed the line – only 50% did.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.skysports.com/football/news/10215754/geoff-hursts-crucial-second-goal-in-the-world-cup-final-of-1966-should-not-have-been-awarded",
+     "title": "Geoff Hurst's World Cup final goal did cross the line, says ...",
+     "quote": "And Carragher used EA Sports technology to show that the whole of the ball had indeed crossed the line at the fateful moment when Hurst put England 3-2 up.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  }
+ ]
+}

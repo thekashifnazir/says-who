@@ -74,7 +74,7 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
       sample_rate: "16000", speech_model: MODEL, speaker_labels: "true", max_speakers: "3",
       language_codes: JSON.stringify(["en"]), token: await Promise.race([quit, getPass()]),
     });
-    const line = new WebSocket(`wss://streaming.assemblyai.com/v3/ws?${query}`);
+    const line = new WebSocket(`wss://streaming.eu.assemblyai.com/v3/ws?${query}`);
     socket = line;
     line.binaryType = "arraybuffer";
     const turns = new Map<number, string>();

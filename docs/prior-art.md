@@ -5,6 +5,8 @@ Searched: web "app settle arguments with friends voice AI verdict sources live v
 | Name | What it does | Use |
 |---|---|---|
 | [Bet Settler](https://play.google.com/store/apps/details?id=space.oleks.betsettler) | Type or say a dispute, an AI judge rules. Covers pub bets. No mention of sources | Closest app. Learn from |
+| Big If True (iPhone, October 2026) | Records two friends arguing, fact-checks each claim and names a winner | Closest game. Found by our auditor. Learn from |
+| [Argument](https://argumentapp.ai) | Records live, tells voices apart, gives a verdict, with separate sourced fact checks | Close. Found by our auditor. Learn from |
 | [ArguFight](https://apps.apple.com/us/app/argufight-ai-debate-judge/id6760521311) | AI debate judge with live voting and voice | Learn from |
 | [Who's Right](https://apps.apple.com/us/app/whos-right-argument-judge/id6741535714), [SettleThis](https://www.settlethis.ai/) | AI opinion on who's right | Ignore |
 | [live-debate-factchecker-app](https://github.com/AhmadBalu/live-debate-factchecker-app) (MIT) | Live debate speech to verdicts and sources on an audience screen | Closest idea. No code used |

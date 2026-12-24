@@ -9,9 +9,13 @@ function save(name: string, value: string) {
 const memory = new Map<string, string>();
 const read = (name: string) => memory.get(name) ?? saved(name);
 
+/** The phone beside the demo is a real second player, so it needs a key of its own. */
+export const besideDemo = typeof location !== "undefined" && new URLSearchParams(location.search).has("beside");
+
 export function playerKey(): string {
-  const key = read("player") ?? crypto.randomUUID();
-  save("player", key);
+  const slot = besideDemo ? "player-beside" : "player";
+  const key = read(slot) ?? crypto.randomUUID();
+  save(slot, key);
   return key;
 }
 export const lastName = () => read("name") ?? "";

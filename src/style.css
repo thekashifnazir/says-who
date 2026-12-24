@@ -323,3 +323,26 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
   .stage .split > .clipping > * { flex: none; } .stage .split > .clipping > .page { flex: 0 1 44vh; min-height: 0; max-height: none; } .stage .split > .clipping:has(.page) figcaption { margin-top: 0.5rem; font-size: 1.1rem; }
   .stage.proof header:has(.versus) .question { font-size: clamp(1.4rem, min(2.5vw, 5vh), 2.7rem); }
 }
+
+/* Your phone beside the demo. It's the real thing: a second player in the same room. */
+.stage.beside { padding-right: 21.5rem; } .handset { position: absolute; right: 1.2rem; top: 1rem; bottom: 1rem; width: 19rem; display: flex; flex-direction: column; gap: 0.6rem; } .handset p { margin: 0; font-weight: 700; text-align: center; } .handset div { flex: 1; min-height: 0; border: 0.7rem solid var(--ink); border-radius: 2.2rem; overflow: hidden; background: var(--ground); position: relative; } .handset iframe { position: absolute; top: 0; left: 0; width: 133.34%; height: 133.34%; transform: scale(0.75); transform-origin: 0 0; border: 0; }
+
+/* Hosting from a phone: everything stacks, nothing hides behind anything. */
+@media (max-width: 48rem) {
+  .stage { padding: 0.8rem 1rem 0; } .stage header { gap: 0.5rem 0.8rem; align-items: center; margin-bottom: 0.4rem; } .stage header .corner { gap: 0.6rem; } .stage .sound { font-size: 0; gap: 0; padding: 0.3rem; } .stage .invite p { font-size: 0.8rem; line-height: 1.2; } .stage .invite strong { font-size: 1.25rem; letter-spacing: 0.1em; } .stage .invite img, .stage.talk .invite img { width: 60px; height: 60px; } .stage.talk .invite strong { font-size: 1.25rem; }
+  .versus { font-size: 0.8rem; } .versus span { padding: 0 0.5rem; } .versus strong { font-size: 1.1rem; } .stage:has(.versus) .invite p { display: none; }
+  .stage .question { font-size: 1.55rem; } .stage .sides, .stage .vote .sides { flex: none; min-height: 0; } .stage .side { padding: 1.6rem 0.9rem; min-height: 9rem; } .stage .huge, .stage .vote:has(.sure) .huge { font-size: clamp(1.5rem, 8.2vw, 2.6rem); overflow-wrap: normal; } .stage .big { font-size: 1.35rem; } .stage .long { font-size: 1.05rem; } .stage .side[aria-pressed="true"] .picked { padding: 0.1rem 0.6rem; } .picked { font-size: 0.85rem; }
+  .stage .picks { flex: none; } .stage .camp { padding: 1.4rem 0.8rem; min-height: 15rem; } .stage .camp ul { font-size: 1.05rem; }
+  .stage .reveal.split { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.8rem; } .stage .clipping { margin: 0; padding: 1rem; width: 100%; } .stage .clipping figcaption { font-size: 1rem; margin-top: 0.6rem; } .stage .clipping .page { max-height: none; } .stage .ruling { font-size: 1.8rem; margin: 0.2rem 0 0.4rem; } .stage .checks { font-size: 1rem; flex-direction: row; }
+  .pitch h2 { font-size: 2.4rem !important; } .tug div { padding: 0.7rem 0.8rem; min-width: 5.5rem; font-size: 1rem; }
+  .bar { position: static; flex-direction: column; align-items: stretch; gap: 0.7rem; padding: 0.7rem 0 0; } .bar .internet { order: -1; width: auto; margin: 0; } .bar .cloud { width: 5.4rem; } .crowd .waiting { font-size: 1.05rem; }
+  .bar .actions { position: sticky; bottom: 0; max-width: none; background: var(--ground); padding: 0.6rem 0 0.9rem; flex-direction: column-reverse; align-items: stretch; z-index: 4; } .bar .actions .btn { width: 100%; }
+  .bar { display: contents; } .bar > .internet { order: 0; margin: 0.6rem 0; } .bar > .crowd { order: 1; margin-bottom: 0.8rem; } .bar > .actions { order: 2; margin-top: auto; }
+  .podium h1 { font-size: 2.8rem; } .stage .lines { height: auto; margin: 0.8rem 0; }
+}
+
+@media (min-width: 64rem) {
+  .beside .bar { gap: 0.8rem; } .beside .bar .cloud { width: 5.4rem; } .beside .bar .bubble { min-width: 8.5rem; max-width: 12rem; font-size: 0.95rem; } .beside .crowd { flex: none; } .beside .crowd ul { gap: 0.3rem 0.5rem; } .beside .crowd li { min-width: 3.1rem; } .beside .crowd .waiting { font-size: 0.95rem; max-width: 12rem; } .beside .actions .big { font-size: 1.1rem; padding: 0.7rem 1.1rem; }
+  .beside .huge { font-size: clamp(2rem, min(4.6vw, 11vh), 6rem); } .beside .question { font-size: clamp(1.4rem, min(2.5vw, 5.4vh), 2.8rem); } .beside .stage-lines li, .beside .lines li { font-size: clamp(1.2rem, min(2.1vw, 4.4vh), 2.6rem); } .beside .split { grid-template-columns: 1.45fr 1fr; gap: 0 1.4rem; } .beside .checks { font-size: 1rem; } .beside .ruling { font-size: clamp(1.4rem, 2.3vw, 2.8rem); }
+}
+@media (min-width: 64rem) { .beside .score em { display: none; } .beside .crowd .score { font-size: 1.15rem; } }

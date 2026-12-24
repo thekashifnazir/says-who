@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
+import { DEMO } from "../shared/demo.ts";
 import { HOUSE_RIVAL } from "../shared/rivals.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
@@ -11,9 +12,9 @@ const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
 
 export const create = mutation({
-  args: { ownerKey: v.string(), demo: v.boolean() },
+  args: { ownerKey: v.string(), demo: v.boolean(), crowd: v.optional(v.boolean()) },
   returns: v.string(),
-  handler: async (ctx, { ownerKey, demo }) => {
+  handler: async (ctx, { ownerKey, demo, crowd }) => {
     checkKey(ownerKey);
     // Counted apart, so a rush on live rooms can never close the demo.
     const { ok } = await limits.limit(ctx, demo ? "createDemo" : "createRoom");
@@ -21,7 +22,12 @@ export const create = mutation({
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       if (await roomByCode(ctx, code)) continue;
-      await newRound(ctx, await ctx.db.insert("rooms", { code, ownerKey, players: 0 }), 1, demo);
+      const pretend = demo && crowd ? DEMO.crowd : [];
+      const roomId = await ctx.db.insert("rooms", { code, ownerKey, players: pretend.length });
+      for (const [i, { name }] of pretend.entries()) {
+        await ctx.db.insert("players", { roomId, key: crypto.randomUUID(), name, face: ["🦖", "🦉"][i], score: 0, scripted: true });
+      }
+      await newRound(ctx, roomId, 1, demo);
       return code;
     }
     throw new ConvexError("Couldn't open a room. Try again.");
@@ -56,6 +62,7 @@ export const view = query({
         face: v.string(),
         score: v.number(),
         voted: v.boolean(),
+        scripted: v.boolean(),
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
@@ -92,6 +99,7 @@ export const view = query({
         face: p.face,
         score: showing && beat < 3 ? p.score - (won.get(p._id) ?? 0) : p.score, // no spoilers
         voted: p.votedRound === round._id,
+        scripted: p.scripted ?? false,
         heckle: p.heckle ?? null,
       })),
       reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat >= 1 && round.picture ? await ctx.storage.getUrl(round.picture) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,

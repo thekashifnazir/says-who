@@ -73,3 +73,17 @@ it("nobody wins when sources disagree", () => {
   expect(decide([p("neither", "https://en.wikipedia.org/a"), p("neither", "https://simple.wikipedia.org/a")]).outcome).toBe("cant_settle");
   expect(decide([p("a", "https://a.test"), p("a", "https://b.test")]).reason).toContain("2 separate sites");
 });
+
+it("lets three separate sites outvote one odd page, but nothing closer", () => {
+  const p = (url: string, supports: Proof["supports"]): Proof => ({ url, title: "", quote: "x", supports });
+  const three = [p("https://one.test/", "a"), p("https://two.test/", "a"), p("https://three.test/", "a")];
+  expect(decide([...three, p("https://odd.test/", "b")])).toMatchObject({ outcome: "a", reason: "3 separate sites say so. One page disagreed." });
+  expect(decide([...three.slice(1), p("https://odd.test/", "b")]).outcome).toBe("cant_settle");
+  expect(decide([...three, p("https://odd.test/", "b"), p("https://odder.test/", "neither")]).outcome).toBe("cant_settle");
+  expect(decide([...three.slice(0, 2), p("https://en.one.test/", "a"), p("https://odd.test/", "b")]).outcome).toBe("cant_settle"); // one.test twice
+});
+
+it("puts the best source first", () => {
+  const p = (url: string): Proof => ({ url, title: "", quote: "x", supports: "a" });
+  expect(decide([p("https://swords4sale.test/"), p("https://www.britannica.com/x"), p("https://www.gov.uk/x")]).proofs.map((x) => new URL(x.url).hostname)).toEqual(["www.gov.uk", "www.britannica.com", "swords4sale.test"]);
+});

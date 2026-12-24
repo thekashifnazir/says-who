@@ -50,7 +50,7 @@ export const again = mutation({
 /** The host agrees the wording. Voting opens and the search starts in the same moment. */
 export const openVote = mutation({
   args: { ...host, question: v.string(), a: v.string(), b: v.string(), aName: v.string(), bName: v.string(), opinion: v.optional(v.boolean()) },
-  returns: v.null(),
+  returns: v.union(v.string(), v.null()), // what to tell the host if there are no searches left
   handler: async (ctx, args) => {
     const { room, round } = await asHost(ctx, args.code, args.ownerKey);
     if (round.phase !== "talk" && round.phase !== "check") throw new ConvexError("Voting is already open.");
@@ -71,7 +71,11 @@ export const openVote = mutation({
       await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, question, a, b, ...names });
       return null;
     }
-    if (!(await allowed(ctx, "findProof", room.code)) || !(await limits.limit(ctx, "monthfindProof")).ok) throw new ConvexError(TOO_BUSY);
+    if (!(await allowed(ctx, "findProof", room.code)) || !(await limits.limit(ctx, "monthfindProof")).ok) {
+      // Returned, not thrown, or the alert would be undone with everything else.
+      if ((await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "searches-used-up" });
+      return TOO_BUSY;
+    }
     await ctx.db.patch("rounds", round._id, {
       phase: "vote", question, a, b, ...names,
       search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },
@@ -116,7 +120,14 @@ export const next = mutation({
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
     const { room, round } = await asHost(ctx, code, ownerKey);
-    if (round.phase === "proof" || round.will?.turn === "done") await newRound(ctx, room._id, round.number + 1, false);
+    if (round.phase !== "proof" && round.will?.turn !== "done") return null;
+    if (round.demo) {
+      const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+      const pretend = players.filter((p) => p.scripted);
+      for (const p of pretend) await ctx.db.delete("players", p._id); // the demo's over, so they go home
+      await ctx.db.patch("rooms", room._id, { players: room.players - pretend.length });
+    }
+    await newRound(ctx, room._id, round.number + 1, false);
     return null;
   },
 });

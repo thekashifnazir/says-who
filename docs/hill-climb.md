@@ -16,7 +16,7 @@ Score it, change something, score it again. Keep the change only if the score go
 
 ## Round 1: a solo player, a party of up to ten, a code reviewer and a blind judge
 
-**Blind judge, against the organisers' published weights:** us 7.4, week 1's winner Aloud 8.5, Talk Me Down 8.6. One AI's opinion, but the reasons were good.
+**Blind AI judge, against the organisers' published weights:** we scored 7.4, about a point behind two of the strongest entries. One AI's opinion, but the reasons were good.
 
 | What they found | What changed |
 |---|---|
@@ -66,8 +66,6 @@ Marks out of 10 from the AI players, who saw nothing but the screens:
 
 | | First sitting | Second sitting |
 |---|---|---|
-| Aloud, week 1's winner | 8.5 | 8.6 |
-| Talk Me Down | 8.6 | 8.8 |
 | **Us, as it stands** | 7.4 | 6.4 |
 | **Us, once it's live and shown working** | not asked | 8.6 |
 
@@ -81,4 +79,4 @@ The two sittings used different judges, so don't read too much into small change
 | The argument was hidden down the home page | Mo and Ellie are on the first screen, and the demo is a main button |
 | Phones were mostly empty while waiting | They show your pick and your bet |
 
-**What's left can't be done without going live:** real voices, real phones, and one real run of Firecrawl, AssemblyAI and Claude from inside the app.
+**Next came going live,** later the same morning.

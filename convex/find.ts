@@ -4,7 +4,7 @@ import { components, internal } from "./_generated/api";
 import { internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, pictureOf, searchPages } from "./lib/outside.ts";
-import { canBeProof } from "../shared/proof.ts";
+import { canBeProof, standing } from "../shared/proof.ts";
 import { pickLines, secondLook, type Lines } from "../shared/settle.ts";
 import { proof } from "./schema";
 
@@ -54,8 +54,8 @@ function model() {
 export const readPages = internalAction({
   args: argument,
   returns: v.null(),
-  handler: async (ctx, { roundId, question }) => {
-    const pages = (await searchPages(question)).filter((p) => canBeProof(p.url));
+  handler: async (ctx, { roundId, question, a, b }) => {
+    const pages = (await searchPages(question, a, b)).filter((p) => canBeProof(p.url));
     await ctx.runMutation(internal.progress.keepPages, { roundId, pages });
     return null;
   },
@@ -87,7 +87,9 @@ export const checkAgain = internalAction({
         proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
-    return ruling.outcome === "cant_settle" ? [] : ruling.proofs.slice(0, 3).map(({ url, quote }) => ({ url, quote }));
+    // A picture is nice, but not worth putting a worse source first. Two goes at most, as each one costs.
+    const [top] = ruling.proofs;
+    return ruling.outcome === "cant_settle" ? [] : ruling.proofs.filter((p) => standing(p.url) === standing(top.url)).slice(0, 2).map(({ url, quote }) => ({ url, quote }));
   },
 });
 

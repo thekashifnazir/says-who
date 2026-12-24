@@ -47,10 +47,16 @@ const SKIP = [
   "youtube.com", "pinterest.com", "medium.com", "yahoo.com", "linkedin.com", "fandom.com",
 ];
 
+/** The two answers help find pages about the actual argument, unless they're just yes and no or already in the question. */
+export function searchFor(question: string, a: string, b: string): string {
+  const extra = [a, b].filter((s) => s && !/^(yes|no)\b/i.test(s) && s.length <= 60 && !question.toLowerCase().includes(s.toLowerCase().replace(/^(the|an?) /, "")));
+  return [question, ...extra].join(" ");
+}
+
 /** Firecrawl searches the web and hands back the full text of each page in one go. */
-export async function searchPages(question: string): Promise<Source[]> {
+export async function searchPages(question: string, a = "", b = ""): Promise<Source[]> {
   const data = (await firecrawl("search", {
-    query: question,
+    query: searchFor(question, a, b),
     limit: 5,
     safe: true, // it's going on a big screen
     timeout: 25_000, // it gives up before we do, so we never pay for the same search twice

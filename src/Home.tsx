@@ -2,6 +2,7 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { DEMO } from "../shared/demo";
+import { OPENER } from "../shared/opener";
 import { Internet, Sound } from "./Internet";
 import { hostKey, keepHostKey, newHostKey } from "./keys";
 import { sayError } from "./types";
@@ -13,15 +14,15 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
-  const right = side === DEMO.verdict.outcome;
-  const proof = DEMO.verdict.proofs[0];
+  const right = side === OPENER.right;
+  const { proof } = OPENER;
 
   async function open(demo: boolean) {
     setBusy(true);
     setError("");
     try {
       const ownerKey = newHostKey();
-      const made = await create({ ownerKey, demo });
+      const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}) });
       keepHostKey(made, ownerKey);
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
@@ -41,17 +42,17 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
     <main className="home">
       <section className={`hero ${side ? "answered" : ""}`}>
         <header className="top"><p className="brand">Says Who?</p><button className="sound joinlink" onClick={() => { const box = document.getElementById("code"); box?.focus({ preventScroll: true }); box?.scrollIntoView({ block: "center" }); }}>Got a code?</button><Sound /></header>
-        <h1>{DEMO.question}</h1>
+        <h1>{OPENER.question}</h1>
         <div className="halves" role="group" aria-label="Pick a side">
           {(["a", "b"] as const).map((s) => (
-            <button key={s} className={`half ${s} ${side && s === DEMO.verdict.outcome ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}><small>{s === "a" ? DEMO.aName : DEMO.bName} says</small>{DEMO[s]}</button>
+            <button key={s} className={`half ${s} ${side && s === OPENER.right ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}><small>{s === "a" ? OPENER.aName : OPENER.bName} says</small>{OPENER[s]}</button>
           ))}
         </div>
         <Internet moment={!side ? "hello" : right ? "soloright" : "solowrong"} id={`home-${side ?? "start"}`} />
         {side && (
           <figure className="clipping" aria-live="polite">
             <blockquote cite={proof.url}><mark>{proof.quote}</mark></blockquote>
-            <figcaption><a href={proof.url} target="_blank" rel="noreferrer">nhm.ac.uk</a><span>{right ? "You beat the internet to it." : "The internet wins that one."}</span></figcaption>
+            <figcaption><a href={proof.url} target="_blank" rel="noreferrer">{proof.site}</a><span>{right ? "You beat the internet to it." : "The internet wins that one."}</span></figcaption>
           </figure>
         )}
         <div className="pitchline">
@@ -90,7 +91,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
 
       <footer className="foot">
         <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. Runs on Convex, Firecrawl, AssemblyAI and Claude. The internet’s voice is AI, made with ElevenLabs.</p>
-        <p>When you argue out loud, AssemblyAI turns your voices into words. We never keep the sound. Rooms are deleted after a day, and solo games after 30.</p>
+        <p>When you argue out loud, AssemblyAI turns your voices into words. We use its European servers, where it says it doesn’t train on them, and we don’t keep the sound. The words go to Claude to find the question, and the question goes to Firecrawl to search the web. Rooms are deleted after about a day, and solo games after 30. We keep a scrambled number for your internet connection, so one person can’t use up everybody’s searches. Best for adults and older teens.</p>
       </footer>
     </main>
   );

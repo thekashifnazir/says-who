@@ -53,7 +53,7 @@ it("sends no picks, scores or verdict before the reveal", async () => {
   expect(room).toMatchObject({ votesIn: 1, reveal: null, search: { step: "done" } });
   expect(room.players.map((p) => p.voted)).toEqual([true, false]);
   const sent = JSON.stringify(room);
-  for (const secret of [ownerKey, sam, jo, "fossil", '"side"', '"votes"']) expect(sent).not.toContain(secret);
+  for (const secret of [ownerKey, sam, jo, "Scientific", '"side"', '"votes"']) expect(sent).not.toContain(secret);
   expect(await t.query(api.votes.mine, { code, key: jo })).toMatchObject({ vote: null });
   expect(await t.query(api.votes.mine, { code, key: sam })).toMatchObject({ vote: { side: "a", stake: 3 } });
 });
@@ -75,7 +75,7 @@ it("shows the search moving without saying who's winning", async () => {
   vi.advanceTimersByTime(1600);
   await t.finishInProgressScheduledFunctions();
   const room = await view();
-  expect(room.search).toMatchObject({ step: "reading", sites: ["nhm.ac.uk", "smithsonianmag.com"] });
+  expect(room.search).toMatchObject({ step: "reading", sites: ["scientificamerican.com", "britannica.com", "skyatnightmagazine.com"] });
   expect(room.reveal).toBeNull();
 });
 
@@ -138,7 +138,7 @@ it("pays more the surer you are, and nothing if it can't be settled", () => {
 it("a rush on live rooms can't close the demo, and one room can't use everyone's checks", async () => {
   const t = start();
   for (let i = 0; i < 1000; i++) await t.mutation(api.rooms.create, { ownerKey, demo: false });
-  await expect(t.mutation(api.rooms.create, { ownerKey, demo: false })).rejects.toThrow("demo still works");
+  await expect(t.mutation(api.rooms.create, { ownerKey, demo: false })).rejects.toThrow("had enough");
   const code = await t.mutation(api.rooms.create, { ownerKey, demo: true });
   const got = await t.run(async (ctx) => {
     let ok = 0;
@@ -156,4 +156,20 @@ it("keeps score between the room and the internet, without giving it away early"
   expect((await view()).versus).toEqual({ room: 0, internet: 0 });
   await ready();
   expect((await view()).versus).toEqual({ room: 0, internet: 1 });
+});
+
+it("fills the demo room with two scripted players, who vote, then go home", async () => {
+  const t = start();
+  const code = await t.mutation(api.rooms.create, { ownerKey, demo: true, crowd: true });
+  const me = { code, ownerKey };
+  const view = async () => (await t.query(api.rooms.view, { code }))!;
+  const ready = () => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(500));
+  await t.mutation(api.presence.join, { code, key: sam, name: "You" });
+  await t.mutation(api.argue.openVote, { ...me, ...words });
+  await ready();
+  expect((await view()).players.map((p) => [p.name, p.scripted, p.voted])).toEqual([["Priya", true, true], ["Kofi", true, true], ["You", false, false]]);
+  await t.mutation(api.votes.reveal, me); await ready();
+  expect((await view()).players.map((p) => p.score)).toEqual([-400, 200, 0]);
+  await t.mutation(api.argue.next, me);
+  expect((await view()).players.map((p) => p.name)).toEqual(["You"]);
 });

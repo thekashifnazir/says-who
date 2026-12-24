@@ -31,7 +31,7 @@ A second set (`claims-holdout.json`) was written before the rerun. Same pass mar
 **Strict:** the first scorer only counted naming a side. Telling someone who's right that they're both wrong is also a wrong verdict, so it now counts, and old runs were rescored.
 The app now needs two separate sites before it says "both wrong".
 
-**Limits:** both sets have now been tuned on. The model in the live app will be different, so it needs a fresh unseen set. The questions are common pub facts with saved pages, not live arguments. The answers were written by an AI and not independently checked.
+**Limits:** both sets have now been tuned on. A fresh unseen set was still needed at this point, and came later. The questions are common pub facts with saved pages, not live arguments. The answers were written by an AI and not independently checked.
 
 ## After an independent review (24 December, later)
 
@@ -68,3 +68,11 @@ The first real check through the app got Big Ben right in 14 seconds. The second
 | Clearer rule on dates, and one more go if it finds nothing | 41 | 0 | Kept. 12 of 12 on the live model, same saved pages |
 
 The separate step only counts when no single line did the job. Both lines have to be on the same page, word for word, with a number in each, and a second look has to agree they measure the same thing. Results are in `results/pair-*.json`. All three sets had been used before, so this shows nothing broke, not how it does on new questions.
+
+## Live, on new arguments (24 December, midday)
+
+An independent AI auditor wrote 14 new arguments and ran each once through the app with its real services. Never the wrong side, 10 right results, and 4 refusals it should have settled. Middle time 15 seconds, slowest 22. Every question and answer is in `results/live-14.json`.
+
+**What changed after that:** it searches for both answers as well as the question, reads a bullet together with its opening line, puts the best source first, and lets three separate sites outvote one.
+
+**Rerun of all 60 saved arguments:** 41 of 43 settled, **1 wrong**. "Adults have between 206 and 213 bones" was taken as proof of 212. The same question had come out right in every earlier version we kept, and 12 more tries gave no wrong answers, so it's rare rather than new. Code now refuses a line that only gives a range around an answer. Results are in `results/odd-*.json`, and `results/range-claims.json` is the first set again with that rule.

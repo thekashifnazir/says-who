@@ -11,6 +11,7 @@ export function plainText(markdown: string): string {
   return markdown
     .replace(/!\[[^\]]*\]\((?:[^()]|\([^)]*\))*\)/g, " ")
     .replace(/\[([^\][]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1")
+    .replace(/<?\bhttps?:\/\/[^\s<>)]+>?/g, " ")
     .replace(/<\/?(?:a|b|i|em|strong|sup|sub|span|br|p|div|img|u|code|small|mark|t[drh]|table|tbody|thead|li|ul|ol|h[1-6])(?:\s[^<>]*)?\/?>/gi, " ")
     .replace(/\\?\[\\?\[?\d{1,3}\\?\]\\?\]?/g, "")
     .replace(/\\([[\]()*_.#+!|-])/g, "$1")
@@ -51,6 +52,48 @@ export type Found =
   | { ok: false; reason: string };
 
 /**
+ * "It's against the law if you're:" means nothing without its bullet, and the
+ * bullet means nothing without it. So each bullet is also read with its opening line.
+ */
+function ledLists(page: string): string[] {
+  const out: string[] = [];
+  let lead = "";
+  for (const raw of page.split("\n")) {
+    const line = plainText(raw);
+    if (!line) continue;
+    if (/^\s*(?:[-*+]|\d{1,3}\.)\s+/.test(raw)) { if (lead) out.push(`${lead} ${line}`); }
+    else lead = line.endsWith(":") && line.split(" ").length <= 40 ? line : "";
+  }
+  return out;
+}
+
+const numbers = (text: string) => (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
+
+/** "Between 206 and 213 bones" allows 212, but it doesn't prove it. */
+export function onlyARange(quote: string, claim: string): boolean {
+  const [n, ...more] = numbers(claim);
+  if (n === undefined || more.length > 0 || numbers(quote).includes(n)) return false;
+  for (const m of quote.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:and|to|or|-|\u2013|\u2014)\s*(\d[\d,]*(?:\.\d+)?)/gi)) {
+    const [low, high] = [numbers(m[1])[0], numbers(m[2])[0]];
+    if (low < n && n < high) return true;
+  }
+  return false;
+}
+
+/** Who to put first when several sites agree. It never changes the ruling. */
+export function standing(url: string): number {
+  const host = domainOf(url);
+  if (/(^|\.)(gov|edu|mil|int)$|(^|\.)(gov|ac|nhs|edu)\.[a-z]{2}$|(^|\.)(nasa|nhm|bl|parliament|royal)\./.test(host)) return 3;
+  return KNOWN.some((d) => host === d || host.endsWith("." + d)) ? 2 : 1;
+}
+const KNOWN = [
+  "britannica.com", "wikipedia.org", "bbc.co.uk", "bbc.com", "nationalgeographic.com", "nationalgeographic.co.uk", "smithsonianmag.com",
+  "history.com", "historyextra.com", "scientificamerican.com", "newscientist.com", "nature.com", "science.org", "sciencealert.com", "livescience.com",
+  "theguardian.com", "reuters.com", "apnews.com", "nytimes.com", "time.com", "merriam-webster.com", "oed.com", "dictionary.cambridge.org",
+  "guinnessworldrecords.com", "nationaltrust.org.uk", "english-heritage.org.uk", "rac.co.uk", "theaa.com", "usga.org", "randa.org", "fifa.com", "olympics.com", "snopes.com", "fullfact.org",
+];
+
+/**
  * Finds the AI's line on the page, then widens it to the whole sentence. The AI
  * can't cut off "it's a myth that...", because we show the page's words, not its.
  */
@@ -58,7 +101,7 @@ export function findOnPage(offered: string, page: string): Found {
   if (/\.\.\.|\u2026/.test(offered)) return { ok: false, reason: "has a gap in it" };
   const q = fold(plainText(offered).replace(/\s+/g, " ")).replace(/^["']+|["']+$/g, "").trim();
   if (q.split(" ").filter(Boolean).length < MIN_WORDS) return { ok: false, reason: "too short" };
-  const lines = plainText(page).split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = [...plainText(page).split("\n").map((l) => l.trim()).filter(Boolean), ...ledLists(page)];
   for (const [n, line] of lines.entries()) {
     const text = fold(line);
     const at = text.indexOf(q);

@@ -2,7 +2,7 @@ import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Home } from "./Home";
-import { hostKey } from "./keys";
+import { besideDemo, hostKey } from "./keys";
 import { Phone } from "./Phone";
 import { Solo } from "./Solo";
 import { Stage } from "./Stage";
@@ -38,5 +38,5 @@ function Room({ code }: { code: string }) {
       </main>
     );
   }
-  return key ? <Stage room={room} ownerKey={key} /> : <Phone room={room} />;
+  return key && !besideDemo ? <Stage room={room} ownerKey={key} /> : <Phone room={room} />;
 }

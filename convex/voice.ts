@@ -17,7 +17,8 @@ export const listenPass = action({
     const key = env.ASSEMBLYAI_API_KEY;
     if (!key) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
     if (!(await allowed(ctx, "listen", args.code))) throw new ConvexError(TOO_BUSY);
-    const response = await fetch("https://token.assemblyai.com/v1/token", {
+    // Their European servers. AssemblyAI says it doesn't train on what's sent there.
+    const response = await fetch("https://token.eu.assemblyai.com/v1/token", {
       method: "POST",
       headers: { Authorization: key, "Content-Type": "application/json" },
       body: JSON.stringify({

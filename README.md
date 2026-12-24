@@ -2,13 +2,13 @@
 
 **Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.**
 
-![A group playing: two people argue, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
+![The demo: a scripted argument, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
 
-> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. Search, speech, Claude and Sentry have all run live, on 24 December. Two AI voices arguing into the microphone were heard and settled correctly. Two real people and real phones are still to come. Working title.
+> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. It runs on free plans, so live look-ups are limited each day. Working title.
 
 ## Two ways to play
 
-- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. We’ve timed 16 of the 29 questions, and the rest use the middle time. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey asked them.
+- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. We’ve timed 16 of the 29 questions, and the rest use the middle time. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey or study asked them.
 - **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one. No right answer? Then it’s force of will: the game picks a speaker for each side, everybody votes again, and they score for every mind they change. First to 1,000 wins.
 
 Pick your opponent. Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents.json):
@@ -34,32 +34,39 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 
 | Partner | Its job | Where |
 |---|---|---|
-| [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Will host the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
+| [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Hosts the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
 | [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
-| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. Off until a DSN is set | `src/main.tsx`, `convex/alerts.ts` |
+| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. | `src/main.tsx`, `convex/alerts.ts` |
 
 Outside the partner list: Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
 
 ## How it decides
 
 1. Search leaves out sites anyone can post to, such as Reddit.
-2. The AI picks at most one line per page. It may pick none.
+2. The AI picks at most one line per page, or two if they compare numbers. It may pick none.
 3. Code looks for that line on the page. No match, no proof.
 4. A second AI call sees the line, and the text around it, and says who it proves right.
-5. Code rules. If sources disagree, nobody wins. "You're both wrong" needs two separate sites.
+5. Code rules. If sources disagree, nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites.
 
 The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
 
 ## How well it works
 
-**Twenty arguments it had never seen, run once: no wrong verdicts.** It settled all 13 that had a right side and left all 5 matters of taste alone. It missed both of the ones where everybody was wrong, and said it couldn’t settle them. Most of those pages were fetched directly rather than through Firecrawl, and one right answer leaned on a forum, which we now refuse.
+An independent AI auditor wrote 14 new arguments and ran each once through the real app: search, AI and all.
 
-Before that, forty others that we did tune on: no wrong verdicts in 80 checks, and 56 of 60 settled.
+| | Result |
+|---|---|
+| Named the wrong side | **0 of 14** |
+| Right result | 10 of 14 |
+| Said it couldn't settle one it should have | 4 of 14 |
+| Usual wait | 15 seconds |
 
-It didn't start there. The first run missed its pass mark by one, and earlier versions twice said "you're both wrong" when they shouldn't have. [Every run, and what changed](eval/PASS-MARK.md).
+So it's careful to a fault. We've since fixed what we could find behind those four, and haven't yet measured the difference on new arguments.
 
-**What that doesn't show:** the questions are facts with an answer on the web, and these runs used the same AI but not the live app. It hasn't been tested on real voices or a real room.
+Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
+
+**What this doesn't show:** 14 is a small number, and none wrong in 14 could still be hiding a real rate of one in five. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
 
 ## Run it
 
@@ -74,4 +81,4 @@ Keys are listed in [`.env.example`](.env.example).
 
 ## Who made it
 
-Kashif Nazir. The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Build log](hackathon.md)
+Kashif Nazir. The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Credits](CREDITS.md) · [Licence](LICENSE) · [Build log](hackathon.md)

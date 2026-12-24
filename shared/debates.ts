@@ -4,7 +4,7 @@ export const DEBATES: { question: string; a: string; b: string }[] = [
   { question: "Does pineapple belong on pizza?", a: "Yes, it does", b: "Never" },
   { question: "Jam or cream first on a scone?", a: "Jam first", b: "Cream first" },
   { question: "Is it fine to recline your seat on a short flight?", a: "Yes, I paid for it", b: "No, that’s rude" },
-  { question: "Is a Jaffa Cake a biscuit?", a: "It’s a biscuit", b: "It’s a cake" },
+  { question: "Toilet roll: over or under?", a: "Over", b: "Under" },
   { question: "Should you reply to a message that just says “ok”?", a: "Yes, it’s polite", b: "No, it’s over" },
   { question: "Is it still lunch if you eat it at 11?", a: "Lunch is lunch", b: "That’s late breakfast" },
   { question: "Window seat or aisle seat?", a: "Window", b: "Aisle" },

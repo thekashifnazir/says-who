@@ -4,7 +4,7 @@
 - **Event:** Build Break
 - **What it does:** A party game that asks if you can beat the internet from memory. Two people argue out loud, the room votes on phones, and the app shows the word-for-word line from a web page that settles it. If nothing can settle it, whoever changes the most minds wins.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
-- **Repo:** private
+- **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter, @convex-dev/workflow, @convex-dev/presence
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T11:15:00Z
+- **Last updated:** 2026-12-24T13:30:00Z
 
 ## Partner evidence
 
@@ -30,12 +30,12 @@
 
 ## How the proof works
 
-1. Claude reads the pages and offers at most one line from each.
+1. Claude reads the pages and offers at most one line from each, or two if they compare numbers.
 2. Code looks for that line on the page. If it isn't there, it's thrown out. If it is, the whole sentence is used, so a "not" can't go missing (`shared/proof.ts`).
 3. A second look sees the line and the text around it, with the two sides swapped.
-4. Code rules. Pages that disagree mean nobody wins. "You're both wrong" needs two separate sites (`shared/settle.ts`).
+4. Code rules. Pages that disagree mean nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites (`shared/settle.ts`).
 
-On 20 arguments it had never seen, written before the run: 13 of 13 settled right, 5 of 5 matters of taste left alone, and it missed both of the "you're both wrong" ones. No wrong verdicts. Most pages were fetched directly, not through Firecrawl, and one answer leaned on a forum we now refuse (`eval/PASS-MARK.md`).
+On 20 arguments it had never seen, written before the run: 13 of 13 settled right, 5 of 5 with no agreed answer left alone, and it missed both of the "you're both wrong" ones. No wrong verdicts. Most pages were fetched directly, not through Firecrawl, and one answer leaned on a forum we now refuse (`eval/PASS-MARK.md`).
 
 ## Log
 
@@ -78,14 +78,14 @@ speed now earns a bonus that drains away, and swearing on it can cost you
 and a finish line, so force of will now picks who talks, pays them for every mind they
 change, and the first to 1,000 wins (`convex/will.ts`, `src/Final.tsx`). Every round is in `docs/hill-climb.md`.
 
-### 2026-12-24 - working tree
+### 2026-12-24 - acae126
 A second blind judge found four claims that said more than we could show, so those are
-corrected and every AI opponent's raw answers are saved (`eval/results/opponents.json`).
+corrected and every AI opponent's results are saved (`eval/results/opponents.json`).
 The internet now keeps score against the whole room (`convex/votes.ts`,
 `src/Final.tsx`), and a page picture that turns up late can still join the reveal
 (`convex/progress.ts`).
 
-### 2026-12-24 - working tree
+### 2026-12-24 - 2b629b6
 First live runs. Search, Claude, speech and Sentry all answered from inside the app. A
 live miss on "which has more moons" led to a separate step for comparisons, after a
 first try gave two wrong verdicts in testing and was thrown away (`shared/settle.ts`,
@@ -99,3 +99,14 @@ Filmed walks of the live site found two faults. Claude reworded a question as
 "Botanically, is a tomato...", which gave the answer away, so questions now have to stay
 neutral and answers short (`convex/voice.ts`). If a site won't show the line, the next
 source that proved it is photographed instead (`convex/find.ts`).
+
+### 2026-12-24 - working tree
+Four independent AI auditors went through it: can it win, is it safe, are the claims
+true, is it accurate. On 14 new arguments through the live services it never named the
+wrong side, and refused four it should have settled (`eval/results/live-14.json`). Since
+then it searches for both answers, reads a bullet with its opening line, puts the best
+source first, and lets three sites outvote one (`shared/settle.ts`, `shared/proof.ts`).
+Speech now runs on AssemblyAI's European servers (`convex/voice.ts`). The demo has a real
+phone beside it, joined to the room, and hosting from a phone works (`src/Stage.tsx`).
+Limits are set to stay inside free plans, with an alert when they're reached
+(`convex/limits.ts`, `convex/alerts.ts`).

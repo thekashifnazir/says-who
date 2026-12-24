@@ -38,7 +38,7 @@ The site's name is shown on the Convex dashboard after step 1. `SITE_URL` fills 
 - [x] "Look it up" finds a line, and the page picture turns up
 - [ ] Turn the wifi off mid-game and back on
 - [ ] Paste the link into a chat: the share picture shows
-- [ ] A test error turns up in Sentry with nobody's words in it
+- [x] A test error turns up in Sentry with nobody's words in it
 - [ ] Convex, Firecrawl and Anthropic usage look sensible
 
 ## 5. Before entering

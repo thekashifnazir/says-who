@@ -1,9 +1,9 @@
 import usePresence from "@convex-dev/presence/react";
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Search } from "./Crowd";
-import { keepName, lastName, playerKey } from "./keys";
+import { besideDemo, keepName, lastName, playerKey } from "./keys";
 import { PhoneReveal } from "./Reveal";
 import { sayError, type Mine, type Room } from "./types";
 import { Vote } from "./Vote";
@@ -26,6 +26,12 @@ function Join({ code }: { code: string }) {
   const [name, setName] = useState(lastName());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const joined = useRef(false);
+  useEffect(() => {
+    if (!besideDemo || joined.current) return;
+    joined.current = true;
+    join({ code, key: playerKey(), name: "You" }).catch((x: unknown) => setError(sayError(x)));
+  }, [join, code]);
   return (
     <form className="name" onSubmit={(e) => {
       e.preventDefault();
@@ -60,7 +66,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
   return (
     <section className="wait">
       <p className="big-face" aria-hidden="true">{me?.face}</p>
-      <h1>You’re in, {me?.name}.</h1>
+      <h1>{besideDemo ? "You’re in." : `You’re in, ${me?.name}.`}</h1>
       <p>{room.phase === "check" ? "Getting the wording right. Nearly there." : room.demo ? "Listen to them argue. You’ll pick a side in a moment." : "Next argument coming up. You’ll pick a side in a moment."}</p>
       <p className="tag rules">First to 1,000 wins. Guess and it’s free. Swear on it and it’s 300 up or 400 down.</p>
       <Heckle code={room.code} />

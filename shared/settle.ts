@@ -1,4 +1,4 @@
-import { canBeProof, domainOf, findOnPage, ownerOf, relevantParts } from "./proof.ts";
+import { canBeProof, domainOf, findOnPage, onlyARange, ownerOf, relevantParts, standing } from "./proof.ts";
 
 /** Sends one request to an AI model and returns its text. Swappable on purpose. */
 export type AskModel = (system: string, user: string) => Promise<string>;
@@ -113,7 +113,8 @@ export async function secondLook(arg: Argument, picked: Lines, ask: AskModel): P
   );
   const proofs: Proof[] = [];
   picked.lines.forEach(({ url, title, quote, supports }, i) => {
-    if (says[i] === supports) proofs.push({ url, title, quote, supports });
+    if (supports !== "neither" && onlyARange(quote, arg[supports])) rejected.push({ quote, url, why: "only a range that allows it" });
+    else if (says[i] === supports) proofs.push({ url, title, quote, supports });
     else rejected.push({ quote, url, why: `second check said ${says[i]}` });
   });
   const ruling = decide(proofs, rejected);
@@ -136,8 +137,19 @@ export async function settle(arg: Argument, found: Source[], ask: AskModel): Pro
 }
 
 /** The ruling. Plain code, so it can't be talked round. */
-export function decide(proofs: Proof[], rejected: Verdict["rejected"] = []): Verdict {
-  const sides = new Set(proofs.map((p) => p.supports));
+export function decide(all: Proof[], rejected: Verdict["rejected"] = []): Verdict {
+  let proofs = [...all].sort((x, y) => standing(y.url) - standing(x.url));
+  let sides = new Set(proofs.map((p) => p.supports));
+  // One odd page out shouldn't stop three separate sites that agree. Any closer than that and nobody wins.
+  const owners = (side: string) => new Set(proofs.filter((p) => p.supports === side).map((p) => ownerOf(p.url))).size;
+  const clear = (["a", "b"] as const).find((s) => owners(s) >= 3 && [...sides].filter((o) => o !== s).reduce((n, o) => n + owners(o), 0) === 1);
+  let odd = "";
+  if (sides.size > 1 && clear) {
+    rejected = [...rejected, ...proofs.filter((p) => p.supports !== clear).map((p) => ({ quote: p.quote, url: p.url, why: "outvoted by three or more sites" }))];
+    proofs = proofs.filter((p) => p.supports === clear);
+    sides = new Set([clear]);
+    odd = " One page disagreed.";
+  }
   if (sides.size === 0) {
     return { outcome: "cant_settle", reason: "We couldn't find a line that proves it.", proofs, rejected };
   }
@@ -145,7 +157,7 @@ export function decide(proofs: Proof[], rejected: Verdict["rejected"] = []): Ver
     return { outcome: "cant_settle", reason: "The sources disagree with each other.", proofs, rejected };
   }
   const sites = new Set(proofs.map((p) => ownerOf(p.url))).size;
-  const backing = sites === 1 ? "One source says so." : `${sites} separate sites say so.`;
+  const backing = sites === 1 ? "One source says so." : `${sites} separate sites say so.${odd}`;
   const side = [...sides][0];
   // Telling two people they're both wrong is a big claim, so one site isn't enough.
   if (side === "neither" && sites < 2) {

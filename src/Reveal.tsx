@@ -34,7 +34,7 @@ export function Reveal({ room }: { room: Room }) {
             return (
               <div key={s} className={`camp ${s}`}>
                 <p className={`claim ${loud(room.a, room.b)}`}>{s === "a" ? room.a : room.b}</p>
-                <ul>{backers.map((r) => <li key={r.playerId}>{player.get(r.playerId)?.face} {player.get(r.playerId)?.name}{r.stake === 3 ? " swears on it" : ""}</li>)}</ul>
+                <ul>{backers.map((r) => <li key={r.playerId}>{player.get(r.playerId)?.face} {player.get(r.playerId)?.name}{r.stake === 3 ? (player.get(r.playerId)?.name === "You" ? " swear on it" : " swears on it") : ""}</li>)}</ul>
                 {room.reveal?.ai?.side === s && <p className="ailine">🤖 Claude Haiku, from memory{room.reveal.ai.sure === 3 ? ", swears on it" : ""}</p>}
                 {backers.length === 0 && room.reveal?.ai?.side !== s && <p>Nobody backed this.</p>}
               </div>
@@ -65,7 +65,7 @@ export function Reveal({ room }: { room: Room }) {
             <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
-            {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span></p>}
+            {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}

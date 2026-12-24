@@ -190,7 +190,7 @@ export function verdictOn(marks: Mark[]): { about: string; line: string } {
   const worst = marks.reduce((x, y) => (y.points < x.points ? y : x));
   if (worst.points < 0) return { about: worst.question, line: `${worst.stake === 3 ? "Swore blind it was" : "Was pretty sure it was"} ${quoted(worst.picked)}. It was ${quoted(worst.answer)}. ${signed(worst.points)}.` };
   const best = marks.filter((m) => m.right).reduce<Mark | null>((x, y) => (!x || y.wrong > x.wrong ? y : x), null);
-  return best ? { about: best.question, line: `Knew it was ${quoted(best.answer)}. ${best.wrong}% of people didn’t.` } : { about: "Five questions.", line: "Guessed every one, and got every one wrong." };
+  return best ? { about: best.question, line: `Knew it was ${quoted(best.answer)}. ${best.wrong}% of those asked didn’t.` } : { about: "Five questions.", line: "Guessed every one, and got every one wrong." };
 }
 
 function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: string; onAgain: () => void; onHarder: () => void }) {

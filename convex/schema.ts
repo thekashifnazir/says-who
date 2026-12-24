@@ -74,6 +74,7 @@ export default defineSchema({
     face: v.string(),
     score: v.number(),
     votedRound: v.optional(v.id("rounds")),
+    scripted: v.optional(v.boolean()), // one of the demo's pretend players
     heckle: v.optional(v.object({ kind: heckle, count: v.number() })),
   })
     .index("by_room", ["roomId"])

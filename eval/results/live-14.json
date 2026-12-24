@@ -1,0 +1,302 @@
+{
+ "what": "Fourteen new arguments, written by an independent AI auditor before any was run, each run once through the app with its real services, 24 December 2026, before the fixes that followed",
+ "rows": [
+  {
+   "id": 1,
+   "question": "Which motorway is longer, the M1 or the M6?",
+   "a": "The M1",
+   "b": "The M6",
+   "expected": "b",
+   "got": "b",
+   "seconds": 16.879,
+   "picture": true,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "quote": "At 231 miles (370km), the M6 is the UK's longest motorway.",
+     "supports": "b",
+     "title": "History Of The UK's Motorway Network",
+     "url": "https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/uk-motorways"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "question": "Which is bigger, Texas or France?",
+   "a": "Texas",
+   "b": "France",
+   "expected": "a",
+   "got": "a",
+   "seconds": 18.457,
+   "picture": true,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Texas is approximately 678,052 sq km, while France is approximately 551,500 sq km, making France 81.34% the size of Texas.",
+     "supports": "a",
+     "title": "Size of France compared to Texas",
+     "url": "https://www.mylifeelsewhere.com/country-size-comparison/france/texas-usa"
+    },
+    {
+     "quote": "How Big Is Texas? About 174 Rhode Islands, Bigger Than France \\",
+     "supports": "a",
+     "title": "Things Are Indeed Bigger in Texas | HowStuffWorks - History",
+     "url": "https://history.howstuffworks.com/american-history/things-are-indeed-bigger-in-texas.htm"
+    },
+    {
+     "quote": "France is just over 213,000 square miles (smaller than Texas) and holds a population of just over 68 million (more than twice the population of Texas).",
+     "supports": "a",
+     "title": "The American Paradox: Bigger Doesn't Necessarily Mean ...",
+     "url": "https://commonedge.org/the-american-paradox-bigger-doesnt-necessarily-mean-better/"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "question": "Which football club was founded first, Arsenal or Tottenham?",
+   "a": "Arsenal",
+   "b": "Tottenham",
+   "expected": "b",
+   "got": "cant_settle",
+   "seconds": 14.514,
+   "picture": false,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 4,
+   "question": "In the UK, can you legally pick up and use your phone while you're stopped at a red light?",
+   "a": "No, it's still illegal",
+   "b": "Yes, if you're not moving",
+   "expected": "a",
+   "got": "cant_settle",
+   "seconds": 9.341,
+   "picture": false,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 5,
+   "question": "Does the colour red make bulls angry?",
+   "a": "Yes, that's why the cape is red",
+   "b": "No, it's the movement",
+   "expected": "b",
+   "got": "b",
+   "seconds": 19.705,
+   "picture": true,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The answer is no. In fact, bulls are actually colour-blind to the colour red!",
+     "supports": "b",
+     "title": "Are bulls enraged by the colour red?",
+     "url": "https://www.centreofthecell.org/story/are-bulls-enraged-by-the-colour-red/"
+    },
+    {
+     "quote": "This demonstrated that bulls respond to movement, not colour.",
+     "supports": "b",
+     "title": "Urban legends: Are bulls enraged by the colour red?",
+     "url": "https://en.teyit.org/fact-check/urban-legends-are-bulls-enraged-by-the-colour-red"
+    },
+    {
+     "quote": "The scientists cite that it’s the movement and irritation of the cape, not the color of the cape, that anger the bulls.",
+     "supports": "b",
+     "title": "A Raging Bull – Seeing Red - Betty H. Smith",
+     "url": "https://bettyhsmith.com/2020/08/31/a-raging-bull-seeing-red/"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "question": "Did Vikings wear horned helmets into battle?",
+   "a": "No, that's a myth",
+   "b": "Yes, they did",
+   "expected": "a",
+   "got": "a",
+   "seconds": 16.559,
+   "picture": true,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The Vikings never wore horned helmets.",
+     "supports": "a",
+     "title": "The Truth About Viking Horned Helmets",
+     "url": "https://www.reliks.com/truth-about-viking-horned-helmets/"
+    },
+    {
+     "quote": "There is no evidence that the Vikings wore horned helmets, and nothing like this has ever been discovered in any archaeological dig.",
+     "supports": "a",
+     "title": "Did Vikings Wear Horned Helmets? 8 Myths Busted",
+     "url": "https://www.historyextra.com/period/viking/historical-fact-check-vikings-myths-busted-did-wear-horned-helmets-violent-barbarians/"
+    },
+    {
+     "quote": "Real Viking warriors did not wear horned helmets into battle.",
+     "supports": "a",
+     "title": "Did Vikings Really Wear Horned Helmets? The Truth",
+     "url": "https://artizanshub.com/blogs/history-of-vikings/did-vikings-really-wear-horned-helmets?srsltid=AY6E963JwM6tlsgn2Xb4Rg6KTHxRGUiZ5SUMIEEHYs4qHTHAz29fouoj"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "question": "Who holds the men's marathon world record?",
+   "a": "Kelvin Kiptum",
+   "b": "Sabastian Sawe",
+   "expected": "b",
+   "got": "b",
+   "seconds": 19.088,
+   "picture": false,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "quote": "Sabastian Sawe, the men's marathon world record holder Mary Keitany during her women-only world record run at the 2017 London Marathon with 2:17:01",
+     "supports": "b",
+     "title": "Marathon world record progression",
+     "url": "https://en.wikipedia.org/wiki/Marathon_world_record_progression"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "question": "How many tiles are in a standard set of dominoes?",
+   "a": "28",
+   "b": "36",
+   "expected": "a",
+   "got": "cant_settle",
+   "seconds": 22.033,
+   "picture": false,
+   "reason": "The sources disagree with each other.",
+   "proofs": [
+    {
+     "quote": "The instructions describe the games played with the standard or “double-six” domino set comprising 28 tiles, but both games can be played with a double-nine or a double-twelve set.",
+     "supports": "a",
+     "title": "The Rules/ Instructions for Dominoes | How to Play Dominoes",
+     "url": "https://www.mastersofgames.com/rules/dominoes-rules.htm?srsltid=AY6E961E8WThEVi1EV9hhOiYp4mziHoNpZ7KP6ZqsYwErE6ceMJJNde9"
+    },
+    {
+     "quote": "The traditional European domino set consists of 28 tiles, also known as pieces, bones, rocks, stones, men, cards or just dominoes, featuring all combinations of spot counts between zero and six.",
+     "supports": "a",
+     "title": "Dominoes",
+     "url": "https://en.wikipedia.org/wiki/Dominoes"
+    },
+    {
+     "quote": "There are 28 dominos in a set.",
+     "supports": "a",
+     "title": "How many dots are on a standard set of dominos?",
+     "url": "https://boardgamegeek.com/thread/1878569/how-many-dots-are-on-a-standard-set-of-dominos"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "question": "What did the first ever text message say?",
+   "a": "Merry Christmas",
+   "b": "Hello",
+   "expected": "a",
+   "got": "a",
+   "seconds": 11.932,
+   "picture": true,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "On December 3, 1992, the first SMS text message in history is sent: Neil Papworth, a 22-year-old engineer, uses a personal computer to send the text message “Merry Christmas” via the Vodafone network to the phone of a colleague.",
+     "supports": "a",
+     "title": "First SMS text message is sent | December 3, 1992",
+     "url": "https://www.history.com/this-day-in-history/december-3/first-sms-text-message-sent"
+    },
+    {
+     "quote": "The text of the message was \"Merry Christmas.\"(https://en.wikipedia.org/wiki/SMS#cite_note-Neil_Papworth-31)",
+     "supports": "a",
+     "title": "SMS",
+     "url": "https://en.wikipedia.org/wiki/SMS"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "question": "In golf, how long do you get to look for a lost ball?",
+   "a": "Five minutes",
+   "b": "Three minutes",
+   "expected": "b",
+   "got": "b",
+   "seconds": 13.856,
+   "picture": false,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "New Rule: Under Rule 18.2, the time for a ball search (before the ball becomes lost) has been reduced from 5 minutes to 3 minutes.",
+     "supports": "b",
+     "title": "Major Change: Time for Search Before a Ball is Lost",
+     "url": "https://www.usga.org/content/usga/home-page/rules-hub/rules-modernization/major-changes/reduced-time-for-search-before-a-ball-is-lost.html"
+    },
+    {
+     "quote": "Your ball is lost if not found in three minutes after you or your caddie begins to search for it.",
+     "supports": "b",
+     "title": "Lost ball - When ball is lost",
+     "url": "https://www.randa.org/en/players-rule-finder/players-rule-finder/general-area/lost-ball-when-ball-is-lost"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "question": "How many keys does a standard full-size piano have?",
+   "a": "76",
+   "b": "84",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 13.512,
+   "picture": true,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "A standard piano has 88 keys: 52 white and 36 black.",
+     "supports": "neither",
+     "title": "Why does a piano have 88 keys?",
+     "url": "https://www.classicfm.com/discover-music/instruments/piano/why-88-keys/"
+    },
+    {
+     "quote": "A full size piano has 88 keys.",
+     "supports": "neither",
+     "title": "How Many Keys Does a Piano Have? 88 Keys Explained",
+     "url": "https://www.musiccompanionsg.com/guides/how-many-keys-piano-middle-c/"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "question": "What year did the first iPhone go on sale?",
+   "a": "2005",
+   "b": "2009",
+   "expected": "both_wrong",
+   "got": "cant_settle",
+   "seconds": 10.194,
+   "picture": false,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 13,
+   "question": "What does Bill Murray whisper to Scarlett Johansson at the end of Lost in Translation?",
+   "a": "He tells her he loves her",
+   "b": "He tells her to go back to her husband",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 14.974,
+   "picture": false,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 14,
+   "question": "Who's the better footballer, Messi or Ronaldo?",
+   "a": "Messi",
+   "b": "Ronaldo",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 13.256,
+   "picture": false,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": []
+  }
+ ]
+}

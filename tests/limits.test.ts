@@ -9,16 +9,19 @@ import { jo, ownerKey, sam, start } from "./helpers";
 beforeEach(() => { vi.useFakeTimers(); });
 const typed = { question: "Is it?", a: "Yes", b: "No", aName: "", bName: "" };
 
-it("one connection with a script can't use up everybody's checks", async () => {
+it("one connection with a script can't use up everybody's checks, and we hear about it", async () => {
   const t = start();
-  const from = (ip: string) => t.withRequestMetadata({ ip });
   const check = async (ip: string) => {
-    const code = await from(ip).mutation(api.rooms.create, { ownerKey, demo: false });
-    await from(ip).mutation(api.argue.openVote, { code, ownerKey, ...typed });
+    const from = t.withRequestMetadata({ ip });
+    const code = await from.mutation(api.rooms.create, { ownerKey, demo: false });
+    const said = await from.mutation(api.argue.openVote, { code, ownerKey, ...typed });
+    return { said, phase: (await t.query(api.rooms.view, { code }))!.phase };
   };
-  for (let i = 0; i < 15; i++) await check("203.0.113.1");
-  await expect(check("203.0.113.1")).rejects.toThrow("live checks");
-  await check("203.0.113.2"); // somebody else is fine
+  for (let i = 0; i < 4; i++) expect(await check("203.0.113.1")).toEqual({ said: null, phase: "vote" });
+  expect(await check("203.0.113.1")).toEqual({ said: expect.stringContaining("had enough"), phase: "talk" }); // still free to call it opinion
+  expect((await check("203.0.113.2")).said).toBeNull(); // somebody else is fine
+  const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+  expect(jobs.filter((j) => j.name.startsWith("alerts"))).toHaveLength(1);
 });
 
 it("won't let you replay your own five as a challenge", async () => {

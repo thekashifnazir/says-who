@@ -11,10 +11,11 @@ export const limits = new RateLimiter(components.rateLimiter, {
   createRoom: { kind: "fixed window", rate: 1000, period: DAY },
   listen: { kind: "fixed window", rate: 150, period: DAY },
   understand: { kind: "fixed window", rate: 250, period: DAY },
-  // Firecrawl's free plan is about 1,000 credits a month. A check costs around 8, and at most 13.
-  findProof: { kind: "fixed window", rate: 20, period: DAY },
-  monthfindProof: { kind: "fixed window", rate: 90, period: 30 * DAY },
-  homefindProof: { kind: "fixed window", rate: 15, period: DAY }, // per internet connection
+  // Everything runs on free plans. A check costs around 8 Firecrawl credits out of 1,000 a month.
+  findProof: { kind: "fixed window", rate: 8, period: DAY },
+  monthfindProof: { kind: "fixed window", rate: 45, period: 30 * DAY },
+  homefindProof: { kind: "fixed window", rate: 4, period: DAY }, // per internet connection
+  capAlert: { kind: "fixed window", rate: 1, period: DAY },
   homeRoom: { kind: "fixed window", rate: 40, period: DAY },
   homeDemo: { kind: "fixed window", rate: 300, period: DAY },
   homeSolo: { kind: "fixed window", rate: 300, period: DAY },
@@ -27,7 +28,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   heckle: { kind: "token bucket", rate: 2, period: SECOND, capacity: 6 },
 });
 
-export const TOO_BUSY = "That's all the live checks for now. The demo still works.";
+export const TOO_BUSY = "The internet’s had enough for today. Call it opinion and settle it by force of will, or go back and ask for a ready-made fact.";
 
 /**
  * One person with a script shouldn't be able to spend everybody's checks. We

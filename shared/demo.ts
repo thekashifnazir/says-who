@@ -1,62 +1,33 @@
 import type { Proof } from "./settle.ts";
+import type { Stake } from "./scoring.ts";
 
-/** Works with no keys and no microphone. The verdict is copied from eval/results/run-1.json. */
 type Demo = {
   question: string; a: string; b: string; aName: string; bName: string; note: string;
   lines: { side: "a" | "b"; text: string }[];
+  crowd: { name: string; side: "a" | "b"; stake: Stake }[];
   verdict: { outcome: "a" | "b" | "both_wrong" | "cant_settle"; reason: string; proofs: Proof[]; thrownOut: number };
 };
 
+/** Works with no keys and no microphone. The verdict is a real one, copied from a check on 24 December 2026. */
 export const DEMO: Demo = {
-  "question": "Which has been around longer, sharks or trees?",
-  "a": "Sharks",
-  "b": "Trees",
-  "aName": "Mo",
-  "bName": "Ellie",
-  "lines": [
-    {
-      "side": "a",
-      "text": "Sharks are older than trees, you know."
-    },
-    {
-      "side": "b",
-      "text": "Than which trees?"
-    },
-    {
-      "side": "a",
-      "text": "Any trees. All of them."
-    },
-    {
-      "side": "b",
-      "text": "Trees have been here forever. That’s the whole point of trees."
-    },
-    {
-      "side": "a",
-      "text": "Not as long as sharks."
-    },
-    {
-      "side": "b",
-      "text": "Says who?"
-    }
+  question: "Can you see the Great Wall of China from space?",
+  a: "You can’t", b: "You can", aName: "Mo", bName: "Ellie",
+  lines: [
+    { side: "b", text: "You can see the Great Wall of China from space." },
+    { side: "a", text: "You can’t." },
+    { side: "b", text: "You can! It’s massive." },
+    { side: "a", text: "It’s long. It’s not wide. That’s like seeing a hair from a plane." },
+    { side: "b", text: "Everybody knows you can." },
+    { side: "a", text: "Says who?" },
   ],
-  "note": "The argument is scripted. The proof is a real check saved on 24 December 2026.",
-  "verdict": {
-    "outcome": "a",
-    "reason": "2 separate sites say so.",
-    "proofs": [
-      {
-        "url": "https://www.nhm.ac.uk/discover/shark-evolution-a-450-million-year-timeline.html",
-        "title": "Shark evolution: a 450 million year timeline",
-        "quote": "Sharks have been around for hundreds of millions of years, appearing in the fossil record before trees even existed",
-        "supports": "a"
-      },
-      {
-        "url": "https://www.smithsonianmag.com/smart-news/respect-sharks-are-older-than-trees-3818/",
-        "title": "Respect: Sharks are Older than Trees",
-        "quote": "Fun fact of the day: Sharks are older than trees.",
-        "supports": "a"
-      }
+  crowd: [{ name: "Priya", side: "b", stake: 3 }, { name: "Kofi", side: "a", stake: 2 }],
+  note: "Scripted: the argument, and Priya and Kofi. Real: the proof, from a check saved on 24 December 2026.",
+  verdict: {
+    outcome: "a", reason: "4 separate sites say so.", thrownOut: 0,
+    proofs: [
+      { supports: "a", title: "No, You Can't See the Great Wall of China from Space", url: "https://www.scientificamerican.com/article/no-you-cant-see-the-great-wall-of-china-from-space/", quote: "No, You Can’t See the Great Wall of China from Space" },
+      { supports: "a", title: "Can you see the Great Wall of China from space?", url: "https://www.britannica.com/question/Can-you-see-the-Great-Wall-of-China-from-space", quote: "You typically can’t see the Great Wall of China from space." },
+      { supports: "a", title: "Can you really see the Great Wall of China from space?", url: "https://www.skyatnightmagazine.com/space-science/can-you-see-great-wall-china-from-space", quote: "The truth is that the Great Wall of China cannot be seen from space." },
     ],
-    "thrownOut": 0
-  }
+  },
 };
