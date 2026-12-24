@@ -7,6 +7,8 @@ import { hostKey, keepHostKey, newHostKey } from "./keys";
 import { sayError } from "./types";
 
 
+const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu", page: "/pages/6f70cc9613.webp" };
+
 /** One look says what it is. Then a go at it, how it works, and which game to pick. */
 export function Home({ go }: { go: (path: string) => void }) {
   const create = useMutation(api.rooms.create);
@@ -56,7 +58,7 @@ export function Home({ go }: { go: (path: string) => void }) {
         <strong>Play with friends</strong><span>Two argue, everyone votes, the proof settles it.</span><small>3 or more, one big screen, your phones</small>
       </button>
       <button className="mode w" disabled={busy} onClick={demo}>
-        <span className="pic"><img src="/shots/proof.webp" alt="" /></span>
+        <span className="pic"><img src="/shots/vote2.webp" alt="" /></span>
         <strong>Try the demo</strong><span>Play one round against a pretend crowd.</span><small>1 minute, no microphone</small>
       </button>
     </div>
@@ -65,9 +67,9 @@ export function Home({ go }: { go: (path: string) => void }) {
     <section className="band steps">
       <h2>How it works</h2>
       <ol>
-        <li><div className="row-talk"><p className="said a"><b>Mo</b> You can’t.</p><p className="said b"><b>Ellie</b> You can! It’s massive.</p><p className="said a"><b>Mo</b> Says who?</p></div><h3>Argue</h3><p>Two of you, out loud.</p></li>
+        <li><div className="row-talk"><p className="said a"><b>Mo</b> He doesn’t.</p><p className="said b"><b>Ellie</b> He does! Everyone knows that.</p><p className="said a"><b>Mo</b> Says who?</p></div><h3>Argue</h3><p>Two of you, out loud.</p></li>
         <li><img src="/shots/vote.webp" alt="A phone asking you to pick a side" /><h3>Vote</h3><p>Everyone picks a side on their phone.</p></li>
-        <li><img src="/shots/proof.webp" alt="The line that settles it, lit up on the real page" /><h3>Prove it</h3><p>The exact line that settles it goes on screen.</p></li>
+        <li><div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><p className="from">{EXAMPLE.site}</p></div><h3>Prove it</h3><p>The exact line that settles it goes on screen.</p></li>
       </ol>
       <p className="nora"><strong>No right answer?</strong> Whoever changes the most minds wins.</p>
     </section>
@@ -100,10 +102,10 @@ export function Home({ go }: { go: (path: string) => void }) {
             <div className="row"><button className="btn big main" disabled={busy} onClick={demo}>Try the 1-minute demo</button></div>
             <div className="row pair"><button className="btn" onClick={solo}>Play on your own</button><button className="btn" disabled={busy} onClick={friends}>Play with friends</button></div>{err}
           </div>
-          <figure className="scene" aria-label="Mo is right: a web page with the proving line lit up">
-            <p className="q">Can you see the Great Wall of China from space?</p>
-            <p className="said a"><b>Mo</b> You can’t.</p><p className="said b"><b>Ellie</b> You can! It’s massive.</p>
-            <img src="/shots/proof.webp" alt="" /><p className="stamp">Mo, you’re right.</p><Cloud mood="pleased" />
+          <figure className="scene" aria-label="An example: Mo and Ellie argue, and a web page with the proving line lit up says Mo is right">
+            <p className="q">Does the Monopoly man wear a monocle?</p>
+            <p className="said a"><b>Mo</b> He doesn’t.</p><p className="said b"><b>Ellie</b> He does! Everyone knows that.</p>
+            <div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><img className="page" src={EXAMPLE.page} alt="" /></div><p className="stamp">Mo, you’re right.</p><Cloud mood="pleased" />
           </figure>
         </div>
       </section>

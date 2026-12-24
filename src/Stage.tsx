@@ -59,7 +59,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       <header>
         <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
+        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && <Invite code={room.code} />}<Sound /></div>
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
@@ -297,7 +297,7 @@ function Voting({ room, me, run, bar }: Step) {
       {bar(
         <>
           {!playHere && !room.demo && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
-          {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Last pitches" : "Pick a side first"}</button>
+          {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Now change their minds" : "Pick a side first"}</button>
             : <button className="btn big" disabled={!ready} onClick={() => run(reveal(me))}>{failed ? "See what happened" : ready ? "Show the proof" : "Still looking…"}</button>}
         </>,
       )}
@@ -306,6 +306,7 @@ function Voting({ room, me, run, bar }: Step) {
 }
 
 function After({ room, me, run, bar }: Step) {
+  const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const next = useMutation(api.argue.next);
   const fight = useMutation(api.will.start);
   const done = (room.reveal?.beat ?? 0) >= 3;
@@ -313,7 +314,7 @@ function After({ room, me, run, bar }: Step) {
   const open = done && (room.reveal?.results.length ?? 0) > 0 && (!outcome || outcome === "cant_settle");
   return (
     <>
-      <Reveal room={room} />
+      <Reveal room={room} me={mine?.playerId} />
       {bar(done && (
         <>
           {room.demo ? <><a className="btn ghost" href="/solo">Play on your own</a><button className="btn big" onClick={() => run(next(me))}>Play with friends</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}

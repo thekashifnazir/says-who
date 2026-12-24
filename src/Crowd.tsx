@@ -14,7 +14,7 @@ export function Bar({ room, online, onRemove, internet, children }: { internet: 
   const players = voting ? [...room.players].sort((x, y) => Number(x.voted) - Number(y.voted)) : beat >= 3 ? [...room.players].sort((x, y) => y.score - x.score) : room.players;
   const settled = beat >= 3 || room.will?.turn === "done";
   const line = settled ? "" : room.players.length === 0 ? "Nobody’s in yet. Scan the code to join."
-    : !voting ? "" : waiting.length === 0 ? "Everyone’s picked." : `Waiting for ${names(waiting)}`;
+    : !voting ? "" : waiting.length === 0 ? "Everyone’s picked." : room.votesIn >= room.players.length && !room.opinion ? `How sure? Waiting for ${names(waiting)}` : `Waiting for ${names(waiting)}`;
   return (
     <footer className="bar">
       <div className={`crowd ${players.length > 5 ? "packed" : ""}`}>

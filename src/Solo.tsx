@@ -67,7 +67,7 @@ export function Solo({ against: sent, onHome }: { against: string | null; onHome
               <ol className="rules3">
                 <li><strong>Answer fast.</strong> There’s a bonus until the internet finds the proof.</li>
                 <li><strong>Bet on it.</strong> Swear you’re right and it’s 300 up or 400 down.</li>
-                <li><strong>See the proof.</strong> The exact line, on the real page.</li>
+                <li><strong>See the proof.</strong> The exact line, and the page it’s from.</li>
               </ol>
             </>
           )}
@@ -150,7 +150,7 @@ function Asking({ card, gameId, onError }: { card: NonNullable<Game["asking"]>; 
 export function Sure({ picked, disabled, onPick }: { picked?: Stake | 0; disabled?: boolean; onPick: (stake: Stake) => void }) {
   return (
     <div className="sure" role="group" aria-label="How sure are you?">
-      <p>How sure are you?</p>
+      <p>How sure are you?{picked === 0 && <small> Say nothing and it’s a guess.</small>}</p>
       {([1, 2, 3] as const).map((n) => (
         <button key={n} className="btn" disabled={disabled} aria-pressed={picked === undefined ? undefined : picked === n} onClick={() => onPick(n)}>
           {STAKES[n].label}<small>+{STAKES[n].win} or {STAKES[n].lose ? `−${STAKES[n].lose}` : "0"}</small>
@@ -219,9 +219,10 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
   return (
     <section className="summary">
       <div>
+        <h1 ref={heading} tabIndex={-1} className="outcome">{won ? `You beat ${game.aiName}.` : game.score === game.aiScore ? `Level with ${game.aiName}.` : `${game.aiName} beat you.`} <span>{signed(game.score)} to {signed(game.aiScore)}</span></h1>
         <div className="poster">
           <p className="about">{verdict.about}</p>
-          <h1 ref={heading} tabIndex={-1}>{verdict.line}</h1>
+          <h2>{verdict.line}</h2>
           <p><strong>{d.right} of {game.of}</strong> <strong>{signed(game.score)} points</strong></p>
         </div>
         <Internet moment={(["nought", "bad", "bad", "good", "great", "perfect"] as const)[d.right] ?? "good"} id={gameId} />
@@ -235,7 +236,7 @@ function Summary({ game, gameId, onAgain, onHarder }: { game: Game; gameId: stri
           <p role="status">{copied === "yes" ? "Copied. Paste it to a friend. They’ll get the same five." : copied === "no" ? <>Send them this link: <a href={url}>{url}</a></> : ""}</p>
         </form>
         {r && <p className="lede"><strong>{!r.finished ? `${r.name} hasn’t finished yet.` : game.score > r.score ? `You beat ${r.name}, who got ${signed(r.score)}.` : game.score === r.score ? `Dead heat with ${r.name}.` : `${r.name} got ${signed(r.score)}. Go again?`}</strong></p>}
-        <p className="lede">{won ? `You beat ${game.aiName}, which got ${signed(game.aiScore)}.` : game.score === game.aiScore ? `Level with ${game.aiName}.` : `You lost to ${game.aiName}, which got ${signed(game.aiScore)}.`}{won && d.quicker > 0 && ` And you were ${Math.round(d.quicker / 1000)} seconds quicker than the internet.`}</p>
+        {won && d.quicker > 0 && <p className="lede">And you were {Math.round(d.quicker / 1000)} seconds quicker than the internet.</p>}
       </div>
       <ol className="review" aria-label="Your answers">
         {d.marks.map((m) => <li key={m.question} className={m.right ? "ok" : "no"}><span>{m.right ? "Right" : "Wrong"}</span><p>{m.question}<strong>{m.right ? m.answer : `It’s ${quoted(m.answer)}. You said ${quoted(m.picked)}.`}</strong></p></li>)}

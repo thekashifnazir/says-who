@@ -22,11 +22,12 @@ function outcomeOf(room: Room) {
 /** Why the score at the top just moved. */
 export function pointTo(right: number, all: number): string {
   const got = `${right} of ${all} of you got it.`;
-  return right * 2 > all ? `${got} Point to the room.` : right * 2 < all ? `${got} Point to the internet.` : `${got} That’s half, so no point to anyone.`;
+  return right * 2 > all ? `${got} The room wins this round.` : right * 2 < all ? `${got} The internet wins this round.` : `${got} This round’s a draw with the internet.`;
 }
 
 /** The big screen's version, in beats set by the server. The line itself is the star. */
-export function Reveal({ room }: { room: Room }) {
+export function Reveal({ room, me }: { room: Room; me?: string }) {
+  const mine = room.reveal?.results.find((r) => r.playerId === me);
   const beat = room.reveal?.beat ?? 0;
   const { v, side, settled, heading } = outcomeOf(room);
   const results = room.reveal?.results ?? [];
@@ -69,6 +70,7 @@ export function Reveal({ room }: { room: Room }) {
         {(beat >= 2 || !settled) && (
           <>
             <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
+            {beat >= 3 && settled && mine && <p className={"mypoints"}>{side === mine.side ? "You called it." : "You got it wrong."} {mine.points > 0 ? "+" : ""}{signed(mine.points)}</p>}
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
             {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
