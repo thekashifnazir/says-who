@@ -32,7 +32,7 @@ async function tavily(question: string, a: string, b: string): Promise<Source[]>
 }
 
 const SEARCHES: Record<Provider, { ready: () => boolean; run: typeof tavily }> = {
-  firecrawl: { ready: () => Boolean(env.FIRECRAWL_API_KEY), run: searchPages },
+  firecrawl: { ready: () => Boolean(env.FIRECRAWL_API_KEY) && !env.SPARE_FIRECRAWL, run: searchPages },
   tavily: { ready: () => Boolean(env.TAVILY_API_KEY), run: tavily },
 };
 export const searchReady = (p: Provider) => SEARCHES[p].ready();

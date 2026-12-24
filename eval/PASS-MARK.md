@@ -76,3 +76,5 @@ An independent AI auditor wrote 14 new arguments and ran each once through the a
 **What changed after that:** it searches for both answers as well as the question, reads a bullet together with its opening line, puts the best source first, and lets three separate sites outvote one.
 
 **Rerun of all 60 saved arguments:** 41 of 43 settled, **1 wrong**. "Adults have between 206 and 213 bones" was taken as proof of 212. The same question had come out right in every earlier version we kept, and 12 more tries gave no wrong answers, so it's rare rather than new. Code now refuses a line that only gives a range around an answer. Results are in `results/odd-*.json`, and `results/range-claims.json` is the first set again with that rule.
+
+**The four refusals, run again:** all four right, in 6 to 12 seconds, searching with Tavily. We already knew these four, so it shows the fixes work, not how it does on new arguments. Results are in `results/live-4-again.json`.

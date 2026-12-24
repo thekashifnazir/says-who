@@ -35,6 +35,7 @@ type Env = {
   readonly ASSEMBLYAI_API_KEY: string | undefined;
   readonly FIRECRAWL_API_KEY: string | undefined;
   readonly SENTRY_DSN: string | undefined;
+  readonly SPARE_FIRECRAWL: string | undefined;
   readonly TAVILY_API_KEY: string | undefined;
 };
 

@@ -12,6 +12,7 @@ const app = defineApp({
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
     FIRECRAWL_API_KEY: v.optional(v.string()),
     TAVILY_API_KEY: v.optional(v.string()), // backup search
+    SPARE_FIRECRAWL: v.optional(v.string()), // set on a practice copy, so testing leaves Firecrawl for players
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AI_MODEL: v.optional(v.string()),
     SENTRY_DSN: v.optional(v.string()),

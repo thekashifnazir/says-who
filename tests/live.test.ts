@@ -154,9 +154,9 @@ it("carries on with Tavily when Firecrawl is down, and tells us", async () => {
   expect(reports.map((r) => r.body).join()).toContain("search-fell-back");
 });
 
-it("spends nothing at Firecrawl once its share is used up", async () => {
+it("a practice copy spends nothing at Firecrawl", async () => {
   vi.stubEnv("TAVILY_API_KEY", "tvly-test");
-  vi.stubEnv("FIRECRAWL_API_KEY", "");
+  vi.stubEnv("SPARE_FIRECRAWL", "1");
   const room = await argue();
   expect(room.reveal?.verdict).toMatchObject({ outcome: "a" });
   expect(sent.some((s) => s.url.includes("tavily"))).toBe(true);

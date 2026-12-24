@@ -4,7 +4,7 @@
 
 ![The demo: a scripted argument, you pick a side on a phone, and the line that settles it goes up on the big screen](docs/media/party.gif)
 
-> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. It runs on free plans, so live look-ups are limited each day. Working title.
+> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. It runs on free plans, so live look-ups are limited each day.
 
 ## Two ways to play
 
@@ -62,7 +62,7 @@ An independent AI auditor wrote 14 new arguments and ran each once through the r
 | Said it couldn't settle one it should have | 4 of 14 |
 | Usual wait | 15 seconds |
 
-So it's careful to a fault. We've since fixed what we could find behind those four, and haven't yet measured the difference on new arguments.
+So it's careful to a fault. After fixes, and searching with Tavily, all four came out right. We knew those four by then, so it isn't a fresh test, and we haven't measured the difference on new arguments.
 
 Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
 
