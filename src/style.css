@@ -316,3 +316,10 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 .heardback { max-height: 7.4rem; } .check .heardback { margin-bottom: 0.6rem; }
 .stage.check .body:has(.heardback) h1 { font-size: 1.8rem; } .stage.check .body:has(.heardback) h1 + p { margin-bottom: 0.4rem; }
 @media (max-height: 52rem) { .heardback { max-height: 4.2rem; font-size: 0.92rem; } }
+/* The proof card always fits: the picture takes whatever room the words leave. */
+@media (min-width: 48.01rem) {
+  .stage .reveal.split { grid-template-rows: minmax(0, 1fr); align-content: stretch; overflow: hidden; padding-block: 0.7rem; }
+  .stage .split > .clipping { display: flex; flex-direction: column; min-height: 0; max-height: 100%; margin: 0; } .stage .split > .clipping:has(.page) { padding: clamp(0.8rem, 2.4vh, 1.8rem) clamp(1rem, 1.8vw, 2rem); }
+  .stage .split > .clipping > * { flex: none; } .stage .split > .clipping > .page { flex: 0 1 44vh; min-height: 0; max-height: none; } .stage .split > .clipping:has(.page) figcaption { margin-top: 0.5rem; font-size: 1.1rem; }
+  .stage.proof header:has(.versus) .question { font-size: clamp(1.4rem, min(2.5vw, 5vh), 2.7rem); }
+}
