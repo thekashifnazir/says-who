@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { list } from "@convex-dev/workflow";
-import { api, components } from "../convex/_generated/api";
+import { api, components, internal } from "../convex/_generated/api";
 import { ownerKey, start } from "./helpers";
 
 // The real path, with stand-ins for Firecrawl, AssemblyAI and the AI model.
