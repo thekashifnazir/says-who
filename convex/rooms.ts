@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { cardById } from "../shared/bank.ts";
+import { HOUSE_RIVAL } from "../shared/rivals.ts";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { checkKey, currentRound, newRound, roomByCode } from "./lib/host.ts";
@@ -58,7 +59,7 @@ export const view = query({
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
-      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -86,7 +87,7 @@ export const view = query({
         voted: p.votedRound === round._id,
         heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { ai: card ? { side: card.ai.pick, sure: card.ai.sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat >= 1 && round.picture ? await ctx.storage.getUrl(round.picture) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })) } : null,
     };
   },
 });
@@ -105,6 +106,7 @@ export const tidy = internalMutation({
       for (const round of rounds) {
         const votes = await ctx.db.query("votes").withIndex("by_round", (q) => q.eq("roundId", round._id)).take(MAX_PLAYERS);
         for (const vote of votes) await ctx.db.delete("votes", vote._id);
+        if (round.picture) await ctx.storage.delete(round.picture);
         await ctx.db.delete("rounds", round._id);
       }
       if (rounds.length === 10) continue; // the rest next time round

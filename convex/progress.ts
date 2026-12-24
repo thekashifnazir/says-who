@@ -66,6 +66,18 @@ export const show = internalMutation({
   },
 });
 
+export const keepPicture = internalMutation({
+  args: { roundId: v.id("rounds"), picture: v.id("_storage") },
+  returns: v.null(),
+  handler: async (ctx, { roundId, picture }) => {
+    const round = await ctx.db.get("rounds", roundId);
+    // Too late to swap it in once the line is already on screen.
+    if (round && round.phase === "vote" && !round.picture) await ctx.db.patch("rounds", roundId, { picture });
+    else await ctx.storage.delete(picture);
+    return null;
+  },
+});
+
 async function fail(ctx: MutationCtx, roundId: Id<"rounds">) {
   const now = await searching(ctx, roundId);
   if (now) await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "failed" } });

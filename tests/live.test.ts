@@ -7,6 +7,7 @@ import { ownerKey, start } from "./helpers";
 const line = "Strictly speaking, Big Ben is the name of the bell and not of the tower.";
 let sent: { url: string; auth: string; body: Record<string, any> }[] = [];
 let quote = line;
+let onShow = true;
 let trouble = 0; // how many Firecrawl calls fail first
 
 beforeEach(() => {
@@ -14,25 +15,26 @@ beforeEach(() => {
   sent = [];
   quote = line;
   trouble = 0;
+  onShow = true;
   vi.stubEnv("FIRECRAWL_API_KEY", "fc-test");
   vi.stubEnv("ASSEMBLYAI_API_KEY", "aai-test");
-  vi.stubEnv("AI_BASE_URL", "https://ai.test/v1/");
-  vi.stubEnv("AI_API_KEY", "ai-test");
-  vi.stubEnv("AI_MODEL", "some-model");
+  vi.stubEnv("ANTHROPIC_API_KEY", "claude-test");
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url === "https://shots.test/1.png") return new Response(new Uint8Array(20), { headers: { "content-type": "image/png" } });
     const body = JSON.parse(String(init.body));
     sent.push({ url, auth: new Headers(init.headers).get("authorization") ?? "", body });
     if (url.includes("firecrawl") && trouble-- > 0) return new Response("busy", { status: 503 });
+    if (url.endsWith("/scrape")) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: onShow }] } } });
     if (url.includes("firecrawl")) return Response.json({ success: true, data: { web: [
       { url: "https://parliament.test/big-ben", title: "Big Ben", markdown: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://broken.test/" },
     ] } });
     if (url.includes("assemblyai")) return Response.json({ token: "short-lived" });
-    const system: string = body.messages[0].content;
+    const system: string = body.system;
     const reply = system.startsWith("You find") ? { checkable: true, finds: [{ source: 1, quote, supports: "a" }] }
       : system.startsWith("You are shown one quote") ? { proves: "second" }
       : { found: true, question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower" };
-    return Response.json({ choices: [{ message: { content: "```json\n" + JSON.stringify(reply) + "\n```" } }] });
+    return Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: "```json\n" + JSON.stringify(reply) + "\n```" }] });
   });
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
@@ -65,7 +67,10 @@ it("goes from voices to a proven line, then deletes the pages", async () => {
   const pass = sent.find((s) => s.url.includes("assemblyai"))!;
   expect(pass.auth).toBe("aai-test");
   expect(pass.body.access).toMatchObject({ llm_gateway: { enabled: false }, tts: { enabled: false } });
-  expect(sent.some((s) => s.url === "https://ai.test/v1/chat/completions")).toBe(true);
+  const asked = sent.find((s) => s.url === "https://api.anthropic.com/v1/messages")!;
+  expect(asked.body.model).toBe("claude-haiku-5-5");
+  expect(asked.body).not.toHaveProperty("temperature"); // current Claude models refuse it
+  expect(room.reveal?.picture).toBeTruthy();
 });
 
 it("a made-up line never reaches the screen", async () => {
@@ -91,8 +96,8 @@ it("one hiccup repeats that step only", async () => {
   trouble = 1;
   const room = await argue();
   expect(room.reveal?.verdict?.outcome).toBe("a");
-  expect(sent.filter((s) => s.url.includes("firecrawl"))).toHaveLength(2);
-  expect(sent.filter((s) => s.url.includes("ai.test"))).toHaveLength(3); // listen, pick, check
+  expect(sent.filter((s) => s.url.endsWith("/search"))).toHaveLength(2);
+  expect(sent.filter((s) => s.url.includes("anthropic"))).toHaveLength(3); // listen, pick, check
 });
 
 it("says so when the search really is down", async () => {
@@ -100,4 +105,11 @@ it("says so when the search really is down", async () => {
   const room = await argue();
   expect(room.search?.step).toBe("failed");
   expect(room.reveal?.verdict).toBeNull();
+});
+
+it("does without the picture if the line isn't on show", async () => {
+  onShow = false;
+  const room = await argue();
+  expect(room.reveal?.verdict?.outcome).toBe("a");
+  expect(room.reveal?.picture).toBeNull();
 });

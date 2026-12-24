@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { BANK, cardById, internetMs, type Card } from "../shared/bank.ts";
+import { HOUSE_RIVAL, rivalById, type Rival } from "../shared/rivals.ts";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { checkKey, trimTo } from "./lib/host.ts";
 import { limits } from "./limits";
@@ -22,14 +23,16 @@ function shuffled<T>(list: T[], random: () => number): T[] {
   return out;
 }
 
-/** Every hand of five has at least one the AI really got wrong, or nobody could ever beat it. */
-export function deal(random: () => number, avoid: string[] = [], size = HAND): string[] {
+const slipsOn = (ai: Rival, c: Card) => ai.picks[c.id].pick !== c.right;
+
+/** A hand has at least one this AI really got wrong, if there is one, so it can be beaten. */
+export function deal(random: () => number, avoid: string[] = [], size = HAND, ai: Rival = HOUSE_RIVAL): string[] {
   const fresh = BANK.filter((c) => !avoid.includes(c.id));
   const pool = shuffled(fresh.length >= size ? fresh : BANK, random);
-  const slip = pool.find((c) => c.ai.pick !== c.right) ?? shuffled(BANK, random).find((c) => c.ai.pick !== c.right)!;
   if (size < HAND) return pool.slice(0, size).map((c) => c.id);
-  const rest = pool.filter((c) => c !== slip).slice(0, size - 1);
-  return shuffled([slip, ...rest], random).map((c) => c.id);
+  const slip = pool.find((c) => slipsOn(ai, c)) ?? shuffled(BANK, random).find((c) => slipsOn(ai, c));
+  const rest = pool.filter((c) => c !== slip);
+  return shuffled(slip ? [slip, ...rest.slice(0, size - 1)] : rest.slice(0, size), random).map((c) => c.id);
 }
 
 async function mine(ctx: QueryCtx, gameId: string, key: string) {
@@ -42,18 +45,20 @@ const total = (answers: { points: number }[]) => answers.reduce((sum, a) => Math
 
 /** A new hand. With a friend's game id you get their five, so it's a fair fight. */
 export const start = mutation({
-  args: { key: v.string(), name: v.string(), against: v.optional(v.string()), seen: v.array(v.string()) },
+  args: { key: v.string(), name: v.string(), against: v.optional(v.string()), ai: v.string(), seen: v.array(v.string()) },
   returns: v.id("games"),
-  handler: async (ctx, { key, name, against, seen }) => {
+  handler: async (ctx, { key, name, against, ai, seen }) => {
     checkKey(key);
     const { ok } = await limits.limit(ctx, "createDemo");
     if (!ok) throw new ConvexError("Too many games today. Try again tomorrow.");
     const rivalId = against ? ctx.db.normalizeId("games", against) : null;
     const rival = rivalId ? await ctx.db.get("games", rivalId) : null;
+    const chosen = rivalById(rival?.ai ?? ai) ?? HOUSE_RIVAL;
     return await ctx.db.insert("games", {
+      ai: chosen.id,
       key,
       name: trimTo(name, 14),
-      cards: rival?.cards ?? deal(Math.random, seen.slice(0, 100)),
+      cards: rival?.cards ?? deal(Math.random, seen.slice(0, 100), HAND, chosen),
       answers: [],
       dealtAt: Date.now(),
       rivalId: rival?._id,
@@ -97,7 +102,7 @@ export const next = mutation({
   },
 });
 
-const aiPoints = (c: Card) => points(c.ai.pick, c.ai.sure, c.right);
+const aiPoints = (ai: Rival, c: Card) => points(ai.picks[c.id].pick, ai.picks[c.id].sure, c.right);
 const asked = (c: Card) => ({ id: c.id, question: c.question, a: c.a, b: c.b, internetMs: internetMs(c) });
 
 export const view = query({
@@ -109,6 +114,7 @@ export const view = query({
       of: v.number(),
       score: v.number(),
       aiScore: v.number(),
+      aiName: v.string(),
       asking: v.union(v.null(), v.object({ id: v.string(), question: v.string(), a: v.string(), b: v.string(), internetMs: v.number() })),
       shown: v.union(v.null(), v.object({
         question: v.string(), claim: v.string(), right: v.boolean(), points: v.number(), ms: v.number(), internetMs: v.number(),
@@ -126,7 +132,8 @@ export const view = query({
     const game = await mine(ctx, gameId, key);
     if (!game) return null;
     const { cards, answers } = game;
-    const base = { number: Math.min(answers.length + (game.dealtAt === null ? 0 : 1), cards.length), of: cards.length, score: total(answers), aiScore: total(answers.map((_, i) => ({ points: aiPoints(cardById(cards[i])!) }))) };
+    const ai = rivalById(game.ai) ?? HOUSE_RIVAL;
+    const base = { aiName: ai.name, number: Math.min(answers.length + (game.dealtAt === null ? 0 : 1), cards.length), of: cards.length, score: total(answers), aiScore: total(answers.map((_, i) => ({ points: aiPoints(ai, cardById(cards[i])!) }))) };
     if (game.dealtAt !== null) return { ...base, asking: asked(cardById(cards[answers.length])!), shown: null, done: null };
     const last = answers[answers.length - 1];
     const card = cardById(cards[answers.length - 1])!;
@@ -140,7 +147,7 @@ export const view = query({
         question: card.question, claim: card.right === "a" ? card.a : card.b,
         right: last.points > 0, points: last.points, ms: last.ms, internetMs: internetMs(card), beatInternet: rows[rows.length - 1].fast,
         proof: card.proof, survey: card.survey,
-        ai: { claim: card.ai.pick === "a" ? card.a : card.b, right: card.ai.pick === card.right, sure: card.ai.sure }, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },
+        ai: { claim: ai.picks[card.id].pick === "a" ? card.a : card.b, right: !slipsOn(ai, card), sure: ai.picks[card.id].sure }, here: { right: row?.right ?? 0, wrong: row?.wrong ?? 0 },
       },
       done: answers.length < cards.length ? null : {
         right: rows.filter((r) => r.ok).length, beatInternet: rows.filter((r) => r.fast).length, marks: rows.map((r) => r.ok), cards,

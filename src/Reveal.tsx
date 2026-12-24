@@ -32,7 +32,7 @@ export function Reveal({ room }: { room: Room }) {
               <div key={s} className={`camp ${s}`}>
                 <p className="claim">{s === "a" ? room.a : room.b}</p>
                 <ul>{backers.map((r) => <li key={r.playerId}>{player.get(r.playerId)?.face} {player.get(r.playerId)?.name}{r.stake === 3 ? " swears on it" : ""}</li>)}</ul>
-                {room.reveal?.ai?.side === s && <p className="ailine">🤖 The AI, from memory{room.reveal.ai.sure === 3 ? ", swears on it" : ""}</p>}
+                {room.reveal?.ai?.side === s && <p className="ailine">🤖 Claude Haiku, from memory{room.reveal.ai.sure === 3 ? ", swears on it" : ""}</p>}
                 {backers.length === 0 && room.reveal?.ai?.side !== s && <p>Nobody backed this.</p>}
               </div>
             );
@@ -46,7 +46,9 @@ export function Reveal({ room }: { room: Room }) {
     <section className={`body reveal ${first ? "split" : ""}`}>
       {first && (
         <figure className="clipping">
-          <blockquote cite={first.url}><mark>{first.quote}</mark></blockquote>
+          {room.reveal?.picture
+            ? <img className="page" src={room.reveal.picture} alt={`${site(first.url)} says: ${first.quote}`} />
+            : <blockquote cite={first.url}><mark>{first.quote}</mark></blockquote>}
           <figcaption>
             <a href={first.url} target="_blank" rel="noreferrer">{site(first.url)}</a>
             {others.length > 0 && <span>Also on {others.map((p, i) => <span key={p.url}>{i > 0 && ", "}<a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></span>)}</span>}
@@ -60,7 +62,7 @@ export function Reveal({ room }: { room: Room }) {
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
             {settled && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span></p>}
-            {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 The AI got it wrong.</p>}
+            {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
@@ -100,7 +102,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
     : result.points < 0 ? `Wrong side. −${-result.points}` : "Wrong side. Lucky you had no points to lose.";
   const first = settled?.proofs[0];
   const won = settled && result && side === result.side;
-  const beaten = won ? (room.reveal?.results ?? []).filter((r) => r.side !== side).flatMap((r) => room.players.find((p) => p.id === r.playerId)?.name ?? []).concat(room.reveal?.ai && room.reveal.ai.side !== side ? ["the AI"] : []) : [];
+  const beaten = won ? (room.reveal?.results ?? []).filter((r) => r.side !== side).flatMap((r) => room.players.find((p) => p.id === r.playerId)?.name ?? []).concat(room.reveal?.ai && room.reveal.ai.side !== side ? ["Claude Haiku"] : []) : [];
   const survey = room.reveal?.survey;
   return (
     <section className="reveal">

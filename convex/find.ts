@@ -3,7 +3,7 @@ import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
-import { modelFromSettings, searchPages } from "./lib/outside.ts";
+import { modelFromSettings, pictureOf, searchPages } from "./lib/outside.ts";
 import { canBeProof } from "./lib/proof.ts";
 import { pickLines, secondLook, type Lines } from "./lib/settle.ts";
 import { proof } from "./schema";
@@ -27,7 +27,9 @@ const vLines = v.object({
 export const findProof = workflow.define({ args: argument, returns: v.null() }).handler(async (step, args): Promise<null> => {
   await step.runAction(internal.find.readPages, args);
   const picked: Lines = await step.runAction(internal.find.pick, args);
-  await step.runAction(internal.find.checkAgain, { ...args, picked });
+  const best = await step.runAction(internal.find.checkAgain, { ...args, picked });
+  // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
+  if (best) await step.runAction(internal.find.takePicture, { roundId: args.roundId, ...best }, { retry: false }).catch(() => null);
   return null;
 });
 
@@ -73,7 +75,7 @@ export const pick = internalAction({
 /** Step 3: a second look at each line on its own, then code makes the ruling. */
 export const checkAgain = internalAction({
   args: { ...argument, picked: vLines },
-  returns: v.null(),
+  returns: v.union(v.object({ url: v.string(), quote: v.string() }), v.null()),
   handler: async (ctx, { roundId, picked, ...arg }) => {
     const ruling = await secondLook(arg, picked, model());
     await ctx.runMutation(internal.progress.show, {
@@ -83,6 +85,18 @@ export const checkAgain = internalAction({
         proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
+    const [best] = ruling.outcome === "cant_settle" ? [] : ruling.proofs;
+    return best ? { url: best.url, quote: best.quote } : null;
+  },
+});
+
+/** Step 4: a picture of the real page with the line lit up, saved so every screen loads one copy. */
+export const takePicture = internalAction({
+  args: { roundId: v.id("rounds"), url: v.string(), quote: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { roundId, url, quote }) => {
+    const picture = await pictureOf(url, quote);
+    if (picture) await ctx.runMutation(internal.progress.keepPicture, { roundId, picture: await ctx.storage.store(picture) });
     return null;
   },
 });

@@ -79,6 +79,7 @@ export default defineSchema({
     votes: v.object({ a: v.number(), b: v.number() }), // running totals
     search: v.optional(search),
     verdict: v.optional(verdict),
+    picture: v.optional(v.id("_storage")), // the real page with the line lit up
     results: v.optional(v.array(result)),
     /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */
     beat: v.optional(v.number()),
@@ -100,7 +101,8 @@ export default defineSchema({
     cards: v.array(v.string()),
     answers: v.array(v.object({ side, stake, points: v.number(), ms: v.number() })),
     dealtAt: v.union(v.number(), v.null()), // null while an answer is on screen
-    rivalId: v.optional(v.id("games")),
+    ai: v.string(), // which AI you're up against
+    rivalId: v.optional(v.id("games")), // a friend's game, when it's a challenge
   }),
 
   /** How everybody has done on each saved question. No names, just counts. */

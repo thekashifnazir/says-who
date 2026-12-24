@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { OPPONENTS } from "../shared/opponents";
 import { keepName, keepSeen, lastName, playerKey, seenCards } from "./keys";
 import { Survey } from "./Reveal";
 import { sayError } from "./types";
@@ -15,25 +16,37 @@ export function Solo({ against, onHome }: { against: string | null; onHome: () =
   const [gameId, setGameId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [name, setName] = useState(lastName());
+  const [ai, setAi] = useState("llama");
   const game = useQuery(api.solo.view, gameId ? { gameId, key: playerKey() } : "skip");
   const begin = async (rival: string | null) => {
     setError("");
     keepName(name.trim());
     try {
-      setGameId(await start({ key: playerKey(), name, seen: seenCards(), ...(rival ? { against: rival } : {}) }));
+      setGameId(await start({ key: playerKey(), name, ai, seen: seenCards(), ...(rival ? { against: rival } : {}) }));
     } catch (e) {
       setError(sayError(e));
     }
   };
   return (
     <main className="solo">
-      <p className="brand"><button className="plainlink" onClick={onHome}>Says Who?</button>{game && <span className="code">{game.number} of {game.of} · You {game.score} · AI {game.aiScore}</span>}</p>
+      <p className="brand"><button className="plainlink" onClick={onHome}>Says Who?</button>{game && <span className="code">{game.number} of {game.of} · You {game.score} · {game.aiName} {game.aiScore}</span>}</p>
       {!gameId ? (
         <section className="intro">
           <h1>Can you beat the internet?</h1>
-          <p className="lede">Five things people get wrong. Answer from memory, before the internet finds the proof. An AI is playing too.</p>
-          {against && <p className="lede">Your friend sent you their five. Same questions, fair fight.</p>}
-          <form className="row" onSubmit={(e) => { e.preventDefault(); void begin(against); }}>
+          <p className="lede">Five things people get wrong. Answer from memory, before the internet finds the proof, and beat an AI doing the same.</p>
+          {against && <p className="lede">Your friend sent you their five. Same questions, same AI, fair fight.</p>}
+          <form onSubmit={(e) => { e.preventDefault(); void begin(against); }}>
+            {!against && (
+              <fieldset className="opponents">
+                <legend>Who are you up against?</legend>
+                {OPPONENTS.map((o) => (
+                  <label key={o.id}>
+                    <input type="radio" name="ai" checked={ai === o.id} onChange={() => setAi(o.id)} />
+                    <span><strong>{o.name}</strong> <em>knew {o.right} of 16</em><small>{o.about}</small></span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <label className="field">Your name <span className="small">(for challenges, optional)</span><input value={name} maxLength={14} onChange={(e) => setName(e.target.value)} /></label>
             <button className="btn big">Go on, then</button>
           </form>
@@ -97,8 +110,8 @@ function Shown({ game, gameId, onAgain }: { game: Game; gameId: string; onAgain:
   if (summary && game.done) return <Summary game={game} gameId={gameId} onAgain={onAgain} />;
   return (
     <section>
-      <h1 className={`ruling ${s.right ? "good" : "bad"}`} aria-live="polite">{s.right ? (!s.ai.right ? "You beat the AI." : s.beatInternet ? "You beat the internet." : "You’re right.") : "Nope."}</h1>
-      <p className="ailine">🤖 The AI said {s.ai.claim}{s.ai.sure === 3 ? " and swore on it" : ""}. {s.ai.right ? "It was right." : <strong>It was wrong.</strong>}</p>
+      <h1 className={`ruling ${s.right ? "good" : "bad"}`} aria-live="polite">{s.right ? (!s.ai.right ? `You beat ${game.aiName}.` : s.beatInternet ? "You beat the internet." : "You’re right.") : "Nope."}</h1>
+      <p className="ailine">🤖 {game.aiName} said {s.ai.claim}{s.ai.sure === 3 ? " and swore on it" : ""}. {s.ai.right ? "It was right." : <strong>It was wrong.</strong>}</p>
       <p className="mine">{s.points > 0 ? `+${s.points}` : `−${-s.points}`} · You took {secs(s.ms)}s. The internet took {secs(s.internetMs)}s to find it.</p>
       <figure className="clipping">
         <blockquote cite={s.proof.url}><mark>{s.proof.quote}</mark></blockquote>
@@ -117,7 +130,7 @@ function Summary({ game, gameId, onAgain }: { game: Game; gameId: string; onAgai
   const d = game.done!;
   const [copied, setCopied] = useState(false);
   const url = `${location.origin}/solo?vs=${gameId}`;
-  const text = `${d.marks.map((m) => (m ? "🟩" : "🟥")).join("")} I got ${d.right} of ${game.of} from memory${game.score > game.aiScore ? " and beat the AI" : ""}. Your turn.`;
+  const text = `${d.marks.map((m) => (m ? "🟩" : "🟥")).join("")} I got ${d.right} of ${game.of} from memory${game.score > game.aiScore ? ` and beat ${game.aiName}` : ""}. Your turn.`;
   async function share() {
     try {
       if (navigator.share) await navigator.share({ text, url });
@@ -130,13 +143,13 @@ function Summary({ game, gameId, onAgain }: { game: Game; gameId: string; onAgai
       <p className="marks" aria-hidden="true">{d.marks.map((m, i) => <span key={i} className={m ? "ok" : "no"} />)}</p>
       <h1>{d.right} of {game.of}. {game.score} points.</h1>
       <p className="lede">{d.beatInternet === 0 ? "The internet won every round. It’ll be unbearable." : `You beat the internet ${d.beatInternet} ${d.beatInternet === 1 ? "time" : "times"}, from memory.`}</p>
-      <p className="lede">{game.score > game.aiScore ? `And the AI only got ${game.aiScore}.` : game.score === game.aiScore ? "Level with the AI." : `The AI got ${game.aiScore}. Have another go.`}</p>
+      <p className="lede">{game.score > game.aiScore ? `And you beat ${game.aiName}, which got ${game.aiScore}.` : game.score === game.aiScore ? `Level with ${game.aiName}.` : `${game.aiName} got ${game.aiScore}. Have another go.`}</p>
       {r && <p className="lede">{!r.finished ? `${r.name} hasn’t finished yet.` : game.score > r.score ? `You beat ${r.name}, who got ${r.score}.` : game.score === r.score ? `Dead heat with ${r.name}.` : `${r.name} got ${r.score}. Bad luck.`}</p>}
       <div className="row">
         <button className="btn big" onClick={() => void share()}>{copied ? "Copied" : "Challenge a friend"}</button>
         <button className="btn big ghost" onClick={onAgain}>Five more</button>
       </div>
-      <p className="small">The AI is Claude Haiku, answering from memory with no searching. Every hand has at least one it got wrong. Its answers and the search times were saved on 24 December 2026.</p>
+      <p className="small">{game.aiName} answered from memory with no searching. Its answers and the search times were saved on 24 December 2026. We always deal at least one it got wrong, if there is one.</p>
     </section>
   );
 }

@@ -4,13 +4,15 @@ import { deal } from "../convex/solo";
 import { points } from "../convex/votes";
 import { findOnPage } from "../convex/lib/proof.ts";
 import { BANK, cardById } from "../shared/bank";
+import { OPPONENTS } from "../shared/opponents";
+import { HOUSE_RIVAL, RIVALS } from "../shared/rivals";
 import { jo, ownerKey, sam, start } from "./helpers";
 
 beforeEach(() => { vi.useFakeTimers(); });
 
 async function play() {
   const t = start();
-  const gameId = await t.mutation(api.solo.start, { key: sam, name: "Sam", seen: [] });
+  const gameId = await t.mutation(api.solo.start, { key: sam, name: "Sam", ai: "haiku", seen: [] });
   const view = async () => (await t.query(api.solo.view, { gameId, key: sam }))!;
   const answer = async (right: boolean, after = 1000, stake: 1 | 2 | 3 = 1) => {
     const card = cardById((await view()).asking!.id)!;
@@ -55,7 +57,7 @@ it("finishes after five, counts everyone, and lets a friend play the same five",
   const rows = await t.run((ctx) => ctx.db.query("tallies").collect());
   expect(rows.reduce((n, r) => n + r.right, 0)).toBe(4);
   expect(rows.reduce((n, r) => n + r.wrong, 0)).toBe(1);
-  const theirs = await t.mutation(api.solo.start, { key: jo, name: "Jo", seen: [], against: gameId });
+  const theirs = await t.mutation(api.solo.start, { key: jo, name: "Jo", ai: "sonnet", seen: [], against: gameId });
   expect((await t.run((ctx) => ctx.db.get("games", theirs)))?.cards).toEqual(done!.cards);
 });
 
@@ -77,9 +79,9 @@ it("doesn't repeat questions until they run out", () => {
     const hand = deal(Math.random, first);
     const again = hand.filter((id) => first.includes(id));
     expect(hand).toHaveLength(5);
-    expect(again.every((id) => cardById(id)!.ai.pick !== cardById(id)!.right)).toBe(true);
+    expect(again.every((id) => HOUSE_RIVAL.picks[id].pick !== cardById(id)!.right)).toBe(true);
     // Five right and sworn on always beats the AI.
-    const ai = hand.reduce((n, id) => Math.max(0, n + points(cardById(id)!.ai.pick, cardById(id)!.ai.sure, cardById(id)!.right)), 0);
+    const ai = hand.reduce((n, id) => Math.max(0, n + points(HOUSE_RIVAL.picks[id].pick, HOUSE_RIVAL.picks[id].sure, cardById(id)!.right)), 0);
     expect(ai).toBeLessThan(1500);
   }
   expect(deal(Math.random, BANK.map((c) => c.id))).toHaveLength(5);
@@ -114,7 +116,14 @@ it("the bank is sound: one right side, a real sentence, a survey with its source
     expect(c.survey.wrong).toBeGreaterThan(0);
     expect(c.survey.wrong).toBeLessThan(100);
     expect(c.survey.url).toMatch(/^https:/);
-    expect([1, 2, 3]).toContain(c.ai.sure);
     expect(c.internetMs, c.id).toBeGreaterThan(1000);
+  }
+});
+
+it("the opponents' scores on the start screen are the real ones", () => {
+  expect(OPPONENTS.map((o) => [o.id, o.name, o.right])).toEqual(RIVALS.map((r) => [r.id, r.name, r.right]));
+  for (const r of RIVALS) {
+    expect(Object.keys(r.picks).sort()).toEqual(BANK.map((c) => c.id).sort());
+    expect(BANK.filter((c) => r.picks[c.id].pick === c.right)).toHaveLength(r.right);
   }
 });

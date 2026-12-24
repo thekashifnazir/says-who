@@ -20,11 +20,7 @@ export const CARDS: Card[] = [
       "sample": "2,240 adults",
       "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/Internal_MandelaEffect_250612_w.pdf"
     },
-    "internetMs": 22625,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 22625
   },
   {
     "id": "vader",
@@ -45,11 +41,7 @@ export const CARDS: Card[] = [
       "sample": "1,000 adults",
       "url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/toplines_Mandela_Effect.pdf"
     },
-    "internetMs": 32471,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 32471
   },
   {
     "id": "darcy",
@@ -70,11 +62,7 @@ export const CARDS: Card[] = [
       "sample": "2,240 adults",
       "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/Internal_MandelaEffect_250612_w.pdf"
     },
-    "internetMs": 21445,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 21445
   },
   {
     "id": "cornucopia",
@@ -95,11 +83,7 @@ export const CARDS: Card[] = [
       "sample": "1,000 adults",
       "url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/toplines_Mandela_Effect.pdf"
     },
-    "internetMs": 16320,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 16320
   },
   {
     "id": "looney",
@@ -120,11 +104,7 @@ export const CARDS: Card[] = [
       "sample": "1,000 adults",
       "url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/toplines_Mandela_Effect.pdf"
     },
-    "internetMs": 15687,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 15687
   },
   {
     "id": "miami",
@@ -145,11 +125,7 @@ export const CARDS: Card[] = [
       "sample": "51 students",
       "url": "https://www.tc.columbia.edu/faculty/bt2158/faculty-profile/files/1981_Tversky_Distortionsinmemoryformaps.pdf"
     },
-    "internetMs": 22316,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 22316
   },
   {
     "id": "sand",
@@ -170,11 +146,7 @@ export const CARDS: Card[] = [
       "sample": "1,186 people",
       "url": "https://drive.google.com/uc?export=download&id=11g_XJPw_rCC-ZL9Nq19p-ueBKM1W5V4a"
     },
-    "internetMs": 30421,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 30421
   },
   {
     "id": "boil",
@@ -195,11 +167,7 @@ export const CARDS: Card[] = [
       "sample": "3,278 adults",
       "url": "https://www.pewresearch.org/short-reads/2015/09/14/does-waters-boiling-point-change-with-altitude-americans-arent-sure/"
     },
-    "internetMs": 20129,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 20129
   },
   {
     "id": "lightyear",
@@ -220,11 +188,7 @@ export const CARDS: Card[] = [
       "sample": "3,278 adults",
       "url": "https://www.pewresearch.org/wp-content/uploads/sites/9/2015/09/2015-09-10_science-knowledge_TOPLINE.pdf"
     },
-    "internetMs": 48845,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 48845
   },
   {
     "id": "tv",
@@ -245,11 +209,7 @@ export const CARDS: Card[] = [
       "sample": "1,118 adults",
       "url": "https://yougov.com/en-us/articles/51141-what-americans-believe-about-health"
     },
-    "internetMs": 14744,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 14744
   },
   {
     "id": "sugar",
@@ -270,11 +230,7 @@ export const CARDS: Card[] = [
       "sample": "1,059 adults",
       "url": "https://yougov.com/en-us/articles/51141-what-americans-believe-about-health"
     },
-    "internetMs": 15390,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 15390
   },
   {
     "id": "shaving",
@@ -295,11 +251,7 @@ export const CARDS: Card[] = [
       "sample": "1,080 adults",
       "url": "https://ygo-assets-websites-editorial-emea.yougov.net/documents/Common_Health_Beliefs_poll_results.pdf"
     },
-    "internetMs": 27982,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 27982
   },
   {
     "id": "water",
@@ -320,11 +272,7 @@ export const CARDS: Card[] = [
       "sample": "1,065 adults",
       "url": "https://yougov.com/en-us/articles/51141-what-americans-believe-about-health"
     },
-    "internetMs": 16988,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 16988
   },
   {
     "id": "tenpercent",
@@ -345,11 +293,7 @@ export const CARDS: Card[] = [
       "sample": "3,045 volunteers",
       "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01314/full"
     },
-    "internetMs": 15849,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 15849
   },
   {
     "id": "styles",
@@ -370,11 +314,7 @@ export const CARDS: Card[] = [
       "sample": "3,045 volunteers",
       "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01314/full"
     },
-    "internetMs": 41529,
-    "ai": {
-      "pick": "b",
-      "sure": 3
-    }
+    "internetMs": 41529
   },
   {
     "id": "dinos",
@@ -395,10 +335,6 @@ export const CARDS: Card[] = [
       "sample": "26,827 people",
       "url": "https://europa.eu/eurobarometer/api/deliverable/download/file?deliverableId=76996"
     },
-    "internetMs": 32956,
-    "ai": {
-      "pick": "a",
-      "sure": 3
-    }
+    "internetMs": 32956
   }
 ];

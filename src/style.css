@@ -38,6 +38,10 @@ input, textarea { font: inherit; color: var(--ink); background: var(--paper); bo
 .solo h1:focus { outline: none; }
 .solo .question { font-size: clamp(1.8rem, 5vw, 3rem); }
 .solo .field { font-weight: 600; } .solo .field input { margin-top: 0.3rem; }
+.opponents { background: none; border: 0; padding: 0; display: grid; gap: 0.5rem; margin-bottom: 1.2rem; } .opponents legend { font-size: 1.15rem; }
+.opponents label { display: flex; gap: 0.8rem; align-items: center; background: var(--baize-2); border: 2px solid transparent; border-radius: 0.9rem; padding: 0.6rem 1rem; cursor: pointer; }
+.opponents label:has(:checked) { border-color: var(--b); } .opponents label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.opponents input { width: 1.2rem; height: 1.2rem; min-height: 0; accent-color: var(--b); flex: none; } .opponents em { font-style: normal; color: var(--b); font-weight: 600; } .opponents small { display: block; opacity: 0.85; font-size: 0.9rem; }
 .race { height: 0.9rem; border-radius: 999px; background: var(--baize-2); overflow: hidden; margin: 0.4rem 0 0.5rem; }
 .race span { display: block; height: 100%; background: var(--b); transform-origin: left; animation: race linear forwards; }
 .solo .clipping { transform: rotate(-0.4deg); } .solo .clipping blockquote { font-size: clamp(1.25rem, 3.4vw, 1.8rem); }
@@ -136,6 +140,7 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 .clipping { margin: 0 0 1.2rem; background: var(--paper); color: var(--ink); padding: clamp(1.2rem, 4vw, 2.4rem); border-radius: 0.3rem; box-shadow: 0 0.8rem 2.5rem #0006; transform: rotate(-0.6deg); }
 .clipping blockquote { margin: 0; font-family: "Source Serif 4 Variable", Georgia, serif; font-size: clamp(1.5rem, 3.6vw, 2.7rem); line-height: 1.3; overflow-wrap: anywhere; }
 .clipping mark { color: inherit; background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.05em 0.1em; animation: swipe 1.1s ease-out; }
+.clipping .page { display: block; width: 100%; max-height: 52vh; object-fit: contain; object-position: left; border: 1px solid #0003; }
 .clipping figcaption { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; font-size: 0.95rem; }
 .clipping a { color: #0b5a3c; font-weight: 700; }
 .clipping.more { transform: none; padding: 1rem 1.2rem; } .clipping.more blockquote { font-size: 1.15rem; } .clipping.more mark { animation: none; }
@@ -163,3 +168,5 @@ legend { font-weight: 800; float: left; width: 100%; margin-bottom: 0.5rem; } le
 }
 @media (max-width: 48rem) { .stage { height: auto; min-height: 100dvh; } .stage .body { overflow: visible; } .stage .split, .stage .search ol { grid-template-columns: 1fr; } .stage header { flex-wrap: wrap; } .stage .question { order: 3; flex-basis: 100%; } .crowd ul { flex-wrap: wrap; } .bar { position: sticky; bottom: 0; background: var(--baize); flex-wrap: wrap; } }
 @media (max-width: 30rem) { .invite img { width: 76px; height: 76px; } .invite { font-size: 0.85rem; } }
+
+.opponents ~ button { margin-top: 1rem; }

@@ -6,14 +6,23 @@
 
 ## Two ways to play
 
-- **On your own:** five things people get wrong. Answer from memory, against a clock of how long our search really took, and against an AI answering from memory too. Then see how many people got it wrong when a published survey asked them.
+- **On your own:** five things people get wrong. Answer from memory, against a clock of how long our search really took, and against an AI you choose, answering from memory too. Then see how many people got it wrong when a published survey asked them.
 - **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one.
 
-The AI opponent is Claude Haiku with no searching. Asked twice, it got 13 of our 16 questions right. On the other three it was wrong and certain, both times. A bigger Claude got them all right, so this isn't "beating the best AI". Every solo hand has at least one it missed.
+Pick your opponent. Each one really answered our 16 questions from memory, with no searching, and we saved what it said:
+
+| Opponent | Size | Got right |
+|---|---|---|
+| Llama 3.1 | 8 billion parameters | 7 of 16 |
+| Ministral 3 | 8.9 billion parameters | 13 of 16 |
+| Claude Haiku 5.5 | Not published | 13 of 16, and certain every time |
+| Claude Sonnet 5.6 | Not published | 16 of 16 |
+
+Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
 
 ## The short version
 
-- **It shows you the line, not an opinion.** The proof is a quote from a real page, with the link.
+- **It shows you the line, not an opinion.** The proof is a quote from a real page, with the link. When it can, it shows a picture of the page itself with the line lit up.
 - **Code checks the AI.** If the quote isn't on the page word for word, it's thrown out.
 - **A second look has to agree.** It sees only the quote, with the two sides swapped round.
 - **It admits when it can't.** Matters of taste, and sources that disagree, get "can't settle this one".
@@ -25,8 +34,8 @@ The AI opponent is Claude Haiku with no searching. Asked twice, it got 13 of our
 |---|---|---|
 | [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Will host the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
-| [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against | `convex/lib/search.ts` |
-| [Sentry](https://sentry.io) | Reports crashes, with what people said left out. Off until a DSN is set | `src/main.tsx` |
+| [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
+| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. Off until a DSN is set | `src/main.tsx`, `src/Stage.tsx` |
 
 ## How it decides
 

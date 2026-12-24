@@ -1,6 +1,7 @@
 import usePresence from "@convex-dev/presence/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import QRCode from "qrcode";
+import * as Sentry from "@sentry/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
 import { DEMO } from "../shared/demo";
@@ -119,6 +120,8 @@ function Talk(step: Step) {
       setState("on");
     } catch (e) {
       if (gone.current) return;
+      // Fixed words only. Never what anybody said.
+      if (!(e instanceof DOMException && e.name === "NotAllowedError")) Sentry.captureMessage("mic-failed", "warning");
       setState("idle");
       setTyping(true);
       setError(e instanceof DOMException ? "We can’t use the microphone here. Type it instead." : sayError(e));
@@ -201,6 +204,7 @@ function Voting({ room, me, run, bar }: Step) {
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() });
   const [here, setHere] = useState(false);
   const failed = room.search?.step === "failed";
+  useEffect(() => { if (failed) Sentry.captureMessage("search-failed", "error"); }, [failed]);
   const ready = room.search?.step === "done" || failed;
   const playHere = here || Boolean(mine) || (room.demo && room.players.length === 0);
   return (

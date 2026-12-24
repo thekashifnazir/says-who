@@ -11,7 +11,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
   createRoom: { kind: "fixed window", rate: 1000, period: DAY },
   listen: { kind: "fixed window", rate: 150, period: DAY },
   understand: { kind: "fixed window", rate: 250, period: DAY },
-  findProof: { kind: "fixed window", rate: 120, period: DAY },
+  // Firecrawl's free plan is about 1,000 credits a month and a check costs around 8.
+  findProof: { kind: "fixed window", rate: 30, period: DAY },
   roomlisten: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
   roomunderstand: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
   roomfindProof: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },

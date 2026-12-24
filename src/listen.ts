@@ -1,6 +1,26 @@
 /** Microphone to AssemblyAI and back as words. The sound never touches our server. */
 const MODEL = "assemblyai-stt-3-7-realtime";
 
+type Message = {
+  type?: string; turn_order?: number; transcript?: string; end_of_turn?: boolean; speaker_label?: string | null;
+  words?: { text: string; speaker?: string }[];
+};
+const named = (label?: string | null) => (label && label !== "PENDING" && label !== "UNKNOWN" ? label : null);
+
+/** People interrupt. Finished words carry their own speaker, so give each person their own words. */
+export function whoSaid(m: Message): string {
+  const whole = named(m.speaker_label);
+  if (!m.end_of_turn || !m.words?.some((w) => named(w.speaker))) return (whole ? `Speaker ${whole}: ` : "") + m.transcript;
+  const lines: { who: string | null; words: string[] }[] = [];
+  for (const w of m.words) {
+    const last = lines.at(-1);
+    const who = named(w.speaker) ?? last?.who ?? null; // an unsure word stays with whoever was talking
+    if (last && (last.who === who || last.who === null)) { last.who = who; last.words.push(w.text); }
+    else lines.push({ who, words: [w.text] });
+  }
+  return lines.map((l) => (l.who ? `Speaker ${l.who}: ` : "") + l.words.join(" ")).join("\n");
+}
+
 export type Listening = { stop: () => Promise<string> };
 
 export async function listen(getPass: () => Promise<string>, onText: (text: string) => void, onLost: () => void): Promise<Listening> {
@@ -14,7 +34,20 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
   };
   try {
     await audio.audioWorklet.addModule("/mic-worklet.js");
-    const query = new URLSearchParams({ sample_rate: "16000", speech_model: MODEL, speaker_labels: "true", token: await getPass() });
+    // Start keeping sound now. People don't wait for a connection before they speak.
+    const waiting: ArrayBuffer[] = [];
+    let send = (sound: ArrayBuffer) => { waiting.push(sound); if (waiting.length > 80) waiting.shift(); };
+    const mic = new AudioWorkletNode(audio, "mic");
+    mic.port.onmessage = (e: MessageEvent<ArrayBuffer>) => send(e.data);
+    const mute = audio.createGain();
+    mute.gain.value = 0;
+    audio.createMediaStreamSource(stream).connect(mic).connect(mute).connect(audio.destination);
+    await audio.resume();
+
+    const query = new URLSearchParams({
+      sample_rate: "16000", speech_model: MODEL, speaker_labels: "true", max_speakers: "3",
+      language_codes: JSON.stringify(["en"]), token: await getPass(),
+    });
     const socket = new WebSocket(`wss://streaming.assemblyai.com/v3/ws?${query}`);
     socket.binaryType = "arraybuffer";
     const turns = new Map<number, string>();
@@ -30,10 +63,9 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
     });
     socket.onmessage = (event) => {
       if (typeof event.data !== "string") return;
-      const m = JSON.parse(event.data) as { type?: string; turn_order?: number; transcript?: string; speaker_label?: string | null };
+      const m = JSON.parse(event.data) as Message;
       if (m.type === "Turn" && typeof m.turn_order === "number" && m.transcript) {
-        const who = m.speaker_label && m.speaker_label !== "UNKNOWN" ? `Speaker ${m.speaker_label}: ` : "";
-        turns.set(m.turn_order, who + m.transcript);
+        turns.set(m.turn_order, whoSaid(m));
         onText(text());
       }
       if (m.type === "Termination") ended();
@@ -44,15 +76,8 @@ export async function listen(getPass: () => Promise<string>, onText: (text: stri
       if (!stopping) onLost();
     };
 
-    const source = audio.createMediaStreamSource(stream);
-    const mic = new AudioWorkletNode(audio, "mic");
-    mic.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
-      if (socket.readyState === WebSocket.OPEN && !stopping) socket.send(e.data);
-    };
-    const mute = audio.createGain();
-    mute.gain.value = 0;
-    source.connect(mic).connect(mute).connect(audio.destination);
-    await audio.resume();
+    send = (sound) => { if (socket.readyState === WebSocket.OPEN && !stopping) socket.send(sound); };
+    for (const sound of waiting.splice(0)) send(sound);
 
     return {
       stop: async () => {
