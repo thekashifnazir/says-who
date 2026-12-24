@@ -21,6 +21,7 @@ function outcomeOf(room: Room) {
 
 /** Why the score at the top just moved. */
 export function pointTo(right: number, all: number): string {
+  if (all === 1) return right ? "The room wins this round." : "The internet wins this round.";
   const got = `${right} of ${all} of you got it.`;
   return right * 2 > all ? `${got} The room wins this round.` : right * 2 < all ? `${got} The internet wins this round.` : `${got} This round’s a draw with the internet.`;
 }

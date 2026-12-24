@@ -1,17 +1,67 @@
-# Says Who?
+<div align="center">
 
-**Can you beat the internet? Win the argument from memory, before it finds the line that proves you right.**
+# ☁️ Says Who?
 
-![The demo: a scripted argument, you pick a side on a phone, and the line that settles it goes up on the big screen](docs/media/party.gif)
+**Win the argument. With proof.<br>The party game that finds the exact line that proves who’s right.**
 
-> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. It runs on free plans, so live look-ups are limited each day.
+_Built for Build Break, December 2026_
 
-## Two ways to play
+![Convex](https://img.shields.io/badge/runs_on-Convex-ee342f)
+![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
+![Firecrawl](https://img.shields.io/badge/photographs_proof-Firecrawl-ff6f57)
+![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
+![Tests: 86](https://img.shields.io/badge/tests-86-4c9a2a)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
-- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. We’ve timed 16 of the 29 questions, and the rest use the middle time. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey or study asked them.
-- **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one. No right answer? Then it’s force of will: the game picks a speaker for each side, everybody votes again, and they score for every mind they change. First to 1,000 wins.
+[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
 
-Pick your opponent. Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents.json):
+</div>
+
+<p align="center">
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/party.gif" width="760" alt="The demo: a scripted argument, you pick a side on a phone, and the line that settles it goes up on the big screen"></a>
+  <br>
+  <sub>▶ The one-minute demo. The argument and the two other players are scripted. The proof is real. <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Try it yourself</b></a>, no microphone needed.</sub>
+</p>
+
+> **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
+
+| **0** wrong sides | **15** of 16 right | **7** seconds | **60** saved arguments |
+|:---:|:---:|:---:|:---:|
+| in 30 live arguments<br><sub>14 first tries, then 16 new ones</sub> | on the new ones<br><sub>it refused the other</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>42 of 43 settled</sub> |
+
+<sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
+
+> 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
+
+### Contents
+
+1. [🎮 The games](#games)
+2. [🧭 How it works](#how)
+3. [🔌 What each tool does](#tools)
+4. [📊 How well it works](#results)
+5. [🚀 Run it](#run)
+6. [🚧 Known limits](#limits)
+
+---
+
+## <a name="games"></a>1. 🎮 The games
+
+**Play with friends in a room, on your own against an AI, or try the demo.**
+
+| | You need | What happens |
+|---|---|---|
+| **With friends** | 3 or more, a big screen, your phones | Two argue, the room votes, the proof settles it. First to 1,000 points |
+| **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
+| **The demo** | 1 minute, no microphone | One full round against two pretend players |
+
+**No right answer?** Then it’s force of will. The game picks a speaker for each side, everybody votes again, and they score for every mind they change.
+
+<details>
+<summary><b>The AIs you can play against, and what they really knew</b></summary>
+
+<br>
+
+Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents.json).
 
 | Opponent | Size | Got right |
 |---|---|---|
@@ -22,26 +72,35 @@ Pick your opponent. Each one answered all 29 of our questions from memory, with 
 
 Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
 
-## The short version
+After each question you see how many people got it wrong when a published survey or study asked them. Your speed bonus drains at the speed our search really took: we timed 16 of the 29, and the rest use the middle time.
 
-- **It shows you the line, not an opinion.** The proof is a quote from a real page, with the link. When it can, it shows a picture of the page itself with the line lit up.
-- **Code checks the AI.** If the quote isn't on the page word for word, it's thrown out.
-- **A second look has to agree.** It sees the quote and the text around it, with the two sides swapped round. It never sees what the first look decided.
-- **It admits when it can't.** Matters of taste, and sources that disagree, get "can't settle this one".
-- **Everyone's in.** Scan the code and pick a side. Nobody sees the score until the proof goes up.
+</details>
 
-## What each partner does
+---
 
-| Partner | Its job | Where |
-|---|---|---|
-| [Convex](https://convex.dev) | Rooms, votes and the reveal, live on every screen. Runs the search while people vote. Clears rooms after a day. Caps daily use. Hosts the site | `convex/rooms.ts`, `convex/find.ts`, `convex/limits.ts`, `convex/crons.ts` |
-| [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words as it happens, and tells the speakers apart | `src/listen.ts`, `convex/voice.ts` |
-| [Firecrawl](https://firecrawl.dev) | Opens the winning page, finds the line, lights it up and photographs it, so you see the proof where it really lives. Searches too, if Tavily is down | `convex/lib/outside.ts` |
-| [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. | `src/main.tsx`, `convex/alerts.ts` |
+## <a name="how"></a>2. 🧭 How it works
 
-Outside the partner list: Tavily searches and returns the full text of each page. ElevenLabs listens if AssemblyAI is down. Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
+**An AI offers the line. Code decides whether to believe it.**
 
-## How it decides
+```mermaid
+flowchart LR
+  A[Two people argue] --> B[Words, with who said what]
+  B --> C[One question, two sides]
+  C --> D[Search the web]
+  D --> E[AI offers a line]
+  E --> F{Is it on the page,<br>word for word?}
+  F -- no --> X[Thrown out]
+  F -- yes --> G{Does a second look agree?}
+  G -- no --> X
+  G -- yes --> H[Proof on the big screen]
+  C --> V[Everyone votes on their phone]
+  V --> H
+```
+
+<details>
+<summary><b>The rules, step by step</b></summary>
+
+<br>
 
 1. Search leaves out sites anyone can post to, such as Reddit.
 2. The AI picks at most one line per page, or two if they compare numbers. It may pick none.
@@ -51,7 +110,30 @@ Outside the partner list: Tavily searches and returns the full text of each page
 
 The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
 
-## How well it works
+</details>
+
+---
+
+## <a name="tools"></a>3. 🔌 What each tool does
+
+**Each one has a single job, and most have a backup.**
+
+| Tool | Its job | If it’s down | Where |
+|---|---|---|---|
+| [Convex](https://convex.dev) | Keeps every screen in step, runs the search while people vote, hosts the site | Nothing runs | `convex/` |
+| [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words and tells the speakers apart | ElevenLabs listens, or you type | `src/ears.ts`, `convex/voice.ts` |
+| [Firecrawl](https://firecrawl.dev) | Opens the winning page, lights up the line and photographs it | The line shows as text | `convex/lib/outside.ts` |
+| [Sentry](https://sentry.io) | Tells us when something breaks, with what people said left out | The game carries on | `convex/alerts.ts` |
+| Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
+| Claude | Finds the line, and takes the second look | No points lost | `shared/settle.ts` |
+
+The cloud’s voice is an ElevenLabs one, recorded once and played from files.
+
+---
+
+## <a name="results"></a>4. 📊 How well it works
+
+**It has never named the wrong side in a live test. When it isn’t sure, it says so.**
 
 Real arguments, each run through the app with its live services. The right answers were written down first.
 
@@ -62,13 +144,22 @@ Real arguments, each run through the app with its live services. The right answe
 | Said it couldn't settle one it should have | 4 | 1 |
 | Usual wait | 15 seconds | 7 seconds |
 
+<details>
+<summary><b>Who wrote the questions, what went wrong, and what this doesn’t show</b></summary>
+
+<br>
+
 An independent AI auditor wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
 
 Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
 
 **What this doesn't show:** these are small numbers, and none wrong in 16 could still be hiding a real rate of about one in six. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
 
-## Run it
+</details>
+
+---
+
+## <a name="run"></a>5. 🚀 Run it
 
 ```sh
 npm install
@@ -77,8 +168,17 @@ npm run dev        # second terminal
 npm test
 ```
 
-Keys are listed in [`.env.example`](.env.example).
+The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
 
-## Who made it
+---
 
-Kashif Nazir. The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Credits](CREDITS.md) · [Licence](LICENSE) · [Build log](hackathon.md)
+## <a name="limits"></a>6. 🚧 Known limits
+
+- **It can be wrong, and so can the web.** Every proof has a link, so follow it.
+- **Two real people haven’t tried it yet.** Two AI voices arguing into the microphone were heard and settled correctly.
+- **Live look-ups are limited each day,** because it runs on free plans and credits. The demo and the solo game always work.
+- **English only.**
+
+---
+
+Made by [Kashif Nazir](https://kashifnazir.com). The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Credits](CREDITS.md) · [Licence](LICENSE) · [Build log](hackathon.md)

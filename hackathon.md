@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T13:30:00Z
+- **Last updated:** 2026-12-24T15:25:00Z
 
 ## Partner evidence
 
@@ -100,7 +100,7 @@ Filmed walks of the live site found two faults. Claude reworded a question as
 neutral and answers short (`convex/voice.ts`). If a site won't show the line, the next
 source that proved it is photographed instead (`convex/find.ts`).
 
-### 2026-12-24 - working tree
+### 2026-12-24 - a run of commits to 505bfed
 Four independent AI auditors went through it: can it win, is it safe, are the claims
 true, is it accurate. On 14 new arguments through the live services it never named the
 wrong side, and refused four it should have settled (`eval/results/live-14.json`). Since
@@ -111,9 +111,17 @@ phone beside it, joined to the room, and hosting from a phone works (`src/Stage.
 Limits are set to stay inside free plans, with an alert when they're reached
 (`convex/limits.ts`, `convex/alerts.ts`).
 
-### 2026-12-24 - working tree
+### 2026-12-24 - 505bfed
 Each partner now does the job only it can do. Tavily searches (`convex/lib/search.ts`),
 which leaves Firecrawl's free credits for photographing the winning page with the line
 lit up, and for searching if Tavily is down. AssemblyAI listens, on its European
 servers. If it won't start, ElevenLabs takes over in under a second and keeps
 what's been said (`src/ears.ts`, `src/listen.ts`). The checks on each line haven't changed.
+
+### 2026-12-24 - 1a7352c
+A cold visitor thought it was a trivia quiz, so the first screens were rebuilt around
+one line, "Win the argument. With proof.", beside a real result (`src/Home.tsx`). Each
+game opens with three steps, scores say why they moved (`src/Reveal.tsx`), the demo puts
+you in it on a phone (`src/Stage.tsx`), and privacy, how it decides and credits have
+their own pages (`src/Pages.tsx`). A second cold visitor then described it correctly in
+five seconds. Both visitors were AI agents.
