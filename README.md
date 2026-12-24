@@ -4,7 +4,7 @@
 
 ![A group playing: two people argue, a phone picks a side, and the line that settles it goes up on the big screen](docs/media/party.gif)
 
-> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. Search, speech, Claude and Sentry have each run live once or twice, on 24 December. Two real voices and real phones haven’t. Working title.
+> **[Play it](https://enchanted-avocet-117.eu-west-1.convex.site).** The demo needs no microphone. Search, speech, Claude and Sentry have all run live, on 24 December. Two AI voices arguing into the microphone were heard and settled correctly. Two real people and real phones are still to come. Working title.
 
 ## Two ways to play
 

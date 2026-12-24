@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T10:45:00Z
+- **Last updated:** 2026-12-24T11:15:00Z
 
 ## Partner evidence
 
@@ -25,7 +25,7 @@
   - Presence shows who's here. Page pictures live in file storage. An hourly job deletes old rooms, pictures included (`convex/presence.ts`, `convex/crons.ts`).
   - Limits by room, by connection, by day and by month, so one script can't close it for everybody (`convex/limits.ts`).
 - **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled its first argument in 14 seconds, and later one with a live page picture.
-- **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). First run live on 24 December, with one person talking. Two voices are still to be tested.
+- **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). Run live on 24 December: one real person, then two AI voices arguing into the microphone. It got the words right and gave them to the right speaker. Two real people are still to be tested.
 - **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). A test report arrived on 24 December.
 
 ## How the proof works
@@ -94,3 +94,8 @@ per voice, and headings use a clearer typeface (`src/Stage.tsx`, `src/listen.ts`
 
 Put online the same morning. A typed argument was looked up on the live site in 10
 seconds, with a page picture on the big screen and a phone-sized browser in the room.
+
+Filmed walks of the live site found two faults. Claude reworded a question as
+"Botanically, is a tomato...", which gave the answer away, so questions now have to stay
+neutral and answers short (`convex/voice.ts`). If a site won't show the line, the next
+source that proved it is photographed instead (`convex/find.ts`).
