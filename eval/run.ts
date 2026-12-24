@@ -4,9 +4,9 @@ import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { settle, type Source } from "../convex/lib/settle.ts";
 
-const [label = "run", model = "haiku"] = process.argv.slice(2);
+const [label = "run", model = "haiku", file = "claims"] = process.argv.slice(2);
 type Claim = { id: number; question: string; a: string; b: string; answer: string };
-const claims: Claim[] = JSON.parse(readFileSync("eval/claims.json", "utf8"));
+const claims: Claim[] = JSON.parse(readFileSync(`eval/${file}.json`, "utf8"));
 
 let active = 0;
 const queue: (() => void)[] = [];

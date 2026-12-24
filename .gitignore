@@ -3,5 +3,5 @@ dist
 .env*
 !.env.example
 .convex
-eval/pages
+eval/pages*
 *.log
