@@ -13,7 +13,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 44183,
+   "ms": 43532,
    "reason": "3 separate sites say so.",
    "proofs": [
     {
@@ -31,7 +31,7 @@
     {
      "url": "https://www.iflscience.com/which-country-has-the-most-pyramids-its-not-egypt-77332",
      "title": "Which Country Has The Most Pyramids? It's Not Egypt",
-     "quote": "Bordering Egypt, the African nation easily eclipses its neighbor’s total, which is the subject of dispute but likely tops out somewhere around 118.",
+     "quote": "With somewhere between 220 and 255 pyramids standing within its borders, Sudan sits at the pinnacle of the list. Bordering Egypt, the African nation easily eclipses its neighbor’s total, which is the subject of dispute but likely tops out somewhere around 118.",
      "supports": "b"
     }
    ],
@@ -44,7 +44,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 38289,
+   "ms": 38027,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -69,7 +69,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 38111,
+   "ms": 39845,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -94,31 +94,19 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 40170,
-   "reason": "4 separate sites say so.",
+   "ms": 40164,
+   "reason": "2 separate sites say so.",
    "proofs": [
+    {
+     "url": "https://www.britannica.com/science/How-Many-Hearts-Does-an-Octopus-Have",
+     "title": "How Many Hearts Does an Octopus Have?",
+     "quote": "An octopus has three hearts, facilitating efficient nutrient and oxygen delivery throughout its eight-armed body.",
+     "supports": "a"
+    },
     {
      "url": "https://www.sciencefocus.com/nature/why-does-an-octopus-have-more-than-one-heart",
      "title": "How many hearts does an octopus have?",
      "quote": "Octopuses have three hearts: one pumps blood around the body; the other two pump blood to the gills.",
-     "supports": "a"
-    },
-    {
-     "url": "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html",
-     "title": "Octopuses keep surprising us – here are eight examples how",
-     "quote": "Octopuses have blue blood, three hearts and a doughnut-shaped brain.",
-     "supports": "a"
-    },
-    {
-     "url": "https://scaquarium.org/blog/posts/facts-about-octopus",
-     "title": "Odd and Otherworldly Facts About the Common Octopus",
-     "quote": "• The common octopus has eight arms, three hearts and nine brains",
-     "supports": "a"
-    },
-    {
-     "url": "https://www.scienceabc.com/nature/animals/why-do-octopuses-have-three-hearts",
-     "title": "Why Do Octopuses Have Three Hearts?",
-     "quote": "Octopuses have three hearts: two branchial hearts that pump blood through the gills, and one systemic heart that circulates oxygenated blood to the body.",
      "supports": "a"
     }
    ],
@@ -131,7 +119,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 45385,
+   "ms": 46118,
    "reason": "3 separate sites say so.",
    "proofs": [
     {
@@ -143,13 +131,13 @@
     {
      "url": "https://theconversation.com/the-eiffel-tower-gets-bigger-every-summer-heres-why-261904",
      "title": "The Eiffel Tower gets bigger every summer – here's why",
-     "quote": "However, as temperatures rise during the summer months, the Eiffel Tower grows even taller than its original design.",
+     "quote": "Specialists have estimated that the Eiffel Tower actually grows between 12 and 15 centimetres when comparing its size on cold winter days with the hottest days of summer.",
      "supports": "b"
     },
     {
      "url": "https://www.snopes.com/fact-check/eiffel-tower-grows-summer-shrinks-winter/",
      "title": "The Eiffel Tower Grows During Summers, Shrinks in ...",
-     "quote": "The Eiffel Tower does grow and contract in the summer and winter, respectively, due to temperature fluctuations, according to its operators.",
+     "quote": "The Eiffel Tower can indeed grow and contract in the summer and winter, respectively.",
      "supports": "b"
     }
    ],
@@ -162,7 +150,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 46723,
+   "ms": 47881,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -172,13 +160,7 @@
      "supports": "a"
     }
    ],
-   "rejected": [
-    {
-     "quote": "Big Ben is the nickname for the Great Bell of the Great Clock of Westminster,(https://en.wikipedia.org/wiki/Big_Ben#cite_note-1)(https://en.wikipedia.org/wiki/Big_Ben#cite_note-LH2022-2) and, by extension, for the clock tower that stands at the north end of the Palace of Westminster in London, England.(https://en.wikipedia.org/wiki/Big_Ben#cite_note-FOOTNOTEFowler197695-3)(https://en.wikipedia.org/wiki/Big_Ben#cite_note-WBF-2018-4) Originally named the Clock Tower, the structure was renamed the Elizabeth Tower in 2012 to mark the Diamond Jubilee of Queen Elizabeth II.",
-     "url": "https://en.wikipedia.org/wiki/Big_Ben",
-     "why": "second check said unclear"
-    }
-   ]
+   "rejected": []
   },
   {
    "id": 107,
@@ -187,7 +169,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 14862,
+   "ms": 46004,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": []
@@ -199,7 +181,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 49631,
+   "ms": 48156,
    "reason": "3 separate sites say so.",
    "proofs": [
     {
@@ -230,7 +212,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 47712,
+   "ms": 50292,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -255,7 +237,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 50615,
+   "ms": 49952,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -265,9 +247,9 @@
      "supports": "a"
     },
     {
-     "url": "https://www.glnc.org.au/peanuts/",
-     "title": "Peanuts",
-     "quote": "Although peanuts are technically considered a legume, their nutritional composition is more similar to a tree nut, such as an almond, cashew or walnut.",
+     "url": "https://ific.org/resources/articles/peanut-vs-tree-nuts-allergy-and-why-it-matters/",
+     "title": "Peanut vs. Tree Nuts Allergy and Why It Matters",
+     "quote": "Even though peanut has the word “nut” in the name, it’s not really a nut at all. It’s actually a legume.",
      "supports": "a"
     }
    ],
@@ -280,7 +262,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 53630,
+   "ms": 53530,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -299,7 +281,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 50098,
+   "ms": 50070,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -324,8 +306,8 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 55656,
-   "reason": "4 separate sites say so.",
+   "ms": 55111,
+   "reason": "3 separate sites say so.",
    "proofs": [
     {
      "url": "https://mcgovern.mit.edu/2024/01/26/do-we-use-only-10-percent-of-our-brain/",
@@ -344,15 +326,14 @@
      "title": "We only use 10% of our brains",
      "quote": "The truth is that essentially we use all of our brains all of the time (though not all neurons are firing at the same time).",
      "supports": "b"
-    },
-    {
-     "url": "https://www.britannica.com/story/do-we-really-use-only-10-percent-of-our-brain",
-     "title": "Do We Really Use Only 10 Percent of Our Brain?",
-     "quote": "But the truth is that we use all of our brain all of the time.",
-     "supports": "b"
     }
    ],
    "rejected": [
+    {
+     "quote": "But the truth is that we use all of our brain all of the time.",
+     "url": "https://www.britannica.com/story/do-we-really-use-only-10-percent-of-our-brain",
+     "why": "second check said a"
+    },
     {
      "quote": "\"Evidence would show over a day you use 100 percent of the brain,\" says John Henley, a neurologist at the Mayo Clinic in Rochester, Minn.",
      "url": "https://www.scientificamerican.com/article/do-people-only-use-10-percent-of-their-brains/",
@@ -367,19 +348,19 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 56146,
+   "ms": 55342,
    "reason": "2 separate sites say so.",
    "proofs": [
-    {
-     "url": "https://info.cmog.org/node/631",
-     "title": "Does glass continue to flow even at room temperature?",
-     "quote": "Glass does not flow once it reaches room temperature.",
-     "supports": "a"
-    },
     {
      "url": "https://www.scientificamerican.com/article/fact-fiction-glass-liquid/",
      "title": "Fact or Fiction?: Glass Is a (Supercooled) Liquid",
      "quote": "Glass, however, is actually neither a liquid—supercooled or otherwise—nor a solid.",
+     "supports": "a"
+    },
+    {
+     "url": "https://info.cmog.org/node/631",
+     "title": "Does glass continue to flow even at room temperature?",
+     "quote": "Glass does not flow once it reaches room temperature.",
      "supports": "a"
     }
    ],
@@ -392,15 +373,9 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 57411,
-   "reason": "2 separate sites say so.",
+   "ms": 55500,
+   "reason": "One source says so.",
    "proofs": [
-    {
-     "url": "https://oceanservice.noaa.gov/facts/nautical-mile-knot.html",
-     "title": "What is the difference between a nautical mile and a knot?",
-     "quote": "A nautical mile is slightly longer than a mile on land, equaling 1.1508 land-measured (or statute) miles.",
-     "supports": "b"
-    },
     {
      "url": "https://www.kingmanyachtcenter.com/why-boaters-use-knots-instead-of-miles-per-hour/",
      "title": "Why Boaters Use Knots Instead of Miles per Hour",
@@ -417,7 +392,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 32318,
+   "ms": 31629,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -429,7 +404,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 35865,
+   "ms": 35628,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -441,13 +416,13 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 57379,
+   "ms": 56756,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": [
     {
-     "quote": "At 2:20 a.m. on April 15, 1912, the British ocean liner Titanic sinks into the North Atlantic Ocean about 400 miles south of Newfoundland, Canada.",
-     "url": "https://www.history.com/this-day-in-history/april-15/titanic-sinks",
+     "quote": "The Titanic sank at about 2:20 am on 15 April 1912, two hours and forty minutes after striking an iceberg at 11:40 pm ship’s time on 14 April, in the North Atlantic.",
+     "url": "https://chunks.app/blog/why-did-the-titanic-sink",
      "why": "second check said a"
     }
    ]
@@ -459,7 +434,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 37210,
+   "ms": 37960,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -471,7 +446,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 1,
+   "ms": 0,
    "reason": "No source good enough to go on.",
    "proofs": [],
    "rejected": []

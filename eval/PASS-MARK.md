@@ -64,6 +64,7 @@ The first real check through the app got Big Ben right in 14 seconds. The second
 | Change | Settled of 43 | Wrong of 60 | |
 |---|---|---|---|
 | Told the main instructions they could use two lines | 36 | 2 | Thrown away |
-| Left them alone, and added a separate step for comparisons | 41 | 0 | Kept |
+| Left them alone, and added a separate step for comparisons | 41 | 0 | Worked about two times in three on the live model |
+| Clearer rule on dates, and one more go if it finds nothing | 41 | 0 | Kept. 12 of 12 on the live model, same saved pages |
 
 The separate step only counts when no single line did the job. Both lines have to be on the same page, word for word, with a number in each, and a second look has to agree they measure the same thing. Results are in `results/pair-*.json`. All three sets had been used before, so this shows nothing broke, not how it does on new questions.

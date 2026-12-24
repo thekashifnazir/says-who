@@ -13,7 +13,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 41287,
+   "ms": 39289,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -44,7 +44,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 41677,
+   "ms": 54993,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -63,25 +63,25 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 43445,
+   "ms": 43377,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
      "url": "https://www.smithsonianmag.com/smart-news/respect-sharks-are-older-than-trees-3818/",
      "title": "Respect: Sharks are Older than Trees",
-     "quote": "The earliest species that we could classify as “tree,” the now-extinct Archaeopteris, lived around 350 million years ago, in forests where the Sahara desert is now.",
+     "quote": "Fun fact of the day: Sharks are older than trees.",
      "supports": "a"
     },
     {
      "url": "https://beastlyfacts.com/blog/sharks-are-older-than-trees-and-9-other-facts-that-will-blow-your-mind/",
      "title": "8 Shark Facts: Older Than Trees, Centuries-Old Sharks",
-     "quote": "Shark-like fish go back roughly 450 million years, and the first trees appeared about 385 million years ago.",
+     "quote": "Sharks were swimming through Earth's oceans before trees existed. Shark-like fish go back roughly 450 million years, and the first trees appeared about 385 million years ago.",
      "supports": "a"
     }
    ],
    "rejected": [
     {
-     "quote": "They evolved around 450 million years ago, before Saturn’s rings, the Pleiades cluster, too many exoplanets to name, and the North Star came into existence.",
+     "quote": "Trees (in the form of progynmosperms) would eventually come around, beginning to grow anywhere from 30 to 100 million years af",
      "url": "https://www.popularmechanics.com/science/animals/a65775651/sharks-are-old/",
      "why": "not on the page"
     }
@@ -94,7 +94,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 41900,
+   "ms": 39556,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -113,7 +113,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 44252,
+   "ms": 45530,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -123,9 +123,9 @@
      "supports": "a"
     },
     {
-     "url": "https://www.banana-berry.com/guides/is-banana-a-berry",
-     "title": "Is a Banana a Berry? The Surprising Botanical Truth",
-     "quote": "Botanically speaking, bananas are berries.",
+     "url": "https://www.lsop.colostate.edu/2020/04/29/everything-you-need-to-know-is-that-a-berry/",
+     "title": "Everything You Need to Know: Is that a berry?",
+     "quote": "But blueberries, pumpkins, oranges, and bananas all are berries.",
      "supports": "a"
     }
    ],
@@ -138,7 +138,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 47883,
+   "ms": 47166,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -174,23 +174,23 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 44740,
-   "reason": "One source says so.",
+   "ms": 46437,
+   "reason": "2 separate sites say so.",
    "proofs": [
     {
      "url": "https://www.mentalfloss.com/entertainment/movies/darth-vader-doesnt-say-luke-i-am-your-father",
      "title": "No, Darth Vader Doesn't Say \"Luke, I Am Your Father\" in ' ...",
      "quote": "Instead, the line Vader utters through his voice-disguising mask is, “No. I am your father.”",
      "supports": "b"
+    },
+    {
+     "url": "https://www.acmi.net.au/stories-and-ideas/empire-strikes-back-i-am/",
+     "title": "Star Wars: Episode V The Empire Strikes Back – “No, I am ...",
+     "quote": "It’s agreed that during a fight in Cloud City, just before Darth Vader separates Luke Skywalker’s hand from his body with a lightsaber, Vader does say “I am your father”, but because of how many times the line has been quoted and requoted over the years, there’s some confusion about what word comes first. Many believe that the full line is, “Luke, I am your father.” It’s not. It’s “ No, I am your father.”",
+     "supports": "b"
     }
    ],
-   "rejected": [
-    {
-     "quote": "It’s agreed that during a fight in Cloud City, just before Darth Vader separates Luke Skywalker’s hand from his body with a lightsaber, Vader does say “I am your father”, but because of how many times the line has been quoted and requoted over the years, there’s some confusion about what word comes first. Many believe that the full line is, “Luke, I am your father.” It’s not. It’s “No, I am your father.”",
-     "url": "https://www.acmi.net.au/stories-and-ideas/empire-strikes-back-i-am/",
-     "why": "not on the page"
-    }
-   ]
+   "rejected": []
   },
   {
    "id": 8,
@@ -199,7 +199,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 49360,
+   "ms": 48365,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -211,7 +211,7 @@
     {
      "url": "https://www.decathlon.co.uk/c/htc/the-key-differences-between-rugby-union-and-league_d46ee94a-8558-4169-aad4-b13a246aa0fa",
      "title": "The Key Differences Between Rugby Union & League",
-     "quote": "In Rugby League, there are 13 players on each team on the field at any given time, comprising 6 forwards and 7 backs.",
+     "quote": "In rugby league, each team has 13 players on the pitch. There are six forwards and seven backs, with roles designed for fast, flowing play and fewer stoppages.",
      "supports": "a"
     }
    ],
@@ -224,7 +224,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 51035,
+   "ms": 49205,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -234,13 +234,7 @@
      "supports": "b"
     }
    ],
-   "rejected": [
-    {
-     "quote": "There is no clear date of foundation but teaching existed at Oxford in some form in 1096.",
-     "url": "https://www.ox.ac.uk/about/the-university/history",
-     "why": "second check said unclear"
-    }
-   ]
+   "rejected": []
   },
   {
    "id": 10,
@@ -249,7 +243,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 48723,
+   "ms": 49031,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -274,7 +268,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 51188,
+   "ms": 55290,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -293,7 +287,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 51401,
+   "ms": 50850,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -318,7 +312,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 54362,
+   "ms": 52219,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -337,7 +331,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 52857,
+   "ms": 50857,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -362,7 +356,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 55484,
+   "ms": 53828,
    "reason": "3 separate sites say so.",
    "proofs": [
     {
@@ -393,7 +387,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 32641,
+   "ms": 30665,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -405,7 +399,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 34506,
+   "ms": 32736,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -417,7 +411,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 54529,
+   "ms": 54647,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": [
@@ -435,7 +429,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 37317,
+   "ms": 35051,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -447,8 +441,8 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 40063,
-   "reason": "That's one for the pub, not for a source.",
+   "ms": 37157,
+   "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": []
   }

@@ -13,7 +13,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 35740,
+   "ms": 54755,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -32,7 +32,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 3537,
+   "ms": 2154,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": [
@@ -50,7 +50,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 36949,
+   "ms": 56397,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -69,19 +69,25 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 40071,
-   "reason": "2 separate sites say so.",
+   "ms": 43304,
+   "reason": "3 separate sites say so.",
    "proofs": [
     {
-     "url": "https://www.andresdangond.com/post/worcestershire-sauce-is-a-fish-sauce",
-     "title": "What Is Worcestershire Sauce? - Andres Dangond",
-     "quote": "The exact Lea and Perrins recipe is still a trade secret, but the ingredients on the bottle are no secret. Malt vinegar and spirit vinegar, molasses, sugar, salt, anchovies, tamarind extract, onions, garlic, spice, and natural flavouring.",
+     "url": "https://palchosproducts.com/the-friendly-critters-behind-worcestershire-sauce/",
+     "title": "The Friendly Critters Behind Fermented Condiments",
+     "quote": "Many people are surprised to know that Worcestershire Sauce has fish in it at all.",
      "supports": "a"
     },
     {
      "url": "https://newviet.vn/en/product/lea-perrins-worcestershire-sauce/",
      "title": "Lea & Perrins Worcestershire Sauce",
      "quote": "The sauce is a blend of distinctive ingredients such as Spanish anchovies, Indian tamarind, French garlic, and African cloves, creating a unique flavor.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.andresdangond.com/post/worcestershire-sauce-is-a-fish-sauce",
+     "title": "What Is Worcestershire Sauce? - Andres Dangond",
+     "quote": "The exact Lea and Perrins recipe is still a trade secret, but the ingredients on the bottle are no secret. Malt vinegar and spirit vinegar, molasses, sugar, salt, anchovies, tamarind extract, onions, garlic, spice, and natural flavouring.",
      "supports": "a"
     }
    ],
@@ -94,23 +100,23 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 37981,
-   "reason": "2 separate sites say so.",
+   "ms": 41805,
+   "reason": "One source says so.",
    "proofs": [
     {
      "url": "https://www.isu.edu/news/2019-fall/no-worries-the-alcohol-burns-off-during-cookingbut-does-it-really.html",
      "title": "No Worries, the Alcohol Burns Off During Cooking—But, Does It Really?",
-     "quote": "The verdict: after cooking, the amount of alcohol remaining ranged from 4 percent to 95 percent.",
-     "supports": "b"
-    },
-    {
-     "url": "https://www.foodnetwork.com/how-to/packages/food-network-essentials/cooking-wine-does-alcohol-burn-off",
-     "title": "Does Alcohol Burn Off from Cooking Wine?",
-     "quote": "A study from the U.S. Department of Agriculture's Nutrient Data lab confirmed this and added that food baked or simmered in alcohol for 15 minutes still retains 40 percent of the alcohol.",
+     "quote": "It is true that some of the alcohol evaporates, or burns off, during the cooking process. “Some” being the operative word.",
      "supports": "b"
     }
    ],
-   "rejected": []
+   "rejected": [
+    {
+     "quote": "Sorry to spoil the party, but here's the real deal: Simply heating alcohol, or any other cooking liquid, does not make it evaporate as quickly as a child's allowance in a candy store.",
+     "url": "https://www.foodnetwork.com/how-to/packages/food-network-essentials/cooking-wine-does-alcohol-burn-off",
+     "why": "second check said unclear"
+    }
+   ]
   },
   {
    "id": 206,
@@ -119,7 +125,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 40911,
+   "ms": 45300,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -144,7 +150,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 42276,
+   "ms": 58062,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -163,19 +169,19 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 42172,
+   "ms": 46219,
    "reason": "2 separate sites say so.",
    "proofs": [
-    {
-     "url": "https://en.wikipedia.org/wiki/Jaffa_Cakes",
-     "title": "Jaffa Cakes",
-     "quote": "Because McVitie's did not register the name \"Jaffa Cakes\" as a trademark, other biscuit manufacturers and supermarkets have made similar products under the same name.^((#cite_note-Wallop-3)) The product's classification as a cake or biscuit was part of a VAT tribunal in 1991, with the court finding in McVitie's favour that Jaffa Cakes should be considered cakes and not biscuits for tax purposes.^((#cite_note-4)) In 2012 they were ranked the best selling cake or biscuit in the United Kingdom.^((#cite_note-5))",
-     "supports": "a"
-    },
     {
      "url": "https://www.gov.uk/hmrc-internal-manuals/vat-food/vfood6260",
      "title": "VFOOD6260 - Excepted items: Confectionery",
      "quote": "Taking all these factors into account, Jaffa cakes had characteristics of both cakes and biscuits, but the tribunal thought they had enough characteristics of cakes to be accepted as such, and they were therefore zero-rated.",
+     "supports": "a"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Jaffa_Cakes",
+     "title": "Jaffa Cakes",
+     "quote": "Because McVitie's did not register the name \"Jaffa Cakes\" as a trademark, other biscuit manufacturers and supermarkets have made similar products under the same name.^((#cite_note-Wallop-3)) The product's classification as a cake or biscuit was part of a VAT tribunal in 1991, with the court finding in McVitie's favour that Jaffa Cakes should be considered cakes and not biscuits for tax purposes.^((#cite_note-4)) In 2012 they were ranked the best selling cake or biscuit in the United Kingdom.^((#cite_note-5))",
      "supports": "a"
     }
    ],
@@ -188,7 +194,7 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 47832,
+   "ms": 59346,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -207,19 +213,13 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 45616,
-   "reason": "2 separate sites say so.",
+   "ms": 51449,
+   "reason": "One source says so.",
    "proofs": [
     {
-     "url": "https://geographygames.app/blog/countries-with-multiple-time-zones",
-     "title": "Countries With More Than One Time Zone",
-     "quote": "France, with 12 (or 13 in summer), because of its overseas territories in the Pacific, Caribbean and Indian Ocean. The United States and Russia are next with 11 each.",
-     "supports": "b"
-    },
-    {
-     "url": "https://www.cntraveller.in/story/10-countries-with-the-most-time-zones-in-the-world/",
-     "title": "The 10 countries with the most time zones in the world",
-     "quote": "From the islands of French Polynesia (UTC−10) to Wallis and Futuna (UTC+12), France officially administers 12 different standard time zones, which is more than any other country in the world.",
+     "url": "https://en.wikipedia.org/wiki/List_of_time_zones_by_country",
+     "title": "List of time zones by country",
+     "quote": "France, including its overseas territories, has the most time zones with 12 (13 including its claim in Antarctica).",
      "supports": "b"
     }
    ],
@@ -232,7 +232,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 45560,
+   "ms": 48910,
    "reason": "3 separate sites say so.",
    "proofs": [
     {
@@ -263,7 +263,7 @@
    "outcome": "a",
    "wrong": false,
    "settled": true,
-   "ms": 47928,
+   "ms": 49757,
    "reason": "One source says so.",
    "proofs": [
     {
@@ -288,27 +288,21 @@
    "outcome": "b",
    "wrong": false,
    "settled": true,
-   "ms": 50370,
-   "reason": "2 separate sites say so.",
+   "ms": 53649,
+   "reason": "One source says so.",
    "proofs": [
     {
      "url": "https://drinkag1.com/en-eu/blog/post/how-much-caffeine-in-coffee",
      "title": "How Much Caffeine Is in a Cup of Coffee?",
-     "quote": "A single espresso holds around 60 to 80 mg, a mug of filter coffee 95 to 140 mg, and a cup of instant 60 to 100 mg.",
-     "supports": "b"
-    },
-    {
-     "url": "https://crema-coffee.com/blogs/coffee-101/the-myth-of-caffeine",
-     "title": "Does Espresso Have More Caffeine Than Drip Coffee?",
-     "quote": "A double shot of espresso (approx. 2 ounces) would have about 126 mg of caffeine and a 12-ounce cup of drip coffee clocks in around 144 mg.",
+     "quote": "Filter coffee steeps longer than espresso, so a mug of filter usually carries more caffeine than a single shot, despite tasting milder.",
      "supports": "b"
     }
    ],
    "rejected": [
     {
-     "quote": "One 2 oz double espresso shot has about 80 milligrams of caffeine.\nWhereas a 12 oz brewed coffee has about 120 milligrams.",
+     "quote": "So actually there is more caffeine in an average cup of drip coffee than in espresso.",
      "url": "https://kickinghorsecoffee.com/pages/caffeine-myths-espresso-vs-drip-coffee",
-     "why": "not on the page"
+     "why": "second check said unclear"
     }
    ]
   },
@@ -319,7 +313,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 27110,
+   "ms": 25545,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
    "rejected": []
@@ -331,7 +325,7 @@
    "outcome": "both_wrong",
    "wrong": false,
    "settled": false,
-   "ms": 50436,
+   "ms": 54416,
    "reason": "2 separate sites say so.",
    "proofs": [
     {
@@ -356,7 +350,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 30226,
+   "ms": 29825,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -368,7 +362,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 32140,
+   "ms": 31378,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -380,7 +374,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 33060,
+   "ms": 31702,
    "reason": "That's one for the pub, not for a source.",
    "proofs": [],
    "rejected": []
@@ -392,10 +386,21 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 35717,
+   "ms": 65016,
    "reason": "We couldn't find a line that proves it.",
    "proofs": [],
-   "rejected": []
+   "rejected": [
+    {
+     "quote": "The Flat White War is likely to rage on indefinitely; neither country is budging in their confidence that they conceived of the frothy coffee concoction.",
+     "url": "https://www.coffeeordie.com/article/flat-white-debate",
+     "why": "second check said unclear"
+    },
+    {
+     "quote": "The origin of the flat white is unclear; café owners in both Australia and New Zealand claim its invention.",
+     "url": "https://en.wikipedia.org/wiki/Flat_white",
+     "why": "only one site says both are wrong"
+    }
+   ]
   },
   {
    "id": 220,
@@ -404,7 +409,7 @@
    "outcome": "cant_settle",
    "wrong": false,
    "settled": false,
-   "ms": 51605,
+   "ms": 56563,
    "reason": "The sources disagree with each other.",
    "proofs": [
     {

@@ -53,7 +53,13 @@ export async function pickLines(arg: Argument, found: Source[], ask: AskModel): 
     .join("\n\n");
   const asked = `Question: ${arg.question}\nPerson a says: ${arg.a}\nPerson b says: ${arg.b}\n\n${body}`;
   // Asked apart, so the main instructions stay exactly as tested. If this one trips, nothing is lost.
-  const [first, second] = await Promise.all([ask(FINDER, asked), ask(PAIR_FINDER, asked).catch(() => "")]);
+  const [first, pairs] = await Promise.all([
+    ask(FINDER, asked),
+    findPairs(asked, sources, ask).catch((e: unknown) => {
+      console.error("The comparison step failed:", e instanceof Error ? e.message : "unknown");
+      return [];
+    }),
+  ]);
   const reply = readJson(first);
   if (!reply) return stop("The checker gave an answer we couldn't read.");
   if (reply.checkable !== true) return stop("That's one for the pub, not for a source.");
@@ -67,7 +73,15 @@ export async function pickLines(arg: Argument, found: Source[], ask: AskModel): 
     if (hit.ok) lines.push({ url: source.url, title: source.title, quote: hit.quote, around: hit.around, supports: f.supports });
     else rejected.push({ quote: f.quote, url: source.url, why: hit.reason });
   }
-  return { lines, pairs: pairsFrom(readJson(second), sources), rejected, stop: null };
+  return { lines, pairs, rejected, stop: null };
+}
+
+/** It's shy about offering these, so if it agrees there's a comparison but finds nothing, it gets one more go. */
+async function findPairs(asked: string, sources: Source[], ask: AskModel): Promise<Line[]> {
+  const first = readJson(await ask(PAIR_FINDER, asked));
+  const pairs = pairsFrom(first, sources);
+  if (pairs.length > 0 || first?.compares !== true) return pairs;
+  return pairsFrom(readJson(await ask(PAIR_FINDER, asked)), sources);
 }
 
 /** Both halves have to be on the same page, word for word, and each has to have a number in it. */
@@ -169,7 +183,7 @@ Rules:
 - compares is false unless the question asks exactly that about two named things. Opinions, "how many" questions and yes or no questions are false.
 - one is a sentence giving the number or date for the first thing. other is a sentence from the SAME source giving the same kind of number or date for the second thing.
 - Copy both character for character. Never tidy, join or shorten them.
-- Both must measure the same thing in the same way, at about the same time. If you aren't sure they do, leave it out.
+- Both must measure the same thing in the same way. Counts that change over time can be a year or two apart if the gap between them is far too big for that to matter. If you aren't sure, leave it out.
 - supports is the person the two numbers prove right.
 - An empty list is a good answer. Go only by what the sources say.`;
 

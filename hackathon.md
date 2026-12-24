@@ -24,7 +24,7 @@
   - Two last pitches and a second vote run on server timers that a tap can overtake (`convex/will.ts`).
   - Presence shows who's here. Page pictures live in file storage. An hourly job deletes old rooms, pictures included (`convex/presence.ts`, `convex/crons.ts`).
   - Limits by room, by connection, by day and by month, so one script can't close it for everybody (`convex/limits.ts`).
-- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled one argument in 14 seconds. A page picture hasn’t come through live yet.
+- **Firecrawl:** searches, returns the full page text, then photographs the winning page with the line lit up (`convex/lib/outside.ts`, `convex/find.ts`). Page pictures in solo mode were made this way or with the same script in a local browser. First run from inside the app on 24 December: it settled its first argument in 14 seconds, and later one with a live page picture.
 - **AssemblyAI:** live speech to text that knows who's talking. The browser gets a short-lived pass, never the key. Sound is kept while it connects, so first words aren't lost, and interruptions go to the right person (`convex/voice.ts`, `src/listen.ts`). First run live on 24 December, with one person talking. Two voices are still to be tested.
 - **Sentry:** browser crashes, plus a fixed code when search, speech or pictures fail on the server. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). A test report arrived on 24 December.
 
