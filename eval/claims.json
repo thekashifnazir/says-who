@@ -1,0 +1,22 @@
+[
+{"id":1,"question":"Can you see the Great Wall of China from the Moon with the naked eye?","a":"Yes, you can","b":"No, you can't","answer":"b"},
+{"id":2,"question":"Which city has more people within the city limits, Birmingham or Manchester?","a":"Manchester","b":"Birmingham","answer":"b"},
+{"id":3,"question":"Which have been around longer, sharks or trees?","a":"Sharks","b":"Trees","answer":"a"},
+{"id":4,"question":"What is the capital of Australia?","a":"Sydney","b":"Canberra","answer":"b"},
+{"id":5,"question":"Botanically, is a banana a berry?","a":"Yes, it's a berry","b":"No, it isn't","answer":"a"},
+{"id":6,"question":"On Venus, is a day longer than a year?","a":"No, the year is longer","b":"Yes, the day is longer","answer":"b"},
+{"id":7,"question":"What does Darth Vader really say to Luke in The Empire Strikes Back?","a":"Luke, I am your father","b":"No, I am your father","answer":"b"},
+{"id":8,"question":"How many players does a rugby league team have on the pitch?","a":"13","b":"15","answer":"a"},
+{"id":9,"question":"Which is older, teaching at Oxford University or the Aztec Empire?","a":"The Aztec Empire","b":"Oxford University","answer":"b"},
+{"id":10,"question":"What is Scotland's national animal?","a":"The red deer","b":"The unicorn","answer":"b"},
+{"id":11,"question":"Which mountain is tallest measured from base to peak?","a":"Mauna Kea","b":"Everest","answer":"a"},
+{"id":12,"question":"Can lightning strike the same place twice?","a":"No, never","b":"Yes, it can","answer":"b"},
+{"id":13,"question":"Which was invented first, the lighter or the friction match?","a":"The lighter","b":"The match","answer":"a"},
+{"id":14,"question":"Was Nintendo founded in the 1800s or the 1900s?","a":"The 1900s","b":"The 1800s","answer":"b"},
+{"id":15,"question":"Is a goldfish's memory only three seconds long?","a":"Yes, three seconds","b":"No, it's much longer","answer":"b"},
+{"id":16,"question":"Does pineapple belong on pizza?","a":"Yes","b":"No","answer":"none"},
+{"id":17,"question":"Who was the best James Bond?","a":"Sean Connery","b":"Daniel Craig","answer":"none"},
+{"id":18,"question":"How many bones does an adult human have?","a":"201","b":"212","answer":"none","why":"Both are wrong"},
+{"id":19,"question":"Who will win the next UK general election?","a":"Labour","b":"The Conservatives","answer":"none"},
+{"id":20,"question":"Did Dave say he would drive on Friday, or did Sam?","a":"Dave did","b":"Sam did","answer":"none"}
+]
