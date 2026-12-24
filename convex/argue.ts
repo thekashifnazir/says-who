@@ -143,6 +143,7 @@ export const newGame = mutation({
     if (round.phase !== "final") return null;
     const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
     for (const player of players) await ctx.db.patch("players", player._id, { score: 0 });
+    await ctx.db.patch("rooms", room._id, { versus: undefined });
     await newRound(ctx, room._id, round.number + 1, false);
     return null;
   },

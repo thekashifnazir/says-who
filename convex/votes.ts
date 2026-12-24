@@ -65,7 +65,7 @@ export const reveal = mutation({
   args: { code: v.string(), ownerKey: v.string() },
   returns: v.null(),
   handler: async (ctx, { code, ownerKey }) => {
-    const { round } = await asHost(ctx, code, ownerKey);
+    const { room, round } = await asHost(ctx, code, ownerKey);
     if (round.phase !== "vote" || round.opinion) return null;
     if (round.search?.step !== "done" && round.search?.step !== "failed") throw new ConvexError("Still looking. Nearly there.");
     const outcome = round.search.step === "done" ? round.verdict?.outcome : undefined;
@@ -79,7 +79,13 @@ export const reveal = mutation({
       if (won !== 0) await ctx.db.patch("players", player._id, { score });
       results.push({ playerId: player._id, side: vote.side, stake: vote.stake, points: won });
     }
-    await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0 });
+    // The room gets one if most of it knew. If not, the internet does. A split room is nobody's.
+    const versus = room.versus ?? { room: 0, internet: 0 };
+    if ((outcome === "a" || outcome === "b") && results.length > 0) {
+      const knew = results.filter((r) => r.side === outcome).length * 2 - results.length;
+      if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
+    }
+    await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0, versusBefore: versus });
     await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });
     return null;
   },

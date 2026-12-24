@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Solo opponents (saved answers): Llama 3.1 8B, Ministral 3 8B, Claude Haiku 5.5, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T02:38:00Z
+- **Last updated:** 2026-12-24T03:35:00Z
 
 ## Partner evidence
 
@@ -32,10 +32,10 @@
 
 1. Claude reads the pages and offers at most one line from each.
 2. Code looks for that line on the page. If it isn't there, it's thrown out. If it is, the whole sentence is used, so a "not" can't go missing (`shared/proof.ts`).
-3. A second look sees only the line, with the two sides swapped.
+3. A second look sees the line and the text around it, with the two sides swapped.
 4. Code rules. Pages that disagree mean nobody wins. "You're both wrong" needs two separate sites (`shared/settle.ts`).
 
-On 20 arguments it had never seen, written before the run: 13 of 13 settled right, 5 of 5 matters of taste left alone, and it missed both of the "you're both wrong" ones. No wrong verdicts (`eval/PASS-MARK.md`).
+On 20 arguments it had never seen, written before the run: 13 of 13 settled right, 5 of 5 matters of taste left alone, and it missed both of the "you're both wrong" ones. No wrong verdicts. Most pages were fetched directly, not through Firecrawl, and one answer leaned on a forum we now refuse (`eval/PASS-MARK.md`).
 
 ## Log
 
@@ -69,7 +69,7 @@ with an ElevenLabs voice recorded once and played from files (`src/Internet.tsx`
 one tap (`src/Home.tsx`). Added force of will for arguments with no right answer
 (`convex/will.ts`, `src/Will.tsx`).
 
-### 2026-12-24 - working tree
+### 2026-12-24 - 8bea4f3
 AI players, a code review and a blind judge went through it. The race wasn't real, so
 speed now earns a bonus that drains away, and swearing on it can cost you
 (`shared/scoring.ts`, `convex/solo.ts`). Leaving now lets go of the microphone at once
@@ -77,3 +77,10 @@ speed now earns a bonus that drains away, and swearing on it can cost you
 (`convex/limits.ts`, `convex/alerts.ts`). A party of AI players asked for named speakers
 and a finish line, so force of will now picks who talks, pays them for every mind they
 change, and the first to 1,000 wins (`convex/will.ts`, `src/Final.tsx`). Every round is in `docs/hill-climb.md`.
+
+### 2026-12-24 - working tree
+A second blind judge found four claims that said more than we could show, so those are
+corrected and every AI opponent's raw answers are saved (`eval/results/opponents.json`).
+The internet now keeps score against the whole room (`convex/votes.ts`,
+`src/Final.tsx`), and a page picture that turns up late can still join the reveal
+(`convex/progress.ts`).

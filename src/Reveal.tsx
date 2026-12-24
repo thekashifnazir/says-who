@@ -1,4 +1,5 @@
 import { Cloud } from "./Internet";
+import { STAKES } from "../shared/scoring";
 import { signed } from "./Solo";
 import { DEMO } from "../shared/demo";
 import { loud, quoted, type Mine, type Room } from "./types";
@@ -96,7 +97,7 @@ function list(names: string[]) {
 export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
   const beat = room.reveal?.beat ?? 0;
   const { v, side, settled, heading } = outcomeOf(room);
-  if (beat < 3) return <section className="wait"><Cloud mood="looking" /><h1 tabIndex={-1}>Look up.</h1><p>It’s on the big screen.</p></section>;
+  if (beat < 3) return <section className="wait"><Cloud mood="looking" /><h1 tabIndex={-1}>Look up.</h1><p>It’s on the big screen.</p>{mine?.vote && <><p className={`tag ${mine.vote.side}`}>{mine.vote.side === "a" ? room.a : room.b}</p><p className="mine">Your pick. {STAKES[mine.vote.stake].label}: +{STAKES[mine.vote.stake].win} or {STAKES[mine.vote.stake].lose ? `−${STAKES[mine.vote.stake].lose}` : "0"}.</p></>}</section>;
   const result = room.reveal?.results.find((r) => r.playerId === mine?.playerId);
   const me = room.players.find((p) => p.id === mine?.playerId);
   const verdict = !settled ? "Nobody scores."

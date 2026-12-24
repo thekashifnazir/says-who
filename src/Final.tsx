@@ -20,6 +20,7 @@ export function FinalStage({ room }: { room: Room }) {
       <h1>{listed(top.map((p) => p.name))} {top.length > 1 ? "win" : "wins"}.</h1>
       <p className="lede">{signed(first?.score ?? 0)} points, and unbearable until at least Tuesday.</p>
       <ol start={top.length + 1}>{rest.slice(0, 4).filter((p) => p !== spoon).map((p) => <li key={p.id}>{p.face} {p.name} <strong>{signed(p.score)}</strong></li>)}</ol>
+      {room.versus.room + room.versus.internet > 0 && <p className="lede">{room.versus.internet > room.versus.room ? `But the internet beat the lot of you, ${room.versus.internet} to ${room.versus.room}.` : room.versus.room > room.versus.internet ? `And between you, you beat the internet ${room.versus.room} to ${room.versus.internet}.` : `You and the internet finished level, ${room.versus.room} all.`}</p>}
       {spoon && <p className="spoon">🥄 Wooden spoon: {spoon.name}, on {signed(spoon.score)}. Magnificent.</p>}
     </section>
   );

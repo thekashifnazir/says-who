@@ -59,6 +59,7 @@ export const view = query({
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
+      versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }) }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result) }), v.null()),
@@ -78,6 +79,7 @@ export const view = query({
       code: room.code,
       roundId: round._id,
       number, demo, phase, question, a, b, aName, bName,
+      versus: (showing && beat < 3 ? round.versusBefore : undefined) ?? room.versus ?? { room: 0, internet: 0 }, // no spoilers here either
       saved: demo || Boolean(round.card),
       opinion: round.opinion ?? false,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.

@@ -8,10 +8,10 @@
 
 ## Two ways to play
 
-- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey asked them.
+- **On your own:** five things people get wrong. Your bonus drains away while the internet looks it up, at the speed our search really took. We’ve timed 16 of the 29 questions, and the rest use the middle time. An AI you choose plays from memory too. Then see how many people got it wrong when a published survey asked them.
 - **With friends:** two people argue out loud, everyone else picks a side on their phone, and the line that settles it goes up on screen. No argument handy? Ask for one. No right answer? Then it’s force of will: the game picks a speaker for each side, everybody votes again, and they score for every mind they change. First to 1,000 wins.
 
-Pick your opponent. Each one really answered our 29 questions from memory, with no searching, and we saved what it said:
+Pick your opponent. Each one answered all 29 of our questions from memory, with no searching. We asked twice with the sides swapped, and the first answer counts. [Every answer is saved](eval/results/opponents.json):
 
 | Opponent | Size | Got right |
 |---|---|---|
@@ -26,7 +26,7 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 
 - **It shows you the line, not an opinion.** The proof is a quote from a real page, with the link. When it can, it shows a picture of the page itself with the line lit up.
 - **Code checks the AI.** If the quote isn't on the page word for word, it's thrown out.
-- **A second look has to agree.** It sees only the quote, with the two sides swapped round.
+- **A second look has to agree.** It sees the quote and the text around it, with the two sides swapped round. It never sees what the first look decided.
 - **It admits when it can't.** Matters of taste, and sources that disagree, get "can't settle this one".
 - **Everyone's in.** Scan the code and pick a side. Nobody sees the score until the proof goes up.
 
@@ -46,14 +46,14 @@ Outside the partner list: Claude reads the pages, and the internet’s voice is 
 1. Search leaves out sites anyone can post to, such as Reddit.
 2. The AI picks at most one line per page. It may pick none.
 3. Code looks for that line on the page. No match, no proof.
-4. A second AI call sees only the line and says who it proves right.
+4. A second AI call sees the line, and the text around it, and says who it proves right.
 5. Code rules. If sources disagree, nobody wins. "You're both wrong" needs two separate sites.
 
 The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
 
 ## How well it works
 
-**Twenty arguments it had never seen, run once: no wrong verdicts.** It settled all 13 that had a right side and left all 5 matters of taste alone. It missed both of the ones where everybody was wrong, and said it couldn’t settle them.
+**Twenty arguments it had never seen, run once: no wrong verdicts.** It settled all 13 that had a right side and left all 5 matters of taste alone. It missed both of the ones where everybody was wrong, and said it couldn’t settle them. Most of those pages were fetched directly rather than through Firecrawl, and one right answer leaned on a forum, which we now refuse.
 
 Before that, forty others that we did tune on: no wrong verdicts in 80 checks, and 56 of 60 settled.
 

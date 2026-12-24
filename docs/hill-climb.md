@@ -61,3 +61,24 @@ Marks out of 10 from the AI players, who saw nothing but the screens:
 **One finding was our own fault:** the party saw penalties that didn't match the buttons, because the scoring changed on the server while they were mid-game. The page and the server agree now.
 
 **After:** 68 tests, no browser errors, and nothing cut off on the big screen at the sizes we tried.
+
+## Round 3: the blind judge again
+
+| | First sitting | Second sitting |
+|---|---|---|
+| Aloud, week 1's winner | 8.5 | 8.6 |
+| Talk Me Down | 8.6 | 8.8 |
+| **Us, as it stands** | 7.4 | 6.4 |
+| **Us, once it's live and shown working** | not asked | 8.6 |
+
+The two sittings used different judges, so don't read too much into small changes. Ours went down because the second one marked harder for not being live.
+
+| What they found | What changed |
+|---|---|
+| Four claims in our own docs said too much | Corrected, with the raw answers saved |
+| A quick host could lose the page picture | It can join the reveal late |
+| The cloud had nothing to lose | "You lot" against "The internet", round by round |
+| The argument was hidden down the home page | Mo and Ellie are on the first screen, and the demo is a main button |
+| Phones were mostly empty while waiting | They show your pick and your bet |
+
+**What's left can't be done without going live:** real voices, real phones, and one real run of Firecrawl, AssemblyAI and Claude from inside the app.

@@ -71,8 +71,8 @@ export const keepPicture = internalMutation({
   returns: v.null(),
   handler: async (ctx, { roundId, picture }) => {
     const round = await ctx.db.get("rounds", roundId);
-    // Too late to swap it in once the line is already on screen.
-    if (round && round.phase === "vote" && !round.picture) await ctx.db.patch("rounds", roundId, { picture });
+    // A quick host may already have revealed the line. The picture can still join it.
+    if (round && (round.phase === "vote" || round.phase === "proof") && !round.picture) await ctx.db.patch("rounds", roundId, { picture });
     else await ctx.storage.delete(picture);
     return null;
   },

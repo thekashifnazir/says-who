@@ -63,6 +63,7 @@ export default defineSchema({
     ownerKey: v.string(), // only the host's browser has this
     roundId: v.optional(v.id("rounds")),
     players: v.number(),
+    versus: v.optional(v.object({ room: v.number(), internet: v.number() })), // the running score between them
   }).index("by_code", ["code"]),
 
   players: defineTable({
@@ -94,6 +95,7 @@ export default defineSchema({
     verdict: v.optional(verdict),
     picture: v.optional(v.id("_storage")), // the real page with the line lit up
     results: v.optional(v.array(result)),
+    versusBefore: v.optional(v.object({ room: v.number(), internet: v.number() })),
     /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */
     beat: v.optional(v.number()),
     will: v.optional(will),

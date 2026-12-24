@@ -7,6 +7,8 @@ export const LINES = {
   search: ["Right. Let me look that up.", "Hold on. I’ve only got the entire web to read.", "Don’t mind me. Just checking everything ever written."],
   found: ["Found it. Last chance to change your mind.", "Got it. Ooh, somebody’s not going to like this.", "Done. Now, who feels brave?"],
   right: ["There it is. In writing.", "Word for word. Argue with that.", "One of you may now be unbearable."],
+  roomright: ["Fine. That’s one to you lot.", "Most of you knew that. Annoying."],
+  roomwrong: ["That’s one to me. Lovely.", "Most of you were wrong. I’m keeping count."],
   bothwrong: ["You’re both wrong. I’ve never been happier.", "Impressive. Neither of you."],
   cantsettle: ["I can’t settle that one. Don’t tell anyone.", "No proof. You’ll have to be charming instead."],
   failed: ["That one was me. Nobody saw that."],

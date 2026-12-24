@@ -40,6 +40,7 @@ it("plays the whole demo with no keys, and scores it", async () => {
     { playerId: joId, side: "b", stake: 2, points: -150 },
   ]);
   expect(room.players.map((p) => p.score)).toEqual([300, -150]);
+  expect(room.versus).toEqual({ room: 0, internet: 0 }); // one right, one wrong: nobody's point
   await t.mutation(api.votes.reveal, me); // a second tap changes nothing
   expect((await view()).players[0].score).toBe(300);
 });
@@ -145,4 +146,14 @@ it("a rush on live rooms can't close the demo, and one room can't use everyone's
     return ok;
   });
   expect(got).toBe(5);
+});
+
+it("keeps score between the room and the internet, without giving it away early", async () => {
+  const { t, me, view, vote, ready } = await voting();
+  await vote(sam, "b", 1); await vote(jo, "b", 1); // both wrong
+  await ready();
+  await t.mutation(api.votes.reveal, me);
+  expect((await view()).versus).toEqual({ room: 0, internet: 0 });
+  await ready();
+  expect((await view()).versus).toEqual({ room: 0, internet: 1 });
 });

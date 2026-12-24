@@ -62,6 +62,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
       <p className="big-face" aria-hidden="true">{me?.face}</p>
       <h1>You’re in, {me?.name}.</h1>
       <p>{room.phase === "check" ? "Getting the wording right. Nearly there." : room.demo ? "Listen to them argue. You’ll pick a side in a moment." : "Next argument coming up. You’ll pick a side in a moment."}</p>
+      <p className="tag rules">First to 1,000 wins. Guess and it’s free. Swear on it and it’s 300 up or 400 down.</p>
       <Heckle code={room.code} />
     </section>
   );

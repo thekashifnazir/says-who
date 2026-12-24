@@ -45,7 +45,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       <header>
         <p className="brand">Says Who?{room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner"><Invite code={room.code} /><Sound /></div>
+        <div className="corner">{room.versus.room + room.versus.internet > 0 && <p className="versus"><span>You lot <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}<Invite code={room.code} /><Sound /></div>
       </header>
       {room.phase === "talk" && (room.demo ? <DemoTalk key={room.roundId} {...step} /> : <Talk key={room.roundId} {...step} />)}
       {room.phase === "check" && <Check key={room.roundId} {...step} />}
@@ -65,6 +65,10 @@ function momentOf(room: Room): Moment | null {
   if (room.phase === "proof") {
     const outcome = room.reveal?.verdict?.outcome;
     if ((room.reveal?.beat ?? 0) < 2 || room.search?.step === "failed") return null;
+    if ((outcome === "a" || outcome === "b") && room.reveal!.beat >= 3 && room.reveal!.results.length > 1) {
+      const knew = room.reveal!.results.filter((r) => r.side === outcome).length * 2 - room.reveal!.results.length;
+      if (knew !== 0) return knew > 0 ? "roomright" : "roomwrong";
+    }
     return outcome === "a" || outcome === "b" ? "right" : outcome === "both_wrong" ? "bothwrong" : "cantsettle";
   }
   if (room.phase !== "will" || !room.will) return null;

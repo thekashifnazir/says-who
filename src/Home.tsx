@@ -33,6 +33,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
     <div className="row">
       <button className="btn big main" onClick={() => go("/solo")}>Play on my own</button>
       <button className="btn big" disabled={busy} onClick={() => void open(false)}>Play with friends</button>
+      <button className="btn big" disabled={busy} onClick={() => void open(true)}>One-minute demo</button>
     </div>
   );
 
@@ -43,7 +44,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
         <h1>{DEMO.question}</h1>
         <div className="halves" role="group" aria-label="Pick a side">
           {(["a", "b"] as const).map((s) => (
-            <button key={s} className={`half ${s} ${side && s === DEMO.verdict.outcome ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}>{DEMO[s]}</button>
+            <button key={s} className={`half ${s} ${side && s === DEMO.verdict.outcome ? "won" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => setSide(s)}><small>{s === "a" ? DEMO.aName : DEMO.bName} says</small>{DEMO[s]}</button>
           ))}
         </div>
         <Internet moment={!side ? "hello" : right ? "soloright" : "solowrong"} id={`home-${side ?? "start"}`} />
@@ -54,7 +55,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
           </figure>
         )}
         <div className="pitchline">
-          {!side && <p className="lede">Can you beat the internet? Answer from memory, before it finds the line that proves you right.</p>}
+          {!side && <p className="lede">Settle any argument with the exact line that proves it. But can you get there before the internet does?</p>}
           {play}
           {error && <p className="error" role="alert">{error}</p>}
         </div>
@@ -65,9 +66,7 @@ export function Home({ autoDemo, go }: { autoDemo: boolean; go: (path: string) =
           <h2>Settle it in front of everyone</h2>
           <p>Two of you argue out loud. Everyone else picks a side on their phone. Then the exact line that settles it goes up on the big screen.</p>
           <p>No right answer? Then it’s force of will. One last pitch each, everybody votes again, and whoever changes the most minds wins.</p>
-          <div className="row">
-            <button className="btn main" disabled={busy} onClick={() => void open(true)}>{autoDemo ? "Start the demo" : "Try the one-minute demo"}</button>
-          </div>
+          {autoDemo && <div className="row"><button className="btn main" disabled={busy} onClick={() => void open(true)}>Start the demo</button></div>}
           <form className="join" onSubmit={(e) => { e.preventDefault(); if (/^[a-z]{4}$/i.test(code)) go(`/r/${code.toUpperCase()}`); }}>
             <label htmlFor="code">Got a room code?</label>
             <input id="code" value={code} maxLength={4} autoComplete="off" autoCapitalize="characters" placeholder="BCDF" onChange={(e) => setCode(e.target.value)} />
