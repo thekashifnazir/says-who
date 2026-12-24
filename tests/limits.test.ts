@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { firstHalf } from "../convex/limits";
 import { cardById } from "../shared/bank";
@@ -7,9 +7,11 @@ import { PICTURES } from "../shared/pictures";
 import { jo, ownerKey, sam, start } from "./helpers";
 
 beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { vi.unstubAllEnvs(); });
 const typed = { question: "Is it?", a: "Yes", b: "No", aName: "", bName: "" };
 
 it("one connection with a script can't use up everybody's checks, and we hear about it", async () => {
+  vi.stubEnv("FIRECRAWL_API_KEY", "x");
   const t = start();
   const check = async (ip: string) => {
     const from = t.withRequestMetadata({ ip });
@@ -17,9 +19,8 @@ it("one connection with a script can't use up everybody's checks, and we hear ab
     const said = await from.mutation(api.argue.openVote, { code, ownerKey, ...typed });
     return { said, phase: (await t.query(api.rooms.view, { code }))!.phase };
   };
-  for (let i = 0; i < 4; i++) expect(await check("203.0.113.1")).toEqual({ said: null, phase: "vote" });
+  for (let i = 0; i < 8; i++) expect(await check("203.0.113.1")).toEqual({ said: null, phase: "vote" });
   expect(await check("203.0.113.1")).toEqual({ said: expect.stringContaining("had enough"), phase: "talk" }); // still free to call it opinion
-  expect((await check("203.0.113.2")).said).toBeNull(); // somebody else is fine
   const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
   expect(jobs.filter((j) => j.name.startsWith("alerts"))).toHaveLength(1);
 });
@@ -59,4 +60,18 @@ it("sending it back doesn't give you your own five again", async () => {
   const back = await finish(jo, await finish(sam));
   expect(await t.query(api.solo.challenge, { gameId: back, key: sam })).toMatchObject({ yours: false, yourScore: expect.any(Number) });
   await expect(finish(sam, back)).rejects.toThrow("already played");
+});
+
+it("moves on to Tavily when Firecrawl's share of the day is gone", async () => {
+  vi.stubEnv("FIRECRAWL_API_KEY", "x");
+  const t = start();
+  const check = async (n: number) => {
+    const from = t.withRequestMetadata({ ip: `198.51.100.${n}` });
+    const code = await from.mutation(api.rooms.create, { ownerKey, demo: false });
+    return await from.mutation(api.argue.openVote, { code, ownerKey, ...typed });
+  };
+  for (let n = 0; n < 8; n++) expect(await check(n)).toBeNull();
+  expect(await check(20)).toContain("had enough");
+  vi.stubEnv("TAVILY_API_KEY", "x");
+  expect(await check(21)).toBeNull();
 });

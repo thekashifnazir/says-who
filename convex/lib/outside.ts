@@ -42,7 +42,7 @@ async function firecrawl(path: string, body: unknown, waitMs: number): Promise<u
 }
 
 /** Left out of the search so they don't use up places. They're refused as proof anyway. */
-const SKIP = [
+export const SKIP = [
   "reddit.com", "quora.com", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",
   "youtube.com", "pinterest.com", "medium.com", "yahoo.com", "linkedin.com", "fandom.com",
 ];

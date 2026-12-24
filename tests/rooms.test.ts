@@ -142,7 +142,7 @@ it("a rush on live rooms can't close the demo, and one room can't use everyone's
   const code = await t.mutation(api.rooms.create, { ownerKey, demo: true });
   const got = await t.run(async (ctx) => {
     let ok = 0;
-    for (let i = 0; i < 20; i++) if (await allowed(ctx, "findProof", code)) ok++;
+    for (let i = 0; i < 20; i++) if (await allowed(ctx, "listen", code)) ok++;
     return ok;
   });
   expect(got).toBe(5);

@@ -7,7 +7,7 @@ import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { startSearch } from "./find";
 import { asHost, newRound, trimTo } from "./lib/host.ts";
-import { allowed, limits, TOO_BUSY } from "./limits";
+import { limits, searchBudget, TOO_BUSY } from "./limits";
 import { MAX_PLAYERS } from "./rooms";
 import { phase } from "./schema";
 import { deal } from "./solo";
@@ -71,7 +71,8 @@ export const openVote = mutation({
       await ctx.db.patch("rounds", round._id, { phase: "vote", opinion: true, question, a, b, ...names });
       return null;
     }
-    if (!(await allowed(ctx, "findProof", room.code)) || !(await limits.limit(ctx, "monthfindProof")).ok) {
+    const via = await searchBudget(ctx, room.code);
+    if (!via) {
       // Returned, not thrown, or the alert would be undone with everything else.
       if ((await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "searches-used-up" });
       return TOO_BUSY;
@@ -80,7 +81,7 @@ export const openVote = mutation({
       phase: "vote", question, a, b, ...names,
       search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },
     });
-    await startSearch(ctx, { roundId: round._id, question, a, b });
+    await startSearch(ctx, { roundId: round._id, question, a, b, via });
     return null;
   },
 });

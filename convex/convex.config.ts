@@ -11,6 +11,7 @@ const app = defineApp({
   env: {
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
     FIRECRAWL_API_KEY: v.optional(v.string()),
+    TAVILY_API_KEY: v.optional(v.string()), // backup search
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AI_MODEL: v.optional(v.string()),
     SENTRY_DSN: v.optional(v.string()),

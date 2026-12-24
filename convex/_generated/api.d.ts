@@ -14,6 +14,7 @@ import type * as crons from "../crons.js";
 import type * as find from "../find.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
+import type * as lib_search from "../lib/search.js";
 import type * as limits from "../limits.js";
 import type * as presence from "../presence.js";
 import type * as progress from "../progress.js";
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   find: typeof find;
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;
+  "lib/search": typeof lib_search;
   limits: typeof limits;
   presence: typeof presence;
   progress: typeof progress;

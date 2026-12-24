@@ -1,7 +1,8 @@
 node_modules
 dist
-.env*
-!.env.example
 .convex
 eval/pages*
 *.log
+.env*
+.env.*
+!.env.example

@@ -1,6 +1,7 @@
 import { DAY, HOUR, RateLimiter, SECOND } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
 import type { ActionCtx, MutationCtx } from "./_generated/server";
+import { searchReady, type Provider } from "./lib/search.ts";
 
 /**
  * Two caps on everything that costs money: one for the whole site, and a smaller
@@ -14,7 +15,10 @@ export const limits = new RateLimiter(components.rateLimiter, {
   // Everything runs on free plans. A check costs around 8 Firecrawl credits out of 1,000 a month.
   findProof: { kind: "fixed window", rate: 8, period: DAY },
   monthfindProof: { kind: "fixed window", rate: 45, period: 30 * DAY },
-  homefindProof: { kind: "fixed window", rate: 4, period: DAY }, // per internet connection
+  // Tavily charges one credit a check, so it carries on when Firecrawl's share is gone.
+  dayTavily: { kind: "fixed window", rate: 100, period: DAY },
+  monthTavily: { kind: "fixed window", rate: 2500, period: 30 * DAY },
+  homefindProof: { kind: "fixed window", rate: 8, period: DAY }, // per internet connection
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
   homeRoom: { kind: "fixed window", rate: 40, period: DAY },
   homeDemo: { kind: "fixed window", rate: 300, period: DAY },
@@ -52,8 +56,16 @@ export function firstHalf(ip: string): string {
   return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
 }
 
+/** Which search this check can use, or null if there's nothing left. The home and room caps come first. */
+export async function searchBudget(ctx: MutationCtx, code: string): Promise<Provider | null> {
+  if (!(await homeAllowed(ctx, "homefindProof")) || !(await limits.limit(ctx, "roomfindProof", { key: code.toUpperCase() })).ok) return null;
+  const spare = async (day: "findProof" | "dayTavily", month: "monthfindProof" | "monthTavily") => (await limits.limit(ctx, day)).ok && (await limits.limit(ctx, month)).ok;
+  if (searchReady("firecrawl") && (await spare("findProof", "monthfindProof"))) return "firecrawl";
+  return searchReady("tavily") && (await spare("dayTavily", "monthTavily")) ? "tavily" : null;
+}
+
 /** The room's cap is checked first, so a greedy room doesn't touch the shared one. */
-export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand" | "findProof", code: string) {
+export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand", code: string) {
   if (!(await homeAllowed(ctx, `home${what}`))) return false;
   const room = await limits.limit(ctx, `room${what}`, { key: code.toUpperCase() });
   return room.ok && (await limits.limit(ctx, what)).ok;

@@ -27,6 +27,10 @@ beforeEach(() => {
     if (url === "https://shots.test/1.png") return new Response(new Uint8Array(20), { headers: { "content-type": "image/png" } });
     const body = JSON.parse(String(init.body));
     sent.push({ url, auth: new Headers(init.headers).get("authorization") ?? "", body });
+    if (url.includes("tavily")) return Response.json({ results: [
+      { url: "https://parliament.test/big-ben", title: "Big Ben", raw_content: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
+      { url: "https://nothing.test/", raw_content: null },
+    ] });
     if (url.includes("firecrawl") && trouble-- > 0) return new Response("busy", { status: 503 });
     if (url.endsWith("/scrape")) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: onShow }] } } });
     if (url.includes("firecrawl")) return Response.json({ success: true, data: { web: [
@@ -137,4 +141,24 @@ it("puts the page in the picture first, and drops one that wouldn't match the li
   expect((await round())?.picture).toBeDefined();
   await set("proof"); await keep(); // line one is already up
   expect((await round())?.picture).toBeUndefined();
+});
+
+it("carries on with Tavily when Firecrawl is down, and tells us", async () => {
+  vi.stubEnv("TAVILY_API_KEY", "tvly-test");
+  trouble = 99;
+  const room = await argue();
+  expect(room.reveal?.verdict).toMatchObject({ outcome: "a", proofs: [{ quote: line }] });
+  const asked = sent.find((s) => s.url.includes("tavily"))!;
+  expect(asked.auth).toBe("Bearer tvly-test");
+  expect(asked.body).toMatchObject({ search_depth: "basic", include_raw_content: "markdown" });
+  expect(reports.map((r) => r.body).join()).toContain("search-fell-back");
+});
+
+it("spends nothing at Firecrawl once its share is used up", async () => {
+  vi.stubEnv("TAVILY_API_KEY", "tvly-test");
+  vi.stubEnv("FIRECRAWL_API_KEY", "");
+  const room = await argue();
+  expect(room.reveal?.verdict).toMatchObject({ outcome: "a" });
+  expect(sent.some((s) => s.url.includes("tavily"))).toBe(true);
+  expect(sent.some((s) => s.url.includes("firecrawl"))).toBe(false);
 });

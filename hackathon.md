@@ -110,3 +110,5 @@ Speech now runs on AssemblyAI's European servers (`convex/voice.ts`). The demo h
 phone beside it, joined to the room, and hosting from a phone works (`src/Stage.tsx`).
 Limits are set to stay inside free plans, with an alert when they're reached
 (`convex/limits.ts`, `convex/alerts.ts`).
+If Firecrawl is down or its share is used up, Tavily searches instead
+(`convex/lib/search.ts`). The checks on each line are the same.

@@ -3,7 +3,8 @@ import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
-import { modelFromSettings, pictureOf, searchPages } from "./lib/outside.ts";
+import { modelFromSettings, pictureOf } from "./lib/outside.ts";
+import { findPages } from "./lib/search.ts";
 import { canBeProof, standing } from "../shared/proof.ts";
 import { pickLines, secondLook, type Lines } from "../shared/settle.ts";
 import { proof } from "./schema";
@@ -16,7 +17,7 @@ export const workflow = new WorkflowManager(components.workflow, {
   workpoolOptions: { maxParallelism: 5, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 500, base: 2 } },
 });
 
-const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string() };
+const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string(), via: v.optional(v.union(v.literal("firecrawl"), v.literal("tavily"))) };
 const vArgument = v.object(argument);
 const vShot = v.object({ url: v.string(), quote: v.string() });
 const vLines = v.object({
@@ -31,7 +32,8 @@ export const findProof = workflow.define({ args: argument, returns: v.null() }).
   const picked: Lines = await step.runAction(internal.find.pick, args);
   const shots = await step.runAction(internal.find.checkAgain, { ...args, picked });
   // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
-  if (shots.length) await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
+  // It comes from Firecrawl, so a check that's on Tavily to save Firecrawl's credits goes without.
+  if (shots.length && args.via !== "tavily") await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
   return null;
 });
 
@@ -50,12 +52,17 @@ function model() {
   return ask;
 }
 
-/** Step 1: Firecrawl finds pages and returns their full text. */
+/** Step 1: Firecrawl finds pages and returns their full text. Tavily steps in if it can't. */
 export const readPages = internalAction({
   args: argument,
   returns: v.null(),
-  handler: async (ctx, { roundId, question, a, b }) => {
-    const pages = (await searchPages(question, a, b)).filter((p) => canBeProof(p.url));
+  handler: async (ctx, { roundId, question, a, b, via }) => {
+    const found = await findPages(via ?? "firecrawl", question, a, b);
+    if (found.trouble) {
+      const status = Number(/answered (\d{3})/.exec(found.trouble)?.[1] ?? 0);
+      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "search-fell-back", status });
+    }
+    const pages = found.pages.filter((p) => canBeProof(p.url)).slice(0, 5);
     await ctx.runMutation(internal.progress.keepPages, { roundId, pages });
     return null;
   },
@@ -65,7 +72,7 @@ export const readPages = internalAction({
 export const pick = internalAction({
   args: argument,
   returns: vLines,
-  handler: async (ctx, { roundId, ...arg }): Promise<Lines> => {
+  handler: async (ctx, { roundId, via: _via, ...arg }): Promise<Lines> => {
     const picked = await pickLines(arg, await ctx.runQuery(internal.progress.pagesFor, { roundId }), model());
     await ctx.runMutation(internal.progress.show, {
       roundId, step: "checking", lines: picked.lines.length, thrownOut: picked.rejected.length,
@@ -78,7 +85,7 @@ export const pick = internalAction({
 export const checkAgain = internalAction({
   args: { ...argument, picked: vLines },
   returns: v.array(vShot),
-  handler: async (ctx, { roundId, picked, ...arg }) => {
+  handler: async (ctx, { roundId, picked, via: _via, ...arg }) => {
     const ruling = await secondLook(arg, picked, model());
     await ctx.runMutation(internal.progress.show, {
       roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length,

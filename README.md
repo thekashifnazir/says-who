@@ -39,7 +39,7 @@ Every hand of five has at least one your opponent missed, if it missed any. Clau
 | [Firecrawl](https://firecrawl.dev) | Finds pages and returns their full text, so there's something to check the quote against. Then photographs the winning page with the line lit up | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Reports crashes, and when the microphone or search fails, with what people said left out. | `src/main.tsx`, `convex/alerts.ts` |
 
-Outside the partner list: Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
+Outside the partner list: if Firecrawl is down or its free credits run out, Tavily does the searching, without the page picture. Claude reads the pages, and the internet’s voice is an ElevenLabs one, recorded once and played from files. It’s labelled as AI on the site.
 
 ## How it decides
 
