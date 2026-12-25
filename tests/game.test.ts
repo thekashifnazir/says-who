@@ -65,7 +65,7 @@ it("never sends the name while it's still a secret, to the player or anybody wat
     await hidden();
     expect(await t.query(api.games.card, { code })).toBeNull();
     expect(await t.query(api.games.cards, { key: sam })).toEqual([]);
-    expect(await (await t.fetch(`/d/${code}`)).text()).not.toMatch(/zebedee/i);
+    expect(await (await t.fetch(`/door/${code}`)).text()).not.toMatch(/zebedee/i);
     await introduce("This is Keith");
     expect((await view()).name).toBe("Zebedee");
     expect((await view(kim)).name).toBe("Zebedee");
@@ -365,7 +365,7 @@ it("each can see whether the other's still there, and nobody sees a key", async 
 
 it("gives a link a good title, and only names names once it's over", async () => {
   const { t, code, join, introduce } = await friends();
-  const page = async (path = code) => await (await t.fetch(`/d/${path}`)).text();
+  const page = async (path = code) => await (await t.fetch(`/door/${path}`)).text();
   expect(await page()).toContain("Your neighbour&#39;s forgotten your name. Don&#39;t tell them.");
   await join();
   const name = await secret(t, code);
@@ -570,7 +570,7 @@ it("a card never says anything rude, though you can see what you said", async ()
   const { t, code, view, card, introduce } = await solo();
   await introduce("This is Wankface");
   expect((await view()).ending!.called).toBe("Wankface");
-  for (const shown of [await view(kim), await card(), await t.query(api.games.cards, { key: sam }), await (await t.fetch(`/d/${code}`)).text()]) {
+  for (const shown of [await view(kim), await card(), await t.query(api.games.cards, { key: sam }), await (await t.fetch(`/door/${code}`)).text()]) {
     expect(JSON.stringify(shown)).toContain("something else");
     expect(JSON.stringify(shown)).not.toMatch(/wank/i);
   }

@@ -27,7 +27,7 @@ export function sayError(error: unknown): string {
 }
 
 /** Chat apps get a preview from our own server first, then people land on the game. */
-export const shareUrl = (code: string) => `${location.origin}/${location.hostname.endsWith(".convex.site") ? "door" : "d"}/${code}`;
+export const shareUrl = (code: string) => `${location.origin}/${location.hostname.endsWith(".convex.site") ? "open/door" : "d"}/${code}`;
 
 const DULL = new Set("about after again their there these thing think would could should where which while being other today really never under still first people".split(" "));
 /** Are they chatting about today's story? It only needs one of its longer words, or the paper itself. */
