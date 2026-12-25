@@ -126,3 +126,5 @@
 .took a { color: inherit; }
 /* One row on a laptop, so nothing climbs over the question. */
 @media (min-width: 60rem) { .ways .plainlink.really { flex-basis: auto; width: auto; margin: 0 0 0 0.6rem; } }
+
+.clash { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1rem; } .clash .clipping { margin: 0 !important; padding: 1rem 1.2rem !important; transform: none; } .clash .clipping blockquote { font-size: clamp(1.05rem, 1.7vw, 1.5rem) !important; } .clash .clipping figcaption { font-size: 1rem !important; margin-top: 0.6rem; } .clash .tag { margin: 0 0 0.7rem; color: var(--ink); display: inline-block; } .clash .a .tag { background: var(--a); } .clash .b .tag { background: var(--b); } @media (max-width: 48rem) { .clash { grid-template-columns: 1fr; } }

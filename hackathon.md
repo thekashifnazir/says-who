@@ -100,4 +100,5 @@ couldn't settle their own argument. Now they can, by typing both sides (`src/Own
 also caught a button that ignored your pick, and a slow quiz, both fixed. A code review
 found that the page photo was lost if the room moved on to the pitches early, and that every
 heckle was sent to every phone. The photo now waits, and heckles have their own table that
-only the big screen reads (`convex/progress.ts`, `convex/presence.ts`).
+only the big screen reads (`convex/progress.ts`, `convex/presence.ts`). When good pages
+disagree, both lines now go up side by side (`src/Reveal.tsx`).

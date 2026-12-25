@@ -87,11 +87,13 @@ export const checkAgain = internalAction({
   returns: v.array(vShot),
   handler: async (ctx, { roundId, picked, via: _via, ...arg }) => {
     const ruling = await secondLook(arg, picked, model());
+    // When pages disagree, everyone gets to see the best line for each side.
+    const shown = ruling.outcome === "cant_settle" ? (["a", "b", "neither"] as const).flatMap((s) => ruling.proofs.find((p) => p.supports === s) ?? []) : ruling.proofs;
     await ctx.runMutation(internal.progress.show, {
       roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length,
       verdict: {
         outcome: ruling.outcome, reason: ruling.reason, thrownOut: ruling.rejected.length,
-        proofs: ruling.proofs.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
+        proofs: shown.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
     // A picture is nice, but not worth putting a worse source first. Two goes at most, as each one costs.

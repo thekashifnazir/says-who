@@ -45,6 +45,23 @@ function Took({ room }: { room: Room }) {
   return <div className="took"><p><strong>Settled live in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
 }
 
+/** Two real lines that can't both be right. Nobody wins, but you can see why. */
+function Clash({ room }: { room: Room }) {
+  const lines = room.reveal?.verdict?.outcome === "cant_settle" ? room.reveal.verdict.proofs.slice(0, 2) : [];
+  if (lines.length < 2) return null;
+  return (
+    <div className="clash">
+      {lines.map((p) => (
+        <figure key={p.url} className={`clipping ${p.supports}`}>
+          <p className="tag">{p.supports === "neither" ? "For neither of you" : `For ${quoted(p.supports === "a" ? room.a : room.b)}`}</p>
+          <blockquote cite={p.url}><mark>{p.quote}</mark></blockquote>
+          <figcaption><a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 /** Why the score at the top just moved. */
 export function pointTo(right: number, all: number): string {
   if (all === 1) return right ? "The room wins this round." : "The internet wins this round.";
@@ -101,7 +118,8 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
             {beat >= 3 && settled && mine && <p className={"mypoints"}>{side === mine.side ? "You called it." : "You got it wrong."} {mine.points > 0 ? "+" : ""}{signed(mine.points)}</p>}
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
-            {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
+            {v?.outcome === "cant_settle" && <p>{v.proofs.length > 1 ? "Real pages say both. Read them and carry on arguing." : `${v.reason} So nobody scores, and nobody can say we made it up.`}</p>}
+            {!settled && <Clash room={room} />}
             {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "✗ Firecrawl couldn’t get the live page to show it. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
