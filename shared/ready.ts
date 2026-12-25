@@ -4,7 +4,7 @@ import type { PersonId } from "./game.ts";
  * Lines written by hand. The AI writes its own slips and hints, to fit the exact question, and sees two of these for the style.
  * They stand in when it's slow or off, and `any` and `hint` fit whatever was asked.
  * nudge: the neighbour's free first go. clumsy, then wary: plain questions. near: a trick that wasn't quite good enough.
- * same: a trick they've already used. told: a hint they've already had. news: you've picked up on his story.
+ * same: a trick they've already used. told: a hint they've already had. miss: a wrong guess the neighbour doesn't mind. news: you've picked up on his story.
  */
 
 export const TRICKS = ["label", "phone", "call", "mug", "tag", "form", "email", "nickname", "others", "card", "song", "namesake", "order", "story", "other"] as const;
@@ -23,7 +23,7 @@ export type Lines = {
   shout: string[];
   clue: Record<CommonTrick, Record<Exclude<Clue, "vowels">, string[]>>;
   hint: Record<Clue, string[]>;
-  worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; news: string[]; spelling: string[]; chat: string[];
+  worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
   rude: string[]; nonsense: string[]; right: string[]; caught: string[]; again: string[];
 };
 
@@ -178,6 +178,7 @@ export const READY: Record<PersonId, Lines> = {
       "Let the {prop} have a rest. I've got plenty of other things.",
     ],
     told: ["You've had that one! It hasn't moved since.", "I've told you that bit already. I'd have to charge you for a second look.", "Same as when I told you before. You want to write these things down."],
+    miss: ["Not that one! Good effort, though.", "Ooh, no. I'd have liked that one, mind.", "No, but you said it nicely.", "Not even close! I'm enjoying this."],
     news: [
       "Isn't it marvellous? I read it twice, and then I read it to the cone.", "I knew you'd like that one! Number nine just shut the window.", "Oh, you've made my week, asking about that. Nobody ever does.",
       "I could talk about that till bin day. You're good company, you are.",
@@ -329,6 +330,7 @@ export const READY: Record<PersonId, Lines> = {
       "The {prop}'s tired, mate. Try me on something else.",
     ],
     told: ["You've had that one, mate. No doubling up.", "Already done that bit, mate. You've got to count your reps.", "I told you that one, mate. I'd not normally remember either."],
+    miss: [],
     news: [
       "I know, mate! I read it out to the whole sauna.", "You saw that too, mate? We've got so much in common.", "That's made my day, mate. I've told the dog and everything.", "Best thing I've read all week, mate. I did an extra set about it.",
     ],
@@ -480,6 +482,7 @@ export const READY: Record<PersonId, Lines> = {
       "We've covered the {prop}. Do keep up with your own questions.", "The {prop} again. I'd expected a second idea.", "That item's closed. The {prop} has nothing to add.", "You've had your answer on the {prop}. Move along to the next one.",
     ],
     told: ["I've already told you that. It was very clear at the time.", "That was covered. I shan't be reading it out again.", "Asked and answered. Do take notes."],
+    miss: [],
     news: [
       "Quite. I've waited all day for somebody to raise that.", "You follow the news. I'm moving your hallway up a mark.", "I enjoyed that one. I smiled. There were witnesses.", "Exactly. I cut it out and filed it under 'pleasant'.",
     ],

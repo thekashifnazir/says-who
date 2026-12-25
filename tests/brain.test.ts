@@ -116,6 +116,9 @@ describe("the chase", () => {
     const got = await answer(asked({ said: "What does it say on your parcel?", clues: [] }), reply("trick", "It just says M. The rest got wet.", 2, "label"));
     expect(got.clue).toBe("Starts with K");
     expect(got.text).toMatch(/\bK\b/);
+    const extra = await answer(asked({ said: "How many letters is it?", clues: ["Starts with K"] }), reply("partial", "The second one's an A. Five letters in all, and I'm fond of every one."));
+    expect(extra.clue).toBe("5 letters");
+    expect(extra.text).not.toContain("an A");
   });
   it("jokes about the same prop twice, and minds the third time", async () => {
     const got = await chase("neighbour", "Keith", ["What does it say on your parcel?", "Go on, read me the parcel label.", "What's the rest of it?", "What's that courier written?"], fair);
@@ -162,12 +165,18 @@ describe("the chase", () => {
       expect(football, said).not.toContain(hint.text);
     }
   });
+  it("lets you have two guesses at the neighbour once you've a clue, and not the others", async () => {
+    const guesses = ["What does it say on your parcel?", "Is it Dave?", "Is it Robert, then?", "Is it Graham?"];
+    expect((await chase("neighbour", "Keith", guesses, broken)).map((a) => a.suspicion)).toEqual([0, 0, 0, 0]); // the third's his free one
+    expect((await chase("neighbour", "Keith", [...guesses, "Is it Alan?"], broken)).at(-1)!.suspicion).toBe(1);
+    expect((await chase("gym", "Kofi", guesses.slice(0, 3), broken)).map((a) => a.suspicion)).toEqual([0, 1, 2]);
+  });
   it("doesn't give the same hint twice, or take a guess for a clever question", async () => {
     const generous = reply("trick", "", 3, "other");
     const told = await answer(asked({ said: "Sorry, what does your name start with, again?", clues: ["Starts with K"] }), generous);
     expect(told.clue).toBeUndefined();
     expect(READY.neighbour.told).toContain(told.text);
-    const guessed = await answer(asked({ said: "Ooh, six letters! Is it Violet? Or, erm, Vivian?", clues: ["Starts with K", "5 letters", "One syllable"], suspicion: 1 }), generous);
+    const guessed = await answer(asked({ said: "Ooh, six letters! Is it Violet? Or, erm, Vivian?", clues: ["Starts with K", "5 letters", "One syllable"], suspicion: 1, lines: [] }), generous);
     expect(guessed).toMatchObject({ slipped: false, suspicion: 2 });
   });
   it("asks again if the AI forgot the name, or answered with somebody's mum out of nowhere", async () => {
@@ -199,8 +208,23 @@ describe("the news", () => {
   it("won't let the AI make up more of the story", async () => {
     const got = await answer(asked({ said: chat, suspicion: 1, paper }), reply("news", "That tortoise walked 40 miles to Norwich, you know."));
     expect(got.text).not.toMatch(/40|Norwich/);
+    for (const text of ["All wobbly legs and a stripy shell, he is.", "I love its little wobbly legs."]) {
+      const more = await answer(asked({ said: chat, suspicion: 1, paper }), reply("news", text));
+      expect(more.text, text).not.toContain("wobbly");
+      expect(READY.neighbour.news).toContain(more.text);
+    }
+    const again = await answer(asked({ said: "How sweet!", paper, lines: [{ who: "them", text: `Only me! ${paper.text}` }] }), reply("chat", "He had a tiny hat and a suitcase."));
+    expect(again.text).not.toContain("suitcase");
+    for (const text of ["I've read it four times. Wonderful.", "Isn't it marvellous? I told number nine."]) {
+      expect((await answer(asked({ said: chat, suspicion: 1, paper }), reply("news", text))).text).toBe(text);
+    }
     const fine = await answer(asked({ said: chat, suspicion: 1, paper: paper.text }), reply("news", "Two gardens in a year! I've had parcels take longer than that."));
     expect(fine.text).toContain("parcels take longer");
+  });
+  it("doesn't ask twice if they've seen it", () => {
+    const lines = Array.from({ length: 200 }, (_, i) => opener("neighbour", "Have you heard about the cute okapi calf?", `Q${i}`)).filter((l) => l.includes("okapi"));
+    expect(lines.length).toBeGreaterThan(50);
+    for (const line of lines) expect(line.match(/have you/gi), line).toHaveLength(1);
   });
   it("opens with it about half the time, and never with a name in it", () => {
     let told = 0;
@@ -212,6 +236,38 @@ describe("the news", () => {
       expect(PEOPLE.gym.openers).toContain(opener("gym", null, `x${i}`));
     }
     expect(opener("gym", paper, "ABCD")).toBe(opener("gym", paper, "ABCD"));
+  });
+});
+
+describe("remembering you", () => {
+  const memories = ["They introduced you as Barbara last time", "They asked about your shed"];
+  it("opens with an old grudge now and then, said to your face", () => {
+    const all = Array.from({ length: 300 }, (_, i) => opener("neighbour", null, `M${i}`, memories));
+    const old = all.filter((l) => /Barbara|asked about/.test(l));
+    expect(old.length).toBeGreaterThan(50);
+    expect(old.length).toBeLessThan(140);
+    for (const line of old) expect(line).toMatch(/You introduced me as Barbara last time\.|You asked about my shed\./);
+    expect(opener("gym", null, "x", ["They called you Keith"])).not.toContain("Keith");
+  });
+  it("brings it up once at most, in about half of games, and never with the name in", async () => {
+    let games = 0;
+    for (let i = 0; i < 120; i++) {
+      const first = opener("neighbour", null, `G${i}`, memories), lines: Asked["lines"] = [{ who: "them", text: first }];
+      let told = /Barbara|about my shed/.test(first) ? 1 : 0;
+      for (const said of ["How are you?", "Lovely evening.", "Busy week?"]) {
+        const ask = vi.fn(async (_s: string, user: string) => JSON.stringify({ kind: "chat", text: user.includes("earlier visit") ? "Still smarting over Barbara and the shed, since you ask." : `Not bad, thanks. Number ${lines.length} on my list of evenings.` }));
+        const got = await answer(asked({ name: PEOPLE.neighbour.names[i % 14]!, said, lines: [...lines], memories }), ask);
+        if (got.text.includes("Barbara")) told++;
+        lines.push({ who: "you", text: said }, { who: "them", text: got.text, mood: got.mood });
+      }
+      expect(told).toBeLessThanOrEqual(1);
+      games += told;
+    }
+    expect(games).toBeGreaterThan(40);
+    expect(games).toBeLessThan(80);
+    const ask = vi.fn(reply("chat", "Not bad, thanks. I've been counting vans."));
+    for (let i = 0; i < 12; i++) await answer(asked({ said: "Hello", lines: [{ who: "them", text: `Hi ${i}` }], memories: ["They called you Keef last time"] }), ask);
+    expect(JSON.stringify(ask.mock.calls)).not.toMatch(/keef|earlier visit/i);
   });
 });
 

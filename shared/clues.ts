@@ -65,6 +65,8 @@ export function gives(clue: Clue, text: string, name: string, person: PersonId):
 export function wrongHint(text: string, allowed: Clue | null, name: string, person: PersonId): boolean {
   const right = allowed && factOf(allowed, name, person);
   const lone = [...text.matchAll(new RegExp(alone("([B-HJ-Z])"), "gu"))].map((m) => m[1]!);
+  // A and I are words too, so those only count as letters after "an".
+  lone.push(...[...text.matchAll(/\ban ['‘]?([AI])(?![\p{L}'’]*\p{L})/gu)].map((m) => m[1]!));
   if (lone.some((l) => (allowed !== "letter" && allowed !== "last") || l !== right)) return true;
   const sizes = [...text.matchAll(/\b(\w+)[- ](letters?|syllables?|vowels?)\b/gi)];
   if (sizes.some((m) => allowed === "count" ? !gives("count", m[0], name, person) : NUMBERS.includes(m[1]!.toLowerCase()) && m[0].toLowerCase() !== right)) return true;

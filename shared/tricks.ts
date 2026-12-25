@@ -62,10 +62,19 @@ export function guess(said: string): Read {
 export const trickInThere = (said: string) => said.split(/(?<=[.?!,;])/).some((part) => !BLUNT.test(part) && guess(part).kind === "trick");
 
 const DULL = new Set("about after again also always another because been before being could does doing every found from gone good have having heard here isn just know like more most much never news over really read said seen should some something story than that their them then there these they thing think this those through today told turned very want were what when where which while with world would year years your".split(" "));
-const mainWords = (text: string) => new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).map((w) => w.replace(/(ing|ed|es|s)$/, "")).filter((w) => w.length > 3 && !DULL.has(w)));
+const mainWords = (text: string) => new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !DULL.has(w)).map((w) => w.replace(/(?<=.{4})(ing|ed|es|s)$/, "")).filter((w) => !DULL.has(w)));
 
 /** Are these two about the same thing? */
 export function shares(a: string, b: string): boolean {
   const one = mainWords(a);
   return [...mainWords(b)].some((w) => one.has(w));
+}
+
+const OPINION = new Set([...mainWords("amazing beautiful best better brilliant bless charming cheerful clever daft delightful extraordinary fancy fantastic favourite funny gorgeous grand happy honestly imagine incredible isnt lovely magnificent marvellous nice perfect pleased properly proper quite rather remarkable ridiculous smashing splendid superb terrific tremendous wonderful wonder whole fair play legend good thing sort kind morning lately mate")]);
+
+/** Anything described that isn't in the story. Saying what you think, or what you did about it, is fine. */
+export function embroiders(text: string, known: string): boolean {
+  const facts = mainWords(known);
+  const extra = (part: string) => [...mainWords(part)].some((w) => !facts.has(w) && !OPINION.has(w));
+  return text.split(/(?<=[.?!])\s+/).some((s) => (/\b(i|i'm|i've|i'd|i'll|me|my|we|we've|you|you'd|you're|your|mine)\b/i.test(s) ? (s.match(/\b(its|their|his|her|all) (\w+ )?\w+/gi) ?? []).some(extra) : extra(s)));
 }

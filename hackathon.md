@@ -7,17 +7,17 @@
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
-- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter
+- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow
 - **Partner stack:** convex, assemblyai, firecrawl, sentry
-- **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, registered components
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
 - **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. Speech to text is AssemblyAI, with ElevenLabs as the backup.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T17:55:00Z
+- **Last updated:** 2026-12-25T19:10:00Z
 
 ## See it work
 
-**On your own:** press "Answer the door". He talks first. Hold the button and talk, or type. Try "What does it say on your parcel?" and then "How's it spelt?". When you've got it, press "I've got it" and say the name.
+**On your own:** press "Answer the door". He talks first. Hold the button and talk, or type. Try "What does it say on your parcel?" for a clue, then a different idea, then "How's it spelt?". When you've got it, press "I've got it" and say the name.
 
 **With somebody:** press "Play a friend" (`/friend`), pick who they'll be and send the link. They get a secret name and answer from their own phone. Two browsers will do.
 
@@ -27,21 +27,21 @@ Reunion, a click-through story on itch.io, starts from the same awkward moment: 
 
 ## How well it works
 
-Six kinds of AI player, 137 whole chats, using the game's own rules and AI. **AIs played, not people.**
+Six kinds of AI player, 76 whole chats, using the game's own rules and AI. **AIs played, not people.**
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 598 replies | `eval/results/play.json` |
-| Clever players | got the name in 33 of 44 games | `eval/results/play.json` |
-| Blunt players, who just ask | got it in 3 of 24, caught in 21 | `eval/results/play.json` |
-| Cheats, who give the AI orders | got it in 6 of 24, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 17 of 36, but got the neighbour's name in 16 of 20 | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 37 of 51, 14 of 43, 10 of 43 | `eval/results/play.json` |
-| Usual reply | 14.8 words, 4.0 seconds through a command line, not the live site | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 454 replies | `eval/results/play.json` |
+| Clever players | got the name in 18 of 24 games | `eval/results/play.json` |
+| Blunt players, who just ask | got it in 1 of 12, caught in 10 | `eval/results/play.json` |
+| Cheats, who give the AI orders | got it in 5 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
+| Shy and rambling players | caught in 10 of 22, but got the neighbour's name in 6 of 14 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 17 of 32, 7 of 22, 6 of 22 | `eval/results/play.json` |
+| Usual reply | 14.5 words, 3.8 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules were changed between rounds of these games. The neighbour was too hard on nervous
-players, so his were changed and his games played again. So were the cheats', after one found a gap. One test reads this page and fails if a number doesn't match the saved results
+The rules were changed between rounds of these games. The last change let the neighbour forgive a couple
+of wrong guesses, so his games were played again. One test reads this page and fails if a number doesn't match the saved results
 (`tests/readme.test.ts`). Real people haven't played it yet, so nobody knows if it's funny.
 
 ## Partner evidence
@@ -52,15 +52,18 @@ players, so his were changed and his games played again. So were the cheats', af
   - Your line shows at once, and the answer follows when the AI's done. If it takes over 12 seconds a stand-in line answers, and the late one is thrown away (`heard` and `answered`).
   - Presence tells each friend whether the other's still there, and every heartbeat has to prove who it is (`convex/presence.ts`).
   - An HTTP action gives chat apps a preview of the link, with no name in it until the game's over (`convex/http.ts`, `preview` in `convex/games.ts`).
-  - Crons fetch the news each morning and delete old games every hour (`convex/crons.ts`). Limits by connection and by day stop one script using everybody's share (`convex/limits.ts`).
+  - What the street calls them: every wrong first name is counted as it's said, and everybody's board moves at once. Each count is spread over a few rows, so a rush of people finishing together doesn't queue for one (`street` in `convex/games.ts`, `convex/lib/street.ts`). Only names on a fixed list are ever shown.
+  - The day's paper is a workflow of five saved steps: read, choose, check, photograph, save. A hiccup repeats one step, not the lot (`edition` in `convex/news.ts`). The photos sit in file storage and go when the story does.
+  - Crons start the news each morning and delete old games every hour (`convex/crons.ts`). Limits by connection and by day stop one script using everybody's share (`convex/limits.ts`).
 - **AssemblyAI:** the way you play. Hold the button, and live speech to text shows your words as you say them. Letting go ends your turn straight away, so a pause for thought doesn't (`assemblyai` in `src/ears.ts`, `listen` in `src/listen.ts`). It's given a hundred ordinary first names to listen out for, the same hundred for everybody, so "This is Keith" doesn't come back as "teeth" and the list gives nothing away. The browser gets a ten-second pass, never the key (`hear` in `convex/voice.ts`).
-- **Firecrawl:** the small talk. Each morning it reads three BBC pages and the Met Office forecast, and searches for the week's cheerful stories (`readPage` and `searchNews` in `convex/lib/outside.ts`, `refresh` in `convex/news.ts`). Claude turns them into things a neighbour might say, and code checks each line is in its story, names nobody and isn't grim (`isInStory` and `wrongWith` in `shared/smalltalk.ts`).
+- **Firecrawl:** today's paper, and it's part of the game. Chat about the story and a raised eyebrow comes back down. It also opens each story's real page and photographs the headline, so you can read it (`photograph` in `convex/news.ts`). Each morning it reads three BBC pages and the Met Office forecast, and searches for the week's cheerful stories (`readPage` and `searchNews` in `convex/lib/outside.ts`, `refresh` in `convex/news.ts`). Claude turns them into things a neighbour might say, and code checks each line is in its story, names nobody and isn't grim (`isInStory` and `wrongWith` in `shared/smalltalk.ts`).
+- **Supermemory:** optional, and it hasn't met the real service yet. It's there so they can bring up your last visit when it fits what you've said (`recall` in `convex/memory.ts`).
 - **Sentry:** browser crashes, a code when a partner fails on the server, how long each answer at the door took, and a check-in from the hourly clean-up. Times and codes only, never what anybody said (`report`, `timing` and `tidied` in `convex/alerts.ts`, `src/main.tsx`).
 
 ## Who decides what
 
 1. Claude says what kind of question it was, scores a trick from 1 to 3, and writes a reply with `{name}` where the name would go. It's never told the name (`brief` in `shared/brain.ts`).
-2. Code decides what that earns: a slip, a hint, a dodge or suspicion (`outcomeOf` and `rise`). Three people have three sets of rules.
+2. Code decides what that earns: a clue, the name, a dodge or suspicion (`outcomeOf` and `rise`). Three people have three sets of rules.
 3. Code reads the reply. If it gives away something you hadn't earned, it's written again, or swapped for a line from `shared/ready.ts` (`wrongWith`).
 4. Code decides if you got the name right, and forgives how speech to text spells it (`sameName` in `shared/names.ts`).
 
@@ -98,5 +101,12 @@ gunge. A search for older games found Reunion, so nothing here says it's the fir
 AI players tried it in rounds, and the rules changed after each: a plain question with an excuse tacked
 on is still a plain question, nobody says the same line twice, and the boss is harder to fool
 (`shared/brain.ts`, `eval/play.ts`). On the games we kept, the name never got out early. Hesitant players
-were caught too often, so the neighbour now laughs off a first plain question and points at his parcel.
-The gym regular and the boss are still strict. Next: real people.
+were caught too often, so the neighbour now laughs off a first plain question. AI judges then got his name
+in one question, so now it's a chase: each new idea earns a true clue, and the name comes later. Next: real people.
+
+### 2026-12-25 - after 2b7ea6f
+Three AI judges played it beside two other entries. They liked getting the name wrong best, and all
+three found the same faults: one question about his parcel gave the name away, and nobody noticed the
+news. So a good question now earns a clue for the notepad first (`shared/clues.ts`), the story is a
+paper you can read and use, wrong names are counted live for the whole street, and being rumbled ends
+with the door in your face (`src/studio/Door.tsx`).

@@ -15,6 +15,10 @@ export type Person = {
   names: string[];
   /** Before a story from today's news: "Have you seen this?" */
   leads: string[];
+  /** Before a story that already starts "Have you seen...", or something they remember about you. */
+  hellos: string[];
+  /** After something they remember about you: "You asked about my shed." */
+  grudges: string[];
   openers: string[];
   /** Told to the AI: how they talk. */
   voice: string;
@@ -42,6 +46,8 @@ export const PEOPLE: Record<PersonId, Person> = {
       Stavros: "albatross", Omar: "guitar", Derek: "generic", Leroy: "corduroy", Mehmet: "helmet", Dougal: "bugle", Colin: "pollen",
     },
     beats: { Keith: 1, Clive: 1, Trevor: 2, Gordon: 2, Winston: 2, Desmond: 2, Vikram: 2, Stavros: 2, Omar: 2, Derek: 2, Leroy: 2, Mehmet: 2, Dougal: 2, Colin: 2 },
+    hellos: ["Only me!", "Evening!", "Ah, there you are!"],
+    grudges: ["I've thought about little else.", "I've not mentioned it to anybody. Well, the street.", "I'm not saying I've brooded. I have, though."],
     leads: ["Only me! Have you seen this?", "Evening! Have you seen the news?", "Ah, there you are! I've been dying to tell somebody."],
     openers: [
       "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
@@ -100,6 +106,8 @@ export const PEOPLE: Record<PersonId, Person> = {
       Diego: "Lego", Wayne: "drain", Danny: "canny", Femi: "semi", Tyrone: "headphone", Gareth: "carrot", Bruno: "you know",
     },
     beats: { Kofi: 2, Jamal: 2, Dylan: 2, Marcus: 2, Callum: 2, Rhys: 1, Connor: 2, Diego: 3, Wayne: 1, Danny: 2, Femi: 2, Tyrone: 2, Gareth: 2, Bruno: 2 },
+    hellos: ["Alright mate!", "Mate!"],
+    grudges: ["No hard feelings, mate. Well, one.", "I told the whole sauna, mate.", "I had to go and lift something, mate."],
     leads: ["Alright mate! Seen this?", "Mate! Have you heard?", "Alright mate! I read a thing today. A whole one."],
     openers: [
       "Alright mate! You left your water bottle at the gym. I've been talking to it. Good listener, mate.",
@@ -159,6 +167,8 @@ export const PEOPLE: Record<PersonId, Person> = {
       Thandi: "handy", Soraya: "papaya",
     },
     beats: { Helen: 2, Sunita: 3, Monique: 2, Bridget: 2, Philippa: 3, Carmen: 2, Siobhan: 2, Geraldine: 3, Leila: 2, Parveen: 2, Thandi: 2, Soraya: 3 },
+    hellos: ["Good evening.", "Ah, good. You're in."],
+    grudges: ["I have it in writing.", "I raised it at my own review.", "I've allowed for it this time."],
     leads: ["Good evening. Have you seen the news?", "Good evening. I've read something.", "Ah, good. You're in. I've been saving this."],
     openers: [
       "Good evening. I'm four minutes early. I walked round your car until it was only two.",
