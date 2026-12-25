@@ -37,10 +37,14 @@ export type Lines = {
   here: string[];
   /** How they usually sign things, when there's nothing to sign just now. */
   habit: Record<"letter" | "last" | "count", string>;
+  /** "If you had your own shop, what would it be called?" */
+  brand: { slip: string } & Record<"letter" | "rhyme" | "count", string>;
   /** "What's the C short for?" The first time, that's a fair question. */
-  rest: Record<"rhyme" | "count" | "last", string>;
+  rest: Record<"rhyme" | "last", string>;
   /** Asking for the rest of it again. */
   more: string[];
+  /** They've gone on a bit, and there was no question in it. */
+  ramble: string[];
   /** The name's out, and they're still asking about it. */
   enough: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
@@ -174,8 +178,10 @@ export const READY: Record<PersonId, Lines> = {
     },
     here: ["Here, look. Just my initial, a big {letter}. It saves on ink.", "Just here, see? It's only a {letter}, but I'm fond of it.", "There you are, look. A nice clear {letter}. I think it's rather smart."],
     habit: { letter: "I always put a big {letter} and a squiggle. I'm very proud of the squiggle.", last: "It's mostly squiggle, but my name always ends with a lovely neat {last}.", count: "I put my whole name, all {count} letters. I like people to get their money's worth." },
-    rest: { rhyme: "That'd be telling! It sounds a bit like '{rhyme}', though, if that's any help.", count: "It's only {count} letters altogether, so you've made a good start.", last: "That'd be telling! It ends with a {last}, though. I'll give you that for nothing." },
+    brand: {"letter": "I'd just call it {letter}. It'd look very smart on the front.", "rhyme": "I'd name it after me. It sounds a bit like '{rhyme}', so people would remember it.", "count": "I'd name it after me. That's only {count} letters, so it'd be cheap to paint.", "slip": "I'd call it '{name}'. Then I'd stand outside and point at it."},
+    rest: { rhyme: "That'd be telling! It sounds a bit like '{rhyme}', though, if that's any help.", last: "That'd be telling! It ends with a {last}, though. I'll give you that for nothing." },
     more: ["You'd like the rest, wouldn't you? Try me another way.", "That's all you're getting out of that one. Ask me about something else.", "Ooh, you nearly had the whole thing then. Come at it from the side."],
+    ramble: ["You do go on. I like that. Most people only give me the weather.", "I got lost somewhere in the middle there, but I enjoyed the walk.", "That was a lot. Do you want to come round again and pick your favourite bit?", "I followed most of that. Was there a question in it?"],
     enough: ["You're getting on well with that name, aren't you?", "I've said too much. Let's talk about your gutters.", "That's quite enough about me. How's your hedge?", "You've had my name off me once already. I'm not made of names.", "I've told you that one! Ask me something harder. Ask me about bins."],
     worn: [
       "You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular.",
@@ -342,8 +348,10 @@ export const READY: Record<PersonId, Lines> = {
     },
     here: [],
     habit: { letter: "I always put a big {letter}, mate, and a drawing of an arm.", last: "It's mostly scribble, mate, but my name always ends with a big {last}.", count: "I put my whole name, mate, all {count} letters. Then I have a sit down." },
-    rest: { rhyme: "Can't give you the lot, mate. It sounds a bit like '{rhyme}', though.", count: "It's {count} letters altogether, mate. You've made a good start.", last: "Can't give you the lot, mate. It ends with a {last}, though." },
+    brand: {"letter": "I'd just call it {letter}, mate. Big letter, big muscles.", "rhyme": "I'd name it after me, mate. It sounds a bit like '{rhyme}', so it'd sell.", "count": "I'd name it after me, mate. That's only {count} letters, so it'd fit on a vest.", "slip": "I'd call it '{name}', mate. I'd be first in the queue for it."},
+    rest: { rhyme: "Can't give you the lot, mate. It sounds a bit like '{rhyme}', though.", last: "Can't give you the lot, mate. It ends with a {last}, though." },
     more: ["That's all that machine does, mate. Try another one.", "You want the whole thing, mate? You've got to work up to it.", "Can't give you the lot in one go, mate. You'll strain something."],
+    ramble: ["That was a long set, mate. Get your breath back.", "Mate, I lost count in the middle of that. Go again, but shorter.", "That's a lot of words, mate. I only came with the one ear warmed up.", "Was there a question in that, mate? I was nodding for the exercise."],
     enough: ["You're really into my name, aren't you, mate?", "I've said too much, mate. Ask me about protein.", "You've had that one, mate. Let's talk about your knees.", "Enough about me, mate. What are you lifting these days?", "You've already got my name, mate. I can't give you two."],
     worn: ["You're the second person to ask me that today, mate. Is it a class?", "Second person to ask me that today, mate. I should start charging.", "You're the second one today, mate. Did you two come together?"],
     clumsy: ["It's me, mate! From the bench! You've dropped a bar on me.", "Good one, mate. You nearly made me laugh and I'm resting my abs.", "That's a deep question, mate. I only came to say hello.", "Same as it was on Tuesday, mate."],
@@ -414,7 +422,7 @@ export const READY: Record<PersonId, Lines> = {
       ],
       tag: [
         "'{name}, Visitor.' I've worked there nineteen years.",
-        "It says {name}. I polish it on Sundays. It's practically a holiday.",
+        "It says {name}. I polish it on Sundays, whether it needs it or not.",
         "'{name}, Fire Warden.' I've held four drills this week. Nobody's dared ask why.",
         "My door says {name}, then 'Knock', then 'Why?'",
         "It reads '{name}, Head of'. They never finished it, and I've never let on.",
@@ -476,7 +484,7 @@ export const READY: Record<PersonId, Lines> = {
       others: {
         letter: ["Only {letter}. I've never needed them to say more.", "'{letter}', usually in a whisper. I prefer it that way."],
         count: ["They use my full name. It has {count} letters, and I like to hear them all."],
-        rhyme: ["They call my name. It sounds a little like '{rhyme}' when it's loud."],
+        rhyme: ["It's my name they call. It sounds a little like '{rhyme}'."],
         last: ["I tend to arrive before they've finished. I just hear that my name ends with a {last}."],
       },
     },
@@ -496,8 +504,10 @@ export const READY: Record<PersonId, Lines> = {
     },
     here: [],
     habit: { letter: "I always put {letter}. A full signature only encourages people.", last: "I sign quickly, but my name always ends with a very firm {last}.", count: "I put my whole name, all {count} letters. I don't believe in kisses." },
-    rest: { rhyme: "I shan't say it all in a doorway. It sounds a little like '{rhyme}'.", count: "It has {count} letters altogether. That's as much as I'll say in a doorway.", last: "I shan't say it all in a doorway. It ends with a {last}, if that helps." },
+    brand: {"letter": "I'd simply call it {letter}. People would know who was in charge.", "rhyme": "I'd name it after me. It sounds a little like '{rhyme}', which is good for business.", "count": "I'd name it after me. That's {count} letters, and I'd want all of them lit.", "slip": "I'd call it '{name}'. I've already had the sign priced."},
+    rest: { rhyme: "I shan't say it all in a doorway. It sounds a little like '{rhyme}'.", last: "I shan't say it all in a doorway. It ends with a {last}, if that helps." },
     more: ["You've had your share of that one. Do find another angle.", "The rest is by appointment. Try a different question.", "That would be giving it away. I don't give things away."],
+    ramble: ["I stopped taking notes about halfway. Was there a question?", "That could have been an email.", "I'd suggest an agenda next time. What did you want to ask?", "You've covered a great deal. None of it was a question."],
     enough: ["You're getting on well with my name, aren't you?", "I've said quite enough. Let's discuss your doorbell.", "You already have that. I don't issue duplicates.", "That's enough about me. When did you last clean that window?", "I believe we've covered my name. Next item."],
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why.", "You're the second today. Somebody's been talking, and I'll find out who."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],

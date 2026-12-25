@@ -286,8 +286,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 [data-room="tiny"] :is(.yours, .notepad, .both .talk) { display: none; }
 [data-room="tiny"] .play .this { font-size: 1rem; padding: 0.05rem 0.7rem 0.1rem; }
 [data-room="tiny"] :is(.controls, .talkbox) { gap: 0.25rem; }
-/* Zoomed right in, or a very small window: nothing goes, it scrolls, and the door stays put behind. */
-:is([data-room="wide"], [data-room="small"]) .on-game > .stage { position: sticky; top: 0; }
+/* Zoomed right in, or a very small window: nothing goes, it scrolls. */
 :is([data-room="wide"], [data-room="small"]) .play { height: auto; min-height: var(--tall, 100dvh); }
 [data-room="small"] .gap { flex: none; height: 9rem; }
 [data-room="tiny"] .bubble { font-size: 0.9rem; }
@@ -348,3 +347,5 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
   .sheet p { font-size: 0.95rem; line-height: 1.25; }
   .sheet .huge { font-size: 1.15rem; padding: 0.5rem; white-space: nowrap; }
 }
+/* Zoomed right in, the game scrolls under them. Everywhere else the picture scrolls away with the page. */
+:is([data-room="wide"], [data-room="small"]) .on-game > .stage { position: sticky; top: 0; }
