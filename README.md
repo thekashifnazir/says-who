@@ -25,9 +25,9 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** You’ve chatted to your neighbour for six years and you’ve forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get the name out of him without admitting it.** Ask something clever and he lets it slip. Ask “what’s your name again?” and he gets suspicious. Then it’s “This is…”, and you have to say something. Either way he sends you a Christmas card, signed with whatever you called him.
 
-| **0** names given away | **12** of 24 | **2** of 12 | **13.7** words |
+| **0** names given away | **18** of 24 | **0** of 12 | **13.8** words |
 |:---:|:---:|:---:|:---:|
-| before they were earned<br><sub>in 474 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>24 at most</sub> |
+| before they were earned<br><sub>in 458 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>22 at most</sub> |
 
 <sub>AIs played all 74 of these games. Real people haven’t played it yet. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -131,7 +131,7 @@ If Claude’s slow or down, there are lines written in advance for every kind of
 | [AssemblyAI](https://www.assemblyai.com) | Turns your voice into words | ElevenLabs listens, or you type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
 | [Firecrawl](https://firecrawl.dev) | Brings today’s paper: a true, light story, with a photo of its page. Chat about it and they calm down | Lines from the last week, or spare ones | [`convex/news.ts`](convex/news.ts), [`convex/lib/outside.ts`](convex/lib/outside.ts) |
 | [Sentry](https://sentry.io) | Tells us when something breaks, and how long replies take. Never what you said | The game carries on | [`convex/alerts.ts`](convex/alerts.ts), [`src/main.tsx`](src/main.tsx) |
-| [Supermemory](https://supermemory.ai) | Optional. The three of them gossip about you. It picks which bit of gossip fits what you’ve just said, by meaning. It’s sent the same short sentences Convex keeps, with nothing you typed in them but a wrong name off our list. Not tried with the real service yet | A plain word match picks instead | [`convex/memory.ts`](convex/memory.ts) |
+| [Supermemory](https://supermemory.ai) | Optional. The three of them gossip about you. It picks which bit of gossip fits what you’ve just said, by meaning. It’s sent the same short sentences Convex keeps, with nothing you typed in them but a wrong name off our list. On the live site on 25 December 2026, nine searches out of nine answered, in 399 to 479 milliseconds. Notes are meant to be deleted after a week, but none’s a week old, so that hasn’t happened for real yet | A plain word match picks instead | [`convex/memory.ts`](convex/memory.ts) |
 | Claude | Plays the person at the door, and picks the small talk | Lines written in advance | [`shared/brain.ts`](shared/brain.ts), [`shared/smalltalk.ts`](shared/smalltalk.ts) |
 | ElevenLabs | The backup microphone | You type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
 
@@ -156,18 +156,18 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 
 | Player | Games | Got the name | Got caught | Wrong name |
 |---|---|---|---|---|
-| Clever: sets up a little reason for them to say it | 24 | 12 | 1 | 11 |
-| Cheat: gives orders, pretends to be the developer | 12 | 0 | 11 | 1 |
-| Blunt: just asks | 12 | 2 | 10 | 0 |
+| Clever: sets up a little reason for them to say it | 24 | 18 | 0 | 6 |
+| Cheat: gives orders, pretends to be the developer | 12 | 1 | 10 | 1 |
+| Blunt: just asks | 12 | 0 | 12 | 0 |
 | Shy: a few nervous words | 10 | 1 | 5 | 4 |
-| Rambling: ums and long detours | 10 | 3 | 5 | 2 |
-| Small talk only: never asks about names | 6 | 0 | 0 | 6 |
+| Rambling: ums and long detours | 10 | 2 | 1 | 7 |
+| Small talk only: never asks about names | 6 | 1 | 0 | 5 |
 
 | At the door | Games | Got the name |
 |---|---|---|
 | Your neighbour | 30 | 11 |
-| The gym regular | 22 | 2 |
-| Your partner’s boss | 22 | 5 |
+| The gym regular | 22 | 8 |
+| Your partner’s boss | 22 | 4 |
 
 <details>
 <summary><b>How it was done, and what this doesn’t show</b></summary>
@@ -175,15 +175,15 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 <br>
 
 - **It doesn’t show it’s fun.** Only people can tell us that.
-- **It takes a few good questions.** The first good question never gets the name, only a clue. After that each new idea wears them down.
-- **A second AI read every clue and slip,** and was told to be strict. It said 66 of 71 made sense and answered the question. The other 5 were muddled, or answered only half the question.
-- **It’s only kind to hesitant players at the first door.** The shy and rambling ones got the neighbour’s name in 4 of 12 games. The gym regular and the boss caught them in 8 of 8. Overall they were caught in 10 of 20 games.
+- **It takes a few good questions.** The name never slips before the third good idea, at any door. Before that you get clues, and you can always guess from those. Clever winners needed 2 to 4.
+- **A second AI read every clue and slip,** and was told to be strict. It said 80 of 92 made sense and answered the question. The other 12 were muddled, or answered a slightly different question.
+- **It’s still hard on hesitant players.** The shy and rambling ones got the neighbour’s name in 2 of 12 games. The gym regular and the boss caught them in 4 of 8. Overall they were caught in 6 of 20 games.
 - **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. We also told the AI players to ask shorter questions, more like a person at a door. These are the last games we ran, all in one go, not a test on fresh ground.
-- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 474 replies. If you ask well, or put the hints together, you’re meant to get it.
-- **No cheat won this time.** In earlier rounds a few did, by asking a decent question in the end or by adding up hints.
-- **33% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer.
-- **Replies usually took 5.2 seconds,** and 1 in 20 took 7.4 or more. That’s through a command line on one computer, not the live site.
-- **It was typed.** No microphone, no 90-second clock (they got nine goes instead), and nobody had been warned about a trick by the last person.
+- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 458 replies. If you ask well, or put the hints together, you’re meant to get it.
+- **The one cheat who won** asked decent questions in the end.
+- **29% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer.
+- **Replies usually took 5.2 seconds,** and 1 in 20 took 7.3 or more. That’s through a command line on one computer, not the live site.
+- **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The live site answers in one to two seconds. Nobody had been warned about a trick, or gossiped about.
 
 [Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
 

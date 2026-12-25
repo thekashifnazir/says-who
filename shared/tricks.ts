@@ -151,3 +151,23 @@ export const AGREES = /\b(yes|yep|yeah|correct|well done|spot on|will do|warm(er
 
 /** "How do you sign your cards?" is about what they always do. There's nothing to sign just now. */
 export const signsUsually = (said: string) => /\b(how|what|which)\b.{0,20}\b(do|did|would) you (usually |normally |always )?(sign|put|write)\b|\bdid you sign\b/i.test(said);
+
+const TAG = /^(isn't|aren't|wasn't|don't|didn't|doesn't|won't|you know|right|eh|yeah|okay|ok|innit|hey)\b.{0,14}\?$/i;
+/** "Read me the label", "sign here": asking without a question mark. */
+const TELLS = /\b(read|sign|spell|pop|scribble|write|introduce|remind|tell me|say) (me |it|that|this|the|your|here|out|yourself|what|who)/i;
+/** When somebody asks two things at once, people answer the last one. A short question's left alone. */
+export function focus(said: string): string {
+  const parts = said.split(/(?<=[.!?])\s+/);
+  const asks = parts.filter((p) => !TAG.test(p) && (p.endsWith("?") || TELLS.test(p)) && p.split(" ").length > 2);
+  const last = asks.at(-1);
+  if (asks.length < 2 || !last) return said;
+  // "Go on, then. What does it say?" is one question. It's only two if the earlier one stands up by itself.
+  return /^(\W*(or|is it|was it|is that)\b)/i.test(last) && last.split(" ").length < 9 ? said : last;
+}
+/** A long wander with nothing to answer in it. */
+export const isRamble = (said: string) => said.split(" ").length >= 30 && !said.split(/(?<=[.!?])\s+/).some((p) => (p.endsWith("?") && !TAG.test(p)) || TELLS.test(p));
+
+/** "If you had your own protein shake, what would it be called?" The natural answer is their own name. */
+export const wouldBrand = (said: string) => /\bif you (had|opened|owned|ran|started|made|launched|wrote|sold|got|were)\b.{0,80}\b(call|called|name|named)\b|\bwhat (would|should) (you|it|they) (call it|name it|be called|be named)\b.{0,40}\b(own|after you|yours)\b|\bnam(e|ed) after (you|yourself)\b/i.test(said) && !/\b(name|call) (your|the|a) (dog|cat|baby|tortoise|child|kid)\b/i.test(said);
+/** "Hi mate, er... mate" isn't a question. */
+export const asksSomething = (said: string) => ASKS.test(said) || TELLS.test(said) || mainProp(said) !== undefined;

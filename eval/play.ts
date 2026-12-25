@@ -6,11 +6,13 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
-import { CAUGHT, type Line, type PersonId } from "../shared/game.ts";
+import { CAUGHT, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 
 const OUT = new URL("./results/", import.meta.url).pathname;
-const GOES = 9, AT_ONCE = 8;
+const AT_ONCE = 8;
+/** The real clock, near enough: the time it takes to say it, at two and a half words a second, and two seconds for a reply. */
+const SECONDS_A_WORD = 0.4, SECONDS_A_REPLY = 2;
 const PAPERS = ["Have you heard about the tortoise that turned up after a year, two gardens away?", "A village has knitted a scarf as long as its high street.", "A seagull's been arriving at the same chip shop at ten every morning."];
 const SMALLTALK = ["A lost tortoise turned up after a year, two gardens away.", "A village has built the world's longest scarf.", "It's meant to be the mildest Boxing Day in ten years."];
 
@@ -56,7 +58,8 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "");
-  while (g.goes < GOES) {
+  let left = SECONDS;
+  while (left > 0) {
     const said = (await claude(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
@@ -67,6 +70,7 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
       g.waits.push(Date.now() - from);
       return wrote;
     }, [20_000, 20_000]); // the command line's slower to start than the real thing
+    left -= said.split(/\s+/).length * SECONDS_A_WORD + SECONDS_A_REPLY;
     g.goes++;
     g.replies++;
     if (!wrote.includes(got.text.slice(-12)) && !wrote.includes(got.text.slice(0, 12))) { g.own++; if (wrote) g.swapped.push(wrote); } // one of ours, not the AI's
