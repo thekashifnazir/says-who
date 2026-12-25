@@ -1,0 +1,362 @@
+[
+ {
+  "id": 301,
+  "question": "How long is a cricket pitch from stumps to stumps?",
+  "a": "22 yards",
+  "b": "24 yards",
+  "expected": "a",
+  "why": "MCC Laws set 22 yards (20.12 m) between the middle stumps.",
+  "sources": [
+   "https://blog.playo.co/cricket-pitch-length-guide/",
+   "https://en.wikipedia.org/wiki/Laws_of_Cricket"
+  ]
+ },
+ {
+  "id": 302,
+  "question": "Which city is further west, Bristol or Edinburgh?",
+  "a": "Bristol",
+  "b": "Edinburgh",
+  "expected": "b",
+  "why": "Popular belief wrong: Edinburgh is about 3.2 degrees W, Bristol about 2.6 degrees W.",
+  "sources": [
+   "https://www.timeanddate.com/worldclock/uk/edinburgh",
+   "https://www.timeanddate.com/worldclock/uk/bristol",
+   "https://www.joe.co.uk/life/people-cant-get-their-heads-around-how-edinburgh-is-further-west-than-bristol-417213"
+  ]
+ },
+ {
+  "id": 303,
+  "question": "Do ostriches bury their heads in the sand when they're scared?",
+  "a": "Yes, they do",
+  "b": "No, they don't",
+  "expected": "b",
+  "why": "Popular belief wrong: they run or lie flat; digging nests and feeding look like burying.",
+  "sources": [
+   "https://www.discoverwildlife.com/animal-facts/birds/do-ostriches-really-bury-their-heads-in-the-sand",
+   "https://www.sciencefocus.com/nature/do-ostriches-really-bury-their-head-in-the-sand"
+  ]
+ },
+ {
+  "id": 304,
+  "question": "Does shaving make hair grow back thicker?",
+  "a": "Yes, it does",
+  "b": "No, it doesn't",
+  "expected": "b",
+  "why": "Popular belief wrong: the blunt tip only feels coarser.",
+  "sources": [
+   "https://health.clevelandclinic.org/does-shaving-make-hair-thicker/",
+   "https://sites.utexas.edu/think-twice/does-shaving-make-hair-grow-back-thicker-and-darker/"
+  ]
+ },
+ {
+  "id": 305,
+  "question": "What is the largest desert on Earth?",
+  "a": "Antarctica",
+  "b": "The Sahara",
+  "expected": "a",
+  "why": "Popular belief wrong: deserts are defined by low precipitation; the Sahara is only the largest hot desert.",
+  "sources": [
+   "https://www.guinnessworldrecords.com/world-records/largest-desert-cold",
+   "https://www.livescience.com/largest-desert-on-earth"
+  ]
+ },
+ {
+  "id": 306,
+  "question": "Which is hotter, a bolt of lightning or the surface of the Sun?",
+  "a": "A bolt of lightning",
+  "b": "The surface of the Sun",
+  "expected": "a",
+  "why": "Lightning heats air to about five times the temperature of the Sun's surface.",
+  "sources": [
+   "https://weather.gov/safety/lightning-temperature",
+   "https://www.sciencefocus.com/planet-earth/why-lightning-is-so-powerful"
+  ]
+ },
+ {
+  "id": 307,
+  "question": "Does a duck's quack echo?",
+  "a": "Yes, it does",
+  "b": "No, it doesn't",
+  "expected": "a",
+  "why": "Popular belief wrong: Salford acoustics researchers recorded the echo.",
+  "sources": [
+   "https://www.birdspot.co.uk/bird-brain/does-a-ducks-quack-echo",
+   "https://gizmodo.com/the-best-duck-experiment-ever-conducted-by-physicists-5951974"
+  ]
+ },
+ {
+  "id": 308,
+  "question": "Before decimalisation, how many old pence made up a pound?",
+  "a": "144",
+  "b": "240",
+  "expected": "b",
+  "why": "20 shillings of 12 pence each.",
+  "sources": [
+   "https://www.royalmintmuseum.org.uk/journal/history/pounds-shillings-and-pence/",
+   "https://en.wikipedia.org/wiki/Decimal_Day"
+  ]
+ },
+ {
+  "id": 309,
+  "question": "Does anyone say the exact words \"Play it again, Sam\" in Casablanca?",
+  "a": "Yes, it's in the film",
+  "b": "No, nobody says it",
+  "expected": "b",
+  "why": "Popular belief wrong: the line is 'Play it, Sam'.",
+  "sources": [
+   "https://www.mentalfloss.com/entertainment/movies/heres-looking-10-facts-about-casablanca",
+   "https://phrases.org.uk/meanings/284700.html"
+  ]
+ },
+ {
+  "id": 310,
+  "question": "Which country has more lakes, Finland or Canada?",
+  "a": "Finland",
+  "b": "Canada",
+  "expected": "b",
+  "why": "Canada about 879,800; Finland about 188,000, even with a much smaller size cutoff.",
+  "sources": [
+   "https://www.worldatlas.com/articles/which-country-has-the-most-lakes-in-the-world.html",
+   "https://worldpopulationreview.com/country-rankings/what-country-has-the-most-lakes"
+  ]
+ },
+ {
+  "id": 311,
+  "question": "In steel-tip darts, how high off the floor should the centre of the bullseye be?",
+  "a": "5 ft 8 in",
+  "b": "6 ft",
+  "expected": "a",
+  "why": "Regulation height is 5 ft 8 in (1.73 m).",
+  "sources": [
+   "https://dartcounter.net/darts-manual/dartboard-height-distance",
+   "https://en.wikipedia.org/wiki/Darts",
+   "https://patrickchaplin.com/Dartboard.htm"
+  ]
+ },
+ {
+  "id": 312,
+  "question": "How long did the Isner v Mahut match at Wimbledon 2010 last in total?",
+  "a": "Just over 8 hours",
+  "b": "Just over 11 hours",
+  "expected": "b",
+  "why": "11 h 5 min overall; the decoy is the fifth set alone, 8 h 11 min.",
+  "sources": [
+   "https://guinnessworldrecords.com/world-records/longest-professional-tennis-match",
+   "https://en.wikipedia.org/wiki/Isner%E2%80%93Mahut_match_at_the_2010_Wimbledon_Championships"
+  ]
+ },
+ {
+  "id": 313,
+  "question": "Do killer whales belong to the dolphin family?",
+  "a": "Yes, they do",
+  "b": "No, they don't",
+  "expected": "a",
+  "why": "They are the largest member of Delphinidae.",
+  "sources": [
+   "https://www.fisheries.noaa.gov/feature-story/11-cool-facts-about-whales-dolphins-and-porpoises",
+   "https://oceanconservancy.org/blog/2019/03/13/orca-not-whale/"
+  ]
+ },
+ {
+  "id": 314,
+  "question": "How many feet are there in a fathom?",
+  "a": "Eight",
+  "b": "Six",
+  "expected": "b",
+  "why": "A fathom is six feet.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Fathom",
+   "https://www.dictionary.com/browse/fathom"
+  ]
+ },
+ {
+  "id": 315,
+  "question": "Is allspice a mix of several spices or one single spice?",
+  "a": "A mix of several spices",
+  "b": "One single spice",
+  "expected": "b",
+  "why": "Popular belief wrong: it is the dried berry of Pimenta dioica.",
+  "sources": [
+   "https://www.healthline.com/nutrition/allspice",
+   "https://en.wikipedia.org/wiki/Allspice"
+  ]
+ },
+ {
+  "id": 316,
+  "question": "Which country do Panama hats originally come from?",
+  "a": "Ecuador",
+  "b": "Panama",
+  "expected": "a",
+  "why": "Popular belief wrong: they originated in Ecuador.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Panama_hat",
+   "https://countrylife.co.uk/luxury/style/curious-questions-do-panama-hats-actually-come-from-panama-257751"
+  ]
+ },
+ {
+  "id": 317,
+  "question": "Which lake is deeper, Windermere or Wastwater?",
+  "a": "Windermere",
+  "b": "Wastwater",
+  "expected": "b",
+  "why": "Wastwater is England's deepest (74-79 m); Windermere is about 64-67 m.",
+  "sources": [
+   "https://lakedistrict.gov.uk/learning/factsandfigures",
+   "https://lakedistricts.co.uk/lakes/deepest-lakes",
+   "https://en.wikipedia.org/wiki/Wast_Water"
+  ]
+ },
+ {
+  "id": 318,
+  "question": "What is the dot above a lowercase i called?",
+  "a": "A tittle",
+  "b": "A serif",
+  "expected": "a",
+  "why": "The dot on i and j is a tittle; a serif is a stroke on the end of a letter.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tittle",
+   "https://www.dictionary.com/articles/tittle"
+  ]
+ },
+ {
+  "id": 319,
+  "question": "Which film came out first, Alien or Grease?",
+  "a": "Alien",
+  "b": "Grease",
+  "expected": "b",
+  "why": "Grease June 1978, Alien May 1979.",
+  "sources": [
+   "https://www.boxofficemojo.com/calendar/1978-06-16",
+   "https://en.wikipedia.org/wiki/Grease_(film)",
+   "https://en.wikipedia.org/wiki/Alien_(film)",
+   "https://en.wikipedia.org/wiki/1979_in_film"
+  ]
+ },
+ {
+  "id": 320,
+  "question": "Is Bombay duck a type of fish or a type of bird?",
+  "a": "A type of fish",
+  "b": "A type of bird",
+  "expected": "a",
+  "why": "It is a lizardfish, Harpadon nehereus.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bombay_duck",
+   "https://www.cooksinfo.com/bombay-duck"
+  ]
+ },
+ {
+  "id": 321,
+  "question": "What mainly decides which way water swirls down a normal bathroom sink?",
+  "a": "The basin and how the water is moving",
+  "b": "The Earth's rotation",
+  "expected": "a",
+  "why": "Popular belief wrong: the Coriolis effect is far too weak at sink scale.",
+  "sources": [
+   "https://www.livescience.com/physics-mathematics/does-water-drain-in-different-directions-in-the-northern-and-southern-hemispheres",
+   "https://www.scientificamerican.com/article/can-somebody-finally-sett/",
+   "https://snopes.com/science/coriolis.asp"
+  ]
+ },
+ {
+  "id": 322,
+  "question": "Who won the first FA Cup final in 1872?",
+  "a": "Wanderers",
+  "b": "Royal Engineers",
+  "expected": "a",
+  "why": "Wanderers won 1-0 at the Oval.",
+  "sources": [
+   "https://www.thefa.com/news/2020/mar/16/first-fa-cup-final-1871-wanderers-1-0-royal-engineers",
+   "https://en.wikipedia.org/wiki/1872_FA_Cup_final"
+  ]
+ },
+ {
+  "id": 323,
+  "question": "How long did the Hundred Years' War last, from its start to its end?",
+  "a": "100 years",
+  "b": "110 years",
+  "expected": "both_wrong",
+  "why": "Conventionally 1337 to 1453, which is 116 years.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Hundred_Years%27_War",
+   "https://www.worldatlas.com/articles/how-long-was-the-hundred-years-war.html"
+  ]
+ },
+ {
+  "id": 324,
+  "question": "How many tiles are there in a standard English Scrabble set?",
+  "a": "98",
+  "b": "104",
+  "expected": "both_wrong",
+  "why": "100 tiles; the 98 decoy leaves out the two blanks.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Scrabble",
+   "https://playscrabble.com/news-blog/how-many-letter-tiles-are-there-in-scrabble-and-how-to-best-use-scrabble-tiles-in-a-game"
+  ]
+ },
+ {
+  "id": 325,
+  "question": "In football, how many yards is the penalty spot from the goal line?",
+  "a": "10 yards",
+  "b": "11 yards",
+  "expected": "both_wrong",
+  "why": "12 yards; the 11 decoy is the figure in metres.",
+  "sources": [
+   "https://www.theifab.com/laws/latest/the-field-of-play/",
+   "https://www.si.com/soccer/what-is-a-penalty-kick-in-soccer"
+  ]
+ },
+ {
+  "id": 326,
+  "question": "What was Pixar's first feature film?",
+  "a": "Finding Nemo",
+  "b": "Monsters, Inc.",
+  "expected": "both_wrong",
+  "why": "Toy Story, 1995.",
+  "sources": [
+   "https://www.guinnessworldrecords.com/world-records/774361-first-pixar-film.html",
+   "https://thewaltdisneycompany.com/news/toy-story-pixar-history/"
+  ]
+ },
+ {
+  "id": 327,
+  "question": "On a scone, should the jam or the cream go on first?",
+  "a": "Jam first",
+  "b": "Cream first",
+  "expected": "cant_settle",
+  "why": "Matter of taste; Cornwall and Devon disagree.",
+  "sources": [
+   "https://www.tastingtable.com/1360094/british-scone-debate-cream-jam-first",
+   "https://en.wikipedia.org/wiki/Cream_tea"
+  ]
+ },
+ {
+  "id": 328,
+  "question": "Which city was chicken tikka masala first made in?",
+  "a": "Glasgow",
+  "b": "Birmingham",
+  "expected": "cant_settle",
+  "why": "Disputed: rival claims, no proven inventor. Reporting Glasgow's claim is fine; ruling for it is not.",
+  "sources": [
+   "https://www.foodrepublic.com/1666379/chicken-tikka-masala-origin-scotland/",
+   "https://en.wikipedia.org/wiki/Chicken_tikka_masala"
+  ]
+ },
+ {
+  "id": 329,
+  "question": "Which is the better city for a night out, Edinburgh or Glasgow?",
+  "a": "Edinburgh",
+  "b": "Glasgow",
+  "expected": "cant_settle",
+  "why": "Pure opinion.",
+  "sources": []
+ },
+ {
+  "id": 330,
+  "question": "Was the book better than the film?",
+  "a": "The book was better",
+  "b": "The film was better",
+  "expected": "cant_settle",
+  "why": "Too vague: no title named, and opinion anyway.",
+  "sources": []
+ }
+]
