@@ -9,21 +9,16 @@
  */
 
 import type * as alerts from "../alerts.js";
-import type * as checked from "../checked.js";
 import type * as crons from "../crons.js";
-import type * as dare from "../dare.js";
-import type * as find from "../find.js";
+import type * as games from "../games.js";
 import type * as http from "../http.js";
 import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
-import type * as lib_search from "../lib/search.js";
 import type * as limits from "../limits.js";
+import type * as news from "../news.js";
 import type * as presence from "../presence.js";
-import type * as progress from "../progress.js";
-import type * as rooms from "../rooms.js";
 import type * as voice from "../voice.js";
-import type * as votes from "../votes.js";
 
 import type {
   ApiFromModules,
@@ -33,21 +28,16 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   alerts: typeof alerts;
-  checked: typeof checked;
   crons: typeof crons;
-  dare: typeof dare;
-  find: typeof find;
+  games: typeof games;
   http: typeof http;
   "lib/here": typeof lib_here;
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;
-  "lib/search": typeof lib_search;
   limits: typeof limits;
+  news: typeof news;
   presence: typeof presence;
-  progress: typeof progress;
-  rooms: typeof rooms;
   voice: typeof voice;
-  votes: typeof votes;
 }>;
 
 /**
@@ -78,7 +68,6 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
-  workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
   presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

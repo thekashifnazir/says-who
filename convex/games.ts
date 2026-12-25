@@ -1,0 +1,304 @@
+import { TITLE } from "../shared/title.ts";
+import { ConvexError, v } from "convex/values";
+import { answer, nameIn, sameName } from "../shared/brain.ts";
+import { CAUGHT, MAX_WORDS, NAME_SECONDS, SECONDS, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
+import { PEOPLE } from "../shared/people.ts";
+import { internal } from "./_generated/api";
+import type { Doc } from "./_generated/dataModel";
+import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
+import { presence } from "./lib/here.ts";
+import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
+import { quickModel } from "./lib/outside.ts";
+import { allowed } from "./limits";
+import * as s from "./schema";
+
+const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
+export const MAX_GOES = 30; // more than anybody can say in 90 seconds, and each one costs money
+const MAX_LINES = 80;
+const PATIENCE = 12_000; // how long the AI gets before they just say something
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const GONE = "That link has run out.";
+
+const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
+
+/** Said when the AI can't. It gives nothing away, and doesn't hold anything against you. */
+const LOST = ["Sorry, I was miles away. What were you saying?", "Hang on, there's a bus going past. Say that again?", "Sorry, somebody waved at me. Go on."];
+
+/** A new door, shut, with nobody at it yet. */
+async function build(ctx: MutationCtx, key: string, person: PersonId, mode: "solo" | "friend"): Promise<Doc<"doors">> {
+  checkKey(key);
+  if (!(await allowed(ctx, "Start"))) throw new ConvexError("That's a lot of front doors for one day. Try again tomorrow.");
+  let code: string;
+  do code = Array.from({ length: 8 }, () => pick([...LETTERS])).join(""); while (await doorByCode(ctx, code));
+  const id = await ctx.db.insert("doors", { code, mode, person, you: key, phase: "waiting", suspicion: 0, lines: [], goes: 0, tricks: [] });
+  return (await ctx.db.get("doors", id))!;
+}
+
+/** Picks a name this player hasn't had lately, and starts the clock. */
+async function open(ctx: MutationCtx, door: Doc<"doors">, more: Partial<Doc<"doors">>) {
+  const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(8);
+  const used = lately.map((d) => d.name), { names } = PEOPLE[door.person], fresh = names.filter((n) => !used.includes(n));
+  await ctx.db.patch("doors", door._id, { ...more, name: pick(fresh.length ? fresh : names) });
+  await move(ctx, door, "door", SECONDS);
+}
+
+/** The next part, with its own clock. The clock's here, not on anybody's phone. */
+async function move(ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "introduce", seconds: number) {
+  const endsAt = Date.now() + seconds * 1000;
+  await ctx.db.patch("doors", door._id, { phase, endsAt, thinking: undefined });
+  await ctx.scheduler.runAt(endsAt, internal.games.timeUp, { doorId: door._id, phase });
+}
+
+/** However it went, there's a card. */
+async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null) {
+  const name = door.name ?? "", { cards } = PEOPLE[door.person];
+  const message = pick(cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => called ?? name);
+  await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, thinking: undefined, ending: { how, called } });
+  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called, how, message, goes: door.goes, at: Date.now() });
+}
+
+/** Still in this part, with time left? The clock's own message can arrive a moment late. */
+const during = (door: Doc<"doors">, ...phases: Doc<"doors">["phase"][]) => phases.includes(door.phase) && (door.endsAt === undefined || Date.now() < door.endsAt);
+
+async function mine(ctx: MutationCtx, code: string, key: string, role: "you" | "them") {
+  checkKey(key);
+  const door = await doorByCode(ctx, code);
+  if (!door) throw new ConvexError(GONE);
+  if (roleOf(door, key) !== role) throw new ConvexError("You're only watching this one.");
+  return door;
+}
+
+export const start = mutation({
+  args: { key: v.string(), person: s.person },
+  returns: v.object({ code: v.string() }),
+  handler: async (ctx, { key, person }) => {
+    const door = await build(ctx, key, person, "solo");
+    await open(ctx, door, { lines: [{ who: "them", text: pick(PEOPLE[person].openers), mood: "warm" }] });
+    return { code: door.code };
+  },
+});
+
+export const invite = mutation({
+  args: { key: v.string(), person: s.person },
+  returns: v.object({ code: v.string() }),
+  handler: async (ctx, { key, person }) => ({ code: (await build(ctx, key, person, "friend")).code }),
+});
+
+/** The first other person to open the link plays them. Anybody after that is watching. */
+export const join = mutation({
+  args: { code: v.string(), key: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key }) => {
+    checkKey(key);
+    const door = await doorByCode(ctx, code);
+    if (!door) throw new ConvexError(GONE);
+    if (door.phase === "waiting" && key !== door.you) await open(ctx, door, { them: key });
+    return null;
+  },
+});
+
+const vView = v.object({
+  code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
+  endsAt: v.union(v.number(), v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
+  name: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
+});
+
+/** What one phone shows. The name is only in it if they're the one hiding it, or it's all over. */
+export const view = query({
+  args: { code: v.string(), key: v.string() },
+  returns: v.union(vView, v.null()),
+  handler: async (ctx, { code, key }): Promise<GameView | null> => {
+    const door = await doorByCode(ctx, code);
+    if (!door) return null;
+    const { mode, phase, person, suspicion, lines, goes } = door, role = roleOf(door, key);
+    return {
+      code: door.code, mode, role, phase, person, suspicion, lines, goes,
+      endsAt: door.endsAt ?? null,
+      thinking: door.thinking !== undefined,
+      name: role === "them" || phase === "over" ? (door.name ?? null) : null,
+      ending: door.ending ?? null,
+      joined: door.them !== undefined,
+    };
+  },
+});
+
+/** You say something. It shows straight away, and the answer follows when they've thought of one. */
+export const say = action({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key, words }): Promise<null> => {
+    const heard = await ctx.runMutation(internal.games.heard, { code, key, words });
+    if (!heard) return null; // too late, or it's a friend who'll answer
+    const { doorId, go, ...about } = heard, began = Date.now();
+    const model = quickModel(), smalltalk = await ctx.runQuery(internal.news.today, {});
+    let asked = false, came = false;
+    const said = await answer({ ...about, smalltalk }, async (system, user) => {
+      // Counted here, so it's every real question to the AI and nothing else. Without it, the brain has lines of its own.
+      if (!model || !(await allowed(ctx, "Reply"))) throw new Error("No AI to ask");
+      asked = true;
+      const text = await model(system, user);
+      came = true;
+      return text;
+    }).catch((error: unknown) => {
+      console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
+      return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
+    });
+    await ctx.runMutation(internal.games.answered, { doorId, go, ...said });
+    if (asked) {
+      await ctx.scheduler.runAfter(0, internal.alerts.timing, { began, ended: Date.now(), ok: came, person: about.person });
+      if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
+    }
+    return null;
+  },
+});
+
+/** Saves what you said, and hands over what they need to answer it. Null if there's nothing to answer. */
+export const heard = internalMutation({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.union(v.null(), v.object({ doorId: v.id("doors"), go: v.number(), person: s.person, name: v.string(), lines: v.array(s.line), said: v.string(), suspicion: v.number(), worn: v.array(v.string()) })),
+  handler: async (ctx, { code, key, words }) => {
+    const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS);
+    if (!said || !during(door, "door")) return null;
+    if (door.thinking !== undefined) throw new ConvexError("Hang on, let them answer.");
+    if (door.goes >= MAX_GOES || door.lines.length >= MAX_LINES) throw new ConvexError("That's plenty of chat. Time to introduce them.");
+    const go = door.goes + 1, solo = door.mode === "solo";
+    await ctx.db.patch("doors", door._id, { goes: go, lines: [...door.lines, { who: "you", text: said }], ...(solo ? { thinking: go } : {}) });
+    if (!solo) return null;
+    // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
+    await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion, slipped: false, trick: "" });
+    const before = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("desc").take(4);
+    const worn = [...new Set(before.filter((d) => d._id !== door._id).slice(0, 3).flatMap((d) => d.tricks))]; // word only gets round so far
+    return { doorId: door._id, go, person: door.person, name: door.name ?? "", lines: door.lines, said, suspicion: door.suspicion, worn };
+  },
+});
+
+/** Their answer, if you're both still at the door and it's still the one being waited for. */
+export const answered = internalMutation({
+  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), slipped: v.boolean(), trick: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { doorId, go, text, mood, suspicion, slipped, trick }) => {
+    const door = await ctx.db.get("doors", doorId);
+    if (!door || door.phase !== "door" || door.thinking !== go) return null;
+    const now = Math.max(0, Math.min(CAUGHT, suspicion));
+    await ctx.db.patch("doors", doorId, {
+      thinking: undefined, suspicion: now, lines: [...door.lines, { who: "them", text, mood }],
+      ...(slipped && trick && !door.tricks.includes(trick) ? { tricks: [...door.tricks, trick] } : {}),
+    });
+    if (now >= CAUGHT) await finish(ctx, door, "caught");
+    return null;
+  },
+});
+
+/** A friend answering as them. If they say the name out loud, that's their funeral. */
+export const reply = mutation({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key, words }) => {
+    const door = await mine(ctx, code, key, "them"), text = trimTo(words, MAX_WORDS);
+    if (!text || !during(door, "door")) return null;
+    if (door.lines.length >= MAX_LINES) throw new ConvexError("That's plenty of chat. Wait for your name.");
+    await ctx.db.patch("doors", door._id, { lines: [...door.lines, { who: "them", text }] });
+    return null;
+  },
+});
+
+/** Your partner's here early. */
+export const ready = mutation({
+  args: { code: v.string(), key: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key }) => {
+    const door = await mine(ctx, code, key, "you");
+    if (during(door, "door")) await move(ctx, door, "introduce", NAME_SECONDS);
+    return null;
+  },
+});
+
+/** "This is..." One go, and it's over. */
+export const introduce = mutation({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key, words }) => {
+    const door = await mine(ctx, code, key, "you");
+    if (!during(door, "door", "introduce")) return null;
+    const called = trimTo(nameIn(trimTo(words, MAX_WORDS)), 30);
+    if (!called) throw new ConvexError("Nobody caught that. Say the name again.");
+    await finish(ctx, door, sameName(called, door.name ?? "") ? "right" : "wrong", called);
+    return null;
+  },
+});
+
+/** The clock. If they've already moved on, there's nothing to do. */
+export const timeUp = internalMutation({
+  args: { doorId: v.id("doors"), phase: v.union(v.literal("door"), v.literal("introduce")) },
+  returns: v.null(),
+  handler: async (ctx, { doorId, phase }) => {
+    const door = await ctx.db.get("doors", doorId);
+    if (door?.phase !== phase) return null;
+    if (phase === "door") await move(ctx, door, "introduce", NAME_SECONDS);
+    else await finish(ctx, door, "silent");
+    return null;
+  },
+});
+
+const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number() });
+const showCard = ({ code, person, name, called, how, message, goes, at }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at });
+
+export const cards = query({
+  args: { key: v.string() },
+  returns: v.array(vCard),
+  handler: async (ctx, { key }) => (await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(12)).map(showCard),
+});
+
+export const card = query({
+  args: { code: v.string() },
+  returns: v.union(vCard, v.null()),
+  handler: async (ctx, { code }) => {
+    const found = await ctx.db.query("cards").withIndex("by_code", (q) => q.eq("code", code.toUpperCase())).unique();
+    return found ? showCard(found) : null;
+  },
+});
+
+/** What a friend's about to be told, from where they're standing. */
+const FORGOTTEN: Record<PersonId, string> = {
+  neighbour: "Your neighbour's forgotten your name. Don't tell them.",
+  gym: "Somebody at the gym's forgotten your name. Don't tell them.",
+  boss: "Your dinner guest's forgotten your name. Don't tell them.",
+};
+
+/** The words for a link in a chat. The name only turns up once the game's over. */
+export const preview = internalQuery({
+  args: { code: v.string() },
+  returns: v.object({ title: v.string(), text: v.string() }),
+  handler: async (ctx, { code }) => {
+    const door = await doorByCode(ctx, code);
+    if (door?.ending) {
+      const { how, called } = door.ending;
+      if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: "They got the name right. It was close." };
+      if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}.` };
+      return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: how === "caught" ? "They noticed." : "There was a very long silence." };
+    }
+    if (door?.mode === "friend") return { title: FORGOTTEN[door.person], text: door.phase === "waiting" ? "Open the door, get a secret name, and give nothing away for 90 seconds." : "It's happening right now. Come and watch." };
+    return { title: TITLE, text: "You've known him six years. You've got 90 seconds to find out his name without asking." };
+  },
+});
+
+/** Everything's thrown away after a week, a few at a time. */
+export const tidy = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const cutoff = Date.now() - WEEK, SOME = 25;
+    const doors = await ctx.db.query("doors").withIndex("by_creation_time", (q) => q.lt("_creationTime", cutoff)).take(SOME);
+    for (const door of doors) {
+      if (door.mode === "friend") await presence.removeRoom(ctx, door.code);
+      await ctx.db.delete("doors", door._id);
+    }
+    const cards = await ctx.db.query("cards").withIndex("by_creation_time", (q) => q.lt("_creationTime", cutoff)).take(SOME);
+    for (const card of cards) await ctx.db.delete("cards", card._id);
+    const news = await ctx.db.query("news").withIndex("by_creation_time", (q) => q.lt("_creationTime", cutoff)).take(SOME);
+    for (const day of news) await ctx.db.delete("news", day._id);
+    if ([doors, cards, news].some((list) => list.length === SOME)) await ctx.scheduler.runAfter(0, internal.games.tidy, {});
+    else await ctx.scheduler.runAfter(0, internal.alerts.tidied, {});
+    return null;
+  },
+});

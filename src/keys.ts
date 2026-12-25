@@ -13,5 +13,13 @@ export function playerKey(): string {
   save("player", key);
   return key;
 }
-export const lastName = () => read("name") ?? "";
-export const keepName = (name: string) => save("name", name);
+
+/** Talking or typing: whatever they used last time. */
+export const prefersTyping = () => read("say") === "type";
+export const keepTyping = (typing: boolean) => save("say", typing ? "type" : "talk");
+
+/** Set when the browser says no to the microphone, so the next screen can say so. */
+export const mic = { refused: false };
+
+/** Games this page has just started, so we know how much time there should be on the clock. */
+export const fresh = new Set<string>();

@@ -1,0 +1,387 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import { MAX_GOES } from "../convex/games";
+import { firstHalf } from "../convex/limits";
+import { answer } from "../shared/brain";
+import { CAUGHT, NAME_SECONDS, SECONDS, type GameView, type Mood } from "../shared/game";
+import { ORDER, PEOPLE } from "../shared/people";
+import { jo, sam, start } from "./helpers";
+
+// The brain has its own tests. Here it says what it's told to, when it's told to.
+vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn() }));
+
+const kim = "k".repeat(32);
+const said = (text: string, more: Partial<Awaited<ReturnType<typeof answer>>> = {}) => ({ text, mood: "chatty" as Mood, suspicion: 0, slipped: false, trick: "", ...more });
+const brain = vi.mocked(answer);
+
+beforeEach(() => { vi.useFakeTimers(); brain.mockReset(); brain.mockResolvedValue(said("Lovely weather for it.")); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+type T = ReturnType<typeof start>;
+/** Give or take the moment it takes to run. */
+const inAbout = (seconds: number) => expect.closeTo(Date.now() + seconds * 1000, -2) as number;
+const secret = async (t: T, code: string) => await t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!.name!);
+const pass = async (t: T, seconds: number) => { await vi.advanceTimersByTimeAsync(seconds * 1000); await t.finishInProgressScheduledFunctions(); };
+
+function at(t: T, code: string) {
+  return {
+    t, code,
+    view: async (key = sam): Promise<GameView> => (await t.query(api.games.view, { code, key }))!,
+    say: (words: string, key = sam) => t.action(api.games.say, { code, key, words }),
+    reply: (words: string, key = jo) => t.mutation(api.games.reply, { code, key, words }),
+    ready: (key = sam) => t.mutation(api.games.ready, { code, key }),
+    introduce: (words: string, key = sam) => t.mutation(api.games.introduce, { code, key, words }),
+    card: () => t.query(api.games.card, { code }),
+    pass: (seconds: number) => pass(t, seconds),
+  };
+}
+const solo = async (t = start(), person: (typeof ORDER)[number] = "neighbour") => at(t, (await t.mutation(api.games.start, { key: sam, person })).code);
+async function friends(t = start()) {
+  const g = at(t, (await t.mutation(api.games.invite, { key: sam, person: "neighbour" })).code);
+  return { ...g, join: (key = jo) => t.mutation(api.games.join, { code: g.code, key }) };
+}
+
+it("opens the door with them talking and the clock running", async () => {
+  const { view, t, code } = await solo();
+  const now = await view();
+  expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, endsAt: inAbout(SECONDS) });
+  expect(now.lines).toHaveLength(1);
+  expect(PEOPLE.neighbour.openers).toContain(now.lines[0]!.text);
+  expect(PEOPLE.neighbour.names).toContain(await secret(t, code));
+});
+
+it("never sends the name while it's still a secret, to the player or anybody watching", async () => {
+  for (const person of ORDER) {
+    const { t, code, view, say, ready, introduce } = await solo(start(), person);
+    // A name that can't turn up by accident in ordinary words.
+    await t.run(async (ctx) => { const d = (await ctx.db.query("doors").first())!; await ctx.db.patch("doors", d._id, { name: "Zebedee" }); });
+    const hidden = async () => { for (const key of [sam, jo, ""]) expect(JSON.stringify(await view(key))).not.toMatch(/zebedee/i); };
+    await hidden();
+    await say("How's it spelt?");
+    await hidden();
+    await ready();
+    await hidden();
+    expect(await t.query(api.games.card, { code })).toBeNull();
+    expect(await t.query(api.games.cards, { key: sam })).toEqual([]);
+    expect(await (await t.fetch(`/d/${code}`)).text()).not.toMatch(/zebedee/i);
+    await introduce("This is Keith");
+    expect((await view()).name).toBe("Zebedee");
+    expect((await view(kim)).name).toBe("Zebedee");
+  }
+});
+
+it("only tells the friend who's hiding it", async () => {
+  const { t, code, view, join } = await friends();
+  await join();
+  const name = await secret(t, code);
+  expect((await view(jo)).name).toBe(name);
+  for (const key of [sam, kim, "", "you", "them"]) expect(JSON.stringify(await view(key))).not.toContain(name);
+});
+
+it("shows your line at once, then their answer", async () => {
+  const { view, say, code, t } = await solo();
+  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
+  const going = say("  Is that\nyour parcel?  ");
+  await vi.waitFor(() => expect(brain).toHaveBeenCalled());
+  expect(await view()).toMatchObject({ thinking: true, goes: 1, lines: [{ who: "them" }, { who: "you", text: "Is that your parcel?" }] });
+  tell(said("It's got my name on it and everything.", { mood: "proud", suspicion: 1 }));
+  await going;
+  const now = await view();
+  expect(now).toMatchObject({ thinking: false, suspicion: 1 });
+  expect(now.lines.at(-1)).toEqual({ who: "them", text: "It's got my name on it and everything.", mood: "proud" });
+  expect(brain.mock.calls[0]![0]).toMatchObject({ person: "neighbour", name: await secret(t, code), said: "Is that your parcel?", suspicion: 0, worn: [] });
+});
+
+it("two quick messages can't cross", async () => {
+  const { view, say } = await solo();
+  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
+  const first = say("One");
+  await vi.waitFor(() => expect(brain).toHaveBeenCalled());
+  await expect(say("Two")).rejects.toThrow("let them answer");
+  tell(said("Answer to one"));
+  await first;
+  await say("Three");
+  expect((await view()).lines.map((l) => l.text).slice(1)).toEqual(["One", "Answer to one", "Three", "Lovely weather for it."]);
+  expect(brain).toHaveBeenCalledTimes(2);
+});
+
+it("answers for a slow AI, and ignores it when it finally turns up", async () => {
+  const { view, say, pass } = await solo();
+  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
+  const slow = say("Hello?");
+  await vi.waitFor(() => expect(brain).toHaveBeenCalled());
+  await vi.advanceTimersByTimeAsync(12_000);
+  await vi.waitFor(async () => expect((await view()).thinking).toBe(false));
+  expect((await view()).lines).toHaveLength(3);
+  tell(said("Too late", { suspicion: 3 }));
+  await slow;
+  await say("Never mind");
+  expect(await view()).toMatchObject({ phase: "door", suspicion: 0 });
+  expect(JSON.stringify(await view())).not.toContain("Too late");
+  await pass(12);
+  expect((await view()).lines).toHaveLength(5); // the backup answer for the second one stood down
+});
+
+it("still answers if the brain falls over, and doesn't hold it against you", async () => {
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const { view, say } = await solo();
+  brain.mockRejectedValueOnce(new Error("broken"));
+  await say("Hello?");
+  expect(await view()).toMatchObject({ thinking: false, suspicion: 0, phase: "door" });
+  expect((await view()).lines).toHaveLength(3);
+  expect(JSON.stringify(warned.mock.calls)).not.toContain("Hello?");
+  warned.mockRestore();
+});
+
+it("throws away an answer that arrives after the door's closed", async () => {
+  const { view, say, ready } = await solo();
+  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
+  const going = say("One");
+  await vi.waitFor(() => expect(brain).toHaveBeenCalled());
+  await ready();
+  expect(await view()).toMatchObject({ phase: "introduce", thinking: false });
+  tell(said("Late", { suspicion: 3 }));
+  await going;
+  expect(await view()).toMatchObject({ phase: "introduce", suspicion: 0 });
+  expect((await view()).lines).toHaveLength(2);
+});
+
+it("three clumsy questions and it's over, with a card", async () => {
+  const { t, code, view, say, introduce, card, pass } = await solo();
+  for (const n of [1, 2, 3]) {
+    brain.mockResolvedValueOnce(said(n === 3 ? "You don't know my name, do you?" : "Eh?", { suspicion: n }));
+    await say("What's your name again?");
+  }
+  const name = await secret(t, code);
+  expect(await view()).toMatchObject({ phase: "over", suspicion: CAUGHT, ending: { how: "caught", called: null }, name, endsAt: null });
+  expect((await view()).lines.at(-1)!.text).toBe("You don't know my name, do you?");
+  await introduce(`This is ${name}`); // too late now
+  await say("Sorry");
+  await pass(SECONDS + NAME_SECONDS + 1);
+  expect(await card()).toMatchObject({ how: "caught", called: null, name, goes: 3 });
+  expect(await t.query(api.games.cards, { key: sam })).toHaveLength(1);
+});
+
+it("the clock brings your partner, then runs out on you", async () => {
+  const { view, say, pass, card, ready } = await solo();
+  await pass(SECONDS - 1);
+  expect((await view()).phase).toBe("door");
+  await pass(1);
+  expect(await view()).toMatchObject({ phase: "introduce", endsAt: inAbout(NAME_SECONDS), name: null });
+  await say("Wait");
+  await ready(); // doesn't buy more time
+  expect(await view()).toMatchObject({ goes: 0, endsAt: inAbout(NAME_SECONDS) });
+  await pass(NAME_SECONDS);
+  expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent", called: null } });
+  expect(await card()).toMatchObject({ how: "silent" });
+});
+
+it("goes early if you're ready, and the first clock doesn't cut it short", async () => {
+  const { view, pass, ready } = await solo();
+  await pass(SECONDS - 5);
+  await ready();
+  await pass(5);
+  expect((await view()).phase).toBe("introduce");
+  await pass(NAME_SECONDS - 5);
+  expect((await view()).ending?.how).toBe("silent");
+});
+
+it("doesn't count anything said after the time's up, even before the clock's message lands", async () => {
+  const { view, say, introduce, ready } = await solo();
+  vi.setSystemTime(Date.now() + SECONDS * 1000 + 1); // the time's gone, but nothing's run yet
+  await say("One more thing");
+  await ready();
+  await introduce("This is Keith");
+  expect(await view()).toMatchObject({ phase: "door", goes: 0, ending: null });
+});
+
+it("the right name, said the way people say it", async () => {
+  const { t, code, introduce, ready, view, card } = await solo();
+  const name = await secret(t, code);
+  await ready();
+  await introduce(`Oh, this is, er, ${name.toLowerCase()}`);
+  expect((await view()).ending?.how).toBe("right");
+  const got = (await card())!;
+  expect(got).toMatchObject({ how: "right", name, person: "neighbour", code });
+  await introduce("This is Zebedee"); // no second go
+  expect((await view()).ending?.how).toBe("right");
+  expect(await t.query(api.games.cards, { key: sam })).toEqual([got]);
+});
+
+it("the wrong name goes on the card, with nothing left unfilled", async () => {
+  const { t, introduce, view, card } = await solo();
+  await introduce("This is Zebedee");
+  expect((await view()).ending).toEqual({ how: "wrong", called: "Zebedee" });
+  expect((await card())!.called).toBe("Zebedee");
+  for (const c of await t.query(api.games.cards, { key: sam })) expect(c.message).not.toMatch(/[{}]/);
+});
+
+it("lets you try again if there wasn't a name in it", async () => {
+  const { view, introduce, ready } = await solo();
+  await ready();
+  await expect(introduce("   ")).rejects.toThrow("Say the name again");
+  expect((await view()).phase).toBe("introduce");
+});
+
+it("nobody else can talk, finish or introduce for you", async () => {
+  const { say, ready, introduce, reply, view, t, code } = await solo();
+  for (const go of [() => say("Hi", jo), () => ready(jo), () => introduce("Keith", jo), () => reply("Hi", jo), () => reply("Hi", sam)]) await expect(go()).rejects.toThrow("only watching");
+  await expect(t.mutation(api.games.join, { code, key: "short" })).rejects.toThrow("Refresh");
+  await expect(t.mutation(api.games.join, { code: "BBBBBBBB", key: jo })).rejects.toThrow("run out");
+  await t.mutation(api.games.join, { code, key: jo }); // there's nobody to be in a solo game
+  expect(await view(jo)).toMatchObject({ role: "watcher", joined: false });
+  expect(await t.query(api.games.view, { code: "BBBBBBBB", key: sam })).toBeNull();
+});
+
+it("word gets round: what worked is passed to the next three games, and the name's always new", async () => {
+  const t = start(), first = await solo(t);
+  brain.mockResolvedValueOnce(said("I'll read you the label.", { slipped: true, trick: "parcel" }));
+  await first.say("What's in the parcel?");
+  brain.mockResolvedValueOnce(said("No idea.", { trick: "football" })); // tried, but it didn't work
+  await first.say("Played any football?");
+  await first.introduce("This is Zebedee");
+  const names = [await secret(t, first.code)];
+  for (const worn of [["parcel"], ["parcel"], ["parcel"], []]) {
+    const g = await solo(t);
+    names.push(await secret(t, g.code));
+    await g.say("Hello");
+    expect(brain.mock.lastCall![0].worn).toEqual(worn);
+    await g.introduce("This is Zebedee");
+  }
+  expect(new Set(names).size).toBe(names.length);
+  const other = (await t.mutation(api.games.start, { key: jo, person: "gym" })).code;
+  await t.action(api.games.say, { code: other, key: jo, words: "Hi" });
+  expect(brain.mock.lastCall![0].worn).toEqual([]);
+});
+
+it("stops a game going on for ever", async () => {
+  const { say, view } = await solo();
+  for (let i = 0; i < MAX_GOES; i++) await say(`Go ${i}`);
+  await expect(say("One more")).rejects.toThrow("plenty");
+  expect((await view()).goes).toBe(MAX_GOES);
+  expect(brain).toHaveBeenCalledTimes(MAX_GOES);
+});
+
+it("one connection can't use up everybody's answers, and still gets a reply", async () => {
+  vi.stubEnv("ANTHROPIC_API_KEY", "x");
+  const paid = vi.fn(() => Promise.resolve(Response.json({ content: [{ type: "text", text: "Hello" }], stop_reason: "end_turn" })));
+  vi.stubGlobal("fetch", paid);
+  brain.mockImplementation(async (_about, ask) => said(await ask("s", "u").catch(() => "Without the AI")));
+  const t = start(), from = (ip: string) => t.withRequestMetadata({ ip });
+  const talk = async (ip: string, key: string) => {
+    const { code } = await from(ip).mutation(api.games.start, { key, person: "neighbour" });
+    for (let i = 0; i < 30; i++) await from(ip).action(api.games.say, { code, key, words: "Hi" });
+    return (await t.query(api.games.view, { code, key }))!.lines.at(-1)!.text;
+  };
+  for (let i = 0; i < 10; i++) expect(await talk("203.0.113.1", sam)).toBe("Hello");
+  expect(await talk("203.0.113.1", kim)).toBe("Without the AI"); // a new browser doesn't help
+  expect(paid).toHaveBeenCalledTimes(300);
+  expect(await talk("203.0.113.2", jo)).toBe("Hello");
+});
+
+it("one connection can't open doors all day", async () => {
+  const t = start(), from = t.withRequestMetadata({ ip: "203.0.113.1" });
+  for (let i = 0; i < 200; i++) await from.mutation(api.games.start, { key: sam, person: "gym" });
+  await expect(from.mutation(api.games.invite, { key: jo, person: "gym" })).rejects.toThrow("tomorrow");
+  await t.withRequestMetadata({ ip: "203.0.113.2" }).mutation(api.games.start, { key: jo, person: "gym" });
+});
+
+it("counts a whole household as one, however many addresses it has", () => {
+  expect(firstHalf("2001:db8:1:2::1")).toBe(firstHalf("2001:0db8:0001:0002:ffff:1:2:3"));
+  expect(firstHalf("2001:db8::1")).toBe("2001:db8:0:0");
+  expect(firstHalf("2001:db8:1:3::1")).not.toBe(firstHalf("2001:db8:1:2::1"));
+});
+
+it("a friend plays them, and the clock waits till they're here", async () => {
+  const { t, code, view, say, reply, join, introduce, pass, card } = await friends();
+  await pass(600);
+  expect(await view()).toMatchObject({ mode: "friend", phase: "waiting", endsAt: null, joined: false, name: null, lines: [] });
+  await say("Anybody there?"); // nobody to hear it
+  await join(sam); // your own link, opened by you
+  expect(await view()).toMatchObject({ phase: "waiting", role: "you", goes: 0 });
+  await join();
+  const endsAt = inAbout(SECONDS);
+  expect(await view(jo)).toMatchObject({ phase: "door", role: "them", endsAt, joined: true });
+  const name = await secret(t, code);
+  await pass(1);
+  await join(); // tapped twice
+  await join(kim); // too late
+  expect(await view(kim)).toMatchObject({ role: "watcher", name: null, endsAt });
+  expect(await secret(t, code)).toBe(name);
+  await say("What's on your mug?");
+  await reply(`Says World's Best ${name}`);
+  await say("Lovely");
+  expect(brain).not.toHaveBeenCalled();
+  expect(await view()).toMatchObject({ thinking: false, goes: 2, lines: [{ who: "you" }, { who: "them", text: `Says World's Best ${name}` }, { who: "you" }] });
+  await introduce(`This is ${name}`);
+  await reply("Too late");
+  expect((await view()).lines).toHaveLength(3);
+  expect(await card()).toMatchObject({ how: "right" });
+  expect(await t.query(api.games.cards, { key: jo })).toEqual([]);
+});
+
+it("each can see whether the other's still there, and nobody sees a key", async () => {
+  const { t, code, join } = await friends();
+  await join();
+  const beat = (who: string, key: string) => t.mutation(api.presence.heartbeat, { roomId: code, userId: `${who}|${key}`, sessionId: key, interval: 10_000 });
+  const { roomToken } = await beat("you", sam);
+  const { sessionToken } = await beat("them", jo);
+  const both = await t.query(api.presence.list, { roomToken });
+  expect(both.map((p) => [p.userId, p.online]).sort()).toEqual([["them", true], ["you", true]]);
+  expect(JSON.stringify(both)).not.toContain(jo);
+  await t.mutation(api.presence.disconnect, { sessionToken });
+  expect((await t.query(api.presence.list, { roomToken })).find((p) => p.userId === "them")!.online).toBe(false);
+  for (const [who, key] of [["you", jo], ["them", kim], ["watcher", kim]] as const) await expect(beat(who, key)).rejects.toThrow("not in this game");
+});
+
+it("gives a link a good title, and only names names once it's over", async () => {
+  const { t, code, join, introduce } = await friends();
+  const page = async (path = code) => await (await t.fetch(`/d/${path}`)).text();
+  expect(await page()).toContain("Your neighbour&#39;s forgotten your name. Don&#39;t tell them.");
+  await join();
+  const name = await secret(t, code);
+  expect(await page()).not.toContain(name);
+  await introduce("This is Zebedee");
+  expect(await page()).toContain("with love from Zebedee, apparently");
+  expect(await page()).toContain(name);
+  expect(await page("nonsense!")).toContain("What&#39;s His Name?");
+  expect(await page()).toContain(`/d/${code}"`);
+});
+
+it("keeps the newest twelve cards, and throws everything away after a week", async () => {
+  const t = start();
+  for (let i = 0; i < 14; i++) await (await solo(t)).introduce("This is Zebedee");
+  await friends(t);
+  await t.run((ctx) => ctx.db.insert("news", { day: "2026-12-18", lines: ["x"], sources: [], at: 0 }));
+  const cards = await t.query(api.games.cards, { key: sam });
+  expect(cards).toHaveLength(12);
+  const count = () => t.run(async (ctx) => (await Promise.all([ctx.db.query("doors").collect(), ctx.db.query("cards").collect(), ctx.db.query("news").collect()])).map((l) => l.length));
+  await t.mutation(internal.games.tidy, {});
+  expect(await count()).toEqual([15, 14, 1]);
+  vi.setSystemTime(Date.now() + 7 * 24 * 3600 * 1000 + 1000);
+  const fresh = await solo(t);
+  await t.mutation(internal.games.tidy, {});
+  expect(await count()).toEqual([1, 0, 0]);
+  expect((await fresh.view()).phase).toBe("door");
+});
+
+it("the microphone lasts for game after game, but not for a script", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "x");
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json({ token: "pass" }))));
+  const t = start();
+  const passes = async (ip: string, key: string, most: number) => {
+    let got = 0;
+    while (got < most && (await t.withRequestMetadata({ ip }).action(api.voice.hear, { key }).then(() => true, () => false))) got++;
+    return got;
+  };
+  expect(await passes("203.0.113.1", sam, 5 * 6)).toBe(30); // five games one after the other, on the backup every time
+  expect(await passes("203.0.113.1", sam, 100)).toBeLessThan(15);
+  let all = 0;
+  for (let i = 0; i < 20; i++) all += await passes("203.0.113.9", String(i).padStart(32, "x"), 100); // a new browser every time
+  expect(all).toBe(250);
+  expect(await passes("203.0.113.2", jo, 30)).toBe(30);
+});

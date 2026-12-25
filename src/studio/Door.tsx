@@ -1,0 +1,77 @@
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Ending, Mood, PersonId } from "../../shared/game";
+import { stillFace, stillFor } from "./layout";
+import type { Cue, Doorstep } from "./scene";
+import "./door.css";
+
+type Props = {
+  person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number;
+  /** 0 at the gate to 1 on the step behind them. */
+  partner: number;
+  ending: Ending | null; onNo3D: () => void; children?: ReactNode;
+};
+
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A machine that couldn't keep up once won't be asked again until the browser's reopened. */
+const flatHere = () => { try { return sessionStorage.getItem("flat") === "yes"; } catch { return false; } };
+const keepFlat = () => { try { sessionStorage.setItem("flat", "yes"); } catch { /* it'll just find out again */ } };
+
+/** The front door and whoever's behind it. The words and buttons are ordinary page elements laid over the top; --face-x and --face-y say where the mouth is. */
+export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, onNo3D, children }: Props) {
+  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), live = useRef<Doorstep | null>(null);
+  const [state, setState] = useState<"waiting" | "live" | "flat">("waiting");
+  const [shape, setShape] = useState<"phone" | "laptop">(() => stillFor(innerWidth, innerHeight));
+  const cue: Cue = { person, open, mood, talking, listening, suspicion, partner, ending }, latest = useRef(cue);
+  latest.current = cue;
+  const point = (x: number, y: number) => { const s = box.current?.style; s?.setProperty("--face-x", `${Math.round(x)}px`); s?.setProperty("--face-y", `${Math.round(y)}px`); };
+
+  // Until the 3D is ready, or if it never is, there's a still picture taken on this same doorstep.
+  useLayoutEffect(() => {
+    if (state === "live") return;
+    const place = () => { const { width: w, height: h } = box.current!.getBoundingClientRect(); setShape(stillFor(w, h)); point(...stillFace(w, h, open)); };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, [state, open]);
+
+  useEffect(() => {
+    let gone = false, stop = () => {};
+    const giveUp = () => { stop(); stop = () => {}; keepFlat(); setState("flat"); onNo3D(); };
+    if (flatHere()) { giveUp(); return; }
+    const el = canvas.current!, frame = box.current!;
+    void import("./scene").then(({ createDoorstep }) => {
+      if (gone) return;
+      const d = createDoorstep(el, latest.current, calm(), point, () => { if (!gone) giveUp(); });
+      live.current = d;
+      let seen = true;
+      const start = () => d.run(seen && !document.hidden);
+      const watch = new IntersectionObserver(([e]) => { seen = e!.isIntersecting; start(); }), size = new ResizeObserver(() => d.resize());
+      const look = (e: PointerEvent) => { const b = frame.getBoundingClientRect(); d.look(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); };
+      const lost = (e: Event) => { e.preventDefault(); d.run(false); if (!gone) giveUp(); };
+      watch.observe(frame); size.observe(frame);
+      document.addEventListener("visibilitychange", start);
+      addEventListener("pointermove", look, { passive: true });
+      el.addEventListener("webglcontextlost", lost);
+      stop = () => {
+        watch.disconnect(); size.disconnect(); document.removeEventListener("visibilitychange", start);
+        removeEventListener("pointermove", look); el.removeEventListener("webglcontextlost", lost);
+        d.dispose(); live.current = null;
+      };
+      start();
+      setState("live");
+    }).catch(() => { if (!gone) giveUp(); });
+    return () => { gone = true; stop(); };
+    // One doorstep for the life of the page. Everything after that goes through cue().
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { live.current?.cue(latest.current); }, [person, open, mood, talking, listening, suspicion, partner, ending, state]);
+
+  return (
+    <div ref={box} className={`doorstep ${state} ${open ? "open" : "shut"} ${ending ?? ""}`}>
+      {state !== "live" && <img key={`${shape}${open}${ending}`} className="still" src={`/studio/${person}-${ending ?? (open ? "open" : "shut")}-${shape}.webp`} alt="" />}
+      <canvas ref={canvas} aria-hidden="true" />
+      {children}
+    </div>
+  );
+}

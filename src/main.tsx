@@ -31,7 +31,7 @@ void client.query(api.alerts.address).then((dsn) => {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Sentry.ErrorBoundary fallback={<main className="plain"><h1>That broke.</h1><p>Refresh and you'll be back in the room.</p><button className="btn" onClick={() => location.reload()}>Refresh</button></main>}>
+    <Sentry.ErrorBoundary fallback={<main className="words"><h1>That broke.</h1><p>Refresh and you’ll be back at the door.</p><button className="btn main" onClick={() => location.reload()}>Refresh</button></main>}>
       <ConvexProvider client={client}><App /></ConvexProvider>
     </Sentry.ErrorBoundary>
   </StrictMode>,

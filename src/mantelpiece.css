@@ -1,0 +1,37 @@
+/* The mantelpiece: a wall, a string of lights, a shelf, and whoever's written to you. */
+.mantel { --card: clamp(12.5rem, 21vw, 17rem); width: 100%; min-width: 0; color: var(--ink); }
+.mantel .along { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #fff8 transparent; border: var(--line); border-radius: 1.4rem; background: #3f5fd0; }
+.mantel .room { min-width: 100%; width: max-content; }
+.mantel .wall { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; padding: 4.6rem 1.2rem 0; background: repeating-linear-gradient(90deg, #3f5fd0 0 2.2rem, #3856c2 2.2rem 4.4rem); }
+.mantel .lights { position: absolute; inset: 0 0 auto; width: 100%; height: 64px; }
+.mantel .thing { flex: none; height: 6.4rem; margin-bottom: -2px; }
+.mantel ul { display: flex; align-items: flex-end; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.mantel li { flex: none; width: var(--card); scroll-snap-align: center; transform-origin: 50% 100%; margin-bottom: -3px; }
+/* The back half of the card, folded out behind it, so it stands up. */
+.mantel li button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: translate 0.15s ease-out; }
+.mantel li button::before { content: ""; position: absolute; inset: 0.5rem -0.75rem 0 auto; width: 2.4rem; background: #cfdcf6; border: 3px solid var(--ink); border-radius: 2px; transform: skewY(-9deg); transform-origin: 0 100%; }
+.mantel li canvas { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: 3px; }
+.mantel li button:hover { translate: 0 -0.5rem; }
+.mantel li button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+.mantel .shelf { height: 2.4rem; background: linear-gradient(#fff 0 1.3rem, var(--ink) 1.3rem calc(1.3rem + 4px), #d7e2fa calc(1.3rem + 4px)); border-top: var(--line); }
+.mantel .flame { transform-origin: 45px 50px; animation: flicker 1.7s ease-in-out infinite alternate; }
+.mantel .bulb { animation: twinkle 2.4s ease-in-out infinite; }
+.mantel .bulb.odd { animation-delay: -1.2s; }
+.mantel.just-one { --card: clamp(14.5rem, 26vw, 19rem); }
+.bigcard { border: 0; padding: 0; background: none; max-width: none; max-height: none; margin: auto; overflow: visible; }
+.bigcard::backdrop { background: #14213de0; }
+.bigcard > div { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.bigcard canvas { display: block; width: min(92vw, 34rem, calc((100dvh - 7rem) * 0.8)); height: auto; aspect-ratio: 4 / 5; border-radius: 6px; }
+.bigcard[open] { animation: pick-up 0.22s ease-out; }
+@keyframes pick-up { from { transform: translateY(2rem) scale(0.85); opacity: 0; } }
+@keyframes flicker { to { transform: scale(0.9, 1.12) skewX(-3deg); } }
+@keyframes twinkle { 50% { opacity: 0.55; } }
+@media (max-width: 40rem) {
+  .mantel .thing { height: 5rem; }
+  .mantel.just-one .wall { gap: 0.4rem; padding-inline: 0.6rem; }
+  .mantel.just-one { --card: min(53vw, 16rem); }
+  .mantel.just-one .thing { height: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mantel *, .bigcard[open] { animation: none; transition: none; }
+}

@@ -1,132 +1,88 @@
-/** The services that can listen. Each one turns its own messages into the same lines: "Speaker A: ...". */
-export type Heard = "started" | "text" | "ended" | "refused" | null;
+/** The services that can listen. One person talks at a time, and we say when they've finished: they let go of the button. */
+export type Heard = "started" | "text" | "final" | "refused" | null;
 export type Ear = {
   url: string;
   pack: (sound: ArrayBuffer) => ArrayBuffer | string;
-  goodbye: () => string;
+  /** Somebody's about to talk. Forget the last thing they said. */
+  fresh: () => void;
+  /** They've let go. The next thing back is "final". */
+  finish: () => string;
+  /** Said before hanging up, if they like to be told. */
+  bye?: string;
   hear: (message: unknown) => Heard;
   text: () => string;
-  /** Every word that has a speaker and a time, in milliseconds. */
-  words: () => Word[];
 };
 
-export type Word = { text: string; speaker?: string | null; start?: number; end?: number };
-const named = (label?: string | null) => (label && label !== "PENDING" && label !== "UNKNOWN" ? label : null);
+/** Ordinary British first names, so "This is Keith" doesn't come back as "This is teeth". It's the same long list for everybody, so it gives nothing away. A hundred is the most we can send. */
+export const NAMES_TO_LISTEN_FOR = [
+  "Barry", "Beatrice", "Brian", "Bridget", "Bruno", "Callum", "Carl", "Carmen", "Caroline", "Clive", "Colin", "Connor", "Craig", "Danny", "Darren", "Dave", "Dean", "Deborah", "Declan", "Denise",
+  "Dennis", "Derek", "Desmond", "Diego", "Dougal", "Dylan", "Fatima", "Femi", "Fiona", "Gareth", "Gary", "Geoff", "Geraldine", "Gillian", "Gordon", "Graham", "Hassan", "Helen", "Ingrid", "Jamal",
+  "Janet", "Jason", "Julie", "Karen", "Keith", "Kenneth", "Kevin", "Kofi", "Kwame", "Leila", "Leroy", "Liam", "Linda", "Lorraine", "Malcolm", "Marcus", "Margaret", "Martin", "Mateus", "Maureen",
+  "Mehmet", "Monique", "Neil", "Niamh", "Nigel", "Norman", "Omar", "Parveen", "Paul", "Pauline", "Pavel", "Philippa", "Priya", "Rhys", "Roger", "Rosalind", "Ryan", "Sandra", "Sanjay", "Sharon",
+  "Simon", "Siobhan", "Soraya", "Stavros", "Steve", "Stuart", "Sunita", "Susan", "Tariq", "Terry", "Thandi", "Tomasz", "Tony", "Tracey", "Trevor", "Tyrone", "Vikram", "Wayne", "Winston", "Yasmin",
+];
 
-/** Whose voice filled the air, as two shares of 100, in the order they first spoke. Null if we can't be sure who's who. */
-export function floor(words: Word[]): [number, number] | null {
-  const spoke = new Map<string, number>();
-  for (const w of words) {
-    const who = named(w.speaker);
-    if (who && w.start !== undefined && w.end !== undefined && w.end > w.start) spoke.set(who, (spoke.get(who) ?? 0) + w.end - w.start);
-  }
-  const [a = 0, b = 0, ...others] = spoke.values();
-  if (a < 400 || b < 400 || others.reduce((x, y) => x + y, 0) > (a + b) * 0.1) return null;
-  const share = Math.round((a / (a + b)) * 100);
-  return [share, 100 - share];
-}
-
-/** People interrupt. Every word carries its own speaker, so give each person their own words. */
-export function linesBySpeaker(words: Word[]): string {
-  const lines: { who: string | null; words: string[] }[] = [];
-  for (const w of words) {
-    const last = lines.at(-1);
-    const who = named(w.speaker) ?? last?.who ?? null; // an unsure word stays with whoever was talking
-    if (last && (last.who === who || last.who === null)) { last.who = who; last.words.push(w.text); }
-    else lines.push({ who, words: [w.text] });
-  }
-  return lines.map((l) => (l.who ? `Speaker ${l.who}: ` : "") + l.words.join(" ")).join("\n");
-}
-
-type Turn = { type?: string; turn_order?: number; transcript?: string; end_of_turn?: boolean; speaker_label?: string | null; words?: Word[] };
-export function whoSaid(m: Turn): string {
-  const whole = named(m.speaker_label);
-  if (!m.end_of_turn || !m.words?.some((w) => named(w.speaker))) return (whole ? `Speaker ${whole}: ` : "") + m.transcript;
-  return linesBySpeaker(m.words);
-}
+type Turn = { type?: string; turn_order?: number; transcript?: string; end_of_turn?: boolean };
 
 /** On their European servers, where they say they don't train on it. */
 export function assemblyai(token: string): Ear {
-  const turns = new Map<number, string>(), timed = new Map<number, Word[]>();
+  const turns = new Map<number, string>();
+  let leaving = false;
   const query = new URLSearchParams({
-    sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime", speaker_labels: "true", max_speakers: "3",
-    language_codes: JSON.stringify(["en"]),
-    // People arguing barely pause. A turn ends after a quarter of a second, so each line gets its speaker while they're still at it.
-    min_turn_silence: "160", max_turn_silence: "250", token,
+    // Manual: a pause for thought doesn't end anything. Letting go of the button does, straight away.
+    sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime-agent", mode: "manual",
+    language_codes: JSON.stringify(["en"]), keyterms_prompt: JSON.stringify(NAMES_TO_LISTEN_FOR), token,
   });
   return {
     url: `wss://streaming.eu.assemblyai.com/v3/ws?${query}`,
     pack: (sound) => sound,
-    goodbye: () => JSON.stringify({ type: "Terminate" }),
+    fresh: () => { turns.clear(); leaving = false; },
+    finish: () => { leaving = true; return JSON.stringify({ type: "ForceEndpoint" }); },
+    bye: JSON.stringify({ type: "Terminate" }),
     hear: (message) => {
       const m = message as Turn;
       if (m.type === "Begin") return "started";
-      if (m.type === "Termination") return "ended";
-      if (m.type !== "Turn" || typeof m.turn_order !== "number" || !m.transcript) return null;
-      turns.set(m.turn_order, whoSaid(m));
-      if (m.end_of_turn && m.words) timed.set(m.turn_order, m.words);
-      return "text";
+      if (m.type === "Error") return "refused";
+      if (m.type !== "Turn" || typeof m.turn_order !== "number") return null;
+      if (m.transcript) turns.set(m.turn_order, m.transcript.trim());
+      return m.end_of_turn && leaving ? "final" : m.transcript ? "text" : null;
     },
-    text: () => [...turns.entries()].sort((x, y) => x[0] - y[0]).map(([, t]) => t).join("\n"),
-    words: () => [...timed.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, w]) => w),
+    text: () => [...turns].sort((x, y) => x[0] - y[0]).map(([, t]) => t).join(" "),
   };
 }
 
-type Scribe = {
-  message_type?: string; segment_index?: number; text?: string; from_speaker_id?: string; to_speaker_id?: string;
-  words?: { text: string; type?: string; speaker_id?: string | null; start?: number; end?: number }[];
-};
-const LETTERS = "ABCDEFGH";
+type Scribe = { message_type?: string; text?: string };
 
-/** The backup. It names speakers a moment after the words, and can later decide two of them are one person. */
+/** The backup. */
 export function elevenlabs(token: string): Ear {
-  const done = new Map<number, { text: string; words: Word[] }>();
-  let now: Word[] = [];
+  let done: string[] = [];
+  let now = "";
   let leaving = false;
-  let closing = false; // the last of the words have been written down
-  const unnamed = new Set<number>(); // written down, still waiting to hear who said it
-  const merged = new Map<string, string>();
-  const who = (id?: string | null): string | null => {
-    let at = id ?? null;
-    while (at && merged.has(at)) at = merged.get(at)!;
-    return at && (LETTERS[Number(at.replace("speaker_", ""))] ?? null);
-  };
-  const words = (m: Scribe): Word[] => (m.words ?? []).filter((w) => w.type !== "spacing" && w.text.trim()).map((w) => ({ text: w.text.trim(), speaker: w.speaker_id, ...(w.start !== undefined && w.end !== undefined ? { start: w.start * 1000, end: w.end * 1000 } : {}) }));
-  const show = (list: Word[]) => linesBySpeaker(list.map((w) => ({ text: w.text, speaker: who(w.speaker) })));
-  const query = new URLSearchParams({
-    model_id: "scribe_v3_live", audio_format: "pcm_16000", diarize: "true", language_code: "en", commit_strategy: "vad", token,
-  });
+  let sent = 0;
+  const query = new URLSearchParams({ model_id: "scribe_v3_live", audio_format: "pcm_16000", language_code: "en", commit_strategy: "manual", token });
+  const chunk = (sound: string, commit: boolean) => JSON.stringify({ message_type: "input_audio_chunk", audio_base_64: sound, commit, sample_rate: 16000 });
   return {
     url: `wss://api.elevenlabs.io/v1/speech-to-text/realtime?${query}`,
-    pack: (sound) => JSON.stringify({ message_type: "input_audio_chunk", audio_base_64: base64(sound), commit: false, sample_rate: 16000 }),
-    // Finish off what's been said. The named words that come back are the end.
-    goodbye: () => { leaving = true; return JSON.stringify({ message_type: "input_audio_chunk", audio_base_64: "", sample_rate: 16000, commit: true }); },
+    pack: (sound) => { sent++; return chunk(base64(sound), false); },
+    fresh: () => { done = []; now = ""; leaving = false; sent = 0; },
+    finish: () => { leaving = true; return chunk("", true); },
     hear: (message) => {
       const m = message as Scribe;
       switch (m.message_type) {
         case "session_started": return "started";
         case "partial_transcript":
-          now = m.words?.length ? words(m) : m.text?.trim() ? [{ text: m.text.trim() }] : [];
+          if (sent < 7) return null; // it guesses "Yes" before it's heard anything
+          now = m.text?.trim() ?? "";
           return "text";
         case "committed_transcript":
-          now = [];
-          if (leaving) closing = true;
-          unnamed.add(m.segment_index ?? done.size);
-          if (m.text?.trim()) done.set(m.segment_index ?? done.size, { text: m.text.trim(), words: [{ text: m.text.trim() }] });
-          return "text";
-        case "diarized_transcript":
-          if (m.text?.trim()) done.set(m.segment_index ?? done.size, { text: m.text.trim(), words: words(m) });
-          if (m.segment_index === undefined) unnamed.clear(); else unnamed.delete(m.segment_index);
-          return closing && unnamed.size === 0 ? "ended" : "text";
-        case "speakers_merged":
-          if (m.from_speaker_id && m.to_speaker_id && who(m.from_speaker_id) !== who(m.to_speaker_id)) merged.set(m.from_speaker_id, m.to_speaker_id);
-          return "text";
+          now = "";
+          if (m.text?.trim()) done.push(m.text.trim());
+          return leaving ? "final" : "text";
         default:
           return /error|quota|limit|exceeded|unaccepted|overflow/.test(m.message_type ?? "") ? "refused" : null;
       }
     },
-    text: () => [...[...done.entries()].sort((x, y) => x[0] - y[0]).map(([, d]) => show(d.words) || d.text), show(now)].filter(Boolean).join("\n"),
-    words: () => [...done.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, d]) => d.words.map((w) => ({ ...w, speaker: who(w.speaker) }))),
+    text: () => [...done, now].filter(Boolean).join(" "),
   };
 }
 

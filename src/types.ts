@@ -1,20 +1,47 @@
-import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
-import type { api } from "../convex/_generated/api";
+import type { Ending, GameView, Mood, PersonId } from "../shared/game";
 
-export type Game = NonNullable<FunctionReturnType<typeof api.rooms.view>>;
+export type Go = (path: string) => void;
 
-/** Some answers are already a quote. */
-export const quoted = (claim: string) => (/^[“"]/.test(claim) ? claim : `“${claim}”`);
+/** What the doorstep behind the page should be doing. "none" is a page with no door in it. */
+export type Scene = {
+  look: "home" | "game" | "result" | "none";
+  person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null;
+};
+export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null };
+
+/** How the screens talk about each person. The names they could have stay on the server. */
+export const WHO: Record<PersonId, { title: string; the: string; about: string; he: "he" | "she"; his: "his" | "her" }> = {
+  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", he: "he", his: "his" },
+  gym: { title: "The gym regular", the: "the gym regular", about: "Calls everybody “mate”.", he: "he", his: "his" },
+  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", he: "she", his: "her" },
+};
+export const PEOPLE_IDS = ["neighbour", "gym", "boss"] as const satisfies readonly PersonId[];
+export const nextUp = (person: PersonId): PersonId => PEOPLE_IDS[(PEOPLE_IDS.indexOf(person) + 1) % PEOPLE_IDS.length]!;
 
 export function sayError(error: unknown): string {
   if (error instanceof ConvexError && typeof error.data === "string") return error.data;
   return "That didn’t work. Try again.";
 }
 
-/** "...a berry.21" has a footnote number stuck to it. It's on the page, but it isn't part of what they said. */
-export const unmarked = (quote: string) => quote.replace(/^[•·▪*]\s+/, "").replace(/([\p{Ll})”"][.!?])\d{1,3}$/u, "$1").replace(/(\p{Ll}{2}[.!?])(?=\p{Lu}\p{Ll})/gu, "$1 "); // some pages lose the gap between sentences
+/** Chat apps get a preview from our own server first, then people land on the game. */
+export const shareUrl = (code: string) => `${location.origin}${location.hostname.endsWith(".convex.site") ? "/api" : ""}/d/${code}`;
 
-export function site(url: string) {
-  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }
+/** Has this line got the name in it, said or spelt out? Only used once it's over, to point at the slip. */
+export function hasName(text: string, name: string): boolean {
+  const flat = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  const letters = flat(name).replace(/[^a-z]/g, "");
+  if (!letters) return false;
+  return new RegExp(`(^|[^a-z])${letters.split("").join("[\\s.,-]*")}([^a-z]|$)`).test(flat(text));
+}
+
+/** The line that gave the name away, or the question that gave you away. */
+export function tellingLine(game: GameView): { title: string; text: string } | null {
+  if (game.ending?.how === "caught") {
+    const yours = game.lines.findLast((l) => l.who === "you");
+    return yours ? { title: "What gave you away", text: yours.text } : null;
+  }
+  const slip = game.name ? game.lines.find((l) => l.who === "them" && hasName(l.text, game.name!)) : undefined;
+  if (!slip) return null;
+  return { title: game.ending?.how === "right" ? `Where ${game.mode === "friend" ? "they" : WHO[game.person].he} slipped` : "You missed it", text: slip.text };
 }

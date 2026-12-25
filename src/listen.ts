@@ -1,153 +1,179 @@
-/** Sound to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
-import { assemblyai, elevenlabs, floor, type Ear } from "./ears";
+/** Your voice to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
+import { assemblyai, elevenlabs, type Ear, type Heard } from "./ears";
+import { hush } from "./mumble";
 
+export { NAMES_TO_LISTEN_FOR } from "./ears";
 export type Pass = { via: "assemblyai" | "elevenlabs"; token: string };
+export type GetPass = (backup: boolean) => Promise<Pass>;
+export type Listening = { /** They've let go. Gives back everything they said. */ stop: () => Promise<string> };
 
-export type Said = { side: "a" | "b" | "other"; text: string };
-/** Turns the running words into speech bubbles. The first voice we hear gets the first colour. */
-export function bubbles(text: string): Said[] {
-  const voices: string[] = [];
-  const out: Said[] = [];
-  for (const line of text.split("\n")) {
-    const [, voice, words] = /^Speaker (\w+): (.*)$/.exec(line) ?? [null, null, line];
-    if (!words?.trim()) continue;
-    if (voice && !voices.includes(voice)) voices.push(voice);
-    const n = voice ? voices.indexOf(voice) : -1; // not sure whose yet
-    const side = n === 0 ? "a" : n === 1 ? "b" : "other";
-    const last = out.at(-1);
-    if (last && last.side === side && side !== "other") last.text += ` ${words}`;
-    else out.push({ side, text: words });
-  }
-  return out;
+type Mic = { on: (hear: (sound: ArrayBuffer) => void) => void; off: () => void; close: () => void; working: () => boolean };
+type Line = { socket: WebSocket; ear: Ear; born: number; onHeard: (what: Heard) => void; onGone: () => void };
+
+const TAIL = 180; // the last word's still in the air when they let go
+const GIVE_UP = 1500; // waiting for the last words
+const OLD = 35_000; // a line only lasts just over a minute, so don't start a turn on an old one
+const IDLE = 25_000; // nobody's talked for a while, so let go of the microphone
+
+let mic: Promise<Mic> | null = null;
+let line: Promise<Line> | null = null;
+let busy = false;
+let idle: ReturnType<typeof setTimeout> | undefined;
+
+const within = <T,>(ms: number, what: Promise<T>, message: string) =>
+  Promise.race([what, new Promise<never>((_, no) => setTimeout(() => no(new Error(message)), ms))]);
+
+/** Opened once and kept for the whole chat, so the first word's never lost. It's switched off unless the button's held down. */
+async function openMic(): Promise<Mic> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const tracks = stream.getAudioTracks(), audio = new AudioContext();
+  const close = () => { for (const t of tracks) t.stop(); if (audio.state !== "closed") void audio.close(); };
+  const live = (on: boolean) => { for (const t of tracks) t.enabled = on; };
+  live(false);
+  try {
+    await audio.audioWorklet.addModule("/mic-worklet.js");
+    const chunks = new AudioWorkletNode(audio, "mic"), silent = new GainNode(audio, { gain: 0 });
+    audio.createMediaStreamSource(stream).connect(chunks).connect(silent).connect(audio.destination);
+    await within(4000, audio.resume(), "The microphone wouldn't start.");
+    return {
+      on: (hear) => { void audio.resume(); live(true); chunks.port.onmessage = (e: MessageEvent<ArrayBuffer>) => hear(e.data); },
+      off: () => { live(false); chunks.port.onmessage = null; },
+      close,
+      working: () => audio.state !== "closed" && tracks.every((t) => t.readyState === "live"),
+    };
+  } catch (error) { close(); throw error; }
 }
-
-/** Sound is blocked until somebody taps. Not a fault, so nobody should see an error. */
-export class NeedsTap extends Error {}
-
-let woken: AudioContext | null = null;
-/** Call this inside a tap. Phones only allow sound that a tap asked for, and by the time we've connected it's too late. */
-export function wake() {
-  if (!woken || woken.state === "closed") woken = new AudioContext();
-  void woken.resume();
-}
-
-export type Clip = { url: string; quiet: () => boolean; watch: (changed: () => void) => () => void; over: () => void };
-export type Listening = { stop: () => Promise<string>; /** Who did most of the talking. */ floor: () => [number, number] | null };
 
 /** Opens one service. It only counts once it says it has started: a service that's out of credit can still pick up. */
-async function connect(pass: Pass, onText: (text: string) => void): Promise<{ line: WebSocket; ear: Ear; finished: Promise<void> }> {
+async function connect(pass: Pass): Promise<Line> {
   const ear = pass.via === "assemblyai" ? assemblyai(pass.token) : elevenlabs(pass.token);
-  const line = new WebSocket(ear.url);
-  line.binaryType = "arraybuffer";
-  let ended: () => void = () => {};
-  const finished = new Promise<void>((resolve) => (ended = resolve));
+  const socket = new WebSocket(ear.url);
+  socket.binaryType = "arraybuffer";
+  const made: Line = { socket, ear, born: Date.now(), onHeard: () => {}, onGone: () => {} };
   try {
-    await new Promise<void>((resolve, reject) => {
-      setTimeout(() => reject(new Error("The microphone service took too long.")), 6000);
-      line.onerror = () => reject(new Error("The microphone service didn't answer."));
-      line.onclose = () => { ended(); reject(new Error("The microphone service hung up.")); };
-      line.onmessage = (event) => {
+    await within(6000, new Promise<void>((resolve, reject) => {
+      socket.onerror = () => reject(new Error("The microphone service didn't answer."));
+      socket.onclose = () => { reject(new Error("The microphone service hung up.")); made.onGone(); };
+      socket.onmessage = (event) => {
         if (typeof event.data !== "string") return;
         const what = ear.hear(JSON.parse(event.data));
         if (what === "started") resolve();
-        if (what === "text") onText(ear.text());
-        if (what === "ended") ended();
-        if (what === "refused") line.close();
+        else if (what === "refused") socket.close();
+        else if (what) made.onHeard(what);
       };
-    });
-  } catch (error) {
-    line.close();
-    throw error;
-  }
-  return { line, ear, finished };
+    }), "The microphone service took too long.");
+    return made;
+  } catch (error) { socket.close(); throw error; }
 }
 
-export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText: (text: string) => void, onLost: () => void, left: AbortSignal, clip?: Clip): Promise<Listening> {
-  // Real people come in through the microphone. A recorded argument is played out loud and heard the same way.
-  const stream = clip ? null : await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
-  const audio = clip && woken && woken.state !== "closed" ? woken : new AudioContext();
-  if (clip) woken = null;
-  let unwatch = () => {};
-  let socket: WebSocket | undefined;
-  const waiting: ArrayBuffer[] = [];
-  const release = () => {
-    waiting.length = 0;
-    unwatch();
-    stream?.getTracks().forEach((t) => t.stop());
-    if (audio.state !== "closed") void audio.close();
-  };
-  // They've gone to another page. Let go of the microphone now, whatever we were waiting for.
-  const quit = new Promise<never>((_, reject) => {
-    const go = () => { release(); socket?.close(); reject(new Error("Left before it started.")); };
-    if (left.aborted) go(); else left.addEventListener("abort", go, { once: true });
-  });
+async function openLine(getPass: GetPass): Promise<Line> {
+  const pass = await getPass(false);
+  try { return await connect(pass); } catch (error) {
+    if (pass.via === "elevenlabs") throw error;
+    return await connect(await getPass(true));
+  }
+}
+
+async function readyMic(): Promise<Mic> {
+  const had = await mic?.catch(() => null);
+  if (had?.working()) return had;
+  had?.close();
+  const next = openMic();
+  mic = next;
+  next.catch(() => { if (mic === next) mic = null; });
+  return await next;
+}
+
+const hangUp = (old: Promise<Line> | null) => { old?.then((l) => { l.onGone = () => {}; if (l.ear.bye && l.socket.readyState === WebSocket.OPEN) l.socket.send(l.ear.bye); l.socket.close(); }, () => {}); };
+function newLine(getPass: GetPass): Promise<Line> {
+  hangUp(line);
+  const next = openLine(getPass);
+  line = next;
+  next.catch(() => { if (line === next) line = null; });
+  return next;
+}
+async function readyLine(getPass: GetPass): Promise<Line> {
+  const now = line, had = await now?.catch(() => null);
+  if (line !== now) return await readyLine(getPass); // somebody else has just opened a new one
+  return had && had.socket.readyState === WebSocket.OPEN && Date.now() - had.born < OLD ? had : await newLine(getPass);
+}
+
+const rest = () => { clearTimeout(idle); idle = setTimeout(cool, IDLE); };
+
+/** Gets the microphone and a connection ready, so holding the button works straight away. Call it from the tap that starts the game. It never throws: if it didn't work, listen() says why. */
+export async function warm(getPass: GetPass): Promise<void> {
+  if (busy) return;
+  rest();
+  await Promise.allSettled([readyMic(), readyLine(getPass)]);
+}
+
+/** Lets go of the microphone and the connection. Call it when the talking's over. */
+export function cool() {
+  clearTimeout(idle);
+  mic?.then((m) => m.close(), () => {});
+  hangUp(line);
+  mic = line = null;
+}
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && !busy) cool(); });
+
+/** One go at talking: from pressing the button to letting go. `left` is for leaving the page: it lets go of everything. */
+export async function listen(getPass: GetPass, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {
+  if (busy) throw new Error("Already listening.");
+  busy = true;
+  clearTimeout(idle);
+  hush(); // or it hears them instead of you
+  let over = false;
+  let heard = 0;
+  let using: Mic | null = null;
+  const finish = () => { if (over) return; over = true; busy = false; using?.off(); left.removeEventListener("abort", leave); };
+  let gone: (error: Error) => void = () => {};
+  const quit = new Promise<never>((_, no) => (gone = no));
   quit.catch(() => {});
+  const leave = () => { finish(); cool(); gone(new Error("Left before it started.")); };
+  if (left.aborted) leave(); else left.addEventListener("abort", leave, { once: true });
   try {
-    await Promise.race([quit, audio.audioWorklet.addModule("/mic-worklet.js")]);
+    using = await Promise.race([quit, readyMic()]);
     // Start keeping sound now. People don't wait for a connection before they speak.
-    let send = (sound: ArrayBuffer) => { waiting.push(sound); if (waiting.length > 160) waiting.shift(); };
-    const mic = new AudioWorkletNode(audio, "mic");
-    mic.port.onmessage = (e: MessageEvent<ArrayBuffer>) => send(e.data);
-    const mute = audio.createGain();
-    mute.gain.value = 0;
-    mic.connect(mute).connect(audio.destination);
-    const tape = clip ? new AudioBufferSourceNode(audio, { buffer: await audio.decodeAudioData(await (await fetch(clip.url)).arrayBuffer()) }) : null;
-    if (tape) {
-      tape.connect(mic);
-      const loud = new GainNode(audio), level = () => { loud.gain.value = clip!.quiet() ? 0 : 0.9; };
-      level();
-      unwatch = clip!.watch(level);
-      tape.connect(loud).connect(audio.destination);
-      tape.onended = clip!.over;
-    } else audio.createMediaStreamSource(stream!).connect(mic);
-    await Promise.race([quit, audio.resume(), ...(clip ? [new Promise<never>((_, no) => setTimeout(() => no(new NeedsTap()), 5000))] : [])]);
-
-    const open = async (): Promise<Awaited<ReturnType<typeof connect>>> => {
-      const pass = await getPass(false);
-      try {
-        return await connect(pass, onText);
-      } catch (error) {
-        if (pass.via === "elevenlabs" || left.aborted) throw error;
-        return await connect(await getPass(true), onText); // what they've said so far is still waiting
-      }
-    };
-    const opening = open();
-    opening.then((o) => { if (left.aborted) o.line.close(); }, () => {});
-    const { line, ear, finished } = await Promise.race([quit, opening]);
-    socket = line;
+    const waiting: ArrayBuffer[] = [];
+    let send = (sound: ArrayBuffer) => { waiting.push(sound); };
+    using.on((sound) => { heard++; send(sound); });
+    const on = await Promise.race([quit, readyLine(getPass)]);
+    on.ear.fresh();
+    let last: () => void = () => {};
+    const final = new Promise<void>((resolve) => (last = resolve));
+    on.onHeard = (what) => { if (what === "final") last(); else if (!over) onText(on.ear.text()); };
     let stopping = false;
-    const hungUp = line.onclose;
-    line.onclose = (e) => {
-      hungUp?.call(line, e);
-      release();
-      if (!stopping) onLost();
-    };
-    if (line.readyState !== WebSocket.OPEN) throw new Error("The microphone service hung up.");
-
-    send = (sound) => { if (line.readyState === WebSocket.OPEN && !stopping) line.send(ear.pack(sound)); };
+    on.onGone = () => { last(); if (!stopping && !over) { finish(); onLost(); } };
+    send = (sound) => { if (on.socket.readyState === WebSocket.OPEN) on.socket.send(on.ear.pack(sound)); };
     for (const sound of waiting.splice(0)) send(sound);
-    tape?.start(audio.currentTime + 0.7); // nothing to miss, so it waits until somebody is listening
 
+    let result: Promise<string> | null = null;
     return {
-      floor: () => floor(ear.words()),
-      stop: async () => {
-        // A short tail so the last word isn't clipped.
-        await new Promise((r) => setTimeout(r, 350));
+      stop: () => (result ??= (async () => {
+        if (over) return on.ear.text();
+        await new Promise((r) => setTimeout(r, TAIL));
         stopping = true;
-        release();
-        if (line.readyState === WebSocket.OPEN) {
-          line.send(ear.goodbye());
-          await Promise.race([finished, new Promise((r) => setTimeout(r, 4000))]);
-          line.close();
+        using?.off();
+        let late = false;
+        if (heard > 3 && on.socket.readyState === WebSocket.OPEN) { // any less is a slip of the thumb
+          on.socket.send(on.ear.finish());
+          late = await Promise.race([final.then(() => false), new Promise<boolean>((r) => setTimeout(() => r(true), GIVE_UP))]);
         }
-        return ear.text();
-      },
+        const text = heard > 3 ? on.ear.text() : "";
+        on.onHeard = () => {};
+        on.onGone = () => {};
+        const left = over;
+        finish();
+        if (left) return text;
+        rest();
+        // Have a good line waiting for their next go. A late answer mustn't turn up in the middle of it.
+        if (late || Date.now() - on.born > OLD * 0.7 || on.socket.readyState !== WebSocket.OPEN) void newLine(getPass).catch(() => {});
+        return text;
+      })()),
     };
   } catch (error) {
-    release();
-    socket?.close();
+    finish();
+    if (!left.aborted) rest();
     throw error;
   }
 }

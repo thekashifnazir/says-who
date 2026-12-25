@@ -2,7 +2,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export const INK = 0x14213d, CORAL = 0xff6f57, SKY = 0x83cdff, WHITE = 0xffffff, GROUND = 0x2742a6, DEEP = 0x1c3184, YELLOW = 0xffe04a;
+export const INK = 0x14213d, CORAL = 0xff6f57, SKY = 0x83cdff, WHITE = 0xffffff, GROUND = 0x2742a6, YELLOW = 0xffe04a;
 
 const ramp = (() => {
   const n = 128, data = new Uint8Array(n);
@@ -46,23 +46,23 @@ export function inkLine(px: number) {
     }`,
   });
 }
-const THICK = inkLine(3.4), THIN = inkLine(2.4);
+const LINES = { thick: inkLine(3.4), thin: inkLine(2.4), far: inkLine(1.5) };
 
-type Look = { line?: "thick" | "thin" | "none"; cast?: boolean; receive?: boolean; rim?: number };
+type Look = { line?: keyof typeof LINES | "none"; cast?: boolean; receive?: boolean; rim?: number };
 export function part(geo: T.BufferGeometry, color: number | T.Material, { line = "thick", cast = true, receive = true, rim }: Look = {}) {
   const m = new T.Mesh(geo, typeof color === "number" ? toy(color, { rim }) : color);
   m.castShadow = cast;
   m.receiveShadow = receive;
-  if (line !== "none") m.add(new T.Mesh(geo, line === "thick" ? THICK : THIN));
+  if (line !== "none") m.add(new T.Mesh(geo, LINES[line]));
   return m;
 }
-export const box = (w: number, h: number, d: number, r = 0.15) => new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
+export const box = (w: number, h: number, d: number, r = 0.15) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
 export const ball = (r: number, detail = 32) => new T.SphereGeometry(r, detail, Math.round(detail * 0.7));
 export const put = <O extends T.Object3D>(o: O, x: number, y: number, z: number) => { o.position.set(x, y, z); return o; };
 
 /** A round, slightly square head. */
 export function squircle(w: number, h: number, d: number, n: number) {
-  const g = new T.SphereGeometry(1, 48, 36), p = g.attributes.position!;
+  const across = Math.max(w, h, d) < 0.4 ? 24 : 40, down = across * 0.75, g = new T.SphereGeometry(1, across, down), p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const k = (Math.abs(x) ** n + Math.abs(y) ** n + Math.abs(z) ** n) ** (-1 / n);
@@ -71,8 +71,24 @@ export function squircle(w: number, h: number, d: number, n: number) {
   g.computeVertexNormals();
   // The seam up the back has two copies of every point: give them one direction.
   const m = g.attributes.normal!;
-  for (let r = 0; r <= 36; r++) { const i = r * 49, j = i + 48; m.setXYZ(j, m.getX(i), m.getY(i), m.getZ(i)); }
+  for (let r = 0; r <= down; r++) { const i = r * (across + 1), j = i + across; m.setXYZ(j, m.getX(i), m.getY(i), m.getZ(i)); }
   return g;
+}
+
+/** How far forward a squircle's front is at a point on it. */
+export const frontOf = (w: number, h: number, d: number, n: number) => (x: number, y: number) => d * Math.max(0.02, 1 - Math.abs(x / w) ** n - Math.abs(y / h) ** n) ** (1 / n);
+
+/** Words or a drawing on a flat bit of card, painted once. */
+export function print(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const draw = () => { paint(c.getContext("2d")!); map.needsUpdate = true; };
+  draw();
+  void document.fonts.load('40px "Bagel Fat One"').then(draw, () => {});
+  return map;
+}
+export function words(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color = "#14213d") {
+  c.font = `${size}px "Bagel Fat One", sans-serif`; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y);
 }
 
 /** Eases a number toward another, the same at any frame rate. */

@@ -1,264 +1,324 @@
-/** The host and the two contestants. */
+/** The three people who come to the door. One body and one way of moving; the clothes, the head and what they're holding are their own. */
 import * as T from "three";
-import { babble, Face, LOOKS, type LookName } from "./face";
-import { Gunge } from "./gunge";
-import { POD, type Side } from "./layout";
-import { ball, box, CORAL, ease, inkLine, INK, part, put, SKY, squircle, toy, WHITE } from "./toys";
+import type { Ending, Mood, PersonId } from "../../shared/game";
+import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";
+import { GUNGE } from "./gunge";
+import { ball, box, CORAL, ease, flat, frontOf, INK, part, print, put, SKY, squircle, toy, WHITE, words, YELLOW } from "./toys";
 
-/* ---------------- the internet ---------------- */
-// The same six puffs as the drawing in Internet.tsx, with some depth. x, y, z, radius.
-const PUFFS = ([[52, 92, 0, 34], [88, 62, 2, 42], [134, 70, 0, 38], [164, 98, -3, 28], [112, 100, 12, 40], [80, 104, 8, 34], [104, 82, -14, 38]] as const)
-  .map(([x, y, z, r]) => [(x - 107) / 46, (90 - y) / 46, z / 46, r / 46] as const);
-const SOFT = 0.085;
-function field(x: number, y: number, z: number) {
-  let sum = 0;
-  for (const [cx, cy, cz, r] of PUFFS) sum += Math.exp((r - Math.hypot(x - cx, y - cy, (z - cz) * 1.12)) / SOFT * 1.6);
-  return -Math.log(sum) * SOFT / 1.6;
-}
-function cloudShape() {
-  const g = new T.SphereGeometry(1, 120, 84), p = g.attributes.position!, n = g.attributes.normal!;
-  const v = new T.Vector3(), d = new T.Vector3();
-  const slope = (q: T.Vector3, e = 0.002) => d.set(field(q.x + e, q.y, q.z) - field(q.x - e, q.y, q.z), field(q.x, q.y + e, q.z) - field(q.x, q.y - e, q.z), field(q.x, q.y, q.z + e) - field(q.x, q.y, q.z - e)).normalize();
-  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.95, p.getY(i) * 1.45, p.getZ(i) * 1.35);
-  // Pull the ball in onto the puffs, evening out the points between pulls so the dips stay smooth.
-  const cols = 121, rows = 85;
-  for (let pass = 0; pass < 7; pass++) {
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      for (let k = 0; k < 4; k++) v.addScaledVector(slope(v), -field(v.x, v.y, v.z) * 0.8);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    if (pass === 6) break;
-    const was = Float32Array.from(p.array);
-    const at = (r: number, c: number, k: number) => was[(r * cols + ((c + cols - 1) % (cols - 1))) * 3 + k]!;
-    for (let r = 1; r < rows - 1; r++) for (let c = 0; c < cols; c++) for (let k = 0; k < 3; k++) p.array[(r * cols + c) * 3 + k] = (at(r, c, k) * 2 + at(r - 1, c, k) + at(r + 1, c, k) + at(r, c - 1, k) + at(r, c + 1, k)) / 6;
-  }
-  for (let i = 0; i < p.count; i++) { slope(v.fromBufferAttribute(p, i), 0.13); n.setXYZ(i, d.x, d.y, d.z); }
-  for (let pass = 0; pass < 5; pass++) { // and the shading the same way
-    const was = Float32Array.from(n.array), at = (r: number, c: number, k: number) => was[(r * cols + ((c + cols - 1) % (cols - 1))) * 3 + k]!;
-    for (let r = 1; r < rows - 1; r++) for (let c = 0; c < cols; c++) for (let k = 0; k < 3; k++) n.array[(r * cols + c) * 3 + k] = (at(r, c, k) + at(r - 1, c, k) + at(r + 1, c, k) + at(r, c - 1, k) + at(r, c + 1, k)) / 5;
-  }
-  g.computeBoundingSphere();
-  return g;
-}
-/** How far forward the cloud's front is at each point, worked out once. */
-function cloudFront(): (x: number, y: number) => number {
-  const n = 56, X = 1.1, Y = 0.95, grid = new Float32Array((n + 1) ** 2);
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-    let z = 2;
-    for (let k = 0; k < 40; k++) z -= field((i / n) * 2 * X - X, (j / n) * 2 * Y - Y, z) * 0.85;
-    grid[j * (n + 1) + i] = z;
-  }
-  return (x, y) => {
-    const fx = Math.min(n - 0.001, Math.max(0, ((x + X) / (2 * X)) * n)), fy = Math.min(n - 0.001, Math.max(0, ((y + Y) / (2 * Y)) * n));
-    const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, at = (a: number, b: number) => grid[b * (n + 1) + a]!;
-    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
-  };
-}
-
-export class Host {
-  group = new T.Group();
-  face: Face;
-  private body = new T.Group();
-  private tie = new T.Group();
-  private at = new T.Vector3(0, 8, 0);
-  private here = false;
-  private speed = new T.Vector3();
-  private size = 1;
-  constructor() {
-    const white = toy(0xffffff, { rim: 0 });
-    white.emissive = new T.Color(0xc9d6ff); white.emissiveIntensity = 0.16;
-    const blob = new T.Mesh(cloudShape(), white);
-    blob.castShadow = true; blob.receiveShadow = false;
-    blob.add(new T.Mesh(blob.geometry, inkLine(4.2)));
-    this.face = new Face({ eyeX: 0.46, eyeY: 0.17, eyeW: 0.165, eyeH: 0.22, browY: 0.52, mouthY: -0.36, mouthW: 0.42, line: 0.085, whites: false, tongue: CORAL }, cloudFront());
-    // A bow tie, because somebody has to look like they're in charge.
-    const wing = new T.CylinderGeometry(0.17, 0.07, 0.3, 20);
-    wing.scale(1, 1, 0.55);
-    for (const s of [-1, 1]) { const w = part(wing, CORAL, { line: "thin", receive: false }); w.rotation.z = s * -Math.PI / 2; w.position.x = s * 0.19; this.tie.add(w); }
-    this.tie.add(part(ball(0.095, 18), 0xffffff, { line: "thin", receive: false }));
-    put(this.tie, 0, -1.02, 0.86);
-    this.body.add(blob, this.face.group, this.tie);
-    this.group.add(this.body);
-  }
-  update(t: number, dt: number, s: { at: readonly number[]; size: number; look: LookName; talking: boolean; gaze: [number, number]; scan: boolean; still: boolean; laugh: boolean }) {
-    const { still } = s;
-    if (still || !this.here) { this.here = true; this.at.set(s.at[0]!, s.at[1]!, s.at[2]!); this.size = s.size; this.speed.set(0, 0, 0); }
-    else {
-      // A soft spring, so it swoops in and settles.
-      for (const [k, i] of [["x", 0], ["y", 1], ["z", 2]] as const) { this.speed[k] += ((s.at[i]! - this.at[k]) * 42 - this.speed[k] * 8.4) * dt; this.at[k] += this.speed[k] * dt; }
-      this.size = ease(this.size, s.size, 6, dt);
-    }
-    const bob = still ? 0 : Math.sin(t * 1.5) * 0.07, shake = s.laugh && !still ? Math.sin(t * 24) * 0.035 : 0;
-    this.group.position.set(this.at.x, this.at.y + bob + shake, this.at.z);
-    this.group.scale.setScalar(this.size);
-    const say = s.talking ? (still ? 0.5 : babble(t, 0)) : 0;
-    const puff = still ? 0 : Math.sin(t * 1.5 + 0.6) * 0.012 + say * 0.03;
-    const rush = Math.min(0.12, this.speed.length() * 0.012);
-    this.body.scale.set(1 - puff * 0.6 + rush, 1 + puff - rush * 0.7, 1);
-    const gx = s.scan && !still ? Math.sin(t * 4.2) : s.gaze[0], gy = s.scan ? 0.35 : s.gaze[1];
-    this.body.rotation.y = ease(this.body.rotation.y, gx * 0.26, still ? 1e4 : 5, dt);
-    this.body.rotation.x = ease(this.body.rotation.x, -gy * 0.14, still ? 1e4 : 5, dt);
-    this.body.rotation.z = -this.speed.x * 0.035 + (still ? 0 : Math.sin(t * 0.9) * 0.025);
-    this.tie.rotation.z = still ? 0 : Math.sin(t * 1.5 + 1.2) * 0.07 - this.speed.x * 0.05;
-    this.face.update(dt, LOOKS[s.look], say, gx, gy, still);
-  }
-}
-
-/* ---------------- Mo and Ellie ---------------- */
-export type Act = "idle" | "talk" | "listen" | "freeze" | "win" | "lose" | "wait" | "gunged";
-const ACT_LOOK: Record<Act, LookName> = { idle: "sulking", talk: "rowing", listen: "scoffing", freeze: "nervous", win: "joy", lose: "gutted", wait: "smug", gunged: "shocked" };
-type Pose = { lean: number; hop: number; nod: number; tip: number; lx: number; ly: number; lz: number; rx: number; ry: number; rz: number };
-
-const LIMB = new T.CapsuleGeometry(0.13, 1, 6, 14), HAND = ball(0.2, 20);
+/* ---------------- arms ---------------- */
+const HAND = ball(1, 20);
 class Limb {
-  private a: T.Mesh; private b: T.Mesh; private hand: T.Mesh; private cuff: T.Mesh;
+  hand = new T.Group();
+  private a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
   private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3();
-  constructor(parent: T.Object3D, sleeve: number, skin: number, private from: T.Vector3) {
-    this.a = part(LIMB, sleeve, { line: "thin" }); this.b = part(LIMB, sleeve, { line: "thin" });
-    this.hand = part(HAND, skin, { line: "thin" }); this.cuff = part(new T.CylinderGeometry(0.17, 0.17, 0.12, 18), WHITE, { line: "thin" });
+  private long: number;
+  constructor(parent: T.Object3D, o: { sleeve: number; skin: number; cuff: number; thick: number; fist: number }, private from: T.Vector3) {
+    const geo = new T.CapsuleGeometry(o.thick, 1, 6, 16);
+    this.long = 1 + o.thick * 2;
+    this.a = part(geo, o.sleeve, { line: "thin" }); this.b = part(geo, o.sleeve, { line: "thin" });
+    const fist = part(HAND, o.skin, { line: "thin" }); fist.scale.setScalar(o.fist);
+    this.hand.add(fist);
+    this.cuff = part(new T.CylinderGeometry(o.thick * 1.28, o.thick * 1.28, 0.14, 20), o.cuff, { line: "thin" });
     parent.add(this.a, this.b, this.hand, this.cuff);
   }
   private span(m: T.Mesh, p: T.Vector3, q: T.Vector3) {
     this.d.subVectors(q, p);
     const l = this.d.length();
     m.position.copy(p).addScaledVector(this.d, 0.5);
-    m.scale.set(1, Math.max(0.1, (l + 0.02) / 1.26), 1);
+    m.scale.set(1, Math.max(0.1, (l + 0.1) / this.long), 1);
     m.quaternion.setFromUnitVectors(this.up, this.d.normalize());
   }
   reach(x: number, y: number, z: number) {
     const s = Math.sign(this.from.x), hand = this.hand.position.set(x, y, z);
-    const far = hand.distanceTo(this.from), slack = Math.max(0, 1.35 - far);
-    this.e.addVectors(this.from, hand).multiplyScalar(0.5).add(this.d.set(s * slack * 0.55, -slack * 0.55, 0.05));
+    const slack = Math.max(0, 1.5 - hand.distanceTo(this.from));
+    this.e.addVectors(this.from, hand).multiplyScalar(0.5).add(this.d.set(s * slack * 0.55, -slack * 0.6, -0.05));
     const elbow = this.e.clone();
     this.span(this.a, this.from, elbow); this.span(this.b, elbow, hand);
-    this.cuff.position.lerpVectors(elbow, hand, 0.82);
+    this.cuff.position.lerpVectors(elbow, hand, 0.8);
     this.cuff.quaternion.copy(this.b.quaternion);
   }
 }
 
-export class Contestant {
+/* ---------------- clothes that lie on a rounded body ---------------- */
+type Edge = (u: number) => number;
+/** A piece of cloth between two curves, u from -1 to 1 across. */
+function cloth(front: Surf, color: number | T.Material, x0: number, x1: number, top: Edge, bottom: Edge, { lift = 0.03, order = 1, edge = 0.035 } = {}) {
+  const N = 28, M = 10, make = (grow: number, up: number) => {
+    const g = new T.BufferGeometry(), at: number[] = [], uv: number[] = [], index: number[] = [];
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) {
+      const u = (i / N) * 2 - 1, v = j / M, x = x0 + ((u + 1) / 2) * (x1 - x0) + u * grow, t = top(u) + grow, b = Math.min(t, bottom(u) - grow), y = t + (b - t) * v;
+      at.push(x, y, front(x, y) + up); uv.push(i / N, 1 - v);
+      if (i < N && j < M) { const a = i * (M + 1) + j; index.push(a, a + 1, a + M + 1, a + M + 1, a + 1, a + M + 2); }
+    }
+    g.setAttribute("position", new T.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(index); g.computeVertexNormals();
+    return g;
+  };
+  const mat = typeof color === "number" ? toy(color) : color;
+  Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: -order, polygonOffsetUnits: -order * 4 });
+  const m = new T.Mesh(make(0, lift), mat); m.receiveShadow = true;
+  if (edge) { const e = new T.Mesh(make(edge, lift - 0.008), flat(INK)); Object.assign(e.material, { polygonOffset: true, polygonOffsetFactor: -order + 0.5, polygonOffsetUnits: -order * 4 + 2 }); m.add(e); }
+  return m;
+}
+/** A squircle that's wider at the top or the bottom. */
+function trunk(w: number, h: number, d: number, n: number, taper: number) {
+  const geo = squircle(w, h, d, n), p = geo.attributes.position!, f = frontOf(w, h, d, n);
+  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 + (taper * p.getY(i)) / h));
+  geo.computeVertexNormals();
+  const surf: Surf = (x, y) => f(x / (1 + (taper * y) / h), y);
+  return { geo, surf };
+}
+const printed = (map: T.Texture) => { const m = toy(WHITE); m.map = map; return m; };
+
+type Pose = { lx: number; ly: number; lz: number; rx: number; ry: number; rz: number };
+type Looks = {
+  torso: T.Group; head: T.Group; face: Face; arms: [Limb, Limb]; rest: Pose;
+  /** What they do with their hands when they're making a point, and when they've remembered whose parcel it is. */
+  chat: Pose; clutch: Pose; headY: number;
+  extra?: (t: number, dt: number, s: Now) => void;
+};
+export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; knock: number; still: boolean; pointer: [number, number]; partner: number };
+
+/** Holding something: it sits in the hand and can be tipped. */
+function hold(limb: Limb, thing: T.Group, x = 0, y = 0, z = 0) { limb.hand.add(put(thing, x, y, z)); return thing; }
+
+/* ---------------- the neighbour: cardigan, party hat, somebody else's parcel ---------------- */
+function neighbour(): Looks {
+  const torso = new T.Group(), head = new T.Group(), skin = 0xffc7a1, wool = 0xf3b32f, grey = 0xe9e6f5;
+  const body = trunk(1.06, 1.22, 0.76, 2.5, -0.1), at = 1.06;
+  torso.add(put(part(body.geo, wool), 0, at, 0));
+  const front = new T.Group(); put(front, 0, at, 0); torso.add(front);
+  const vee = (u: number) => 0.02 + Math.abs(u) * 1.0;
+  front.add(cloth(body.surf, WHITE, -0.42, 0.42, () => 1.08, vee, { edge: 0.05 }));
+  front.add(cloth(body.surf, 0x4a6ef0, -0.1, 0.1, () => 1, (u) => 0.12 + Math.abs(u) * 0.12, { lift: 0.05, order: 3 }));
+  front.add(cloth(body.surf, INK, -0.022, 0.022, () => 0, () => -1.05, { lift: 0.03, order: 2, edge: 0 }));
+  for (const y of [-0.16, -0.46, -0.76]) front.add(put(part(ball(0.075, 14), 0x7a4a2c, { line: "thin" }), 0.13, y, body.surf(0.13, y) + 0.05));
+  for (const s of [-1, 1]) { const c = part(squircle(0.26, 0.13, 0.12, 3), WHITE, { line: "thin" }); c.rotation.set(0.35, 0, s * 0.55); torso.add(put(c, s * 0.25, 2.02, 0.42)); }
+
+  const W = 0.8, H = 0.84, D = 0.74, surf = frontOf(W, H, D, 2.35);
+  head.add(part(squircle(W, H, D, 2.35), skin));
+  for (const s of [-1, 1]) {
+    head.add(put(part(squircle(0.17, 0.24, 0.13, 2.2), skin, { line: "thin" }), s * 0.86, -0.02, -0.02));
+    for (const [x, y, z, r] of [[0.76, 0.27, -0.12, 0.2], [0.82, 0.05, -0.27, 0.23], [0.74, -0.2, -0.3, 0.2]] as const) head.add(put(part(ball(r, 20), grey, { line: "thin" }), s * x, y, z));
+    // Half a moustache each side.
+    const m = part(squircle(0.25, 0.115, 0.13, 2.2), grey, { line: "thin" }); m.rotation.set(0, s * 0.35, s * -0.3); head.add(put(m, s * 0.2, -0.27, surf(s * 0.2, -0.27) + 0.03));
+  }
+  head.add(put(part(squircle(0.19, 0.16, 0.17, 2.1), 0xff9a7c, { line: "thin" }), 0, -0.1, surf(0, -0.1) + 0.08));
+  // The paper hat out of a cracker. It's been on since lunch.
+  const hat = new T.CylinderGeometry(0.66, 0.62, 0.42, 60, 1, true), hp = hat.attributes.position!;
+  for (let i = 0; i < hp.count; i++) if (hp.getY(i) > 0) { const a = Math.atan2(hp.getX(i), hp.getZ(i)); hp.setY(i, 0.05 + 0.3 * Math.abs(((a / (Math.PI * 2)) * 10 + 10.5) % 1 * 2 - 1)); }
+  hat.computeVertexNormals();
+  const paper = toy(0x4fc46a); paper.side = T.DoubleSide;
+  // Paper's too thin for the usual outline, so a slightly taller ink one stands just inside it.
+  const edge = hat.clone(), ep = edge.attributes.position!;
+  for (let i = 0; i < ep.count; i++) ep.setXYZ(i, ep.getX(i) * 0.985, ep.getY(i) + (ep.getY(i) > 0 ? 0.07 : 0), ep.getZ(i) * 0.985);
+  const crown = part(hat, paper, { line: "none" }); crown.add(new T.Mesh(edge, flat(INK)));
+  crown.rotation.set(-0.1, 0, 0.13); crown.scale.z = 0.9; head.add(put(crown, 0.05, 0.75, -0.02));
+  const face = new Face({ eyeX: 0.28, eyeY: 0.17, eyeW: 0.18, eyeH: 0.2, browY: 0.45, mouthY: -0.47, mouthW: 0.34, line: 0.058, bushy: 1.35, tongue: 0xff8f7d }, surf);
+  head.add(face.group);
+
+  const make = (s: number) => new Limb(torso, { sleeve: wool, skin, cuff: 0xd98f14, thick: 0.18, fist: 0.23 }, new T.Vector3(s * 0.84, 1.72, 0.05));
+  const arms: [Limb, Limb] = [make(-1), make(1)];
+  const parcel = new T.Group();
+  parcel.add(part(box(1.02, 0.74, 0.62, 0.06), 0xd09a5e));
+  parcel.add(put(part(box(0.2, 0.76, 0.64, 0.02), 0xf0d9a8, { line: "none" }), -0.26, 0, 0));
+  const label = printed(print(256, 200, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 200); c.fillStyle = "#ff6f57"; c.fillRect(0, 0, 256, 74); words(c, "FRAGILE", 128, 40, 56, "#fff"); c.fillStyle = "#14213d"; for (const [y, w] of [[96, 190], [124, 140], [152, 170]] as const) c.fillRect(24, y, w, 13); }));
+  parcel.add(put(new T.Mesh(new T.PlaneGeometry(0.54, 0.42), label), 0.17, 0.02, 0.318));
+  parcel.rotation.set(0.05, 0.22, 0.07); hold(arms[0], parcel, 0.32, 0.27, -0.02);
+  const mug = new T.Group();
+  mug.add(part(new T.CylinderGeometry(0.27, 0.25, 0.48, 32), WHITE));
+  mug.add(put(part(new T.TorusGeometry(0.14, 0.05, 10, 24), WHITE, { line: "thin" }), 0.3, 0, 0));
+  mug.add(put(part(new T.CylinderGeometry(0.225, 0.225, 0.02, 28), 0x7a4a2c, { line: "none", cast: false }), 0, 0.236, 0));
+  const slogan = printed(print(256, 200, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 200); words(c, "No. 2", 128, 80, 92, "#ff6f57"); words(c, "NEIGHBOUR", 128, 158, 40); }));
+  const wrap = new T.Mesh(new T.CylinderGeometry(0.274, 0.256, 0.4, 24, 1, true, -0.95, 1.9), slogan); mug.add(wrap);
+  mug.rotation.y = -0.15; hold(arms[1], mug, -0.08, 0.26, 0.18);
+  return { torso, head, face, arms, headY: 2.82, rest: { lx: -0.62, ly: 0.72, lz: 0.98, rx: 0.86, ry: 1.12, rz: 0.92 }, chat: { lx: -0.6, ly: 0.78, lz: 1, rx: 1.02, ry: 1.45, rz: 0.9 }, clutch: { lx: -0.5, ly: 0.85, lz: 1.08, rx: 0.62, ry: 0.9, rz: 0.98 },
+    extra: (_t, dt, s) => { // the tea goes over while they stare
+      const tip = s.ending === "wrong" ? Math.min(1.25, s.since * 0.55) : s.ending === "right" ? -0.25 : 0; mug.rotation.z = ease(mug.rotation.z, -tip, s.still ? 1e4 : 6, dt);
+    } };
+}
+
+/* ---------------- the gym regular: vest, towel, shaker, tiny dumbbell ---------------- */
+function gym(): Looks {
+  const torso = new T.Group(), head = new T.Group(), skin = 0xa5653f, vest = SKY;
+  const body = trunk(1.02, 1.2, 0.72, 2.9, 0.2), at = 1.06;
+  torso.add(put(part(body.geo, vest), 0, at, 0));
+  const front = new T.Group(); put(front, 0, at, 0); torso.add(front);
+  front.add(cloth(body.surf, skin, -0.42, 0.42, () => 1.12, (u) => 0.5 + 0.55 * u ** 4, { edge: 0.05 }));
+  const badge = printed(print(512, 220, (c) => { c.fillStyle = "#83cdff"; c.fillRect(0, 0, 512, 220); words(c, "GYM", 256, 116, 210, "#fff"); c.lineWidth = 8; c.strokeStyle = "#14213d"; c.strokeText("GYM", 256, 116); words(c, "GYM", 256, 116, 210, "#fff"); }));
+  front.add(cloth(body.surf, badge, -0.72, 0.72, () => 0.33, () => -0.29, { edge: 0, order: 2 }));
+  for (const s of [-1, 1]) torso.add(put(part(ball(0.37, 28), skin), s * 1.08, 1.68, 0.02));
+  torso.add(put(part(new T.CylinderGeometry(0.42, 0.52, 0.5, 28), skin), 0, 2.12, 0));
+  // Towel round the neck, hanging down both sides.
+  const roll = part(new T.TorusGeometry(0.56, 0.16, 14, 36), WHITE); roll.rotation.x = Math.PI / 2 - 0.12; roll.scale.y = 0.86; torso.add(put(roll, 0, 2.12, 0.02));
+  for (const s of [-1, 1]) {
+    const end = new T.Group(); end.add(part(box(0.38, 0.8, 0.15, 0.07), WHITE));
+    for (const y of [-0.17, -0.27]) end.add(put(part(box(0.39, 0.05, 0.16, 0.02), CORAL, { line: "none" }), 0, y, 0));
+    end.rotation.set(-0.12, s * 0.2, s * -0.06); torso.add(put(end, s * 0.62, s < 0 ? 1.76 : 1.84, 0.66));
+  }
+  const W = 0.84, H = 0.76, D = 0.74, surf = frontOf(W, H, D, 3.5);
+  head.add(part(squircle(W, H, D, 3.5), skin));
+  for (const s of [-1, 1]) head.add(put(part(ball(0.19, 20), skin, { line: "thin" }), s * 0.88, -0.06, 0));
+  head.add(put(part(squircle(0.2, 0.15, 0.15, 2.2), 0x8f4f30, { line: "thin" }), 0, -0.1, surf(0, -0.1) + 0.05));
+  // Hair on top, headband round it.
+  const hair = 0x2a2140;
+  head.add(put(part(squircle(0.8, 0.42, 0.7, 3.4), hair), 0, 0.74, -0.04));
+  for (const [x, y, z, r] of [[-0.5, 1.06, 0.1, 0.24], [-0.17, 1.17, 0.2, 0.27], [0.2, 1.16, 0.18, 0.27], [0.52, 1.05, 0.08, 0.24], [0, 1.2, -0.25, 0.32]] as const) head.add(put(part(ball(r, 18), hair, { line: "thin" }), x, y, z));
+  head.add(put(part(squircle(0.885, 0.17, 0.79, 3.4), YELLOW), 0, 0.57, 0));
+  head.add(put(part(squircle(0.893, 0.045, 0.797, 3.4), CORAL, { line: "none" }), 0, 0.57, 0));
+  // Three drops of sweat, in December.
+  for (const [x, y, r] of [[-0.66, 0.3, 0.06], [0.7, 0.24, 0.05]] as const) { const d = part(squircle(r, r * 1.6, r, 2), 0xd6f1ff, { line: "thin", cast: false }); head.add(put(d, x, y, surf(x, y) + 0.03)); }
+  const face = new Face({ eyeX: 0.31, eyeY: 0.13, eyeW: 0.19, eyeH: 0.19, browY: 0.36, mouthY: -0.4, mouthW: 0.44, line: 0.062, bushy: 1.2, tongue: 0xff8f7d }, surf);
+  head.add(face.group);
+
+  const make = (s: number) => new Limb(torso, { sleeve: skin, skin, cuff: s < 0 ? WHITE : INK, thick: 0.24, fist: 0.26 }, new T.Vector3(s * 1.08, 1.64, 0.05));
+  const arms: [Limb, Limb] = [make(-1), make(1)];
+  const bell = new T.Group();
+  const bar = part(new T.CylinderGeometry(0.07, 0.07, 0.86, 14), 0xc9d4ff, { line: "thin" }); bar.rotation.z = Math.PI / 2; bell.add(bar);
+  for (const s of [-1, 1]) { const w = part(new T.CylinderGeometry(0.24, 0.24, 0.2, 8), 0xff8fc0); w.rotation.z = Math.PI / 2; bell.add(put(w, s * 0.38, 0, 0)); }
+  bell.rotation.set(0, 0.25, 0.12); hold(arms[0], bell, 0, 0.02, 0.1);
+  const shaker = new T.Group();
+  shaker.add(part(new T.CylinderGeometry(0.25, 0.21, 0.66, 28), 0xeef3ff), put(part(new T.CylinderGeometry(0.256, 0.225, 0.36, 28), 0xffb3c8, { line: "none" }), 0, -0.13, 0));
+  shaker.add(put(part(new T.CylinderGeometry(0.27, 0.27, 0.16, 28), CORAL), 0, 0.38, 0), put(part(new T.CylinderGeometry(0.09, 0.11, 0.14, 16), CORAL, { line: "thin" }), 0.09, 0.5, 0));
+  hold(arms[1], shaker, 0, 0.18, 0.2);
+  return { torso, head, face, arms, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
+    extra: (t, _dt, s) => { // can't stop training
+      const busy = s.still || s.ending || s.closed || s.mood === "suspicious" ? 0 : 1;
+      arms[0].hand.position.y += busy * Math.max(0, Math.sin(t * 3.1)) * 0.42; arms[0].hand.position.z -= busy * Math.max(0, Math.sin(t * 3.1)) * 0.12;
+      shaker.rotation.z = busy * (Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 30) * 0.16 : 0) - (s.ending === "wrong" ? Math.min(1.4, s.since * 0.6) : 0);
+    } };
+}
+
+/* ---------------- the boss: smart coat, lanyard the wrong way round, wine with the price on ---------------- */
+function boss(): Looks {
+  const torso = new T.Group(), head = new T.Group(), skin = 0xe2a676, coat = 0xf0604a, dark = 0xc33d2c, hair = 0xeceef9;
+  const body = trunk(0.98, 1.24, 0.7, 2.7, 0.06), at = 1.06;
+  torso.add(put(part(body.geo, coat), 0, at, 0));
+  const front = new T.Group(); put(front, 0, at, 0); torso.add(front);
+  front.add(cloth(body.surf, WHITE, -0.38, 0.38, () => 1.1, (u) => -0.12 + Math.abs(u) * 1.12, { edge: 0.045 }));
+  for (const s of [-1, 1]) { // lapels
+    const x0 = s < 0 ? -0.62 : 0.03, inner = (u: number) => (s < 0 ? (1 - u) / 2 : (u + 1) / 2); // 0 in the middle, 1 at the shoulder
+    front.add(cloth(body.surf, dark, x0, x0 + 0.59, (u) => -0.08 + Math.min(1.12, inner(u) * 1.75), (u) => -0.2 + Math.max(0, inner(u) - 0.12) ** 0.8 * 1.0, { lift: 0.05, order: 3, edge: 0.03 }));
+  }
+  front.add(cloth(body.surf, INK, -0.022, 0.022, () => -0.18, () => -1.1, { lift: 0.03, order: 2, edge: 0 }));
+  for (const y of [-0.42, -0.78]) for (const s of [-1, 1]) front.add(put(part(ball(0.085, 16), INK, { line: "none" }), s * 0.24, y, body.surf(s * 0.24, y) + 0.04));
+  torso.add(put(part(new T.CylinderGeometry(0.3, 0.36, 0.4, 24), skin, { line: "thin" }), 0, 2.14, 0));
+  for (const s of [-1, 1]) { const c = part(squircle(0.3, 0.17, 0.13, 3.4), WHITE, { line: "thin" }); c.rotation.set(0.4, s * 0.2, s * 0.62); torso.add(put(c, s * 0.27, 2.06, 0.36)); }
+  // The lanyard, and the card that never faces the right way.
+  const badge = new T.Group();
+  for (const s of [-1, 1]) front.add(cloth(body.surf, YELLOW, s < 0 ? -0.34 : 0.0, s < 0 ? 0 : 0.34, (u) => 0.2 + (s < 0 ? 1 - u : 1 + u) * 0.42, (u) => 0.08 + (s < 0 ? 1 - u : 1 + u) * 0.42, { lift: 0.09, order: 5, edge: 0.026 }));
+  const back = printed(print(240, 300, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 240, 300); words(c, "NAME", 120, 78, 68); words(c, "ON OTHER", 120, 142, 43); words(c, "SIDE", 120, 192, 43); c.lineWidth = 12; c.strokeStyle = "#ff6f57"; c.beginPath(); c.arc(120, 226, 34, 0.5, 2.7); c.stroke(); c.beginPath(); c.moveTo(80, 226); c.lineTo(92, 258); c.lineTo(108, 236); c.stroke(); }));
+  badge.add(part(box(0.5, 0.62, 0.06, 0.03), WHITE), put(new T.Mesh(new T.PlaneGeometry(0.46, 0.57), back), 0, 0, 0.034), put(part(box(0.12, 0.12, 0.07, 0.03), INK, { line: "none" }), 0, 0.35, 0));
+  const swing = new T.Group(); swing.add(put(badge, 0, -0.36, 0)); torso.add(put(swing, 0, at + 0.14, body.surf(0, 0) + 0.13));
+
+  const W = 0.72, H = 0.88, D = 0.72, surf = frontOf(W, H, D, 2.6);
+  head.add(part(squircle(W, H, D, 2.6), skin));
+  for (const s of [-1, 1]) head.add(put(part(squircle(0.12, 0.19, 0.12, 2.2), skin, { line: "thin" }), s * 0.76, -0.05, -0.02));
+  const nose = part(squircle(0.12, 0.2, 0.17, 2.1), 0xd28a5c, { line: "thin" }); head.add(put(nose, 0, -0.08, surf(0, -0.08) + 0.06));
+  // Silver hair with a great deal of swoop.
+  head.add(put(part(squircle(0.84, 0.78, 0.7, 2.6), hair), 0, 0.34, -0.26));
+  const swoop = part(squircle(0.62, 0.3, 0.44, 2.4), hair); swoop.rotation.z = -0.3; head.add(put(swoop, 0.14, 0.92, 0.2));
+  const flick = part(squircle(0.36, 0.22, 0.34, 2.3), hair); flick.rotation.z = 0.55; head.add(put(flick, -0.5, 0.78, 0.2));
+  for (const s of [-1, 1]) {
+    const ring = part(new T.TorusGeometry(0.2, 0.036, 10, 4 * 9), INK, { line: "none", cast: false }), rp = ring.geometry.attributes.position!;
+    for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), r = Math.hypot(x, y) || 1, k = (Math.abs(x / r) ** 4 + Math.abs(y / r) ** 4) ** -0.25; rp.setXY(i, x * k * 1.12, y * k * 1.02); }
+    head.add(put(ring, s * 0.29, 0.1, surf(s * 0.29, 0.1) + 0.09)); ring.rotation.y = s * 0.2;
+  }
+  const bridge = part(new T.CapsuleGeometry(0.03, 0.09, 4, 8), INK, { line: "none", cast: false }); bridge.rotation.z = Math.PI / 2; head.add(put(bridge, 0, 0.15, surf(0, 0.15) + 0.1));
+  const face = new Face({ eyeX: 0.28, eyeY: 0.09, eyeW: 0.16, eyeH: 0.165, browY: 0.44, mouthY: -0.49, mouthW: 0.31, line: 0.055, tongue: 0xff8f7d }, surf);
+  head.add(face.group);
+
+  const make = (s: number) => new Limb(torso, { sleeve: coat, skin, cuff: dark, thick: 0.19, fist: 0.21 }, new T.Vector3(s * 0.84, 1.76, 0.05));
+  const arms: [Limb, Limb] = [make(-1), make(1)];
+  const bag = new T.Group(), purple = 0x7a4fe0;
+  bag.add(part(box(0.62, 0.82, 0.4, 0.05), purple));
+  const front2 = printed(print(248, 328, (c) => { c.fillStyle = "#7a4fe0"; c.fillRect(0, 0, 248, 328); c.fillStyle = "#fff"; for (const [x, y, r] of [[40, 40, 9], [130, 26, 7], [208, 60, 10], [30, 290, 8], [120, 300, 10], [214, 280, 7]] as const) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.save(); c.translate(124, 164); c.rotate(-0.12); c.fillStyle = "#ffe04a"; c.strokeStyle = "#14213d"; c.lineWidth = 9; c.beginPath(); c.roundRect(-104, -66, 208, 132, 18); c.fill(); c.stroke(); words(c, "£4.99", 0, 6, 64); c.restore(); }));
+  bag.add(put(new T.Mesh(new T.PlaneGeometry(0.58, 0.77), front2), 0, 0, 0.204));
+  bag.add(put(part(new T.CylinderGeometry(0.15, 0.15, 0.5, 20), 0x1f7a55), 0.02, 0.5, 0), put(part(new T.CylinderGeometry(0.075, 0.12, 0.36, 18), 0x1f7a55), 0.02, 0.88, 0), put(part(new T.CylinderGeometry(0.09, 0.09, 0.2, 18), YELLOW, { line: "thin" }), 0.02, 1.05, 0));
+  for (const [x, r] of [[-0.2, 0.3], [0.22, -0.35]] as const) { const p = part(squircle(0.17, 0.2, 0.12, 2), WHITE, { line: "thin" }); p.rotation.z = r; bag.add(put(p, x, 0.44, 0.03)); }
+  hold(arms[0], bag, 0.02, 0.12, 0.27);
+  return { torso, head, face, arms, headY: 2.92, rest: { lx: -0.74, ly: 0.9, lz: 0.9, rx: 0.8, ry: 1.06, rz: 0.92 }, chat: { lx: -0.76, ly: 0.95, lz: 0.9, rx: 1.12, ry: 1.9, rz: 0.95 }, clutch: { lx: -0.14, ly: 0.95, lz: 0.95, rx: 0.42, ry: 1.2, rz: 1.25 },
+    extra: (t, dt, s) => { swing.rotation.z = s.still ? 0.06 : 0.05 + Math.sin(t * 1.9) * 0.045 + (s.talking ? Math.sin(t * 5) * 0.03 : 0); bag.rotation.z = ease(bag.rotation.z, s.ending === "wrong" ? 0.12 : s.ending === "right" ? -0.12 : 0.03, 5, dt); } };
+}
+
+const MAKERS: Record<PersonId, () => Looks> = { neighbour, gym, boss };
+const between = (a: Look, b: Look, k: number): Look => { const r = { ...a }; for (const q of Object.keys(r) as (keyof Look)[]) r[q] = a[q] + (b[q] - a[q]) * k; return r; };
+
+export class Person {
   group = new T.Group();
-  face: Face;
-  mouthAt = new T.Vector3();
-  private torso = new T.Group();
-  private head = new T.Group();
-  private podium = new T.Group();
-  private arms: [Limb, Limb];
-  private lamp: T.Mesh; private front: T.MeshToonMaterial; private lampMat: T.MeshToonMaterial;
-  private pose: Pose = { lean: 0, hop: 0, nod: 0, tip: 0, lx: -0.7, ly: 1.95, lz: 0.75, rx: 0.7, ry: 1.95, rz: 0.75 };
-  private press = 0;
-  private bits: T.Object3D[] = [];
-  readonly headTop: number;
-  readonly gunge: Gunge;
-  private card: T.Mesh | null = null;
-
-  constructor(readonly side: Side) {
-    const mo = side === "a", shirt = mo ? CORAL : SKY, skin = mo ? 0xa9683f : 0xffc7a1;
-    // Torso, collar, arms.
-    const body = part(new T.CapsuleGeometry(0.6, 0.85, 10, 32), shirt);
-    body.scale.set(mo ? 1.12 : 0.95, 1, 0.8); body.position.y = 1.25;
-    this.torso.add(body);
-    if (mo) { const c = part(new T.TorusGeometry(0.33, 0.1, 14, 32), WHITE, { line: "thin" }); c.rotation.x = Math.PI / 2; this.torso.add(put(c, 0, 2.02, 0.02)); }
-    else { const c = part(new T.TorusGeometry(0.31, 0.13, 14, 32), WHITE, { line: "thin" }); c.rotation.x = Math.PI / 2; this.torso.add(put(c, 0, 2.02, 0.02)); }
-    this.arms = [new Limb(this.torso, shirt, skin, new T.Vector3(mo ? -0.6 : -0.52, 1.78, 0.05)), new Limb(this.torso, shirt, skin, new T.Vector3(mo ? 0.6 : 0.52, 1.78, 0.05))];
-
-    // Heads. Mo is a wide block with a flat top. Ellie is an egg under a lot of hair.
-    const [w, h, d, n] = mo ? [0.84, 0.74, 0.72, 3.4] as const : [0.72, 0.8, 0.7, 2.35] as const;
-    const surf = (x: number, y: number) => d * Math.max(0.02, 1 - Math.abs(x / w) ** n - Math.abs(y / h) ** n) ** (1 / n);
-    this.head.add(part(squircle(w, h, d, n), skin));
-    this.head.add(put(part(ball(mo ? 0.17 : 0.12, 22), mo ? 0x99583a : 0xffab84, { line: "thin" }), 0, -0.1, surf(0, -0.1) + 0.04));
-    if (mo) {
-      const hair = 0x2a2140;
-      const top = part(squircle(0.74, 0.44, 0.64, 4.2), hair); this.head.add(put(top, 0, 0.86, -0.06));
-      for (const s of [-1, 1]) { this.head.add(put(part(ball(0.2, 20), skin, { line: "thin" }), s * 0.88, -0.05, 0)); this.head.add(put(part(box(0.1, 0.42, 0.34, 0.05), hair, { line: "none" }), s * 0.8, 0.3, -0.06)); }
-    } else {
-      const hair = 0xc8452f;
-      const back = part(squircle(0.98, 0.95, 0.72, 2.4), hair); this.head.add(put(back, 0, 0.14, -0.32));
-      const bun = part(ball(0.42, 28), hair); this.head.add(put(bun, 0.08, 1.24, -0.18)); this.bits.push(bun);
-      const fringe = part(squircle(0.74, 0.3, 0.46, 2.6), hair); fringe.rotation.z = -0.16; this.head.add(put(fringe, -0.04, 0.72, 0.17));
-      for (const s of [-1, 1]) {
-        this.head.add(put(part(ball(0.33, 24), hair), s * 0.82, -0.32, -0.1));
-        const ring = part(new T.TorusGeometry(0.245, 0.032, 10, 36), INK, { line: "none", cast: false }); this.head.add(put(ring, s * 0.29, 0.08, surf(s * 0.29, 0.08) + 0.07));
-        this.head.add(put(part(ball(0.075, 14), WHITE, { line: "thin" }), s * 0.78, -0.62, 0.22));
-      }
-      const bridge = part(new T.CapsuleGeometry(0.026, 0.08, 4, 8), INK, { line: "none", cast: false }); bridge.rotation.z = Math.PI / 2; this.head.add(put(bridge, 0, 0.12, surf(0, 0.12) + 0.08));
-    }
-    this.face = new Face(mo
-      ? { eyeX: 0.31, eyeY: 0.13, eyeW: 0.2, eyeH: 0.22, browY: 0.44, mouthY: -0.41, mouthW: 0.4, line: 0.062, whites: true, tongue: 0xff8f7d }
-      : { eyeX: 0.29, eyeY: 0.08, eyeW: 0.17, eyeH: 0.18, browY: 0.36, mouthY: -0.42, mouthW: 0.33, line: 0.055, whites: true, tongue: 0xff8f7d }, surf);
-    this.head.add(this.face.group);
-    this.head.position.y = mo ? 2.78 : 2.86;
-    this.headTop = mo ? 4.05 : 4.5;
-    this.torso.add(this.head);
-
-    // The podium: a chunky wedge with a lit lip, a plate for the answer, and a buzzer.
-    const c = mo ? CORAL : SKY;
-    this.front = toy(c, { rim: 0.2 });
-    const main = part(box(POD.w - 0.2, POD.h - 0.3, POD.d, 0.2), this.front); this.podium.add(put(main, 0, (POD.h - 0.3) / 2 + 0.12, 0));
-    this.podium.add(put(part(box(POD.w + 0.12, 0.24, POD.d + 0.24, 0.11), WHITE), 0, 0.14, 0));
-    this.podium.add(put(part(box(POD.w + 0.1, 0.27, POD.d + 0.2, 0.12), WHITE), 0, POD.h, 0));
-    this.podium.add(put(part(box(POD.plate.w + 0.1, POD.plate.h + 0.1, 0.16, 0.07), INK, { line: "none" }), 0, POD.plate.y, POD.d / 2 + 0.03));
-    this.podium.add(put(part(new T.CylinderGeometry(0.34, 0.4, 0.14, 28), INK, { line: "none" }), mo ? 0.72 : -0.72, POD.h + 0.18, 0.12));
-    this.lampMat = toy(c, { rim: 0.6, glow: 0.12 });
-    this.lamp = part(new T.SphereGeometry(0.29, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), this.lampMat); this.podium.add(put(this.lamp, mo ? 0.72 : -0.72, POD.h + 0.22, 0.12));
-    this.podium.position.z = POD.z;
-    this.group.add(this.torso, this.podium);
-    this.gunge = new Gunge(side, this.group, this.torso, this.head, this.podium, this.headTop);
+  /** Where their mouth is, for the page's speech bubble. */
+  mouth = new T.Object3D();
+  private l: Looks;
+  private lean = new T.Group();
+  private pose: Pose;
+  private body = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, pitch: 0, hy: 0, hx: 0, hz: 0 };
+  private flecks: T.Mesh[] = [];
+  private glance = { x: 0, until: 0, next: 3 };
+  constructor(readonly id: PersonId) {
+    const l = (this.l = MAKERS[id]());
+    this.pose = { ...l.rest };
+    const legs = part(squircle(id === "gym" ? 0.84 : 0.97, 0.95, 0.6, 4), id === "gym" ? 0x2f4a9e : 0x2a3a78); this.lean.add(put(legs, 0, -0.42, -0.03));
+    l.head.position.y = l.headY; l.torso.add(l.head);
+    this.lean.add(l.torso); this.group.add(this.lean);
+    l.head.add(put(this.mouth, 0, -0.42, 0.75));
+    // A bit of what lands on you gets them too.
+    const goo = toy(GUNGE, { rim: 0.9, glow: 0.12 });
+    for (const [x, y, w, h] of [[-0.5, -0.24, 0.15, 0.12], [-0.53, -0.38, 0.055, 0.13], [0.55, -0.32, 0.08, 0.07]] as const) { const m = part(squircle(w, h, 0.06, 2.1), goo, { line: "thin", cast: false }); m.visible = false; l.head.add(put(m, x, y, 0.66 * Math.sqrt(Math.max(0.1, 1 - x * x)))); this.flecks.push(m); }
   }
-  /** Their name on the podium, painted on so the front row can sit in front of it. */
-  label(name: string) {
-    if (this.card) { this.podium.remove(this.card); this.card.geometry.dispose(); const m = this.card.material as T.MeshBasicMaterial; m.map?.dispose(); m.dispose(); this.card = null; }
-    const c = document.createElement("canvas"); c.width = 944; c.height = 408;
-    const x = c.getContext("2d")!;
-    x.fillStyle = this.side === "a" ? "#ff8a76" : "#a5dbff"; x.fillRect(0, 0, 944, 408);
-    let px = 230; x.fillStyle = "#14213d"; x.textAlign = "center"; x.textBaseline = "middle";
-    do { x.font = `${px}px "Bagel Fat One", sans-serif`; px -= 10; } while (x.measureText(name).width > 840 && px > 60);
-    if (name) x.fillText(name, 472, 214);
-    const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
-    this.card = put(new T.Mesh(new T.PlaneGeometry(POD.plate.w - 0.06, POD.plate.h - 0.06), new T.MeshBasicMaterial({ map })), 0, POD.plate.y, POD.d / 2 + 0.115);
-    this.podium.add(this.card);
-  }
-  buzz() { this.press = 1; }
+  fleck(k: number) { for (const [i, m] of this.flecks.entries()) { m.visible = k > 0; if (i === 1) m.scale.y = 0.3 + k; } }
 
-  update(t: number, dt: number, s: { act: Act; gaze: [number, number]; still: boolean; lit: number; since: number }) {
-    const mo = this.side === "a", toward = mo ? 1 : -1, { act, still } = s, k = still ? 0 : 1, p = this.pose;
-    const w = (f: number, o = 0) => Math.sin(t * f + o + (mo ? 0 : 1.7)) * k;
-    // Resting hands lie on the podium. `near` is the hand on the opponent's side: that's the one that points.
-    let near = { x: 0.62, y: 2.03, z: 0.92 }, far = { x: -0.72, y: 2.03, z: 0.88 }, lean = 0, hop = 0, nod = 0, tip = w(1.1) * 0.02;
-    if (act === "talk") {
-      const jab = Math.max(0, w(8.2)) * 0.22 + (still ? 0.15 : 0);
-      near = { x: 1.12 + jab, y: 2.5 + w(8.2) * 0.12, z: 0.72 }; far = { x: -0.95, y: 2.2 + w(5.1, 1) * 0.22, z: 0.7 };
-      lean = 0.1; nod = w(8.2) * 0.05; tip = -0.07 + w(4.1) * 0.05; hop = Math.max(0, w(8.2)) * 0.05;
-    } else if (act === "listen") { nod = -0.06; tip = 0.1 + w(1.4) * 0.03; lean = -0.05; }
-    else if (act === "freeze") { near.x = 0.3; far.x = -0.3; near.y = far.y = 2.18; near.z = far.z = 0.95; hop = Math.abs(w(17)) * 0.018; }
-    else if (act === "win") {
-      const j = still ? 0 : Math.abs(Math.sin(s.since * 5.2)) * Math.max(0.18, Math.exp(-s.since * 0.5));
-      hop = j * 0.55; near = { x: 0.98 + w(10.4) * 0.08, y: 3.35 + j * 0.25, z: 0.3 }; far = { x: -0.98 + w(10.4, 1) * 0.08, y: 3.35 + j * 0.25, z: 0.3 }; tip = w(5.2) * 0.07; nod = -0.1;
-    } else if (act === "lose") {
-      lean = 0.13; hop = -0.16; nod = 0.24; tip = -0.12; near = { x: 0.5, y: 2.03, z: 0.95 }; far = { x: -0.5, y: 2.03, z: 0.95 };
-    } else if (act === "gunged") {
-      // Looks up, too late. Then stands there and drips.
-      const hit = this.gunge.on;
-      hop = hit ? -0.14 : 0; nod = hit ? 0.02 : -0.2; tip = hit ? w(2.2) * 0.04 : 0;
-      near = hit ? { x: 1.3, y: 2.32 + w(2.2) * 0.05, z: 0.45 } : { x: 0.55, y: 3.3, z: 0.7 }; far = hit ? { x: -1.3, y: 2.32 + w(2.2, 1) * 0.05, z: 0.45 } : { x: -0.55, y: 3.3, z: 0.7 };
+  update(t: number, dt: number, s: Now) {
+    const { l } = this, { still, ending, since } = s, frozen = ending === "wrong", live = still || frozen ? 0 : 1, w = (f: number, o = 0) => Math.sin(t * f + o) * live;
+    const doubt = ending ? 0 : Math.min(1, s.suspicion / 3);
+    let look: Look = LOOKS[s.mood as LookName], gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, want: Pose = l.rest;
+    const b = { x: w(0.8) * 0.045, y: w(1.9) * 0.018, z: doubt * 0.55, yaw: w(0.5) * 0.05, roll: w(0.8) * -0.015, pitch: doubt * 0.09, hy: 0, hx: 0, hz: w(1.1) * 0.02 };
+    let quick = 9;
+    if (doubt > 0) look = between(look, LOOKS.suspicious, doubt * 0.62);
+    if (s.mood === "suspicious") { b.z += 0.15; b.hx -= 0.04; }
+    if (s.mood === "proud") b.hx -= 0.13;
+    if (s.mood === "puzzled") b.hz += 0.13;
+    if (s.mood === "hurt") { gy -= 0.5; b.hx += 0.1; }
+    if (s.mood === "delighted") b.y += Math.abs(w(6)) * 0.07;
+    if (s.talking) {
+      talk = still ? 0.6 : babble(t, 1);
+      const k = 0.6 + w(3.2) * 0.4, q = (n: keyof Pose) => l.rest[n] + (l.chat[n] - l.rest[n]) * k;
+      want = { lx: q("lx"), ly: q("ly"), lz: q("lz"), rx: q("rx"), ry: q("ry") + w(6.6) * 0.1, rz: q("rz") };
+      b.hz += w(3.3) * 0.055; b.hx += w(6.6) * 0.045; b.yaw += w(1.6) * 0.07;
+    } else if (s.listening && !ending) { b.hz += 0.2; b.hy += 0.12; b.z += 0.25; b.hx += 0.03; look = between(look, { ...look, open: look.open + 0.12, brow: look.brow + 0.35 }, 1); }
+    // Now and then they look past you into the house. More often once they've started to wonder.
+    if (live && !ending && !s.closed && !s.talking) {
+      const g = this.glance; g.next -= dt;
+      if (g.next < 0) { g.x = Math.random() > 0.5 ? 1 : -1; g.until = t + 0.9 + doubt * 0.5; g.next = 5.5 - doubt * 3 + Math.random() * 3; }
+      if (t < g.until) { gx = g.x * 0.95; gy = 0.1; b.hy += g.x * (0.12 + doubt * 0.28); }
     }
-    const want: Pose = { lean, hop, nod, tip, lx: mo ? far.x : -near.x, ly: mo ? far.y : near.y, lz: mo ? far.z : near.z, rx: mo ? near.x : -far.x, ry: mo ? near.y : far.y, rz: mo ? near.z : far.z };
-    for (const q of Object.keys(p) as (keyof Pose)[]) p[q] = ease(p[q], want[q], still ? 1e4 : act === "win" || act === "talk" || act === "gunged" ? 16 : 9, dt);
-    this.torso.position.y = p.hop + w(1.8) * 0.012;
-    this.torso.rotation.set(p.nod * 0.25, toward * (act === "win" ? 0.12 : act === "talk" ? 0.42 : act === "listen" ? 0.34 : 0.22), -toward * p.lean);
-    this.head.rotation.set(p.nod - s.gaze[1] * 0.1, s.gaze[0] * 0.38, toward * p.tip);
-    this.arms[0].reach(p.lx, p.ly - p.hop * 0.4, p.lz); this.arms[1].reach(p.rx, p.ry - p.hop * 0.4, p.rz);
-    for (const b of this.bits) b.scale.setScalar(1 + p.hop * 0.12);
-    const look: LookName = act === "idle" ? (mo ? "scoffing" : "sulking") : ACT_LOOK[act];
-    this.face.update(dt, LOOKS[look], act === "talk" ? (still ? 0.7 : babble(t, mo ? 1 : 4)) : 0, s.gaze[0], s.gaze[1], still);
-    this.gunge.update(dt, act === "gunged", still);
-    // Lights and buzzer.
-    this.press = still ? 0 : Math.max(0, this.press - dt * 2.2);
-    const push = Math.sin(this.press * Math.PI);
-    this.podium.scale.set(1 + push * 0.05, 1 - push * 0.09, 1 + push * 0.05);
-    this.lamp.scale.y = 1 - push * 0.6;
-    this.lampMat.emissiveIntensity = ease(this.lampMat.emissiveIntensity, 0.12 + s.lit * (still ? 0.8 : 0.65 + 0.35 * Math.sin(t * 18)), 20, dt);
-    this.front.emissive.setHex(mo ? CORAL : SKY); this.front.emissiveIntensity = ease(this.front.emissiveIntensity, s.lit * 0.22, 10, dt);
+    if (s.closed) { want = { ...l.rest, rx: 0.42, ry: 2.35 - s.knock * 0.08, rz: 1.0 + s.knock * 0.22 }; b.z += s.knock * 0.03; look = LOOKS.warm; }
+
+    if (ending === "right") {
+      const jump = still ? 0.25 : Math.abs(Math.sin(since * 5.4)) * Math.max(0.12, Math.exp(-since * 0.45)), hug = still ? 0 : Math.min(1, Math.max(0, since - 1.7) * 1.6);
+      look = LOOKS.delighted; quick = 14; talk = still || since > 1.4 ? 0 : 0.6;
+      b.y = jump * 0.5; b.z = 0.2 + hug * 0.95; b.pitch = hug * 0.12; b.hz = w(5.4) * 0.08 + hug * 0.1; b.hx = -0.1;
+      const up = { lx: -0.98, ly: 3.75, lz: 0.4, rx: 1.12, ry: 3.6, rz: 0.4 }, wide = { lx: -1.42, ly: 1.95, lz: 1.35, rx: 1.42, ry: 1.95, rz: 1.35 };
+      want = Object.fromEntries((Object.keys(up) as (keyof Pose)[]).map((k) => [k, up[k] + (wide[k] - up[k]) * hug + (k.endsWith("y") ? w(10.8, k === "ly" ? 1 : 0) * 0.07 : 0)])) as Pose;
+    } else if (frozen) {
+      // Nothing moves. That's what's horrible about it. One slow blink, once the gunge has landed.
+      look = LOOKS.stare; gx = gy = 0; quick = 20; Object.assign(b, { x: 0, y: 0, z: 0.1, yaw: 0, roll: 0, pitch: 0.02, hy: 0, hx: 0.03, hz: 0 });
+      if (!still && since > 4.6 && since < 4.95) look = { ...look, lid: 1 };
+    } else if (ending === "caught") {
+      const know = still || since > 1.9;
+      if (!know) { look = since < 0.25 ? LOOKS.puzzled : LOOKS.dawning; gx = since < 1 ? 0.5 : 0; gy = since < 1 ? 0.9 : 0; b.hz = 0.1; b.hx = since < 1 ? -0.08 : 0; }
+      else { look = LOOKS.hurt; const away = still || since > 2.7 ? 1 : 0; gx = away * -0.35; gy = -0.35; b.yaw = away * 0.5; b.hy = away * -0.12; b.hx = 0.13; b.hz = -0.09; b.x = away * 0.12; b.z = -0.1; b.pitch = 0; want = l.clutch; quick = 5; }
+    } else if (ending === "silent") {
+      const turn = still ? 2 : since < 1.5 ? 0 : since < 3.1 ? 1 : 2; quick = 7;
+      look = turn === 1 ? LOOKS.dawning : LOOKS.awkward;
+      if (turn === 0) { b.yaw = 0.5; b.hy = 0.85; gx = 0.9; } else if (turn === 1) { gx = 0; gy = 0; } else { b.hx = 0.24; b.hy = -0.16; gx = -0.35; gy = -0.95; b.hz = -0.06; b.x += w(1.3) * 0.06; }
+    }
+
+    const rate = still ? 1e4 : quick, p = this.pose, a = this.body;
+    for (const k of Object.keys(p) as (keyof Pose)[]) p[k] = ease(p[k], want[k], rate, dt);
+    for (const k of Object.keys(a) as (keyof typeof a)[]) a[k] = ease(a[k], b[k], still ? 1e4 : ending ? quick : 8, dt);
+    this.lean.position.set(a.x, a.y, a.z); this.lean.rotation.set(a.pitch, a.yaw, a.roll);
+    l.head.rotation.set(a.hx - gy * 0.1, a.hy + gx * 0.22, a.hz); l.head.position.y = l.headY + w(1.9, -0.6) * 0.012;
+    l.arms[0].reach(p.lx + w(1.9) * 0.01, p.ly + w(1.9, 0.4) * 0.02, p.lz); l.arms[1].reach(p.rx, p.ry + w(1.9, 0.9) * 0.02, p.rz);
+    l.extra?.(t, dt, s);
+    l.face.update(dt, look, talk, gx, gy, still, !frozen);
   }
 }

@@ -1,48 +1,41 @@
 import { DAY, HOUR, RateLimiter } from "@convex-dev/rate-limiter";
-import { components } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import type { ActionCtx, MutationCtx } from "./_generated/server";
-import { searchReady, type Provider } from "./lib/search.ts";
 
 /**
- * Two caps on everything that costs money: one for the whole site, and a smaller
- * one for each room, so a single room can't use up everybody's day.
+ * Everything that costs money has two caps: one for the whole site, and a smaller
+ * one for each internet connection, so nobody can use up everybody's day. How much
+ * can be said in one game is capped by the game itself (MAX_GOES).
  */
 export const limits = new RateLimiter(components.rateLimiter, {
-  createRoom: { kind: "fixed window", rate: 1000, period: DAY },
-  listen: { kind: "fixed window", rate: 150, period: DAY },
-  understand: { kind: "fixed window", rate: 1000, period: DAY },
-  // Tavily does the searching, at one credit a check. Firecrawl's 1,000 free credits a month
-  // go on photographing the page, at one each, with some kept back in case Tavily is down (about 7 a search).
-  dayPicture: { kind: "fixed window", rate: 200, period: DAY },
-  monthPicture: { kind: "fixed window", rate: 700, period: 30 * DAY },
-  dayFirecrawl: { kind: "fixed window", rate: 8, period: DAY },
-  monthFirecrawl: { kind: "fixed window", rate: 25, period: 30 * DAY },
-  dayTavily: { kind: "fixed window", rate: 200, period: DAY },
-  monthTavily: { kind: "fixed window", rate: 2500, period: 30 * DAY },
-  housefindProof: { kind: "fixed window", rate: 80, period: DAY }, // per internet connection: enough for an office full of judges
-  photoAlert: { kind: "fixed window", rate: 1, period: DAY },
+  dayStart: { kind: "fixed window", rate: 2000, period: DAY },
+  homeStart: { kind: "fixed window", rate: 200, period: DAY },
+  dayReply: { kind: "fixed window", rate: 1500, period: DAY },
+  homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
+  // A microphone pass lasts 75 seconds, so a game takes two or three, and twice that if the backup's needed.
+  dayListen: { kind: "fixed window", rate: 1000, period: DAY },
+  homeListen: { kind: "fixed window", rate: 250, period: DAY },
+  browserListen: { kind: "token bucket", rate: 120, period: HOUR, capacity: 40 }, // five games in a row, with room to spare
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
-  houseRoom: { kind: "fixed window", rate: 200, period: DAY },
-  houselisten: { kind: "fixed window", rate: 50, period: DAY },
-  houseunderstand: { kind: "fixed window", rate: 250, period: DAY },
-  roomlisten: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
-  roomunderstand: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
-  roomfindProof: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
 });
 
-export const TOO_BUSY = "It’s heard enough from here today. Type it instead, or play Roxy.";
+/** The connection's cap comes first, so a greedy one doesn't touch the shared one. */
+export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen"): Promise<boolean> {
+  const home = await connection(ctx);
+  if (home && !(await limits.limit(ctx, `home${what}`, { key: home })).ok) return false;
+  if ((await limits.limit(ctx, `day${what}`)).ok) return true;
+  if (what === "Reply" && (await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "replies-used-up" });
+  return false;
+}
 
-/**
- * One person with a script shouldn't be able to spend everybody's checks. We
- * count by internet connection, and only keep a scrambled number for it.
- */
-export async function homeAllowed(ctx: MutationCtx | ActionCtx, what: `house${"findProof" | "listen" | "understand" | "Room"}`) {
+/** We count by internet connection, and only keep a scrambled number for it. */
+async function connection(ctx: MutationCtx | ActionCtx): Promise<string | null> {
   const { ip } = await ctx.meta.getRequestMetadata();
-  if (!ip) return true;
+  if (!ip) return null;
   const home = ip.includes(":") ? firstHalf(ip) : ip;
   let n = 0xcbf29ce484222325n;
-  for (const c of `${home}|says-who`) n = BigInt.asUintN(64, (n ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
-  return (await limits.limit(ctx, what, { key: n.toString(36) })).ok;
+  for (const c of `${home}|whats-his-name`) n = BigInt.asUintN(64, (n ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
+  return n.toString(36);
 }
 
 /** One household gets billions of the newer addresses. They all share the first half. */
@@ -52,23 +45,4 @@ export function firstHalf(ip: string): string {
   const right = after ? after.split(":") : [];
   const full = after === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
   return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
-}
-
-/** Which search this check can use, or null if there's nothing left. The home and room caps come first. */
-export async function searchBudget(ctx: MutationCtx, code: string): Promise<Provider | null> {
-  if (!(await homeAllowed(ctx, "housefindProof")) || !(await limits.limit(ctx, "roomfindProof", { key: code.toUpperCase() })).ok) return null;
-  if (searchReady("tavily") && (await spare(ctx, "Tavily"))) return "tavily";
-  return searchReady("firecrawl") && (await spare(ctx, "Firecrawl")) ? "firecrawl" : null;
-}
-
-/** Counts one use against the day and the month. False if either is used up. */
-export async function spare(ctx: MutationCtx | ActionCtx, what: "Tavily" | "Firecrawl" | "Picture"): Promise<boolean> {
-  return (await limits.limit(ctx, `day${what}`)).ok && (await limits.limit(ctx, `month${what}`)).ok;
-}
-
-/** The room's cap is checked first, so a greedy room doesn't touch the shared one. */
-export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand", code: string) {
-  if (!(await homeAllowed(ctx, `house${what}`))) return false;
-  const room = await limits.limit(ctx, `room${what}`, { key: code.toUpperCase() });
-  return room.ok && (await limits.limit(ctx, what)).ok;
 }
