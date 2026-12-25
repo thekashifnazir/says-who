@@ -7,7 +7,7 @@ import { v } from "convex/values";
 
 /** Every key is optional: without them there are still answers at the door, just not clever ones. */
 const app = defineApp({
-  httpPrefix: "/api",
+  httpPrefix: "/door" /* so a card's link is /door/ABCDEFGH */,
   env: {
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
     FIRECRAWL_API_KEY: v.optional(v.string()),

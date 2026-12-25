@@ -29,7 +29,7 @@ export function App() {
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
   if (Page) return <Suspense><Page /></Suspense>;
-  const code = /^(?:\/api)?\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
+  const code = /^\/(?:d|door|api\/d)\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
   const { look, ...door } = scene;
   // One doorstep behind every screen, so the door you knock on is the door that opens.
   return (

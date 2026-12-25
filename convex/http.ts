@@ -11,10 +11,10 @@ const http = httpRouter();
 const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 http.route({
-  pathPrefix: "/d/",
+  pathPrefix: "/",
   method: "GET",
   handler: httpAction(async (ctx, request) => {
-    const url = new URL(request.url), code = /\/d\/([a-z]{8})\/?$/i.exec(url.pathname)?.[1]?.toUpperCase();
+    const url = new URL(request.url), code = /\/([a-z]{8})\/?$/i.exec(url.pathname)?.[1]?.toUpperCase();
     const about = await ctx.runQuery(internal.games.preview, { code: code ?? "" });
     const to = `${url.origin}/${code ? `d/${code}` : ""}`, title = safe(about.title), text = safe(about.text);
     return new Response(
