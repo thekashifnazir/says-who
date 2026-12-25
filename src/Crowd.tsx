@@ -61,12 +61,12 @@ export function Search({ room }: { room: Room }) {
   const steps = [
     s.sites.length ? `Found ${s.sites.length} ${s.sites.length === 1 ? "site" : "sites"} to read` : "Finding places to look",
     at > 1 ? `Picked out ${s.lines} ${s.lines === 1 ? "line" : "lines"}` : "Reading for a line that settles it",
-    "Checking each line a second time",
+    at === 3 && s.lines === 0 ? "None of them settles it" : "Checking each line a second time",
   ];
   return (
     <div className="search">
       <p className="small">{room.demo ? "Replaying a saved check" : "The internet is looking it up"}</p>
-      <ol>{steps.map((text, i) => <li key={i} className={i < at ? "done" : i === at ? "now" : ""}>{text}</li>)}</ol>
+      <ol>{steps.map((text, i) => <li key={i} className={i === 2 && at === 3 && s.lines === 0 ? "" : i < at ? "done" : i === at ? "now" : ""}>{text}</li>)}</ol>
       {s.sites.length > 0 && <p className="sites">{s.sites.join(" · ")}</p>}
     </div>
   );

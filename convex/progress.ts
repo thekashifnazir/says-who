@@ -95,7 +95,10 @@ export const looked = internalMutation({
   returns: v.null(),
   handler: async (ctx, { roundId, live }) => {
     const round = await ctx.db.get("rounds", roundId);
-    if (round?.verdict && round.live !== "found") await ctx.db.patch("rounds", roundId, { live });
+    if (!round?.verdict || round.live === "found" || (live === "looking" && round.live)) return null;
+    await ctx.db.patch("rounds", roundId, { live });
+    // Nobody should stare at "opening the page" for a minute. If the photo does turn up later, it still joins in.
+    if (live === "looking") await ctx.scheduler.runAfter(13_000, internal.progress.looked, { roundId, live: "hidden" });
     return null;
   },
 });

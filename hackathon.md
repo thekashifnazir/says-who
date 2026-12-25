@@ -14,7 +14,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T03:06:00Z
+- **Last updated:** 2026-12-25T03:23:00Z
 
 ## See it work, with no microphone
 
@@ -106,3 +106,9 @@ disagree, both lines now go up side by side (`src/Reveal.tsx`).
 Running the 30 audit arguments again showed the perfect score had been partly luck. It took
 "Most accounts credit Glasgow" as proof, twice. Hearsay is now thrown out by code
 (`hearsay` in `shared/proof.ts`), and all 60 saved arguments still have none wrong.
+
+### 2026-12-25 - after 6f45ea4
+Two more cold AI judges played it. Now the demo tells you when it's your turn, a slow page
+photo stops keeping you waiting, and when nothing can settle an argument you see which pages
+it read and can put it to your friends (`src/Stage.tsx`, `src/Reveal.tsx`). Still to do: a
+real group, on real phones.

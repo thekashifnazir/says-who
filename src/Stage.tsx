@@ -81,7 +81,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       <header>
         <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.quiz && room.phase !== "talk" ? <span className="code">Question {room.number} of {room.quiz}</span> : room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{!room.quiz && !room.demo && !cut && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && !live && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
+        <div className="corner">{!room.quiz && !room.demo && !cut && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && (!live || (own && room.phase === "vote" && !small)) && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
       </header>
       {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : own ? <OwnTalk key={room.roundId} {...step} /> : live ? <LiveRun key={room.roundId} {...step} flat={flat} onLine={setLine} onAside={setAside} onFloor={(share) => setFloor({ round: room.roundId, share })} /> : room.demo ? <DemoTalk key={room.roundId} {...step} flat={flat} onLine={setLine} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text, share) => { setHeard({ round: room.roundId, text }); setFloor({ round: room.roundId, share }); }} />)}
       {room.phase === "check" && live && <LiveCheck key={room.roundId} {...step} floor={hogged} own={own ? words() : null} />}
@@ -90,7 +90,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       {room.phase === "proof" && <After {...step} studio={studio} cut={cut} alone={alone} setAlone={setAlone} />}
       {room.phase === "will" && <ByWill {...step} />}
       {room.phase === "final" && <Final {...step} />}
-      {beside && <aside className="handset"><p>This is your phone. You’re playing too.</p><div><iframe title="Your phone, joined to this room" src={`/r/${room.code}?beside`} /></div><Others room={room} /></aside>}
+      {beside && <aside className="handset"><p className={room.phase === "vote" && room.votesIn <= room.players.filter((p) => p.scripted && p.voted).length ? "yourgo" : ""}>{room.phase === "vote" && room.votesIn <= room.players.filter((p) => p.scripted && p.voted).length ? "Your turn. Tap a side!" : "This is your phone. You’re playing too."}</p><div><iframe title="Your phone, joined to this room" src={`/r/${room.code}?beside`} /></div><Others room={room} /></aside>}
     </main>
   );
 }
@@ -375,7 +375,7 @@ function Voting({ room, me, run, bar, studio, live, own }: Step & { studio: bool
   const sided = room.votesIn > room.players.length - people.length, sure = people.some((p) => p.voted); // you might be on the phone beside this, so it goes by the room
   useEffect(() => { // the demo and the live one carry on by themselves, sooner if you've picked
     if (!auto || !ready) return;
-    const t = setTimeout(() => run(reveal(me)), own ? 250 : sure ? 1500 : sided ? 5000 : room.demo ? 9000 : 6000);
+    const t = setTimeout(() => run(reveal(me)), own && people.length === 0 ? 250 : sure ? 1500 : sided ? 5000 : room.demo ? 14_000 : 6000);
     return () => clearTimeout(t);
   }, [auto, ready, sided, sure]); // eslint-disable-line react-hooks/exhaustive-deps
   const playHere = !own && (here || live || Boolean(mine) || (room.demo && !matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches));
@@ -394,7 +394,7 @@ function Voting({ room, me, run, bar, studio, live, own }: Step & { studio: bool
           {live && <p className="livenote"><b className="livedot">Live</b> {own ? "Searching the web for this, right now." : HONEST}</p>}
           {!playHere && !room.demo && !own && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
           {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Now change their minds" : "Pick a side first"}</button>
-            : <><button className={pitch ? "btn ghost" : "btn big"} disabled={!ready || (room.demo && !sided)} onClick={() => run(reveal(me))}>{room.demo && ready && !sided ? "Pick a side first" : failed ? "See what happened" : ready ? pitch ? "Skip to the proof" : "Show the proof" : "Still looking…"}</button>{pitch && <button className="btn big" onClick={() => run(fight(me))}>Now change their minds</button>}</>}
+            : <><button className={pitch ? "btn ghost" : "btn big"} disabled={!ready || (room.demo && !sided)} onClick={() => run(reveal(me))}>{room.demo && ready && !sided ? "Pick a side first" : failed ? "See what happened" : ready && room.search?.lines === 0 ? "See the verdict" : ready ? pitch ? "Skip to the proof" : "Show the proof" : "Still looking…"}</button>{pitch && <button className="btn big" onClick={() => run(fight(me))}>Now change their minds</button>}</>}
         </>,
       )}
     </>

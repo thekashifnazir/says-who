@@ -120,6 +120,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.proofs.length > 1 ? "Real pages say both. Read them and carry on arguing." : `${v.reason} So nobody scores, and nobody can say we made it up.`}</p>}
             {!settled && <Clash room={room} />}
+            {v?.outcome === "cant_settle" && v.proofs.length < 2 && !room.saved && (room.search?.sites.length ?? 0) > 0 && <p className="why">It read {room.search!.sites.length} pages first, on {room.search!.sites.join(", ")}.</p>}
             {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "The live page wouldn’t open for a photo. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}

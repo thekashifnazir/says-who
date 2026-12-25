@@ -127,6 +127,11 @@ function Asking({ card, gameId, onError }: { card: NonNullable<Game["asking"]>; 
     setSent(true);
     answer({ gameId, key: playerKey(), card: card.id, side, stake }).catch((e: unknown) => { setSent(false); onError(sayError(e)); });
   };
+  useEffect(() => { // picked, but no bet and no bonus left to play for? Then it's a guess, which costs nothing
+    if (!side || sent || bonus > 0) return;
+    const t = setTimeout(() => send(1), 8000);
+    return () => clearTimeout(t);
+  }, [side, sent, bonus > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className={side ? "asking picked-one" : "asking"}>
       <h1 ref={heading} tabIndex={-1} className="question">{card.question}</h1>
@@ -142,7 +147,7 @@ function Asking({ card, gameId, onError }: { card: NonNullable<Game["asking"]>; 
           </button>
         ))}
       </div>
-      {side ? <Sure disabled={sent} onPick={send} /> : <p className="next-up">Pick one, then bet how sure you are.</p>}
+      {side ? <Sure picked={0} disabled={sent} onPick={send} /> : <p className="next-up">Pick one, then bet how sure you are.</p>}
     </section>
   );
 }
