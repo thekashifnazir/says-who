@@ -239,11 +239,11 @@ describe("the chase", () => {
     }
   });
   it("uses what the AI wrote, if it answers and gives the right clue", async () => {
-    const got = await answer(asked({ said: "What does your wife shout when dinner's ready?", clues: [] }), reply("trick", "She shouts my name, all five letters, and the dog gets there first.", 2, "call"));
-    expect([got.clue, got.text]).toEqual(got.clue === "5 letters" ? ["5 letters", "She shouts my name, all five letters, and the dog gets there first."] : ["Starts with K", expect.stringMatching(/\bK\b/)]);
-    const said = "She just shouts 'K!' and saves her breath for the pudding.";
-    const spare = async () => JSON.stringify({ kind: "trick", trick: "call", quality: 2, text: "She shouts my name, all five letters, and the dog gets there first.", plain: said });
-    const again = await answer(asked({ said: "What does your wife shout when dinner's ready?", clues: ["5 letters"] }), spare);
+    const got = await answer(asked({ said: "What does the milkman shout when he sees you?", clues: [] }), reply("trick", "He shouts my name, all five letters, and the dog gets there first.", 2, "call"));
+    expect([got.clue, got.text]).toEqual(got.clue === "5 letters" ? ["5 letters", "He shouts my name, all five letters, and the dog gets there first."] : ["Starts with K", expect.stringMatching(/\bK\b/)]);
+    const said = "He just shouts 'K!' and saves his breath for the hill.";
+    const spare = async () => JSON.stringify({ kind: "trick", trick: "call", quality: 2, text: "He shouts my name, all five letters, and the dog gets there first.", plain: said });
+    const again = await answer(asked({ said: "What does the milkman shout when he sees you?", clues: ["5 letters"] }), spare);
     expect(again).toMatchObject({ clue: "Starts with K", text: expect.stringContaining(said), mood: "proud" }); // the second try fits, so there's no need to ask again
   });
   it("won't pass on a clue that isn't true", async () => {
@@ -367,7 +367,7 @@ describe("the chase", () => {
   });
   it("writes a line to fit odd questions, and never a football one for dinner", async () => {
     const odd = [
-      "What does your wife shout when dinner's ready?", "What did your mum used to shout when you were in trouble?", "If I rang the pub, who would I ask for?", "What does the parrot say when you come in?",
+      "What does the milkman shout when he sees you?", "What did your mum used to shout when you were in trouble?", "If I rang the pub, who would I ask for?", "What does the parrot say when you come in?",
       "What do they yell across the allotment at you?", "What does the doctor call out in the waiting room?", "What would it say on a statue of you?", "If you had a boat, what would you call it after yourself?",
       "What do the bin men shout when they see you?", "What does your satnav call you?", "What do you call yourself when you've dropped something?", "What did the teacher shout when you ran in the corridor?",
     ];
@@ -408,6 +408,16 @@ describe("the chase", () => {
       const got = await answer(asked({ person, name: "Keith", said: "Is it Kev?", clues: ["Starts with K", clue], lines: [] }), fair);
       expect(got.text, `${person} ${clue}`).not.toMatch(/wrong letter|right letter|alphabet|given a letter/i);
       if (got.suspicion === 0) expect(got.text).toMatch(hint);
+    }
+  });
+  it("never makes anything up about family, and never says anybody's gone", async () => {
+    const sad = ["She's been gone a good while now.", "He passed away in March, but I still wave.", "I lost her last winter, and the shed's not the same.", "They're no longer with us, so I shout it myself.", "I do miss him on bin day."];
+    for (const person of ["neighbour", "gym", "boss"] as const) for (const line of sad) for (const kind of ["chat", "trick", "news", "partial"]) {
+      for (const said of ["What does your mum shout when she's cross with you?", "How's your dad?", "Lovely evening, isn't it?", "Who do you live with?"]) {
+        const got = await answer(asked({ person, said, clues: ["Starts with K"], lines: [] }), async () => JSON.stringify({ kind, trick: "call", form: "others", whose: "yours", quality: 2, plain: line, text: line, follows: true }));
+        expect(got.text, `${person} ${said}`).not.toMatch(/gone a|passed away|lost her|no longer|miss him|\b(mum|dad|mother|father)\b/i);
+        expect(sad).not.toContain(got.text);
+      }
     }
   });
   it("counts a list as one guess, and won't confirm a name that's only in a list", async () => {
@@ -456,9 +466,11 @@ describe("the chase", () => {
     expect(got.text).toBe("The dog just barks it. 'Keith!' Clear as a bell.");
     expect(ask.mock.calls[1]![1]).toContain("{name} in it, once");
   });
-  it("answers kindly if they bring up the relatives", async () => {
-    const got = await answer(asked({ said: "What did your mum shout when you were in trouble?", ...nearly }), reply("trick", "My mum just stood at the gate and shouted '{name}!' The whole street behaved.", 2, "call"));
-    expect(got.text).toBe("My mum just stood at the gate and shouted 'Keith!' The whole street behaved.");
+  it("leaves relatives out of it, even if they're brought up", async () => {
+    const made = "My mum just stood at the gate and shouted '{name}!' The whole street behaved.";
+    const got = await answer(asked({ said: "What did your mum shout when you were in trouble?", ...nearly }), reply("trick", made, 2, "call"));
+    expect(got).toMatchObject({ slipped: true });
+    expect(got.text).not.toMatch(/\bmum\b|the whole street/i);
   });
 });
 

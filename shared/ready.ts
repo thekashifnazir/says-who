@@ -232,7 +232,7 @@ export const READY: Record<PersonId, Lines> = {
     size: "It's {count} letters. I've always thought of that as medium.",
     spelling: ["The normal way.", "Normally. There was a fancy version, but it was extra.", "Same as when you last asked. I haven't had it changed."],
     chat: [
-      "Can't complain. I tried, but they'd stopped answering the phone.",
+      "Can't complain. I tried, but the form was four pages long.",
       "Very well, thanks. I've been in the shed since four. Nobody's noticed.",
       "I've put a scarf on my traffic cone. It's not cold. It just looked left out.",
       "Busy! I saw two vans today, and one of them I didn't recognise.",
