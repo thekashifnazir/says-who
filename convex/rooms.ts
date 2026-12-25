@@ -78,7 +78,7 @@ export const view = query({
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       rival: v.union(rival, v.null()),
-      dare: v.union(v.null(), v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string() })) })),
+      dare: v.union(v.null(), v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), noWinner: v.boolean(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string() })) })),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), checkedAt: v.union(v.number(), v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
@@ -126,7 +126,9 @@ export const view = query({
 function nerve(now: Infer<typeof dare>, round: Doc<"rounds">) {
   const { gut, ...rest } = now, ladder = now.ladder ?? 0, rung = now.rung ?? 0, first = round.verdict?.proofs[0];
   const clue = now.playing && round.phase === "vote" && first ? { words: blackout(first.also ? `${first.quote} ${first.also}` : first.quote, [round.a, round.b], rung), site: domainOf(first.url) } : null;
-  return { ...rest, ladder, rung, clue, ...(round.phase === "proof" && gut !== undefined ? { gut } : {}) };
+  // Better to hear it before you've sent it than after they've turned up. It doesn't say who's right, because nobody is.
+  const noWinner = round.search?.step === "done" && (!round.verdict || round.verdict.outcome === "cant_settle");
+  return { ...rest, ladder, rung, noWinner, clue, ...(round.phase === "proof" && gut !== undefined ? { gut } : {}) };
 }
 
 /** The questions in the quiz that's just finished. */

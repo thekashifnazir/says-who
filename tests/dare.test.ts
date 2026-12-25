@@ -103,6 +103,7 @@ it("if they wander off you can open it, but not straight away", async () => {
 it("says so when nothing settles it, with no game and no dare", async () => {
   const { t, code, view } = await sent();
   await t.mutation(internal.progress.show, { roundId: (await view()).roundId, step: "done", lines: 0, thrownOut: 0, verdict: { outcome: "cant_settle", reason: "No line.", proofs: [], thrownOut: 0 } });
+  expect((await view()).dare!.noWinner).toBe(true); // the sender hears before they've sent it
   await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
   expect(await view()).toMatchObject({ phase: "proof" });
   expect(losers("cant_settle")).toEqual([]);

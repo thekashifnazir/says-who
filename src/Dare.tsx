@@ -318,14 +318,14 @@ function Sealed({ room, dare, code }: Props) {
   const { busy, run, error } = useJob();
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const [fixing, setFixing] = useState(false);
-  const step = room.search?.step, looking = step !== "done" && step !== "failed", empty = step === "done" && room.search?.lines === 0;
+  const step = room.search?.step, looking = step !== "done" && step !== "failed", empty = dare.noWinner;
   const url = shareUrl(code);
   async function share() {
     const text = `I say “${room.a}”. You say “${room.b}”. They’ve found the proof and blacked it out. Let’s see who backs down first.`;
     if (navigator.share) return void navigator.share({ text, url }).catch(() => {}); // they changed their mind
     try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied("yes"); } catch { setCopied("no"); }
   }
-  if (fixing || step === "failed" || empty) return <Reword room={room} code={code} all onDone={() => setFixing(false)} why={fixing ? "" : empty ? "It couldn’t find a line that settles that one. Try asking it another way." : "The search fell over. That’s on us. Have another go."} />;
+  if (fixing || step === "failed" || empty) return <Reword room={room} code={code} all onDone={() => setFixing(false)} why={fixing ? "" : empty ? room.search?.lines ? "Real pages say both, so nobody’d win that one. Try being more exact." : "It couldn’t find a line that settles that one. Try asking it another way." : "The search fell over. That’s on us. Have another go."} />;
   return (
     <>
       <h1>{looking ? "Finding the proof…" : "Found it. Now send it."}</h1>
