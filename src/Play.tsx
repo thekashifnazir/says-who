@@ -31,7 +31,7 @@ export function useLeft(game: GameView): number {
 }
 
 /** On phones the keyboard covers the page. This keeps the face and the bubble above it. */
-function useRoomAboveKeyboard() {
+export function useRoomAboveKeyboard() {
   useEffect(() => {
     const view = window.visualViewport;
     if (!view) return;
@@ -61,7 +61,7 @@ function Quiet({ go, children }: { go: Go; children: React.ReactNode }) {
 const lastOf = (lines: Line[], who: Line["who"]) => lines.findLast((l) => l.who === who);
 
 /** Says each new line once, in their own mumble. */
-function useTheirVoice({ person, lines }: GameView) {
+export function useTheirVoice({ person, lines }: GameView) {
   const count = lines.filter((l) => l.who === "them").length, said = useRef(0);
   useEffect(() => {
     if (count <= said.current) return;
