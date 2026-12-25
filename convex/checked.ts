@@ -16,14 +16,14 @@ export async function earlier(ctx: MutationCtx, question: string, a: string, b: 
   const same = last.a === a && last.b === b;
   if (!same && !(last.a === b && last.b === a)) return null;
   const verdict = same ? last.verdict : { ...last.verdict, outcome: swap[last.verdict.outcome], proofs: last.verdict.proofs.map((p) => ({ ...p, supports: swap[p.supports] })) };
-  return { verdict, picture: last.picture, at: last.at };
+  return { verdict, clues: last.clues, picture: last.picture, at: last.at };
 }
 
 /** Keep it for next time, picture and all. A newer check takes over from an older one. */
 export async function remember(ctx: MutationCtx, round: Doc<"rounds">) {
-  const { question, a, b, verdict, picture } = round;
+  const { question, a, b, verdict, clues, picture } = round;
   if (!OURS.has(question) || round.checkedAt || !verdict || verdict.outcome === "cant_settle") return;
   for (const old of await ctx.db.query("checked").withIndex("by_question", (q) => q.eq("question", question)).take(5)) await ctx.db.delete("checked", old._id); // its picture may still be on somebody's screen
-  await ctx.db.insert("checked", { question, a, b, verdict, ...(picture ? { picture } : {}), at: Date.now() });
+  await ctx.db.insert("checked", { question, a, b, verdict, ...(clues ? { clues } : {}), ...(picture ? { picture } : {}), at: Date.now() });
   await ctx.db.patch("rounds", round._id, { checkedAt: Date.now() }); // so tidying up leaves the picture alone
 }

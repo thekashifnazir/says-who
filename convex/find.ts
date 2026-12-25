@@ -5,7 +5,9 @@ import { env, internalAction, type MutationCtx } from "./_generated/server";
 import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, pictureOf } from "./lib/outside.ts";
 import { askPeople, askTrusted, findPages, searchReady } from "./lib/search.ts";
-import { spare } from "./limits";
+import { limits, spare } from "./limits";
+import { findClues } from "../shared/clues.ts";
+import { nextTo } from "../shared/nerve.ts";
 import { canBeProof, ownerOf, standing } from "../shared/proof.ts";
 import { onlyTaste, pickLines, popular, secondLook, TASTE, type Lines, type Source, type Verdict } from "../shared/settle.ts";
 import { proof } from "./schema";
@@ -30,6 +32,7 @@ const vLines = v.object({
 
 export const findProof = workflow.define({ args: argument, returns: v.null() }).handler(async (step, args): Promise<null> => {
   await step.runAction(internal.find.readPages, args);
+  const clues = step.runAction(internal.find.turnUpClues, args, { retry: false }).catch(() => null); // alongside, so nobody waits for it
   let picked: Lines = await step.runAction(internal.find.pick, args);
   let shots = await step.runAction(internal.find.checkAgain, { ...args, picked, canAsk: true });
   if (picked.stop === TASTE) shots = await step.runAction(internal.find.whatMostSay, args, { retry: false }).catch(() => []);
@@ -43,6 +46,7 @@ export const findProof = workflow.define({ args: argument, returns: v.null() }).
   }
   // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
   if (shots !== "ask again" && shots.length) await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
+  await clues;
   return null;
 });
 
@@ -129,6 +133,17 @@ export const whatMostSay = internalAction({
   },
 });
 
+/** For the game only: real lines that point one way or the other. What it finds can't change who's right. */
+export const turnUpClues = internalAction({
+  args: argument,
+  returns: v.null(),
+  handler: async (ctx, { roundId, via: _via, ...arg }) => {
+    const clues = await findClues(arg, await ctx.runQuery(internal.progress.pagesFor, { roundId }), model());
+    if (clues.length) await ctx.runMutation(internal.progress.keepClues, { roundId, clues });
+    return null;
+  },
+});
+
 /** Step 2: the AI offers lines, and code keeps only those really on a page. */
 export const pick = internalAction({
   args: argument,
@@ -148,11 +163,12 @@ export const pick = internalAction({
 });
 
 /** What goes up on screen. When pages disagree, everyone gets to see the best line for each side. */
-function written(ruling: Verdict) {
+function written(ruling: Verdict, picked?: Lines) {
+  const around = (p: { url: string; quote: string }) => picked?.lines.find((l) => l.url === p.url && l.quote === p.quote)?.around ?? "";
   const shown = ruling.outcome === "cant_settle" ? (["a", "b", "neither"] as const).flatMap((s) => ruling.proofs.find((p) => p.supports === s) ?? []) : ruling.proofs;
   return {
     ...(ruling.poll ? { poll: true } : {}), outcome: ruling.outcome, reason: ruling.reason, thrownOut: ruling.rejected.length,
-    proofs: shown.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
+    proofs: shown.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160), ...(p.also ? {} : nextTo(p.quote, around(p))) })),
   };
 }
 
@@ -164,13 +180,13 @@ export const checkAgain = internalAction({
     const ruling = await secondLook(arg, picked, model());
     // A matter of taste gets a poll instead, if there is one. This stays the answer if there isn't.
     if (canAsk && picked.stop === TASTE && searchReady("tavily")) {
-      await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: 0, thrownOut: ruling.rejected.length, verdict: written(ruling) });
+      await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: 0, thrownOut: ruling.rejected.length, verdict: written(ruling, picked) });
       return "ask again" as const;
     }
     // Settled, but only by sites nobody's heard of? See if a better one says the same.
     const unknown = ruling.outcome !== "cant_settle" && ruling.proofs.every((p) => standing(p.url) < 2);
     if (canAsk && (ruling.outcome === "cant_settle" || unknown) && !picked.stop && via === "tavily" && searchReady("tavily")) {
-      await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
+      await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling, picked) });
       return "ask again" as const;
     }
     // On a second go, one big name can back up the first lot, but it takes two to overrule them. Otherwise what the first pages said stands.
@@ -180,7 +196,7 @@ export const checkAgain = internalAction({
       const spoiled = before !== null && before !== "cant_settle" && ruling.outcome === "cant_settle"; // it had an answer, and this lot can't say otherwise
       if (spoiled || (!agrees && new Set(ruling.proofs.map((p) => ownerOf(p.url))).size < 2)) return await ctx.runMutation(internal.progress.asBefore, { roundId });
     }
-    await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
+    await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling, picked) });
     // The best sources get their picture taken first. Three goes at most, as each one costs.
     const [top] = ruling.proofs;
     return ruling.outcome === "cant_settle" ? [] : ruling.proofs.filter((p) => standing(p.url) === standing(top.url)).concat(ruling.proofs.filter((p) => standing(p.url) !== standing(top.url))).slice(0, 3).map(({ url, quote }) => ({ url, quote }));
@@ -196,7 +212,10 @@ export const takePicture = internalAction({
     if (env.SPARE_FIRECRAWL) return null;
     let tried = false;
     for (const { url, quote } of shots) {
-      if (!(await spare(ctx, "Picture"))) break;
+      if (!(await spare(ctx, "Picture"))) {
+        if ((await limits.limit(ctx, "photoAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "photos-used-up" }); // or they'd quietly stop
+        break;
+      }
       if (!tried) await ctx.runMutation(internal.progress.looked, { roundId, live: "looking" });
       tried = true;
       const picture = await pictureOf(url, quote).catch(async () => {

@@ -252,7 +252,7 @@ Rules:
 - Give at most one quote per source. An empty list is a good answer when nothing settles it.
 - Go only by what the sources say, not by what you already know.`;
 
-const CHECKER = `You are shown one quote and an argument between two people.
+export const CHECKER = `You are shown one quote and an argument between two people.
 Using only the words in the quote, and none of your own knowledge, decide who it proves right.
 Simple arithmetic and comparing dates or numbers in the quote is fine.
 You're also given the text around the quote. Use it for one thing only: to notice if the page is denying the quote, joking, or calling it a myth or mistake. If so, answer "unclear".

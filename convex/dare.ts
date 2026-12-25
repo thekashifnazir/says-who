@@ -53,7 +53,7 @@ async function seal(ctx: MutationCtx, room: Pick<Doc<"rooms">, "_id" | "code">, 
   if (known) {
     const sites = [...new Set(known.verdict.proofs.map((p) => domainOf(p.url)))];
     await ctx.db.patch("rounds", roundId, {
-      verdict: known.verdict, checkedAt: known.at, ...(known.picture ? { picture: known.picture } : {}),
+      verdict: known.verdict, checkedAt: known.at, ...(known.clues ? { clues: known.clues } : {}), ...(known.picture ? { picture: known.picture } : {}),
       search: { step: "done", sites, lines: known.verdict.proofs.length, thrownOut: known.verdict.thrownOut },
     });
     return null;

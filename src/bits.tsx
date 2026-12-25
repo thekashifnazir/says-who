@@ -66,3 +66,14 @@ export function Blackout({ clue }: { clue: { words: (string | null)[]; site: str
   );
 }
 
+/** What the raises have turned up: real lines from real pages, newest first. */
+export function Clues({ turned }: { turned: { text: string; site: string }[] }) {
+  if (!turned.length) return null;
+  const [now, ...before] = [...turned].reverse();
+  return (
+    <div className="clues">
+      <p key={now!.text} aria-live="polite"><b>Clue {turned.length}:</b> “{now!.text}” <span>{now!.site}</span></p>
+      {before.length > 0 && <details><summary>{before.length === 1 ? "The one before" : `The ${before.length} before`}</summary>{before.map((c) => <p key={c.text}>“{c.text}” <span>{c.site}</span></p>)}</details>}
+    </div>
+  );
+}

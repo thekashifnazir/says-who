@@ -13,7 +13,7 @@ export function sayError(error: unknown): string {
 }
 
 /** "...a berry.21" has a footnote number stuck to it. It's on the page, but it isn't part of what they said. */
-export const unmarked = (quote: string) => quote.replace(/^[•·▪*]\s+/, "").replace(/([\p{Ll})”"][.!?])\d{1,3}$/u, "$1");
+export const unmarked = (quote: string) => quote.replace(/^[•·▪*]\s+/, "").replace(/([\p{Ll})”"][.!?])\d{1,3}$/u, "$1").replace(/(\p{Ll}{2}[.!?])(?=\p{Lu}\p{Ll})/gu, "$1 "); // some pages lose the gap between sentences
 
 export function site(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }

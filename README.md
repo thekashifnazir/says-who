@@ -27,7 +27,7 @@ _Built for Build Break, December 2026_
 
 | **0** wrong sides | **27** of 30 right | **11** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>41 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -60,7 +60,8 @@ _Built for Build Break, December 2026_
 |---|---|
 | **How sure are you?** | You both say, from fairly to bet the house. Neither of you sees the other’s answer till the end |
 | **Start** | The line’s on screen with one word showing, and you can see which site it’s from |
-| **Raise** | The dare goes up a step, from “makes the tea once” towards “makes the tea for ever”, and more words come off. Then it’s their go |
+| **Raise** | The dare goes up a step, from “makes the tea once” towards “makes the tea for ever”, more words come off, and you both get a clue. Then it’s their go |
+| **Clues** | Real lines from the pages it read, word for word. Some point the wrong way, which is the fun of it. They’ve no part in deciding who’s right |
 | **Back down** | You owe what you’d already agreed to. The line opens anyway, so you find out if you were right all along |
 | **Four raises** | That’s the top. Open it, or back down. Whoever’s wrong owes the lot |
 | **The end** | The line, the page it’s on, and “Dave was 95% sure. Dave was wrong.” |
@@ -129,6 +130,7 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 
 - **A hidden word is never sent.** Each phone gets a gap, not the word and not how long it is. "Edinburgh" and "Bristol" would give themselves away.
 - **Words that would settle it stay hidden till it opens:** anything in either answer, numbers, and words like "not", "never" and "myth". You get one word to start with, or the first go would be a guess.
+- **Clues are quotes, and code checks them.** Two AI checks weigh each one, and if both say it gives the game away, it’s out. In 16 test games, a raise changed how things looked in 14 with clues and 10 without. An AI was the one looking, and 16 isn’t many. [Every game](eval/results/clues-claims.json).
 - **The server decides whose go it is.** You can’t raise twice, or out of turn, and nobody can change the wording once you’re both in.
 - **The line can’t change mid-game,** even if a better photo turns up.
 - **Roxy goes from memory.** She’s asked how sure she is before the game, and isn’t told what the search found. Sure of herself, she raises. If not, she might bluff.

@@ -1,12 +1,12 @@
 import { v, type Infer } from "convex/values";
-import { blackout } from "../shared/nerve.ts";
+import { blackout, clueLine } from "../shared/nerve.ts";
 import { domainOf } from "../shared/proof.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, query } from "./_generated/server";
 import { presence } from "./lib/here.ts";
 import { currentRound } from "./lib/host.ts";
-import { dare, search, verdict } from "./schema";
+import { clue as vClue, dare, search, verdict } from "./schema";
 
 export const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -31,7 +31,7 @@ export const view = query({
       backing: v.number(),
       search: v.union(search, v.null()),
       players: v.array(v.object({ id: v.id("players"), name: v.string() })),
-      dare: v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), noWinner: v.boolean(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string() })) }),
+      dare: v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), noWinner: v.boolean(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string(), turned: v.array(vClue) })) }),
       reveal: v.union(v.null(), v.object({ beat: v.number(), votes: v.object({ a: v.number(), b: v.number() }), checkedAt: v.union(v.number(), v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()) })),
     }),
   ),
@@ -55,10 +55,13 @@ export const view = query({
   },
 });
 
+/** One for every raise. Never the proof itself, or the page it's on saying it another way. */
+const turned = (round: Doc<"rounds">, rung: number) => (round.clues ?? []).filter((c) => !round.verdict?.proofs.some((p) => clueLine(p).includes(c.text))).slice(0, rung);
+
 /** What both phones get to see of the game. Hidden words aren't sent at all, and how sure anybody was waits for the end. */
 function nerve(now: Infer<typeof dare>, round: Doc<"rounds">) {
   const { gut, sure, ...rest } = now, ladder = now.ladder ?? 0, rung = now.rung ?? 0, first = round.verdict?.proofs[0], open = round.phase === "proof";
-  const clue = now.playing && !open && first ? { words: blackout(first.also ? `${first.quote} ${first.also}` : first.quote, [round.a, round.b], rung), site: domainOf(first.url) } : null;
+  const clue = now.playing && !open && first ? { words: blackout(clueLine(first), [round.a, round.b], rung), site: domainOf(first.url), turned: turned(round, rung) } : null;
   // Better to hear it before you've sent it than after they've turned up. It doesn't say who's right, because nobody is.
   const noWinner = round.search?.step === "done" && (!round.verdict || round.verdict.outcome === "cant_settle");
   return { ...rest, ladder, rung, noWinner, clue, ...(open && (round.beat ?? 0) >= 2 ? { ...(gut !== undefined ? { gut } : {}), ...(sure ? { sure } : {}) } : {}) };

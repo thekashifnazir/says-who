@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { EXAMPLES, sidesInChat } from "../shared/chat";
-import { blackout, gutFeeling, LADDERS, losers, owed, roxyRaises, TOP } from "../shared/nerve";
+import { blackout, gutFeeling, LADDERS, losers, nextTo, owed, roxyRaises, TOP } from "../shared/nerve";
 import { remember } from "../convex/checked";
 import { jo, sam, start } from "./helpers";
 
@@ -144,7 +144,7 @@ it("Roxy goes from memory, isn't shown the proof, and can bluff or back down", a
   expect(asked).toContain("First: Edinburgh");
   expect(await gutFeeling(arg, async () => '{"pick":"second","sure":90}')).toBe(10);
   for (const bad of ["", '{"pick":"first"}', '{"pick":"both","sure":80}', '{"pick":"first","sure":400}']) expect(await gutFeeling(arg, async () => bad)).toBeNull();
-  expect([roxyRaises(90, 3, 0.99), roxyRaises(10, 1, 0.5), roxyRaises(10, 3, 0.6)]).toEqual([true, true, false]);
+  expect([roxyRaises(90, 3, 0.99), roxyRaises(40, 1, 0.7), roxyRaises(40, 3, 0.6), roxyRaises(10, 1, 0.4), roxyRaises(10, 1, 0.7)]).toEqual([true, true, false, true, false]);
 });
 
 it("a whole game against Roxy plays itself out", async () => {
@@ -280,4 +280,16 @@ it("a ready-made question is looked up once, then starts straight away, either w
   vi.setSystemTime(Date.now() + 8 * 86400_000);
   await expect(send(banana, kim)).rejects.toThrow("tomorrow");
   for (const { row } of EXAMPLES) expect(row.a).not.toBe(row.b);
+});
+
+it("gives a very short line something to uncover, from the sentence next to it", () => {
+  const quote = "Bats are not blind.", sides: [string, string] = ["Blind", "Can see fine"];
+  const near = nextTo(quote, "Home | News [THE LINE] Many species hunt insects using echolocation, a kind of natural sonar. More here.");
+  expect(near).toEqual({ after: "Many species hunt insects using echolocation, a kind of natural sonar." });
+  const seen = (rung: number) => blackout(`${quote} ${near.after}`, sides, rung).filter((w) => w !== null).length;
+  expect([0, 1, 2, 3, 4].map(seen)).toEqual([...new Set([0, 1, 2, 3, 4].map(seen))]); // every raise is worth something
+  expect(blackout(`${quote} ${near.after}`, sides, TOP).slice(0, 4)).toContain(null);
+  expect(nextTo(quote, "He wrote a whole book about animals. Bats came up twice in the first chapter. [THE LINE] Share")).toEqual({ before: "Bats came up twice in the first chapter." });
+  expect(nextTo(quote, "Menu Search [THE LINE] Share this")).toEqual({}); // a menu isn't a sentence
+  expect(nextTo("A line that is quite long enough to be getting on with, thank you very much.", "[THE LINE] Another sentence that could have been used here.")).toEqual({});
 });

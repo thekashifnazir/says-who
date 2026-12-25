@@ -9,7 +9,7 @@ import { sfx } from "./sfx";
 import { calm, Studio } from "./Studio";
 
 const { steps } = LADDERS[0]; // the same rules as the real thing: you raise, Mo raises back, and at the top it opens
-const BACK = ["", "", "“Raise. Do I look worried?”", "", "“Raise. You’ve gone a funny colour.”"];
+const BACK = ["", "", "", "", "“Raise. You’ve gone a funny colour.”"];
 const base = (does: string) => does.replace(/^makes/, "make");
 
 /** The first screen is the game: pick a side, the proof goes up blacked out, and you raise or back down. */
@@ -60,7 +60,7 @@ export function Opening({ top, ways, onOwn }: { top: ReactNode; ways: ReactNode;
           : told ? <p>{said}</p>
           : side === null ? <><small>Try it. Pick a side.</small><p>{OPENER.question}</p></>
           : <>
-            <small>{waiting ? `${OPENER.rival}’s thinking…` : rung ? `${OPENER.rival}: ${BACK[rung]}` : `${OPENER.rival}’s pretending to be your friend, and says ${OPENER[side === "a" ? "b" : "a"].toLowerCase()}.`}</small>
+            <small>{waiting ? `${OPENER.rival}’s thinking…` : rung === 2 ? `Clue: “${OPENER.clue}…”` : rung ? `${OPENER.rival}: ${BACK[rung]}` : `${OPENER.rival}’s pretending to be your friend, and says ${OPENER[side === "a" ? "b" : "a"].toLowerCase()}.`}</small>
             <p className="blackout" aria-label={words.map((w) => w ?? "blank").join(" ")}>{words.map((w, i) => <span key={i} aria-hidden="true">{w === null ? <i style={{ width: `${1.9 + ((i * 7) % 5) * 0.3}em` }} /> : w === "…" ? w : <mark>{w}</mark>} </span>)}</p>
           </>}
       </div>

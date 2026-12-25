@@ -149,6 +149,7 @@ const NOT_PROOF = [
   "blogspot.com", "wordpress.com", "wixsite.com", "weebly.com", "sites.google.com", "docs.google.com",
   "github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app", "notion.site",
   "convex.site", "chatgpt.site", "web.app", "herokuapp.com", "neocities.org", "archive.org", "scribd.com",
+  "play.howstuffworks.com", // quizzes
   "resetera.com", "neogaf.com", "mumsnet.com",
 ];
 const FORUM = /(^|\.)(forums?|boards?|community)\./;

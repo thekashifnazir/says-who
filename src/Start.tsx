@@ -22,7 +22,7 @@ export function NewGame({ go }: { go: (path: string) => void }) {
   const [name, setName] = useState(lastName()), [toName, setToName] = useState("");
   const [sure, setSure] = useState(0), [ladder, setLadder] = useState(anyLadder);
   const [found, setFound] = useState<Row | null>(null); // from your voice or the chat, so there's no need to read it again
-  const mic = useRef<Listening | null>(null), leaving = useRef<AbortController | null>(null), heard = useRef("");
+  const me = useRef<HTMLInputElement>(null), mic = useRef<Listening | null>(null), leaving = useRef<AbortController | null>(null), heard = useRef("");
   const [ears, setEars] = useState<"off" | "opening" | "on">("off"), [text, setText] = useState("");
   useEffect(() => () => { leaving.current?.abort(); void mic.current?.stop(); }, []);
 
@@ -93,10 +93,10 @@ export function NewGame({ go }: { go: (path: string) => void }) {
   const both = mine.trim().length > 1 && theirs.trim().length > 1, { steps, icon, name: prize } = LADDERS[ladder]!;
   return (
     <Frame className="start">
-      <form onSubmit={(e) => { e.preventDefault(); start(false); }}>
+      <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) start(false); else me.current?.focus(); }}>
         <h1>Who’s wrong this time?</h1>
         <p className="quick"><button type="button" className="btn say" onClick={() => void talk()}><span aria-hidden="true">🎙️</span> Say it</button><button type="button" className="btn" onClick={() => { setHow("chat"); setError(""); }}>Paste the chat</button></p>
-        <div className="saying a"><label className="field a">You say<textarea rows={1} maxLength={160} value={mine} placeholder={EXAMPLES[0].says[0]} onChange={(e) => setMine(e.target.value)} /></label><label className="field">Your name<input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => setName(e.target.value)} /></label></div>
+        <div className="saying a"><label className="field a">You say<textarea rows={1} maxLength={160} value={mine} placeholder={EXAMPLES[0].says[0]} onChange={(e) => setMine(e.target.value)} /></label><label className="field">Your name<input ref={me} value={name} maxLength={14} autoComplete="given-name" onChange={(e) => setName(e.target.value)} /></label></div>
         <div className="saying b"><label className="field b">They say<textarea rows={1} maxLength={160} value={theirs} placeholder={EXAMPLES[0].says[1]} onChange={(e) => setTheirs(e.target.value)} /></label><label className="field">Their name<input value={toName} maxLength={14} autoComplete="off" onChange={(e) => setToName(e.target.value)} /></label></div>
         {found && <p className="fixes"><button type="button" className="plainlink" onClick={swap}>I’m the other one</button></p>}
         {!mine && !theirs && <div className="tricks"><span>Just trying it?</span>{EXAMPLES.map(({ says: [you, them] }) => <button key={you} type="button" className="btn" onClick={() => { setMine(you); setTheirs(them); }}>{you}</button>)}</div>}
@@ -105,7 +105,7 @@ export function NewGame({ go }: { go: (path: string) => void }) {
           <p className="prize">Playing for <b>{icon} {prize.toLowerCase()}</b>, so the loser {steps[0]}. At the top, the loser {steps.at(-1)}. <button type="button" className="plainlink" onClick={() => setLadder((ladder + 1) % LADDERS.length)}>Something else</button></p>
         </>}
         {error}
-        <button className="btn big main" disabled={!both || !sure || !name.trim() || busy}>{busy ? "One second…" : !both ? "Fill in both sides" : !sure ? "How sure are you?" : !name.trim() ? "Add your name" : toName.trim() ? `Take on ${toName.trim()}` : "Take them on"}</button>
+        <button className="btn big main" disabled={!both || !sure || busy}>{busy ? "One second…" : !both ? "Fill in both sides" : !sure ? "How sure are you?" : !name.trim() ? "Add your name" : toName.trim() ? `Take on ${toName.trim()}` : "Take them on"}</button>
         {both && sure > 0 && <button type="button" className="btn big" disabled={busy} onClick={() => start(true)}>Nobody about? Play Roxy, an AI</button>}
       </form>
     </Frame>

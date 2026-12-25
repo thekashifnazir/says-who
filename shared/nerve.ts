@@ -48,6 +48,23 @@ export function blackout(line: string, sides: [string, string], rung: number): (
   return [...(from > 0 ? ["…"] : []), ...words.map((w, i) => (shown.has(i) ? w : null)), ...(from + LONGEST < all.length ? ["…"] : [])];
 }
 
+/** What gets blacked out: the line, and anything it has beside it. */
+export const clueLine = (p: { quote: string; also?: string; before?: string; after?: string }) => [p.before, p.quote, p.also, p.after].filter(Boolean).join(" ");
+const wordsIn = (s: string) => s.split(/\s+/).filter((w) => plain(w)).length;
+/**
+ * "Bats aren't blind" is all giveaway, so raising would uncover nothing. A short line borrows the sentence next to it
+ * on the same page. It's only there to be uncovered: it had no part in deciding who's right.
+ */
+export function nextTo(quote: string, around: string): { before?: string; after?: string } {
+  if (wordsIn(quote) >= 12) return {};
+  const [before = "", after = ""] = around.split("[THE LINE]").map((s) => s.trim());
+  const fair = (s = "") => (wordsIn(s) >= 5 && wordsIn(s) <= 30 ? s.trim() : "");
+  const next = fair(/^["“'‘(]?\p{Lu}[^.!?\n]*[.!?](?=\s|$)/u.exec(after)?.[0]);
+  if (next) return { after: next };
+  const last = fair(/(?<=[.!?]["”’']?\s)["“'‘(]?\p{Lu}[^.!?\n]*[.!?]["”’']?$/u.exec(before)?.[0]);
+  return last ? { before: last } : {};
+}
+
 /* ---- Roxy, when there's nobody else ---- */
 
 /** She has to go from memory. She's never shown the proof, so she can be wrong, and she can bluff. */
@@ -65,7 +82,7 @@ export async function gutFeeling(arg: { question: string; a: string; b: string }
 }
 
 /** Sure of herself, she'll raise. If not, she might bluff, though it gets harder as it goes up. */
-export const roxyRaises = (gut: number, rung: number, dice: number) => gut >= 60 || dice < (rung <= 1 ? 0.8 : 0.5);
+export const roxyRaises = (gut: number, rung: number, dice: number) => gut >= 60 || dice < (rung <= 1 ? 0.8 : 0.5) * (gut < 20 ? 0.6 : 1); // sure she's wrong, she's less brave
 
 /** What she says. Saved as sound, so a game never waits for it. The same lines whether or not she's bluffing. */
 export const TAUNTS = {

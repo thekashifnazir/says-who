@@ -4,6 +4,7 @@ import { api, components, internal } from "../convex/_generated/api";
 import { jo, sam, start } from "./helpers";
 
 // The real path, with stand-ins for Firecrawl, AssemblyAI and the AI model.
+const hint = "Tourists have long called the tower itself by that name on their postcards.";
 const line = "Strictly speaking, Big Ben is the name of the bell and not of the tower.";
 let sent: { url: string; auth: string; body: Record<string, any> }[] = [];
 let quote = line;
@@ -30,21 +31,23 @@ beforeEach(() => {
     sent.push({ url, auth: new Headers(init.headers).get("authorization") ?? "", body });
     if (url.includes("tavily") && noTavily) return new Response("", { status: 432 });
     if (url.includes("tavily")) return Response.json({ results: [
-      { url: "https://parliament.test/big-ben", title: "Big Ben", raw_content: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
+      { url: "https://parliament.test/big-ben", title: "Big Ben", raw_content: `# Big Ben\n\n${line}\n\n${hint}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://nothing.test/", raw_content: null },
     ] });
     if (url.includes("firecrawl") && trouble-- > 0) return new Response("busy", { status: 503 });
     if (url.endsWith("/scrape")) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: true }, { value: onShow }, { value: onShow && !wandered }] } } });
     if (url.includes("firecrawl")) return Response.json({ success: true, data: { web: [
-      { url: "https://parliament.test/big-ben", title: "Big Ben", markdown: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
+      { url: "https://parliament.test/big-ben", title: "Big Ben", markdown: `# Big Ben\n\n${line}\n\n${hint}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://broken.test/" },
     ] } });
     if (url.includes("elevenlabs")) return Response.json({ token: "once" });
     if (url.includes("assemblyai") && noCredit) return new Response("", { status: 402 });
     if (url.includes("assemblyai")) return Response.json({ token: "short-lived" });
     const system: string = body.system;
-    const reply = system.startsWith("You find") ? { checkable: true, finds: [{ source: 1, quote, supports: "a" }] }
-      : system.startsWith("You are shown one quote") ? { proves: "second" }
+    const reply = system.startsWith("Two people disagree about something, and they're betting") ? { for_first: [{ source: 1, quote: hint }, { source: 1, quote: "This was never on the page at all, honest." }], for_second: [{ source: 1, quote: line }] }
+      : system.startsWith("Two people disagree. You're shown") ? { about_it: true, first: body.messages[0].content.includes(hint) ? 30 : 70 }
+      : system.startsWith("You find") ? { checkable: true, finds: [{ source: 1, quote, supports: "a" }] }
+      : system.startsWith("You are shown one quote") ? { proves: body.messages[0].content.includes(hint) && !body.messages[0].content.includes(line) ? "unclear" : "second" }
       : { found: true, aSaid: "It's the bell", bSaid: "No, it's the tower", question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower" };
     return Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: "```json\n" + JSON.stringify(reply) + "\n```" }] });
   });
@@ -121,7 +124,7 @@ it("one hiccup repeats that step only", async () => {
   const room = await argue();
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(sent.filter((s) => s.url.endsWith("/search"))).toHaveLength(2);
-  expect(sent.filter((s) => s.url.includes("anthropic"))).toHaveLength(5); // listen, pick one line, pick two, check
+  expect(sent.filter((s) => s.url.includes("anthropic"))).toHaveLength(10); // listen, pick one line, pick two, check, look for clues, then weigh and check two of them
 });
 
 it("says so when the search really is down", async () => {
@@ -134,6 +137,29 @@ it("says so when the search really is down", async () => {
   expect(reports[0].url).toBe("https://sentry.test/api/42/envelope/?sentry_version=7&sentry_key=pub");
   expect(reports[0].body).toContain('"message":"search-failed"');
   expect(reports[0].body.toLowerCase()).not.toContain("big ben");
+});
+
+it("turns over a real line with each raise, but never the proof itself", async () => {
+  const t = start(), code = await send(t);
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100), 3000);
+  await t.mutation(api.dare.take, { code, key: jo, name: "Jo", sure: 95 });
+  const turned = async () => (await t.query(api.rooms.view, { code }))!.dare!.clue!.turned;
+  expect(await turned()).toEqual([]);
+  await t.mutation(api.dare.raise, { code, key: sam, rung: 0 });
+  expect(await turned()).toEqual([{ text: hint, site: "parliament.test" }]); // not the made-up one
+  await t.mutation(api.dare.raise, { code, key: jo, rung: 1 });
+  expect(await turned()).toHaveLength(1); // the proof was offered as a clue, and stays hidden
+});
+
+it("tells us when the day's photos run out, and the game carries on", async () => {
+  const t = start();
+  await t.mutation(components.rateLimiter.lib.rateLimit, { name: "dayPicture", count: 200, config: { kind: "fixed window", rate: 200, period: 24 * 60 * 60 * 1000 } });
+  const code = await send(t);
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100), 3000);
+  const room = (await t.query(api.rooms.view, { code }))!;
+  expect(room.search?.step).toBe("done");
+  expect(sent.filter((s) => s.url.endsWith("/scrape"))).toHaveLength(0);
+  expect(reports.map((r) => r.body).join()).toContain("photos-used-up");
 });
 
 it("does without the picture if the line isn't on show", async () => {

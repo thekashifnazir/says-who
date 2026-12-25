@@ -18,7 +18,8 @@ export const How = () => (
     </picture>
     <h2>The rules</h2>
     <ul className="plainrules">
-      <li><strong>Raise,</strong> and the dare gets bigger and more words come off. Then it’s their go.</li>
+      <li><strong>Raise,</strong> and the dare gets bigger, more words come off, and you both get a clue. Then it’s their go.</li>
+      <li><strong>Clues are real lines</strong> from the pages it read, word for word. Some point the wrong way. They’ve no part in deciding who’s right.</li>
       <li><strong>Back down,</strong> and you owe what you’d already agreed to. Even if you were right.</li>
       <li><strong>Four raises is the top.</strong> Then it opens, and whoever’s wrong owes the lot.</li>
       <li><strong>The words that would give it away stay hidden till the end.</strong> They’re never sent to either phone, not even how long they are.</li>

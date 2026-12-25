@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../convex/_generated/api";
 import { LADDERS, losers, owed, step as stepOf, TAUNTS, TOP, turnAt, type Side, type Taunt } from "../shared/nerve";
 import { RIVAL } from "../shared/topics";
-import { Blackout, Envelope, Frame, Said, Sure, useJob } from "./bits";
+import { Blackout, Clues, Envelope, Frame, Said, Sure, useJob } from "./bits";
 import { drawCard } from "./card";
 import { keepName, lastName, playerKey } from "./keys";
 import type { Slots } from "./studio/arrange";
@@ -52,7 +52,7 @@ function rulingOf(game: Game) {
   const v = game.reveal?.verdict ?? null, side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null, who = side ? nameOf(game, side) : "";
   const heading = !v ? "" : side && v.poll ? `More people are with ${who === "You" ? "you" : who}.`
-    : side ? (who === "You" ? "You’re right." : `${who}, you’re right.`)
+    : side ? (who === "You" ? "You’re right." : `${who}’s right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong." : "It’s a draw.";
   return { v, side, settled, heading };
 }
@@ -120,6 +120,15 @@ function Asked({ game, dare, code, name: called, backing }: Props & { name: stri
   const back = (side: Side) => void run(async () => { if (!called) { keepName(name.trim()); await join({ code, key: playerKey(), name }); } await cast({ code, key: playerKey(), side }); });
   const field = <label className="field">Your name<input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => setName(e.target.value)} /></label>;
   if (fixing) return <Reword game={game} code={code} onDone={() => setFixing(false)} why="" />;
+  const step = game.search?.step;
+  if (dare.noWinner || step === "failed") return (
+    <>
+      <h1>Hang on.</h1>
+      <p className="lede ask">{game.question}</p>
+      <p className="lede" role="status">{step === "failed" ? "The search fell over." : game.search?.lines ? "Real pages say both, so nobody’d win that one." : "We couldn’t find a line that settles it."} {game.aName}’s been asked to put it another way. It’ll turn up here when they do.</p>
+      <button className="btn big" onClick={() => setFixing(true)}>Put your side another way</button>
+    </>
+  );
   if (watching) return (
     <>
       <h1>{backing ? "You’ve backed a side." : "Who’s right?"}</h1>
@@ -138,7 +147,7 @@ function Asked({ game, dare, code, name: called, backing }: Props & { name: stri
       <div className="pair"><Said side="a" who={`${game.aName} says`} what={game.a} /><Said side="b" who="You say" what={game.b} /></div>
       <form onSubmit={lock}>
         <Sure pick={sure} onPick={setSure} />
-        <p>There’s a line on a real web page that settles it, with its words blacked out. <b>Raise</b> to see more, or <b>back down</b>.</p>
+        <p>{step === "done" ? "There’s a line on a real web page that settles it, with its words blacked out." : "We’re finding the line on a real web page that settles it. Its words will be blacked out."} <b>Raise</b> to see more, or <b>back down</b>.</p>
         <Stakes dare={dare} />
         {field}
         {error}
@@ -211,6 +220,7 @@ function Nerve({ game, dare, role, code, me }: Props) {
     <>
       <p className="lede ask">{game.question}</p>
       {dare.clue && <Blackout clue={dare.clue} />}
+      {dare.clue && <Clues turned={dare.clue.turned} />}
       <div className="rungs" role="img" aria-label={`Raised ${rung} of ${TOP} times`}>{LADDERS[ladder]!.steps.map((_, i) => <i key={i} className={i <= rung ? "on" : ""} />)}</div>
       <p className="stakes now" aria-live="polite">Loser <strong>{stepOf(ladder, rung)}</strong></p>
       <h1 ref={title} tabIndex={-1} className="go">{mine ? (rung === 0 ? "You first. Still sure?" : `${other} raised. Still sure?`) : playing ? `${nameOf(game, turn)}’s thinking…` : `${nameOf(game, turn)} to go.`}</h1>
@@ -234,6 +244,7 @@ function Opened({ game, dare, role, me, code, go }: Props) {
   const { folded } = dare, pays = settled ? losers(settled.outcome, folded) : [], does = dare.forfeit ?? stepOf(dare.ladder, owed(dare.rung, Boolean(folded)));
   const called = (s: Side) => (isMe(s) ? "You" : nameOf(game, s)), was = (who: string) => `${who} ${who === "You" ? "were" : "was"}`;
   const solo = game.bName === RIVAL.name, late = role === "other";
+  const title = side && !v?.poll && isMe(side) ? "You’re right." : heading; // to the group chat it's still "Sam's right"
   const F = folded ? called(folded) : "", sureOf = (s: Side) => dare.sure?.[s] ?? 0;
   /** The bit they'll repeat to somebody else. `who` is you, or your name for the picture. */
   const story = (who: (s: Side) => string) => {
@@ -243,7 +254,7 @@ function Opened({ game, dare, role, me, code, go }: Props) {
     if (l === "b" && solo && (dare.gut ?? 100) < 50) return dare.rung > 1 ? "Roxy was bluffing the whole time." : "";
     return wrong.length === 1 && l && sureOf(l) ? `${was(who(l))} ${sureOf(l)}% sure. ${settled.poll ? "More people said otherwise." : `${was(who(l))} wrong.`}` : "";
   };
-  const twist = story(called) || (!folded || !settled ? "" : dare.rung === 0 ? `${F} didn’t even put up a fight. Probably wise.` : F === "You" ? `Good job you backed down, or you’d ${wouldDo(stepOf(dare.ladder, dare.rung), true)}.` : `${F} backed down just in time, or ${F} would ${wouldDo(stepOf(dare.ladder, dare.rung), false)}.`);
+  const twist = story(called) || (!folded || !settled ? "" : dare.rung === 0 ? `${F} didn’t even put up a fight. Probably wise.` : F === "You" ? `Good job you backed down, or you’d ${wouldDo(stepOf(dare.ladder, dare.rung), true)}.` : `${F} backed down in time. It was about to be “${stepOf(dare.ladder, dare.rung)}”.`);
   const forfeit = pays.length > 1 ? `Neither of you was right, so you both owe one: “${does}”.` : pays[0] ? `${doing(nameOf(game, pays[0]), does)}.` : "";
   const bluff = dare.gut === undefined || game.bName !== RIVAL.name ? "" : dare.gut < 50 ? (dare.rung > 1 ? `From memory, she was ${100 - dare.gut}% sure ${game.aName === "You" ? "you" : game.aName} had it right.` : `From memory, Roxy only gave herself ${dare.gut}%.`) : `Roxy was ${dare.gut}% sure of herself, from memory.`;
   const lost = role !== "other" && pays.some(isMe), won = role !== "other" && pays.length === 1 && !lost, votes = game.reveal?.votes ?? { a: 0, b: 0 }, crowd = votes.a + votes.b;
@@ -267,14 +278,14 @@ function Opened({ game, dare, role, me, code, go }: Props) {
       <div className="result">
         {first ? (
           <figure className="clipping">
-            <blockquote cite={first.url}><mark>{unmarked(first.quote)}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
+            <blockquote cite={first.url}>{first.before && `${first.before} `}<mark>{unmarked(first.quote)}</mark>{first.also && <><br /><mark>{first.also}</mark></>}{first.after && ` ${first.after}`}</blockquote>
             {game.reveal?.picture && <img className="page" src={game.reveal.picture} alt={`The line, lit up on the page at ${site(first.url)}`} />}
             <figcaption><a href={first.url} target="_blank" rel="noreferrer">See it on {site(first.url)}</a></figcaption>
           </figure>
         ) : v && v.proofs.length > 0 && <div className="split">{v.proofs.slice(0, 2).map((p) => <figure key={p.url} className="clipping more"><p><b>{p.supports === "neither" ? "For neither of you" : `For “${game[p.supports]}”`}</b></p><blockquote cite={p.url}><mark>{unmarked(p.quote)}</mark></blockquote><figcaption><a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></figcaption></figure>)}</div>}
         <div className="said-so">
           <div aria-live="polite">{(beat >= 2 || !settled) && <>
-            <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
+            <h1 className={`ruling ${side ?? ""}`}>{title}</h1>
             {twist && <p className="twist">{twist}</p>}
             {v?.outcome === "cant_settle" && <p className="lede">{v.proofs.length > 1 ? "Real pages say both, so nobody owes anybody anything." : `${v.reason} So nobody owes anybody anything.`} Fancy one that has got an answer?</p>}
             {settled?.poll && <p>It’s a matter of taste, so it goes to whichever more people picked when somebody asked them.</p>}

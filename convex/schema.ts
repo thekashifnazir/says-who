@@ -8,6 +8,8 @@ export const proof = v.object({
   title: v.string(),
   quote: v.string(),
   also: v.optional(v.string()), // the other half of a comparison
+  before: v.optional(v.string()), // the sentence next to a short line, so there's something to uncover
+  after: v.optional(v.string()),
   supports: v.union(v.literal("a"), v.literal("b"), v.literal("neither")),
 });
 
@@ -18,6 +20,9 @@ export const verdict = v.object({
   thrownOut: v.number(),
   poll: v.optional(v.boolean()), // no right answer, so it's what most people said
 });
+
+/** A real line from a page it read, turned over by a raise. It can point the wrong way. */
+export const clue = v.object({ text: v.string(), site: v.string() });
 
 /** What the players see of the search. It never hints at who's winning. */
 export const search = v.object({
@@ -89,6 +94,7 @@ export default defineSchema({
     searchedAt: v.optional(v.number()),
     took: v.optional(took),
     verdict: v.optional(verdict),
+    clues: v.optional(v.array(clue)),
     picture: v.optional(v.id("_storage")), // the real page with the line lit up
     checkedAt: v.optional(v.number()), // the line came from an earlier check, and so did its picture
     live: v.optional(live),
@@ -102,7 +108,7 @@ export default defineSchema({
     .index("by_round_and_player", ["roundId", "playerId"]),
 
   /** The last real check of each ready-made question, so trying it out is quick and never used up. Looked up again after a week. */
-  checked: defineTable({ question: v.string(), a: v.string(), b: v.string(), verdict, picture: v.optional(v.id("_storage")), at: v.number() }).index("by_question", ["question"]),
+  checked: defineTable({ question: v.string(), a: v.string(), b: v.string(), verdict, clues: v.optional(v.array(clue)), picture: v.optional(v.id("_storage")), at: v.number() }).index("by_question", ["question"]),
 
   /** Page text, kept only while a search is running. */
   pages: defineTable({

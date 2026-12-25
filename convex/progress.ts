@@ -6,7 +6,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { domainOf } from "../shared/proof.ts";
 import { remember } from "./checked";
-import { live, took, verdict } from "./schema";
+import { clue, live, took, verdict } from "./schema";
 
 /** What the search writes down as it goes. Every screen in the room is watching this. */
 
@@ -69,6 +69,12 @@ export const show = internalMutation({
     });
     return null;
   },
+});
+
+export const keepClues = internalMutation({
+  args: { roundId: v.id("rounds"), clues: v.array(clue) },
+  returns: v.null(),
+  handler: async (ctx, { roundId, clues }) => { if (await ctx.db.get("rounds", roundId)) await ctx.db.patch("rounds", roundId, { clues }); return null; },
 });
 
 export const soFar = internalQuery({

@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines, takes the second look, and says from memory how sure Roxy, the AI opponent, should be. Her voice is ElevenLabs, recorded in advance.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T15:00:00Z
+- **Last updated:** 2026-12-25T16:00:00Z
 
 ## See it work
 
@@ -35,10 +35,11 @@
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
 | The same 30 on the final code, with polls and big-name backup | 27 right, 1 refused, 0 wrong, 2 polls, 11 seconds usual wait | `eval/results/live-audit-30-big-names.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
-| 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
+| 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
 | 17 pasted chats, three times each: who said what | 51 of 51 | `eval/results/chat.json` |
+| Does a raise change how things look? 16 games, judged by an AI | 14 with clues, 10 without | `eval/results/clues-claims.json`, `clues-claims-holdout.json` |
 | Matters of taste told from facts | 98 facts, none sent to a poll. 16 of 17 matters of taste spotted | `eval/results/taste.json` |
-| Automatic tests, run on every push | 81 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 85 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have played it yet, and it hasn't been tried on a real phone.
 
@@ -132,3 +133,11 @@ Then AI players tried it on their own pretend phones, each with a character, see
 on the screen (`eval/players/play.sh`). They found what scripts can't: the message you send never
 said what the argument was, the front page had its own rules, and one button did nothing if the
 phone had half a share sheet (`post` in `src/Game.tsx`). All fixed.
+
+### 2026-12-25 - after dd18d2a
+Three more judges, one complaint: raising was a coin toss, because one blacked-out sentence
+doesn't hold enough to go on. Picking the order the words come off in didn't help when we
+measured it, so that was dropped. Now each raise turns over a real line from the pages it read,
+checked word for word, and some point the wrong way (`shared/clues.ts`, `eval/clues.ts`). A very
+short proof borrows the sentence beside it (`nextTo` in `shared/nerve.ts`). Page photos had also
+stopped, because testing used up the day's share and nothing said so. It does now.

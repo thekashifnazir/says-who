@@ -13,13 +13,14 @@ export const limits = new RateLimiter(components.rateLimiter, {
   understand: { kind: "fixed window", rate: 1000, period: DAY },
   // Tavily does the searching, at one credit a check. Firecrawl's 1,000 free credits a month
   // go on photographing the page, at one each, with some kept back in case Tavily is down (about 7 a search).
-  dayPicture: { kind: "fixed window", rate: 80, period: DAY },
-  monthPicture: { kind: "fixed window", rate: 350, period: 30 * DAY },
+  dayPicture: { kind: "fixed window", rate: 200, period: DAY },
+  monthPicture: { kind: "fixed window", rate: 700, period: 30 * DAY },
   dayFirecrawl: { kind: "fixed window", rate: 8, period: DAY },
   monthFirecrawl: { kind: "fixed window", rate: 25, period: 30 * DAY },
   dayTavily: { kind: "fixed window", rate: 200, period: DAY },
   monthTavily: { kind: "fixed window", rate: 2500, period: 30 * DAY },
   housefindProof: { kind: "fixed window", rate: 80, period: DAY }, // per internet connection: enough for an office full of judges
+  photoAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
   houseRoom: { kind: "fixed window", rate: 200, period: DAY },
   houselisten: { kind: "fixed window", rate: 50, period: DAY },
