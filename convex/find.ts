@@ -177,7 +177,8 @@ export const checkAgain = internalAction({
     if (!canAsk) {
       const before = await ctx.runQuery(internal.progress.soFar, { roundId });
       const agrees = before !== null && before === ruling.outcome && ruling.outcome !== "cant_settle";
-      if (!agrees && new Set(ruling.proofs.map((p) => ownerOf(p.url))).size < 2) return await ctx.runMutation(internal.progress.asBefore, { roundId });
+      const spoiled = before !== null && before !== "cant_settle" && ruling.outcome === "cant_settle"; // it had an answer, and this lot can't say otherwise
+      if (spoiled || (!agrees && new Set(ruling.proofs.map((p) => ownerOf(p.url))).size < 2)) return await ctx.runMutation(internal.progress.asBefore, { roundId });
     }
     await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
     // The best sources get their picture taken first. Three goes at most, as each one costs.

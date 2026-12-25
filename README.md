@@ -25,7 +25,7 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** You’re arguing in the group chat. Type both sides or paste the messages, agree what the loser has to do, and send a link. The proof is found while it’s on its way, and **stays sealed until they lock in**. Then **the exact line that settles it** opens on both phones. An AI finds the line, but **code checks it’s really there**, word for word.
 
-| **0** wrong sides | **27** of 30 right | **7** seconds | **60** saved arguments |
+| **0** wrong sides | **27** of 30 right | **11** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
 | in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
 
@@ -37,7 +37,7 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
-| [Settle an argument](https://enchanted-avocet-117.eu-west-1.convex.site/d) | Type both sides, seal it, then send the link or let an AI take their side. Usually found within 20 seconds |
+| [Settle an argument](https://enchanted-avocet-117.eu-west-1.convex.site/d) | Type both sides, seal it, then send the link or let an AI take their side. Usually found within 30 seconds |
 | [Argue with an AI](https://enchanted-avocet-117.eu-west-1.convex.site), under Play a game | Roxy takes the other side, out loud. Talk or type for a minute, and see if you can win over her jury |
 | [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live), under Play a game | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
 | [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
@@ -193,7 +193,7 @@ Real arguments, each run through the app with its live services. The right answe
 
 An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). All 30 came out right first time, which was partly luck. We ran them five more times while improving how pages are chosen: 140 of 150 right, 8 refused, and 2 wrong, both on the same question. It took "Most accounts credit Glasgow" as proof of where chicken tikka masala was invented. A line that only tells you what people say no longer counts, and the final run had none wrong. [Every repeat](eval/results/live-audit-30-repeats.json).
 
-Then two things changed. When the first pages disagree, it now searches once more, only on big-name sites, and two of them have to agree. And when it’s a matter of taste, it looks for a poll. On that version the same 30 gave 27 right, 1 refused and 0 wrong. The other two are matters of taste it used to refuse, and now they show a poll. [Every answer](eval/results/live-audit-30-second-search.json). We also tried 17 matters of taste, such as milk first or last. 14 had a real poll. The three it refused included a brother’s haircut and a sister’s cake. [Every poll](eval/results/taste-polls.json).
+Then two things changed. When the first pages disagree, it now searches once more, only on big-name sites, and two of them have to agree. And when it’s a matter of taste, it looks for a poll. On that version the same 30 gave 27 right, 1 refused and 0 wrong. The other two are matters of taste it used to refuse, and now they show a poll. [Every answer](eval/results/live-audit-30-second-search.json). Last, an answer that only came from sites nobody knows now has to go and look for a big name too. The first run of that refused 3, because it dropped a good answer when the big names couldn’t agree. With that put right it’s back to 27 right, 1 refused, 0 wrong and the same two polls, but the usual wait went from 7 seconds to 11. [Both runs](eval/results/live-audit-30-big-names.json). We also tried 17 matters of taste, such as milk first or last. 14 had a real poll. The three it refused included a brother’s haircut and a sister’s cake. [Every poll](eval/results/taste-polls.json).
 
 In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
 

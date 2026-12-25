@@ -32,7 +32,7 @@
 | 16 new live arguments, after the fixes | 15 right, 1 refused, 0 wrong sides | `eval/results/live-tavily.json` |
 | 30 more by an independent AI auditor, answers committed before the run | 30 right (22 sides, 4 "both wrong", 4 refusals), 0 wrong sides, 7 seconds usual wait | `eval/results/live-audit-30.json` |
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
-| The same 30 with the second search and polls, final code | 27 right, 1 refused, 0 wrong. Two matters of taste now get a poll | `eval/results/live-audit-30-second-search.json` |
+| The same 30 on the final code, with polls and big-name backup | 27 right, 1 refused, 0 wrong, 2 polls, 11 seconds usual wait | `eval/results/live-audit-30-big-names.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
 | 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
 | 12 pasted chats, twice each: who said what | 24 of 24 | `eval/results/chat.json` |

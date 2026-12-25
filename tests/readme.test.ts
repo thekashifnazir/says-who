@@ -21,9 +21,11 @@ it("the live results are the saved ones", () => {
   const repeats = (JSON.parse(readFileSync("eval/results/live-audit-30-repeats.json", "utf8")) as { runs: { rows: Row[] }[] }).runs.map((r) => count(r.rows));
   const sum = (k: "right" | "wrong" | "all") => repeats.reduce((n, r) => n + r[k], 0);
   expect(repeats.at(-1)!.wrong).toBe(0);
-  const latest = rows("live-audit-30-second-search"), polls = latest.filter((r) => r.expected === "cant_settle" && r.got !== "cant_settle").length, now = count(latest);
+  const latest = rows("live-audit-30-big-names"), polls = latest.filter((r) => r.expected === "cant_settle" && r.got !== "cant_settle").length, now = count(latest);
   expect([now.wrong, polls]).toEqual([polls, 2]); // the only ones that differ are matters of taste, which get a poll
   expect(readme).toContain(`**${now.right}** of 30 right`);
+  const waits = (rows("live-audit-30-big-names") as (Row & { seconds: number })[]).map((r) => r.seconds).sort((x, y) => x - y);
+  expect(readme).toContain(`**${Math.round((waits[14]! + waits[15]!) / 2)}** seconds`);
   const taste = rows("taste-polls");
   expect(readme).toContain(`tried ${taste.length} matters of taste, such as milk first or last. ${taste.filter((r) => r.got !== "cant_settle").length} had a real poll`);
   expect(readme).toContain(`${sum("right")} of ${sum("all")} right, ${sum("all") - sum("right") - sum("wrong")} refused, and ${sum("wrong")} wrong`);
