@@ -2,7 +2,7 @@ import { Cloud } from "./Internet";
 import { STAKES } from "../shared/scoring";
 import { signed } from "./Solo";
 import { DEMO } from "../shared/demo";
-import { loud, quoted, type Mine, type Room } from "./types";
+import { isRight, loud, quoted, type Mine, type Room } from "./types";
 
 function site(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }
@@ -13,7 +13,7 @@ function outcomeOf(room: Room) {
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const heading = !v ? "Our search fell over."
-    : side ? ((side === "a" ? room.aName : room.bName) ? `${side === "a" ? room.aName : room.bName}, you’re right.` : `${quoted(side === "a" ? room.a : room.b)} is right.`)
+    : side ? ((side === "a" ? room.aName : room.bName) ? isRight(side === "a" ? room.aName : room.bName) : `${quoted(side === "a" ? room.a : room.b)} is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
   return { v, side, settled, heading };
@@ -34,7 +34,7 @@ export function swayedLines(room: Room, side: "a" | "b" | null): string[] {
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 /** What just ran, and how long it took. Only for a real check: a saved one says so instead. */
 function Took({ room }: { room: Room }) {
-  const t = room.reveal?.took, s = room.search;
+  const t = room.reveal?.took, s = room.search, out = room.reveal?.verdict?.thrownOut ?? 0;
   if (!t?.check || !t.pick || !t.read || room.saved) return null;
   const steps: [string, string, number][] = [
     ["Tavily", `found ${s?.sites.length ?? 0} sites`, t.read],
@@ -42,7 +42,7 @@ function Took({ room }: { room: Room }) {
     ["Second look", "then our code ruled", t.check - t.pick],
     ...(t.photo ? [["Firecrawl", "photographed the page", t.photo - t.check] as [string, string, number]] : []),
   ];
-  return <div className="took"><p><strong>Settled live in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul></div>;
+  return <div className="took"><p><strong>Settled live in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
 }
 
 /** Why the score at the top just moved. */

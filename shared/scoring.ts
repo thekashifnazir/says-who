@@ -17,7 +17,7 @@ export const speedBonus = (ms: number, internetMs: number) => Math.max(0, Math.r
 export const TARGET = 1000;
 
 /** The quick quiz: how many questions, how long to answer, and how long the proof stays up. */
-export const QUIZ = { questions: 10, seconds: 20, reading: 9, /* ms to change your mind once everybody's in */ grace: 1200 } as const;
+export const QUIZ = { questions: 10, seconds: 20, reading: 7.5, /* ms to change your mind once everybody's in */ grace: 900 } as const;
 
 /** The outcome is a side, "both_wrong", or anything else, which scores nothing. */
 export function points(pick: "a" | "b", sure: 1 | 2 | 3, outcome: string | undefined): number {

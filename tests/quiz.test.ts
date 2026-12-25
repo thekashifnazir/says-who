@@ -97,3 +97,12 @@ it("doesn't wait for a phone that's gone, but does wait for one that's still her
   await wait(2);
   expect((await view()).phase).toBe("proof");
 });
+
+it("gets through a quiz question's proof in seven seconds, not ten", async () => {
+  const { t, host, join, view, pick, wait } = await quiz();
+  await join(sam, "Sam");
+  await t.mutation(api.quiz.begin, host);
+  await pick(sam, true);
+  await wait(7);
+  expect((await view()).reveal?.beat).toBe(3);
+});

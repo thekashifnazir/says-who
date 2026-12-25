@@ -37,6 +37,7 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
+| [Settle your own](https://enchanted-avocet-117.eu-west-1.convex.site), on the front page | Type both sides of any argument. It searches the web and shows the line that proves who’s right, usually within 20 seconds |
 | [Try the one-minute demo](https://enchanted-avocet-117.eu-west-1.convex.site) | What a round feels like. It plays itself, with a saved proof |
 | [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live) | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
 | [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
@@ -62,6 +63,7 @@ _Built for Build Break, December 2026_
 | **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes before and after, then the proof settles it. First to 1,000 points |
 | **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
 | **The demo** | 1 minute, no microphone | Pick a side, then see the proof, with two pretend players. It skips the pitches and the second vote |
+| **Settle your own** | Just you, about 20 seconds | Type what you say and what they say. The same search, checks and proof as the full game |
 | **A real one, live** | 1 minute, no microphone | Two AI voices argue and it settles it on the spot |
 
 **Why argue?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
@@ -133,8 +135,8 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 | Tool | Its job | If it’s down | Where |
 |---|---|---|---|
 | [Convex](https://convex.dev) | Keeps every screen in step, runs the search while people vote, hosts the site | Nothing runs | `convex/` |
-| [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words and tells the speakers apart | ElevenLabs listens, or you type | `src/ears.ts`, `convex/voice.ts` |
-| [Firecrawl](https://firecrawl.dev) | Opens the winning page, lights up the line and photographs it | The line shows as text | `convex/lib/outside.ts` |
+| [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words, tells the speakers apart, and times who hogged the floor | ElevenLabs listens, or you type | `src/ears.ts`, `convex/voice.ts` |
+| [Firecrawl](https://firecrawl.dev) | Opens the winning page to check the line is really there, lights it up and photographs it. If it can’t, the screen says so | The line shows as text | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Tells us when something breaks, and which step of a search was slow. Never what people said | The game carries on | `convex/alerts.ts` |
 | Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
 | Claude | Turns the argument into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/settle.ts` |

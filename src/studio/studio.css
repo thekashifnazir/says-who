@@ -122,3 +122,7 @@
 .took { margin: 0.7rem 0; } .took p { margin: 0 0 0.3rem; font-size: 1.15rem; color: var(--mark); } .took ul { list-style: none; margin: 0; padding: 0; font-size: 0.95rem; line-height: 1.35; } .took li { display: block; } .took li span { font-weight: 700; white-space: nowrap; }
 
 .hogged { margin: 0.9rem auto 0; width: min(100%, 34rem); } .hogged figcaption { font-weight: 700; margin-bottom: 0.35rem; } .hogged div { display: flex; border: var(--line); border-radius: 0.8rem; overflow: hidden; } .hogged span { flex: 1 1 0; min-width: 5.5rem; padding: 0.3rem 0.7rem; color: var(--ink); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hogged .a { background: var(--a); text-align: left; } .hogged .b { background: var(--b); text-align: right; }
+
+.took a { color: inherit; }
+/* One row on a laptop, so nothing climbs over the question. */
+@media (min-width: 60rem) { .ways .plainlink.really { flex-basis: auto; width: auto; margin: 0 0 0 0.6rem; } }

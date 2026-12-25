@@ -98,10 +98,12 @@ export async function settle(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"r
     if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
   }
   await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0, versusBefore: versus });
-  await ctx.scheduler.runAfter(BEATS[0], internal.votes.nextBeat, { roundId: round._id });
+  await ctx.scheduler.runAfter(beats(round)[0], internal.votes.nextBeat, { roundId: round._id });
 }
 
 const BEATS = [2400, 3400, 2200];
+const QUICK = [1100, 2300, 1400]; // a quiz has nine more to get through
+const beats = (round: Doc<"rounds">) => (round.until && !round.will ? QUICK : BEATS); // only a quiz question has a clock and no pitches
 
 /** The server keeps time, so no phone can get ahead of the big screen. */
 export const nextBeat = internalMutation({
@@ -112,7 +114,7 @@ export const nextBeat = internalMutation({
     if (round?.phase !== "proof" || round.beat === undefined || round.beat >= 3) return null;
     const beat = round.beat + 1;
     await ctx.db.patch("rounds", roundId, { beat });
-    if (beat < 3) await ctx.scheduler.runAfter(BEATS[beat], internal.votes.nextBeat, { roundId });
+    if (beat < 3) await ctx.scheduler.runAfter(beats(round)[beat], internal.votes.nextBeat, { roundId });
     else if ((await ctx.db.get("rooms", round.roomId))?.quiz) await ctx.scheduler.runAfter(QUIZ.reading * 1000, internal.quiz.moveOn, { roundId });
     return null;
   },

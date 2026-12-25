@@ -14,11 +14,13 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T01:51:00Z
+- **Last updated:** 2026-12-25T02:27:00Z
 
 ## See it work, with no microphone
 
-Open `/live` and press one button. Two AI voices argue. AssemblyAI hears them and names each speaker, Claude works out the question, Tavily searches, code checks the line, Firecrawl opens the page and photographs it. It takes about 40 seconds to a verdict, and the last screen shows how long each step took. Only the voices are recorded (`src/Live.tsx`).
+**Settle your own:** press "Settle your own" on the front page and type both sides of any argument. It's a real search, usually done within 20 seconds (`src/Own.tsx`).
+
+**Watch one:** open `/live` and press one button. Two AI voices argue. AssemblyAI hears them and names each speaker, Claude works out the question, Tavily searches, code checks the line, Firecrawl opens the page and photographs it. It takes about 40 seconds to a verdict, and the last screen shows how long each step took. Only the voices are recorded (`src/Live.tsx`).
 
 ## How well it works
 
@@ -28,7 +30,7 @@ Open `/live` and press one button. Two AI voices argue. AssemblyAI hears them an
 | 16 new live arguments, after the fixes | 15 right, 1 refused, 0 wrong sides | `eval/results/live-tavily.json` |
 | 30 more by an independent AI auditor, answers committed before the run | 30 right (22 sides, 4 "both wrong", 4 refusals), 0 wrong sides, 7 seconds usual wait | `eval/results/live-audit-30.json` |
 | 60 saved arguments, final code | 42 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| Automatic tests, run on every push | 97 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 100 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -38,10 +40,10 @@ Answers and pass marks were written before each run. One test reads the README a
   - The search is a workflow, so one failed step is retried on its own (`convex/find.ts`).
   - Every screen in a room reads one shared query. It leaves out who picked what, and the verdict, until the server says it's time (`convex/rooms.ts`).
   - The server sets scores, turns and each beat of the reveal, so no phone can get ahead (`convex/votes.ts`, `convex/will.ts`, `convex/quiz.ts`).
-  - Presence shows who's here, and each heartbeat has to prove who it is (`convex/presence.ts`). Page pictures live in file storage. An hourly job deletes old rooms (`convex/crons.ts`).
+  - Presence shows who's here, each heartbeat has to prove who it is, and a quiz stops waiting for phones that have left (`convex/presence.ts`, `convex/lib/here.ts`). Page pictures live in file storage. An hourly job deletes old rooms (`convex/crons.ts`).
   - Limits by room, connection, day and month, so one script can't close it for everybody (`convex/limits.ts`).
-- **AssemblyAI:** live speech to text that knows who's talking. A turn ends after a quarter of a second of quiet, because people arguing barely pause, and every word carries its speaker, so interruptions go to the right person (`src/ears.ts`, `src/listen.ts`). The browser gets a ten-second pass, never the key (`convex/voice.ts`). What it hears decides the question and whose side is whose.
-- **Firecrawl:** the third check. After two looks at the page text, it opens the real page in a browser and finds the line again. Only then does it light it up and photograph it for the big screen (`convex/lib/outside.ts`). It also takes over the search if Tavily is down (`convex/lib/search.ts`).
+- **AssemblyAI:** live speech to text that knows who's talking. A turn ends after a quarter of a second of quiet, because people arguing barely pause, and every word carries its speaker, so interruptions go to the right person (`src/ears.ts`, `src/listen.ts`). The browser gets a ten-second pass, never the key (`convex/voice.ts`). What it hears decides the question and whose side is whose, and its word timings show who hogged the floor (`src/ears.ts`).
+- **Firecrawl:** the third check. After two looks at the page text, it opens the real page in a browser and finds the line again. Only then does it light it up and photograph it for the big screen (`convex/lib/outside.ts`). If the page won't show the line, the screen says that too (`convex/progress.ts`). It also takes over the search if Tavily is down (`convex/lib/search.ts`).
 - **Sentry:** browser crashes, a code when a partner fails on the server, a trace of every search split by step, and a check-in from the hourly clean-up. Times and codes only, never what anybody said (`convex/alerts.ts`, `src/main.tsx`).
 
 ## How the proof works
@@ -91,3 +93,11 @@ button. That's fixed and checked on five phone sizes (`src/studio/Opening.tsx`).
 auditor wrote 30 new arguments, and all 30 came out right (`eval/claims-audit-30.json`).
 Their pages showed that cookie boxes were spoiling the photos. Tried on this computer, 18 of
 the 26 with proof could be photographed before the fix, and 23 after (`convex/lib/outside.ts`).
+
+### 2026-12-25 - after 4ced24c
+A cold AI judge scored this below two other entries and said why: somebody on their own
+couldn't settle their own argument. Now they can, by typing both sides (`src/Own.tsx`). It
+also caught a button that ignored your pick, and a slow quiz, both fixed. A code review
+found that the page photo was lost if the room moved on to the pitches early, and that every
+heckle was sent to every phone. The photo now waits, and heckles have their own table that
+only the big screen reads (`convex/progress.ts`, `convex/presence.ts`).

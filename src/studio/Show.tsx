@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MOODS } from "../Internet";
-import { loud, type Player, type Room } from "../types";
+import { loud, says, type Player, type Room } from "../types";
 import { useLine, useTalking } from "../voice";
 import { speaker, willResult } from "../Will";
 import type { Line } from "../Live";
@@ -78,7 +78,7 @@ export function Show({ room, line, cut, moment, away, shown, aside, players, onR
     const ai = picks && room.reveal?.ai?.side === s;
     return (
       <div className={`says ${loud(room.a, room.b)}`}>
-        {(s === "a" ? room.aName : room.bName) && <b>{s === "a" ? room.aName : room.bName} says</b>}
+        {(s === "a" ? room.aName : room.bName) && <b>{says(s === "a" ? room.aName : room.bName)}</b>}
         <span className="claim">{claim(s)}</span>
         {picks && <small>{backers.length || ai ? [...backers.slice(0, 6).map((p) => `${p.face} ${p.name}`), ...(backers.length > 6 ? [`+${backers.length - 6} more`] : []), ...(ai ? ["🤖 Claude Haiku"] : [])].join(", ") : "Nobody backed this."}</small>}
       </div>

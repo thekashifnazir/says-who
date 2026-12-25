@@ -17,7 +17,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
 
-  async function open(kind: "demo" | "quiz" | "argue" | "live") {
+  async function open(kind: "demo" | "quiz" | "argue" | "live" | "own") {
     const demo = kind === "demo";
     setBusy(true);
     setError("");
@@ -25,7 +25,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
       const ownerKey = newHostKey();
       const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}), ...(kind === "quiz" ? { quiz: true } : {}) });
       keepHostKey(made, ownerKey);
-      if (kind === "live") keepLive(made);
+      if (kind === "live" || kind === "own") keepLive(made, kind === "own" ? "own" : "clip");
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
       setError(sayError(e));
@@ -60,9 +60,9 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
         <span className="pic"><img src="/shots/argue.webp" alt="" /></span>
         <strong>Argue it out</strong><span>Two argue, and score for every mind they change. Then the proof.</span><small>3 or more, with a microphone</small>
       </button>
-      <button className="mode w" disabled={busy} onClick={demo}>
+      <button className="mode w" disabled={busy} onClick={() => void open("own")}>
         <span className="pic"><img src="/shots/gunge.webp" alt="" /></span>
-        <strong>Try the demo</strong><span>Play one round against a pretend crowd.</span><small>1 minute, no microphone</small>
+        <strong>Settle your own</strong><span>Type both sides of an argument. It finds the proof while you wait.</span><small>1 person, about 20 seconds</small>
       </button>
     </div>
   );
@@ -89,14 +89,15 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
         <>
           <button className="btn big q" autoFocus disabled={busy} onClick={() => void open("quiz")}>Quick quiz</button>
           <button className="btn big q" disabled={busy} onClick={() => void open("argue")}>Argue it out</button>
+          <button className="btn" onClick={solo}>On your own</button>
           <button className="btn" onClick={() => setFriends(false)}>Back</button>
         </>
       ) : (
         <>
           {live && <button className="btn big main" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch it settle one, live</button>}
           <button className={live ? "btn" : "btn big main"} disabled={busy} onClick={demo}>Try the 1-minute demo</button>
-          <button className="btn" onClick={solo}>Play on your own</button>
-          <button className="btn" onClick={() => setFriends(true)}>Play with friends</button>
+          <button className="btn" disabled={busy} onClick={() => void open("own")}>Settle your own</button>
+          <button className="btn" onClick={() => setFriends(true)}>Play a game</button>
           {!live && <button className="plainlink really" disabled={busy} onClick={() => { wake(); void open("live"); }}>Or watch it settle a real one, live</button>}
         </>
       )}
