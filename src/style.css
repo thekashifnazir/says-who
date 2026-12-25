@@ -261,12 +261,11 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .ask.long { font-size: 0.88rem; }
 .dodges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
 .dodges .btn { min-height: 44px; padding: 0.3rem 0.7rem; font-size: 0.95rem; border-width: 3px; box-shadow: 0 3px 0 var(--ink); }
-.words { max-width: 42rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1.1rem; }
-.words ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.6rem; }
-.words dl { margin: 0; display: grid; gap: 0.5rem; }
-.words dl div { display: grid; grid-template-columns: 8.2rem 1fr; gap: 0.6rem; }
-.words dt { font-weight: 700; color: var(--label-b); }
-.words dd { margin: 0; }
+.words { max-width: 42rem; margin: 0 auto; padding: 0.6rem 1.1rem 2.5rem; display: grid; gap: 1.1rem; justify-items: start; font-size: 1.05rem; line-height: 1.5; }
+.words h1 { color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; font-size: clamp(2.6rem, 11vw, 4rem); rotate: -2deg; margin-bottom: 0.3rem; }
+.words ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0.8rem; }
+.words li, .words > p:not(:last-child) { width: 100%; background: var(--board); color: var(--on-board); border: var(--line); border-radius: 1.1rem; padding: 0.8rem 1rem 0.9rem; }
+.words li strong { display: block; font: 400 1.25rem/1.2 var(--display); color: var(--label-b); margin-bottom: 0.25rem; }
 
 @media (max-width: 799px) {
   .result > .top { position: absolute; inset: 0 0 auto; padding: 0 0.6rem 0 0.75rem; }
