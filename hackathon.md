@@ -89,3 +89,5 @@ survives a refresh, and nobody can pretend to be the host (`convex/presence.ts`)
 An accessibility check then found that the phone home page hid both answers behind a
 button. That's fixed and checked on five phone sizes (`src/studio/Opening.tsx`). Last, an AI
 auditor wrote 30 new arguments, and all 30 came out right (`eval/claims-audit-30.json`).
+Their pages showed that cookie boxes were spoiling the photos. Tried on this computer, 18 of
+the 26 with proof could be photographed before the fix, and 23 after (`convex/lib/outside.ts`).

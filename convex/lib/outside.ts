@@ -127,21 +127,42 @@ export function lightUp(quote: string): string {
     const css = document.createElement("style");
     css.textContent = "::highlight(proof){background:#ffe37a;color:#16231d}";
     css.textContent += "*{pointer-events:auto!important}"; // so nothing can hide in front of the line
+    css.textContent += "[data-holds-proof]::before,[data-holds-proof]::after{display:none!important}"; // some pages dim themselves this way
+    for (let el = last.parentElement; el; el = el.parentElement) el.setAttribute("data-holds-proof", "");
     document.head.append(css);
     // Cookie boxes and sticky menus only get in the way.
     for (const el of document.querySelectorAll("body *")) {
       const p = getComputedStyle(el).position;
       if ((p === "fixed" || p === "sticky") && !el.contains(last)) el.style.setProperty("display", "none", "important");
     }
-    const box = range.getBoundingClientRect();
-    window.scrollBy({ top: box.top - Math.max(60, (window.innerHeight - box.height) / 2), behavior: "instant" });
+    // Some pages lock scrolling until you deal with the cookie box.
+    for (const el of [document.documentElement, document.body]) for (const [k, v] of [["overflow", "visible"], ["position", "static"], ["height", "auto"], ["max-height", "none"]]) el.style.setProperty(k, v, "important");
+    // As big as it can be with the whole line in the picture.
+    let box;
+    for (const zoom of ["1.7", "1.4", "1.2", "1"]) {
+      document.documentElement.style.zoom = zoom;
+      box = range.getBoundingClientRect();
+      if (box.left >= 0 && box.right <= window.innerWidth) break;
+    }
+    window.scrollBy({ top: box.top - Math.max(60, (window.innerHeight - box.height) / 2), left: box.right > window.innerWidth ? box.left - 40 : 0, behavior: "instant" });
     // Only say yes if the line really can be seen: on the screen, with nothing on top of it.
-    const now = range.getClientRects()[0];
-    if (!now || now.top < 0 || now.bottom > window.innerHeight) return false;
-    const seen = document.elementFromPoint(now.left + Math.min(now.width / 2, 40), now.top + now.height / 2);
+    const look = () => {
+      const now = range.getClientRects()[0];
+      if (!now || now.top < 0 || now.bottom > window.innerHeight || now.left < 0 || now.left + 40 > window.innerWidth) return null;
+      return document.elementFromPoint(now.left + Math.min(now.width / 2, 40), now.top + now.height / 2);
+    };
+    const ours = (el) => !!el && (range.intersectsNode(el) || last.parentElement.contains(el));
+    let seen = look();
+    // A box drawn in a layer of its own can still be in front. Take those away one at a time.
+    for (let n = 0; n < 8 && seen && !ours(seen); n++) {
+      let top = seen;
+      while (top.parentElement && !top.parentElement.contains(last)) top = top.parentElement;
+      top.style.setProperty("display", "none", "important");
+      seen = look();
+    }
     let faded = false;
     for (let el = last.parentElement; el; el = el.parentElement) if (+getComputedStyle(el).opacity < 0.5) faded = true;
-    return !faded && !!seen && (last.parentElement.contains(seen) || seen.contains(last));
+    return !faded && ours(seen);
     }
   }
   return false;
