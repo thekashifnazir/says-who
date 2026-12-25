@@ -21,7 +21,7 @@ http.route({
       `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>` +
       `<meta name="robots" content="noindex"><meta name="description" content="${text}"><meta property="og:type" content="website"><meta property="og:site_name" content="Says Who?">` +
       `<meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${url.origin}/sealed.jpg">` +
-      `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A sealed yellow envelope with a question mark on it.">` +
+      `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A line with most of its words blacked out. Raise, or back down?">` +
       `<meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${to}"></head><body style="background:#2742a6"><a style="color:#fff" href="${to}">Open it</a></body></html>`,
       { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } },
     );

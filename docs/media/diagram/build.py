@@ -26,15 +26,15 @@ KEY = [(PEOPLE, "You"), (SERVICE, "A service"), (CODE, "Our own code"), (PROOF, 
 
 TITLE = "How Says Who? settles an argument"
 DESC = (
-    "Step 1: two people argue, and AssemblyAI turns their voices into words. "
-    "Step 2: Claude works out one question and two sides, and the host can correct it. "
-    "Step 3, two things at the same time. Everyone votes on their phones. Meanwhile Tavily searches the web, Claude offers the best line on each page, "
+    "Step 1: you say, type or paste an argument, and AssemblyAI turns speech into words. "
+    "Step 2: Claude works out one question and two sides, and you check the wording. "
+    "Step 3, two things at the same time. You send the link and the other person takes their side. Meanwhile Tavily searches the web, Claude offers the best line on each page, "
     "our own code throws the line out if it isn't on the page word for word, Claude takes a second look, and our own code makes the ruling. "
     "Firecrawl then photographs the winning page. "
-    "Step 4: the host taps, the proof goes up on the big screen, then the scores move. "
-    "A frame marked Convex goes round steps 1 to 4: Convex runs every step and keeps all the phones in sync. Sentry hears when something breaks, but never what was said. "
+    "Step 4: the line goes up on both phones with its words blacked out. You take turns to raise or back down. Each raise uncovers more words, then it opens. "
+    "A frame marked Convex goes round steps 1 to 4: Convex runs every step, keeps the hidden words off both phones, and keeps the phones in sync. Sentry hears when something breaks, but never what was said. "
     "If AssemblyAI is down, ElevenLabs listens. If Tavily is down, Firecrawl searches. "
-    "Two other ways to play use ready-made questions with no microphone and no search: a quick quiz with friends, and a solo game against an AI's saved answers."
+    "On your own, you play Roxy, an AI who goes from memory and never sees the proof."
 )
 
 SEARCH = [
@@ -45,7 +45,7 @@ SEARCH = [
     (CODE, "Ruling", "Who’s right, or can’t settle it", "Our code"),
 ]
 
-RUNS = "Convex runs every step and keeps all the phones in sync."
+RUNS = "Convex runs every step, and keeps the hidden words off both phones."
 
 PUFFS = [(52, 92, 34), (88, 62, 42), (134, 70, 38), (164, 98, 28), (112, 100, 40), (80, 104, 34)]
 
@@ -95,8 +95,8 @@ def wide():
     key(d, 46, 98, 21, 26)
     frame(d, 12, 156, 1176, 868, 25, 30)
 
-    d.box(44, 200, 350, 150, PEOPLE, "Two people argue", "Voices become words", "AssemblyAI", (27, 21, 19))
-    d.box(446, 200, 350, 150, SERVICE, "One question, two sides", "The host can correct it", "Claude", (27, 21, 19))
+    d.box(44, 200, 350, 150, PEOPLE, "Pick a fight", "Say it, type it or paste the chat", "AssemblyAI", (27, 21, 19))
+    d.box(446, 200, 350, 150, SERVICE, "One question, two sides", "You check the wording", "Claude", (27, 21, 19))
     d.arrow([(396, 275), (443, 275)], WHITE)
     number(d, 44, 200, 1)
     number(d, 446, 200, 2)
@@ -118,13 +118,13 @@ def wide():
     photo = 60 + 4 * (w + gap)
     d.box(photo, 666, w, 132, SERVICE, "Photo", "The line, lit up", "Firecrawl", (22, 20, 18), 14, inside="panel")
     d.arrow([(photo + w / 2, 628), (photo + w / 2, 663)], WHITE, head=9)
-    d.box(60, 666, 857, 132, PEOPLE, "Everyone votes", "Pick a side, and say how sure you are", "On your phone", (28, 21, 19), 16, inside="panel")
-    for i, s in enumerate("abaab"):
-        phone(d, 588 + i * 62, 688, 1.15, s)
+    d.box(60, 666, 857, 132, PEOPLE, "Send the link", "They take the other side", "On two phones", (28, 21, 19), 16, inside="panel")
+    for i, s in enumerate("ab"):
+        phone(d, 760 + i * 62, 688, 1.15, s)
 
     d.arrow([(488, 800), (488, 855)], WHITE)
     d.arrow([(photo + w / 2, 800), (photo + w / 2, 855)], WHITE)
-    d.box(44, 858, 1112, 104, PROOF, "Proof on the big screen", "The exact line, its link and the page it’s on. Then the scores move.", "", (32, 23, 19), 18)
+    d.box(44, 858, 1112, 104, PROOF, "Raise, or back down", "The line’s up, blacked out. Each raise uncovers more. Then it opens on both phones.", "", (32, 23, 19), 18)
     number(d, 44, 858, 4)
     d.text(600, 1001, RUNS, "heavy", 25, WHITE, GROUND, "middle")
 
@@ -132,9 +132,9 @@ def wide():
     d.box(12, row, 580, 84, INK, "Sentry hears faults", "Never what anyone said", "", (23, 20, 18), 16, WHITE)
     d.box(608, row, 580, 84, INK, "If one is down", "ElevenLabs listens, Firecrawl searches", "", (23, 20, 18), 16, WHITE)
 
-    d.text(44, 1168, "No arguing?", "heavy", 22, WHITE, GROUND)
-    d.text(188, 1168, "Quick quiz with friends, or solo against an AI’s saved answers.", "body", 21, WHITE, GROUND)
-    d.text(188, 1200, "Ready-made questions, proof found in advance. No mic, no search.", "body", 21, WHITE, GROUND)
+    d.text(44, 1168, "On your own?", "heavy", 22, WHITE, GROUND)
+    d.text(200, 1168, "You play Roxy, an AI. She goes from memory, and she can bluff.", "body", 21, WHITE, GROUND)
+    d.text(200, 1200, "She never sees the proof, so she can be wrong too.", "body", 21, WHITE, GROUND)
     d.save(TITLE, DESC, HERE.parent / "how-it-works-wide.svg")
 
 
@@ -151,10 +151,10 @@ def tall():
     band = 1484
     frame(d, 1, 184, 398, band + 112 + 74 - 184, 18, 24)
     sizes = (23, 18, 16)
-    d.box(24, 220, 352, 122, PEOPLE, "Two people argue", "Voices become words", "AssemblyAI", sizes)
+    d.box(24, 220, 352, 122, PEOPLE, "Pick a fight", "Say it, type it or paste the chat", "AssemblyAI", sizes)
     number(d, 26, 222, 1, 16)
     d.arrow([(200, 344), (200, 375)], WHITE)
-    d.box(24, 378, 352, 122, SERVICE, "One question, two sides", "The host can correct it", "Claude", sizes)
+    d.box(24, 378, 352, 122, SERVICE, "One question, two sides", "You check the wording", "Claude", sizes)
     number(d, 26, 380, 2, 16)
     d.arrow([(200, 502), (200, 533)], WHITE)
 
@@ -169,15 +169,15 @@ def tall():
         d.box(146, y, 228, h, fill, title, body, chip, (20, 17, 15), 12, inside="panel")
         if i:
             d.arrow([(260, y - step + h + 2), (260, y - 3)], WHITE, line=4, head=8)
-    d.box(26, top, 108, end - top, PEOPLE, "Everyone votes", "Pick a side on your phone, and say how sure you are", "", (18, 17, 15), 10, inside="panel")
-    for i, side in enumerate("abaab"):
+    d.box(26, top, 108, end - top, PEOPLE, "Send the link", "They take the other side on their phone", "", (18, 17, 15), 10, inside="panel")
+    for i, side in enumerate("ab"):
         phone(d, 54, top + 238 + i * 106, 1.2, side)
 
     if band != end + 48:
         d.problems.append(f"the frame should be measured from {end + 48}")
     d.arrow([(80, end + 2), (80, band - 3)], WHITE)
     d.arrow([(260, end + 2), (260, band - 3)], WHITE)
-    d.box(24, band, 352, 112, PROOF, "Proof on the big screen", "The exact line, its link and the page it’s on. Then the scores move.", "", (24, 18, 16), 18)
+    d.box(24, band, 352, 112, PROOF, "Raise, or back down", "It’s blacked out. Each raise uncovers more, till it opens.", "", (24, 18, 16), 18)
     number(d, 26, band + 2, 4, 16)
 
     d.para(26, band + 126, RUNS, "heavy", 17.5, WHITE, GROUND, 350)
@@ -189,8 +189,8 @@ def tall():
     ]:
         d.box(1, y, 398, tall_, INK, title, body, "", (20, 17, 15), 13, WHITE)
         y += tall_ + 10
-    d.text(24, y + 24, "No arguing?", "heavy", 20, WHITE, GROUND)
-    y = d.para(24, y + 32, "Quick quiz with friends, or solo against an AI’s saved answers. Ready-made questions, proof found in advance. No mic, no search.", "body", 17, WHITE, GROUND, 352)
+    d.text(24, y + 24, "On your own?", "heavy", 20, WHITE, GROUND)
+    y = d.para(24, y + 32, "You play Roxy, an AI. She goes from memory, and she can bluff. She never sees the proof, so she can be wrong too.", "body", 17, WHITE, GROUND, 352)
     if abs(y + 16 - d.h) > 6:
         d.problems.append(f"make the tall picture {y + 16:.0f} high")
     d.save(TITLE, DESC, HERE.parent / "how-it-works-tall.svg")

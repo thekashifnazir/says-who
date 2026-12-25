@@ -1,15 +1,19 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
-import { FORFEITS, MAX_CHAT, type Row } from "../shared/chat";
+import { MAX_CHAT, type Row } from "../shared/chat";
+import { RIVAL, TOPICS } from "../shared/jury";
+import { LADDERS, losers, owed, step as stepOf, TAUNTS, TOP, turnAt, type Side, type Taunt } from "../shared/nerve";
 import { drawCard } from "./card";
 import { Search } from "./Crowd";
 import { Cloud, Sound, type Mood } from "./Internet";
 import { keepName, lastName, playerKey } from "./keys";
+import { listen, type Listening } from "./listen";
 import { outcomeOf, site } from "./Reveal";
 import { sfx } from "./studio/sfx";
 import { Show } from "./studio/Show";
 import { quoted, sayError, unmarked, type Room } from "./types";
+import { hush, useClip } from "./voice";
 
 const TRY = [
   ["Bristol’s further west than Edinburgh", "No way, Edinburgh is"],
@@ -33,75 +37,144 @@ function useJob() {
   return { busy, run, setError, error: error && <p className="error" role="alert">{error}</p> };
 }
 
-/** Both sides, or the chat they're in. Then agree the wording and what the loser does. */
+/** Written to follow a name, so "you" needs its own grammar. */
+const youDo = (does: string) => does.replace(/^(\w+)/, (w) => ({ is: "are", says: "say", sings: "sing", makes: "make", buys: "buy", cooks: "cook" })[w] ?? w).replace(/\btheir\b/, "your");
+const wouldDo = (does: string, you: boolean) => { const base = youDo(does).replace(/^are\b/, "be"); return you ? base : base.replace(/\byour\b/, "their"); };
+const doing = (name: string, does: string) => (name === "You" ? `You ${youDo(does)}` : `${name} ${does}`);
+
+function Ladders({ pick, onPick }: { pick: number; onPick: (n: number) => void }) {
+  const { steps } = LADDERS[pick]!;
+  return (
+    <fieldset className="forfeits"><legend>What are you playing for?</legend>
+      <div>{LADDERS.map((l, n) => <button key={l.name} type="button" className="btn" aria-pressed={pick === n} onClick={() => onPick(n)}><span aria-hidden="true">{l.icon}</span> {l.name}</button>)}</div>
+      <p>Starts at <b>{steps[0]}</b>. Could end up at <b>{steps[TOP]}</b>.</p>
+    </fieldset>
+  );
+}
+
+/** Say it, type it, or paste the chat. Then agree the wording and what you're playing for. */
 export function NewDare({ go }: { go: (path: string) => void }) {
-  const read = useAction(api.dare.read);
-  const send = useMutation(api.dare.send);
+  const read = useAction(api.dare.read), hear = useAction(api.voice.hear), send = useMutation(api.dare.send);
   const { busy, run, error, setError } = useJob();
-  const [pasting, setPasting] = useState(false);
+  const [how, setHow] = useState<"type" | "say" | "chat">("type");
   const [mine, setMine] = useState(""), [theirs, setTheirs] = useState(""), [chat, setChat] = useState("");
   const [row, setRow] = useState<Row | null>(null);
   const [name, setName] = useState(lastName()), [toName, setToName] = useState("");
-  const [forfeit, setForfeit] = useState<string>(FORFEITS[0]);
+  const [ladder, setLadder] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
+  const mic = useRef<Listening | null>(null), leaving = useRef<AbortController | null>(null), heard = useRef("");
+  const [ears, setEars] = useState<"off" | "opening" | "on">("off"), [text, setText] = useState("");
+  useEffect(() => () => { leaving.current?.abort(); void mic.current?.stop(); }, []);
   useEffect(() => { if (row) { title.current?.focus(); scrollTo(0, 0); } }, [row !== null]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ready = pasting ? chat.trim().length > 12 : mine.trim().length > 1 && theirs.trim().length > 1;
 
-  const work = (e: FormEvent) => {
-    e.preventDefault();
-    void run(async () => {
-      const found = await read({ key: playerKey(), from: pasting ? { chat: chat.slice(-MAX_CHAT) } : { mine, theirs } });
-      if (!found) return setError(pasting ? "Couldn’t spot two people disagreeing about something you can look up. Paste a bit more, or type it." : "Those don’t sound like two sides of the same thing. Try putting it another way.");
-      setRow(found);
-      if (found.aName) setName(found.aName);
-      if (found.bName) setToName(found.bName);
-    });
+  const understand = (from: { mine: string; theirs: string } | { chat: string }) => run(async () => {
+    const found = await read({ key: playerKey(), from });
+    if (!found) return setError("chat" in from ? "Couldn’t spot two sides in that. Try “I say this, but Jo says that”, or type it." : "Those don’t sound like two sides of the same thing. Try putting it another way.");
+    setRow(found);
+    if (found.aName) setName(found.aName);
+    if (found.bName) setToName(found.bName);
+  });
+  const done = async () => {
+    const line = mic.current;
+    if (!line) return;
+    mic.current = null;
+    setEars("off");
+    const words = (await line.stop()) || heard.current;
+    if (words.trim().length < 8) return setError("Didn’t catch that. Try again, or type it.");
+    void understand({ chat: words.slice(-MAX_CHAT) });
   };
+  const finish = useRef(done); finish.current = done;
+  async function talk() {
+    setHow("say"); setError(""); setText(""); heard.current = ""; setEars("opening"); hush();
+    const gone = (leaving.current = new AbortController());
+    try {
+      const line = await listen((backup) => hear({ key: playerKey(), backup }), (t) => { heard.current = t; setText(t); }, () => void finish.current(), gone.signal);
+      if (gone.signal.aborted) return void line.stop();
+      mic.current = line; setEars("on");
+      setTimeout(() => { if (mic.current === line) void finish.current(); }, 30_000);
+    } catch (e) {
+      if (gone.signal.aborted) return;
+      setEars("off"); setHow("type");
+      setError(e instanceof DOMException ? "We can’t use the microphone here. Type it instead." : sayError(e));
+    }
+  }
   const swap = () => { if (row) { setRow({ ...row, a: row.b, b: row.a, aName: row.bName, bName: row.aName }); setName(row.bName || name); setToName(row.aName); } };
-  const seal = (e: FormEvent) => {
-    e.preventDefault();
-    if (row) void run(async () => { keepName(name.trim()); go(`/d/${await send({ key: playerKey(), name, toName, question: row.question, mine: row.a, theirs: row.b, forfeit })}`); });
-  };
+  const start = (roxy: boolean) => row && void run(async () => {
+    if (name.trim()) keepName(name.trim());
+    go(`/d/${await send({ key: playerKey(), name: name.trim() || (roxy ? "You" : ""), toName: roxy ? "" : toName, question: row.question, mine: row.a, theirs: row.b, ladder, ...(roxy ? { roxy } : {}) })}`);
+  });
 
   if (row) return (
     <Frame>
-      <form onSubmit={seal}>
+      <form onSubmit={(e) => { e.preventDefault(); start(false); }}>
         <h1 ref={title} tabIndex={-1}>{row.question}</h1>
         <div className="pair"><Said side="a" who="You say" what={row.a} /><Said side="b" who={toName ? `${toName} says` : "They say"} what={row.b} /></div>
-        <p className="fixes">{pasting && <button type="button" className="plainlink" onClick={swap}>I’m the other one</button>}<button type="button" className="plainlink" onClick={() => setRow(null)}>That’s not it</button></p>
+        <p className="fixes">{how !== "type" && <button type="button" className="plainlink" onClick={swap}>I’m the other one</button>}<button type="button" className="plainlink" onClick={() => { setRow(null); setHow("type"); }}>That’s not it</button></p>
         <div className="names">
           <label className="field">Your name<input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => setName(e.target.value)} /></label>
           <label className="field">Their name<input value={toName} maxLength={14} autoComplete="off" onChange={(e) => setToName(e.target.value)} /></label>
         </div>
-        <fieldset className="forfeits"><legend>Whoever’s wrong…</legend>
-          <div>{FORFEITS.map((f) => <button key={f} type="button" className="btn" aria-pressed={forfeit === f} onClick={() => setForfeit(f)}>{f}</button>)}</div>
-          <label className="field">Or your own<input value={(FORFEITS as readonly string[]).includes(forfeit) ? "" : forfeit} maxLength={60} placeholder="does the washing-up till Friday" onChange={(e) => setForfeit(e.target.value)} /></label>
-        </fieldset>
+        <Ladders pick={ladder} onPick={setLadder} />
         {error}
-        <button className="btn big main" disabled={busy || !name.trim()}>{busy ? "Sealing it…" : "Seal it"}</button>
-        <p className="small">It starts looking straight away. Nobody sees the answer till you’re both in, not even you.</p>
+        <button className="btn big main" disabled={busy || !name.trim()}>{busy ? "One second…" : `Take on ${toName.trim() || "them"}`}</button>
+        <button type="button" className="btn big" disabled={busy} onClick={() => start(true)}>Nobody about? Play {RIVAL.name}, an AI</button>
       </form>
     </Frame>
   );
+  if (how === "say") return (
+    <Frame>
+      <h1>{busy ? "Working out the question…" : ears === "on" ? "Go on, then." : "Opening the mic…"}</h1>
+      <Host mood="looking">{text ? "Mm-hm. And what do they say?" : "Say both sides. “I say this, but Jo says that.”"}</Host>
+      <p className="hearing" aria-live="off">{text.replace(/^Speaker \w+: /gm, "") || "Listening…"}</p>
+      {error}
+      <button className="btn big main" disabled={ears !== "on" || busy} onClick={() => void done()}>That’s it</button>
+      <button className="btn big" onClick={() => { leaving.current?.abort(); void mic.current?.stop(); mic.current = null; setEars("off"); setHow("type"); }}>Type it instead</button>
+      <p className="small">AssemblyAI turns it into words. We don’t keep the sound.</p>
+    </Frame>
+  );
+  const ready = how === "chat" ? chat.trim().length > 12 : mine.trim().length > 1 && theirs.trim().length > 1;
   return (
     <Frame>
-      <form onSubmit={work}>
+      <form onSubmit={(e) => { e.preventDefault(); void understand(how === "chat" ? { chat: chat.slice(-MAX_CHAT) } : { mine, theirs }); }}>
         <h1>What are you arguing about?</h1>
-        <Host mood="smug">Go on. I’ll know who’s right.</Host>
-        {pasting ? (
+        {how === "chat" ? (
           <label className="field">Paste the messages<textarea rows={7} autoFocus value={chat} placeholder={"Dan: Edinburgh’s further west than Bristol\nPriya: No chance. It’s on the EAST coast"} onChange={(e) => setChat(e.target.value)} /></label>
         ) : (
           <>
-            <label className="field a">You say<textarea rows={2} maxLength={160} autoFocus value={mine} placeholder={TRY[0][0]} onChange={(e) => setMine(e.target.value)} /></label>
+            <button type="button" className="btn big say" onClick={() => void talk()}><span aria-hidden="true">🎙️</span> Say it out loud</button>
+            <label className="field a">You say<textarea rows={2} maxLength={160} value={mine} placeholder={TRY[0][0]} onChange={(e) => setMine(e.target.value)} /></label>
             <label className="field b">They say<textarea rows={2} maxLength={160} value={theirs} placeholder={TRY[0][1]} onChange={(e) => setTheirs(e.target.value)} /></label>
-            <div className="tricks"><span>Just trying it?</span>{TRY.map(([you, them]) => <button key={you} type="button" className="btn" onClick={() => { setMine(you); setTheirs(them); }}>{you}</button>)}</div>
+            {!mine && !theirs && <div className="tricks"><span>Just trying it?</span>{TRY.map(([you, them]) => <button key={you} type="button" className="btn" onClick={() => { setMine(you); setTheirs(them); }}>{you}</button>)}</div>}
           </>
         )}
         {error}
         <button className="btn big main" disabled={!ready || busy}>{busy ? "Working out the question…" : "Next"}</button>
-        <button type="button" className="btn big" onClick={() => { setPasting(!pasting); setError(""); }}>{pasting ? "Type it instead" : "Paste the chat instead"}</button>
-        {pasting && <p className="small">Only the bit you’re arguing about. Claude reads it to find the two sides, and we don’t keep it.</p>}
+        <button type="button" className="btn big" onClick={() => { setHow(how === "chat" ? "type" : "chat"); setError(""); }}>{how === "chat" ? "Type it instead" : "Paste the chat instead"}</button>
+        {how === "chat" && <p className="small">Only the bit you’re arguing about. Claude reads it to find the two sides, and we don’t keep it.</p>}
       </form>
+    </Frame>
+  );
+}
+
+let nth = Math.floor(Math.random() * TOPICS.length);
+/** On your own: pick a side and you're straight in. */
+export function PlayRoxy({ go }: { go: (path: string) => void }) {
+  const send = useMutation(api.dare.send);
+  const { busy, run, error } = useJob();
+  const [n, setN] = useState(nth);
+  const [ladder] = useState(() => Math.floor(Math.random() * LADDERS.length));
+  const t = TOPICS[n]!;
+  const pick = (s: Side) => void run(async () => { sfx.lock(); go(`/d/${await send({ key: playerKey(), name: "You", toName: "", question: t.question, mine: t[s], theirs: t[s === "a" ? "b" : "a"], ladder, roxy: true })}`); nth = (n + 1) % TOPICS.length; });
+  return (
+    <Frame>
+      <h1>{t.question}</h1>
+      <Host mood="smug">Pick a side. Roxy takes the other one.</Host>
+      <div className="pair picks" role="group" aria-label="Pick a side">{(["a", "b"] as const).map((s) => <button key={s} className={`said1 ${s}`} disabled={busy} onClick={() => pick(s)}><span>I say</span><strong>{t[s]}</strong><em>Pick this</em></button>)}</div>
+      {error}
+      <p className="lede">There’s a line on a real web page that settles it. It goes up blacked out. <b>Raise</b> to see a bit more, or <b>back down</b>.</p>
+      <button className="btn big" disabled={busy} onClick={() => setN((nth = (n + 1) % TOPICS.length))}>Another question</button>
+      <button className="btn big" onClick={() => go("/d")}>Use my own argument</button>
+      <p className="small">{RIVAL.name}’s an AI. She plays from memory and never sees the proof.</p>
     </Frame>
   );
 }
@@ -152,6 +225,7 @@ export function DareRoom({ code, go }: { code: string; go: (path: string) => voi
     <Frame className={`${room.phase === "proof" ? "open" : ""} ${flat ? "" : "onset"}`}>
       <Telly room={room} flat={flat} onNo3D={() => setFlat(true)} />
       {room.phase === "proof" ? <Opened {...props} me={me} flat={flat} />
+        : dare.playing ? <Nerve {...props} />
         : dare.to ? <Waiting {...props} />
         : role === "from" ? <Sealed {...props} />
         : <Asked {...props} name={room.players.find((p) => p.id === me)?.name ?? ""} vote={mine?.vote?.side ?? null} />}
@@ -163,13 +237,19 @@ export function DareRoom({ code, go }: { code: string; go: (path: string) => voi
 function Telly({ room, flat, onNo3D }: { room: Room; flat: boolean; onNo3D: () => void }) {
   const beat = room.reveal?.beat ?? -1, step = room.search?.step, looking = step !== "done", { side, settled } = outcomeOf(room);
   const envelope = beat < 0 ? (looking ? "looking" : "sealed") : "opening";
-  const words = beat >= 2 ? (side ? "Told you I knew." : settled ? "Ha! Both of you." : "Don’t look at me.") : beat >= 0 ? "Here it comes…" : room.dare?.to ? "No backing out now." : step === "failed" ? "I dropped it. Sorry." : looking ? "Let me look…" : "I know who’s right. I’m not telling.";
+  const dare = room.dare!, roxy = room.bName === RIVAL.name;
+  // Once it's open she has a word to say about it, picked from the round so it doesn't change on a refresh.
+  const last = roxy && beat >= 2 && settled ? `${losers(settled.outcome, dare.folded).includes("b") ? (dare.folded ? "fold" : "lost") : "won"}-${1 + (room.roundId.charCodeAt(room.roundId.length - 1) % 3)}` : "";
+  const clip = beat < 0 && dare.playing ? (dare.said ?? "") : last, [kind, n] = clip.split("-"), said = clip ? TAUNTS[kind as Taunt]?.[Number(n) - 1] : "";
+  useClip(said ? `/roxy/${clip}.mp3` : null, `${room.roundId}${dare.rung}${clip}`);
+  const words = beat >= 2 ? (side ? "Told you I knew." : settled ? "Ha! Both of you." : "Don’t look at me.") : beat >= 0 ? "Here it comes…" : dare.playing ? ["Somebody blink.", "Ooh. It’s on.", "One of you’s bluffing.", "I can’t look.", "Nowhere left to go."][dare.rung]! : dare.to ? "Bear with me…" : step === "failed" ? "I dropped it. Sorry." : looking ? "Let me look…" : "I know who’s right. I’m not telling.";
   const mood = beat >= 2 ? (side ? "smug" : settled ? "pleased" : "cross") : looking ? "looking" : "smug";
-  if (flat) return <div className="desk"><Envelope state={envelope} /><Host mood={mood}>{words}</Host></div>;
+  if (flat) return <div className="desk">{said ? <p className="taunt">{said}</p> : <Envelope state={envelope} />}<Host mood={mood}>{words}</Host></div>;
   return (
     <div className="telly">
-      <Show room={room} line={null} cut={beat >= 2} moment={null} away={false} shown aside={words} players={EMPTY} onNo3D={onNo3D} />
-      {beat < 1 && <Envelope state={envelope} />}
+      <Show room={room} line={null} cut={beat >= 2} moment={null} away={false} shown aside={said ? "" : words} players={EMPTY} onNo3D={onNo3D} />
+      {beat < 1 && !dare.playing && <Envelope state={envelope} />}
+      {said && <p className="taunt" key={dare.rung}>{said}</p>}
     </div>
   );
 }
@@ -177,7 +257,47 @@ const EMPTY: Room["players"] = [];
 
 type Props = { room: Room; dare: NonNullable<Room["dare"]>; role: "from" | "to" | "other"; code: string; go: (path: string) => void };
 const them = (room: Room) => room.bName || "them";
-const Stakes = ({ dare }: { dare: Props["dare"] }) => (dare.forfeit ? <p className="stakes">Whoever’s wrong <strong>{dare.forfeit}</strong>.</p> : null);
+const Stakes = ({ dare }: { dare: Props["dare"] }) => <p className="stakes">Loser <strong>{stepOf(dare.ladder, dare.rung)}</strong>. And it only goes up.</p>;
+
+/** The line, with whatever's come off it so far. The bars are all much the same, because even the length would be a clue. */
+function Blackout({ clue }: { clue: NonNullable<Props["dare"]["clue"]> }) {
+  const hidden = clue.words.filter((w) => w === null).length;
+  return (
+    <figure className="clipping blackout">
+      <blockquote aria-label={`${clue.words.map((w) => w ?? "blank").join(" ")}`}>{clue.words.map((w, i) => <span key={i} aria-hidden="true">{w === null ? <i style={{ width: `${2.2 + ((i * 7) % 5) * 0.35}em` }} /> : <mark>{w}</mark>} </span>)}</blockquote>
+      <figcaption><span>From <b>{clue.site}</b></span><span>{hidden} still hidden</span></figcaption>
+    </figure>
+  );
+}
+
+/** Raise, or back down. That's all there is. */
+function Nerve({ room, dare, role, code }: Props) {
+  const raise = useMutation(api.dare.raise), back = useMutation(api.dare.backDown), openAnyway = useMutation(api.dare.openAnyway);
+  const { busy, run, error } = useJob();
+  const { rung, ladder } = dare, turn = turnAt(rung), mine = role === (turn === "a" ? "from" : "to"), playing = role !== "other";
+  const nameOf = (s: Side) => (s === "a" ? room.aName : room.bName), other = nameOf(role === "from" ? "b" : "a");
+  const [quiet, setQuiet] = useState(false);
+  const was = useRef(rung), title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (rung !== was.current) { was.current = rung; sfx.raise(rung); if (mine) { try { navigator.vibrate?.(60); } catch { /* fine */ } title.current?.focus({ preventScroll: true }); } } }, [rung, mine]);
+  useEffect(() => { setQuiet(false); if (mine || !dare.moved) return; const t = setTimeout(() => setQuiet(true), Math.max(0, dare.moved + 121_000 - Date.now())); return () => clearTimeout(t); }, [rung, mine, dare.moved]);
+  const key = { code, key: playerKey() }, top = rung >= TOP;
+  return (
+    <>
+      <p className="lede ask">{room.question}</p>
+      {dare.clue && <Blackout clue={dare.clue} />}
+      <div className="rungs" role="img" aria-label={`Raised ${rung} of ${TOP} times`}>{LADDERS[ladder]!.steps.map((_, i) => <i key={i} className={i <= rung ? "on" : ""} />)}</div>
+      <p className="stakes now" aria-live="polite">Loser <strong>{stepOf(ladder, rung)}</strong></p>
+      <h1 ref={title} tabIndex={-1} className="go">{mine ? (rung === 0 ? "You first. Still sure?" : `${other} raised. Still sure?`) : playing ? `${nameOf(turn)}’s thinking…` : `${nameOf(turn)} to go.`}</h1>
+      {error}
+      {mine && <div className="nerve">
+        <button className="btn big main" disabled={busy} onClick={() => void run(() => raise({ ...key, rung }))}>{top ? "Open it" : "Raise"}<small>{top ? "All or nothing" : `Loser ${stepOf(ladder, rung + 1)}`}</small></button>
+        <button className="btn big" disabled={busy} onClick={() => void run(() => back(key))}>Back down<small>You {youDo(stepOf(ladder, owed(rung, true)))}</small></button>
+      </div>}
+      {!mine && playing && <p>You say <b>{role === "from" ? room.a : room.b}</b>. {quiet ? <button className="btn" disabled={busy} onClick={() => void run(() => openAnyway(key))}>They’ve gone quiet. Open it</button> : ""}</p>}
+      {!playing && room.votesIn > 0 && <p>{room.votesIn} of you {room.votesIn === 1 ? "has" : "have"} backed somebody.</p>}
+    </>
+  );
+}
 
 /** You sent it. It's shut, and you can't peek either. */
 function Sealed({ room, dare, code }: Props) {
@@ -188,20 +308,20 @@ function Sealed({ room, dare, code }: Props) {
   const step = room.search?.step, looking = step !== "done" && step !== "failed", empty = step === "done" && room.search?.lines === 0;
   const url = shareUrl(code);
   async function share() {
-    const text = `I say “${room.a}”. You say “${room.b}”. The proof’s sealed. Lock in your side and it opens.`;
+    const text = `I say “${room.a}”. You say “${room.b}”. They’ve found the proof and blacked it out. Let’s see who backs down first.`;
     if (navigator.share) return void navigator.share({ text, url }).catch(() => {}); // they changed their mind
     try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied("yes"); } catch { setCopied("no"); }
   }
   if (fixing || step === "failed" || empty) return <Reword room={room} code={code} all onDone={() => setFixing(false)} why={fixing ? "" : empty ? "It couldn’t find a line that settles that one. Try asking it another way." : "The search fell over. That’s on us. Have another go."} />;
   return (
     <>
-      <h1>{looking ? "Finding the proof…" : "The proof’s in there."}</h1>
-      <p className="lede" role="status">{dare.opened ? `Somebody’s looking at your link. Waiting for ${them(room)} to lock in.` : `Nobody gets to look until ${room.bName || "the other person"} locks in. Not even you.`}</p>
+      <h1>{looking ? "Finding the proof…" : "Found it. Now send it."}</h1>
+      <p className="lede" role="status">{dare.opened ? `Somebody’s looking at your link. Waiting for ${them(room)}.` : `When ${room.bName || "the other person"}’s in, the line goes up blacked out. Then see who backs down first.`}</p>
       <div className="pair"><Said side="a" who="You say" what={room.a} /><Said side="b" who={room.bName ? `${room.bName} says` : "They say"} what={room.b} /></div>
       <Stakes dare={dare} />
       {error}
       <button className="btn big main" onClick={() => void share()}>Send it to {them(room)}</button>
-      <button className="btn big" disabled={busy} onClick={() => void run(() => askRoxy({ code, key: playerKey() }))}>Nobody about? Let an AI take their side</button>
+      <button className="btn big" disabled={busy} onClick={() => void run(() => askRoxy({ code, key: playerKey() }))}>Nobody about? Play Roxy, an AI</button>
       <p role="status">{copied === "yes" ? "Copied. Paste it into the chat." : copied === "no" ? <>Send this link: <a href={url}>{url}</a></> : room.votesIn > 0 ? `${room.votesIn} ${room.votesIn === 1 ? "person has" : "people have"} picked a side.` : ""}</p>
       <button className="plainlink" onClick={() => setFixing(true)}>Change the wording</button>
     </>
@@ -227,7 +347,7 @@ function Asked({ room, dare, code, name: called, vote }: Props & { name: string;
       {!called && !vote && field}
       <div className="pair picks" role="group" aria-label="Back a side">{(["a", "b"] as const).map((s) => <button key={s} className={`said1 ${s}`} aria-pressed={vote === s} disabled={busy || !name.trim()} onClick={() => back(s)}><span>{s === "a" ? room.aName : room.bName || "The other one"} says</span><strong>{room[s]}</strong><em>{vote === s ? "Your pick ✓" : "Back them"}</em></button>)}</div>
       {error}
-      <p className="lede" role="status">{vote ? `It opens here when ${room.bName || "the other person"} locks in.` : ""}</p>
+      <p className="lede" role="status">{vote ? `It starts here when ${room.bName || "the other person"}’s in.` : ""}</p>
       <button className="plainlink" onClick={() => setWatching(false)}>Actually, it’s me they’re arguing with</button>
     </>
   );
@@ -236,12 +356,12 @@ function Asked({ room, dare, code, name: called, vote }: Props & { name: string;
       <h1>{room.aName} says you’re wrong.</h1>
       <p className="lede">{room.question}</p>
       <div className="pair"><Said side="a" who={`${room.aName} says`} what={room.a} /><Said side="b" who="You say" what={room.b} /></div>
-      <p className="lede">{room.search?.step === "done" ? "The proof’s in there" : "The proof’s on its way"}. Lock in, and it opens for both of you.</p>
+      <p className="lede">There’s a line on a real web page that settles it. It’s blacked out. <b>Raise</b> to see a bit more, or <b>back down</b>.</p>
       <Stakes dare={dare} />
       <form onSubmit={lock}>
         {field}
         {error}
-        <button className="btn big main" disabled={busy || !name.trim()}>I’m sticking with {quoted(room.b)}</button>
+        <button className="btn big main" disabled={busy || !name.trim()}>I’m in. It’s {quoted(room.b)}</button>
       </form>
       <p className="fixes"><button className="plainlink" onClick={() => setFixing(true)}>That’s not what I said</button><button className="plainlink" onClick={() => setWatching(true)}>I’m only here to watch</button></p>
     </>
@@ -273,7 +393,7 @@ function Waiting({ room, code, role }: Props) {
   const failed = room.search?.step === "failed";
   return (
     <>
-      <h1>{failed ? "The search fell over." : "You’re both locked in."}</h1>
+      <h1>{failed ? "The search fell over." : "Finding the line…"}</h1>
       <p className="lede">{room.question}</p>
       {failed ? role !== "other" && <><p>That’s on us, not on either of you.</p>{error}<button className="btn big main" disabled={busy} onClick={() => void run(() => reword({ code, key: playerKey(), question: room.question, a: room.a, b: room.b }))}>Look again</button></> : <Search room={room} />}
     </>
@@ -289,19 +409,24 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
   const first = settled?.proofs[0], both = settled?.outcome === "both_wrong";
   const wrong = (["a", "b"] as const).filter((s) => settled && (both || (side !== null && s !== side)));
   const nameOf = (s: "a" | "b") => (s === "a" ? room.aName : room.bName), idOf = (s: "a" | "b") => (s === "a" ? dare.from : dare.to);
-  const forfeit = dare.forfeit && wrong.length ? (wrong.length > 1 ? `Neither of you was right, so that’s a forfeit each: “${dare.forfeit}”.` : `${nameOf(wrong[0]!)} ${dare.forfeit}.`) : "";
   const isMe = (s: "a" | "b") => idOf(s) === me;
-  const lost = role !== "other" && wrong.some(isMe), won = role !== "other" && side !== null && isMe(side);
+  const { folded } = dare, pays = settled ? losers(settled.outcome, folded) : [], does = dare.forfeit ?? stepOf(dare.ladder, owed(dare.rung, Boolean(folded)));
+  const forfeit = pays.length > 1 ? `Neither of you was right, so you both owe one: “${does}”.` : pays[0] ? `${doing(nameOf(pays[0]), does)}.` : "";
+  const F = folded ? (isMe(folded) ? "You" : nameOf(folded)) : "", were = F === "You" ? "were" : "was";
+  const twist = !folded || !settled ? "" : side === folded ? `${F} backed down, and ${were} right all along.` : `Good job ${F === "You" ? "you" : F} backed down. ${F === "You" ? "You’d" : `${F} would`} ${wouldDo(stepOf(dare.ladder, dare.rung), F === "You")}, otherwise.`;
+  const tale = !folded || side !== folded ? "" : `${nameOf(folded)} backed down, and was right all along.`; // for the picture, which anybody might read
+  const bluff = dare.gut === undefined || room.bName !== RIVAL.name ? "" : dare.gut < 50 ? (dare.rung > 1 ? `Roxy was bluffing. From memory, she was ${100 - dare.gut}% sure ${room.aName === "You" ? "you" : room.aName} had it right.` : `From memory, Roxy only gave herself ${dare.gut}%.`) : `Roxy was ${dare.gut}% sure of herself, from memory.`;
+  const lost = role !== "other" && pays.some(isMe), won = role !== "other" && pays.length === 1 && !lost;
   const backed = side ? (room.reveal?.results ?? []).filter((r) => r.side === side).length : 0, crowd = room.reveal?.results.length ?? 0;
   const sung = useRef(false);
   useEffect(() => { if (beat < 2 || sung.current || !settled) return; sung.current = true; if (lost) { sfx.wrong(); sfx.splat(); } else if (flat) sfx.right(); }, [beat, lost, settled, flat]);
   // Drawn before it's wanted: phones only let you share straight after a tap.
   useEffect(() => {
     if (beat < 3 || !first || card) return;
-    void drawCard({ question: room.question, ruling: heading, side, quote: unmarked(first.quote), site: site(first.url), forfeit }).then(setCard).catch(() => {});
+    void drawCard({ question: room.question, ruling: heading, side, quote: unmarked(first.quote), site: site(first.url), forfeit: `${tale} ${forfeit}`.trim() }).then(setCard).catch(() => {});
   }, [beat, first, card]); // eslint-disable-line react-hooks/exhaustive-deps
   async function post() {
-    const text = `${heading} ${first ? `“${unmarked(first.quote)}” ${site(first.url)}.` : ""} ${forfeit}`.replace(/\s+/g, " ").trim(), url = shareUrl(code);
+    const text = `${heading} ${first ? `“${unmarked(first.quote)}” ${site(first.url)}.` : ""} ${tale} ${forfeit}`.replace(/\s+/g, " ").trim(), url = shareUrl(code);
     if (card && navigator.canShare?.({ files: [card] })) return void navigator.share({ files: [card], text: `${text} ${url}` }).catch(() => {});
     if (navigator.share) return void navigator.share({ text, url }).catch(() => {});
     if (card) { const a = document.createElement("a"); a.href = URL.createObjectURL(card); a.download = card.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -323,18 +448,20 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
         <div aria-live="polite">{(beat >= 2 || !settled) && <>
           <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
           {v?.outcome === "cant_settle" && <><p>{v.proofs.length > 1 ? "Real pages say both, so nobody owes anybody anything." : `${v.reason} So nobody owes anybody anything.`}</p>{v.proofs.slice(0, 2).map((p) => <figure key={p.url} className="clipping more"><blockquote cite={p.url}><mark>{p.quote}</mark></blockquote><figcaption><a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></figcaption></figure>)}</>}
+          {twist && <p className="twist">{twist}</p>}
           {settled?.poll && <p>It’s a matter of taste, so this is what most people said when somebody asked them.</p>}
           {settled && <div className="pair"><Said side="a" who={room.aName} what={room.a} gunged={wrong.includes("a")} /><Said side="b" who={room.bName} what={room.b} gunged={wrong.includes("b")} /></div>}
           {settled && <p className="checks"><span>✓ Word for word on the page</span><span>✓ A second look agreed</span></p>}
         </>}
         {beat >= 3 && settled && <>
           {crowd > 1 && side && <p>{backed} of {crowd} backed {nameOf(side)}.</p>}
-          {forfeit && <p className="stakes"><strong>{forfeit}</strong>{wrong.map((s) => { const id = idOf(s); return id && dare.paid.includes(id) ? <span key={s} className="done"> {nameOf(s)} says it’s done ✓</span> : null; })}</p>}
+          {forfeit && <p className="stakes"><strong>{forfeit}</strong>{pays.map((s) => { const id = idOf(s); return id && dare.paid.includes(id) ? <span key={s} className="done"> {nameOf(s)} says it’s done ✓</span> : null; })}</p>}
+          {bluff && <p>{bluff}</p>}
         </>}</div>
       {beat >= 3 && <div className="after">
         <button className="btn big main" onClick={() => void post()}>{won ? "Rub it in" : lost ? "Own up in the chat" : "Post the proof"}</button>
-        {lost && dare.forfeit && !dare.paid.some((id) => id === me) && <button className="btn big" onClick={() => void payUp({ code, key: playerKey() }).catch(() => {})}>I’ve done my forfeit</button>}
-        <button className="btn big" onClick={() => go("/d")}>Settle another one</button>
+        {lost && !dare.paid.some((id) => id === me) && <button className="btn big" onClick={() => void payUp({ code, key: playerKey() }).catch(() => {})}>I’ve done it</button>}
+        <button className="btn big" onClick={() => go(room.bName === RIVAL.name && room.aName === "You" ? "/play" : "/d")}>{room.bName === RIVAL.name ? "Another round" : "Start another one"}</button>
         <p role="status">{told}</p>
       </div>}
       </div>

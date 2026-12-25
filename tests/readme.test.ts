@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { RIVALS } from "../shared/rivals.ts";
 
 /** The numbers in the README have to be the ones in the saved results. */
 const readme = readFileSync("README.md", "utf8");
@@ -36,16 +35,6 @@ it("the latest answers are the ones written down before the run", () => {
   const before = JSON.parse(readFileSync("eval/claims-audit-30.json", "utf8")) as { id: number; expected: string; question: string }[];
   const key = (r: { id: number; expected: string; question?: string }) => [r.id, r.expected, r.question];
   expect(rows("live-audit-30").map(key)).toEqual(before.map(key));
-});
-
-it("every AI in the table got the score it says", () => {
-  const files = readdirSync("eval/results/opponents").map((f) => JSON.parse(readFileSync(`eval/results/opponents/${f}`, "utf8")) as { name: string; answers: { swapped: boolean; right: boolean }[] });
-  for (const { name } of RIVALS) {
-    const file = files.find((f) => f.name.startsWith(name));
-    const firsts = file!.answers.filter((x) => !x.swapped);
-    const line = readme.split("\n").find((l) => l.startsWith(`| ${name}`));
-    expect(line, name).toContain(`${firsts.filter((x) => x.right).length} of ${firsts.length}`);
-  }
 });
 
 it("every file the README and the build log point to is there", () => {

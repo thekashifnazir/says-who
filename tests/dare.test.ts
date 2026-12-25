@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { sidesInChat } from "../shared/chat";
+import { blackout, gutFeeling, LADDERS, losers, owed, roxyRaises, TOP } from "../shared/nerve";
 import { jo, sam, start } from "./helpers";
 
 beforeEach(() => { vi.useFakeTimers(); vi.stubEnv("TAVILY_API_KEY", "x"); });
@@ -12,7 +13,7 @@ const proofs = [{ url: "https://example.org", title: "x", quote: "Edinburgh is f
 
 async function sent() {
   const t = start();
-  const code = await t.mutation(api.dare.send, { key: sam, name: "Sam", toName: "Jo", ...says, forfeit: "makes the tea" });
+  const code = await t.mutation(api.dare.send, { key: sam, name: "Sam", toName: "Jo", ...says, ladder: 0 });
   const view = async () => (await t.query(api.rooms.view, { code }))!;
   const found = async (outcome: "a" | "b" | "both_wrong" = "b") => {
     await t.mutation(internal.progress.show, { roundId: (await view()).roundId, step: "done", lines: 1, thrownOut: 0, verdict: { outcome, reason: "", proofs, thrownOut: 0 } });
@@ -20,25 +21,142 @@ async function sent() {
   return { t, code, view, found };
 }
 
-it("stays sealed until the other person locks in, then opens for everybody", async () => {
+/** Both in, line found, and it's Sam's go. */
+async function playing(outcome: "a" | "b" | "both_wrong" = "b") {
+  const g = await sent();
+  await g.found(outcome);
+  await g.t.mutation(api.dare.take, { code: g.code, key: jo, name: "Jo" });
+  const go = async (key: string) => g.t.mutation(api.dare.raise, { code: g.code, key, rung: (await g.view()).dare!.rung });
+  return { ...g, go };
+}
+
+it("puts the line up blacked out once they're both in, and never sends what's hidden", async () => {
   const { t, code, view, found } = await sent();
-  expect(code).toMatch(/^[A-Z]{8}$/);
   await found();
   await t.mutation(api.dare.open, { code });
-  expect(await view()).toMatchObject({ phase: "vote", reveal: null, aName: "Sam", bName: "Jo" });
-  expect(JSON.stringify(await view())).not.toContain("example.org");
+  expect((await view()).dare).toMatchObject({ clue: null });
   await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
-  expect(await view()).toMatchObject({ phase: "proof", bName: "Jo" });
+  const up = await view();
+  expect(up).toMatchObject({ phase: "vote", reveal: null, dare: { playing: true, rung: 0, clue: { site: "example.org" } } });
+  expect(up.dare!.clue!.words).toEqual(Array(6).fill(null));
+  expect(JSON.stringify(up)).not.toMatch(/west than|proofs|outcome|gut/);
 });
 
-it("opens later if they lock in before the search is back", async () => {
+it("starts later if they're both in before the search is back", async () => {
   const { t, code, view, found } = await sent();
   await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
   await t.mutation(api.dare.open, { code });
-  expect((await view()).phase).toBe("vote");
+  expect((await view()).dare!.playing).toBeUndefined();
   await found();
   await t.mutation(api.dare.open, { code });
+  expect((await view()).dare!.playing).toBe(true);
+});
+
+it("goes turn about, and a double tap can't raise twice", async () => {
+  const { t, code, view, go } = await playing();
+  await expect(go(jo)).rejects.toThrow("your go");
+  await expect(go(kim)).rejects.toThrow("your go");
+  await go(sam);
+  await expect(go(sam)).rejects.toThrow("your go");
+  await go(jo);
+  await t.mutation(api.dare.raise, { code, key: sam, rung: 0 }); // late, and about a go that's gone
+  expect((await view()).dare!.rung).toBe(2);
+});
+
+it("at the top there's nothing left but to open it, and whoever's wrong owes the lot", async () => {
+  const { t, code, view, go } = await playing("b");
+  for (const key of [sam, jo, sam, jo]) await go(key);
+  expect(await view()).toMatchObject({ phase: "vote", dare: { rung: TOP } });
+  await go(sam);
+  expect(await view()).toMatchObject({ phase: "proof", dare: { rung: TOP } });
+  await t.mutation(api.dare.paid, { code, key: jo });
+  await t.mutation(api.dare.paid, { code, key: sam });
+  const { dare } = await view();
+  expect(dare!.paid).toEqual([dare!.from]);
+});
+
+it("back down and you owe what you'd agreed to, even if you were right", async () => {
+  const { t, code, view, go } = await playing("b"); // Jo's right
+  await go(sam);
+  await expect(t.mutation(api.dare.backDown, { code, key: sam })).rejects.toThrow("your go");
+  await t.mutation(api.dare.backDown, { code, key: jo });
+  const { phase, dare } = await view();
+  expect([phase, dare!.folded, owed(dare!.rung, true)]).toEqual(["proof", "b", 0]);
+  await t.mutation(api.dare.paid, { code, key: sam });
+  await t.mutation(api.dare.paid, { code, key: jo });
+  expect((await view()).dare!.paid).toEqual([dare!.to]);
+});
+
+it("if they wander off you can open it, but not straight away", async () => {
+  const { t, code, view, go } = await playing();
+  await go(sam);
+  await expect(t.mutation(api.dare.openAnyway, { code, key: sam })).rejects.toThrow("two minutes");
+  vi.setSystemTime(Date.now() + 121_000);
+  await t.mutation(api.dare.openAnyway, { code, key: kim });
+  expect((await view()).phase).toBe("vote");
+  await t.mutation(api.dare.openAnyway, { code, key: sam });
   expect((await view()).phase).toBe("proof");
+});
+
+it("says so when nothing settles it, with no game and no dare", async () => {
+  const { t, code, view } = await sent();
+  await t.mutation(internal.progress.show, { roundId: (await view()).roundId, step: "done", lines: 0, thrownOut: 0, verdict: { outcome: "cant_settle", reason: "No line.", proofs: [], thrownOut: 0 } });
+  await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
+  expect(await view()).toMatchObject({ phase: "proof" });
+  expect(losers("cant_settle")).toEqual([]);
+});
+
+it("never uncovers a word that gives it away, or says how long one is", () => {
+  const cases: [string, [string, string], RegExp][] = [
+    ["Edinburgh is actually further west in the UK than Bristol", ["Bristol", "Edinburgh"], /edinburgh|bristol|actually/i],
+    ["Lightning never strikes the same place twice, which is a myth.", ["Yes", "No"], /never|myth|same|twice/i],
+    ["It takes 243 Earth days, so you're not wrong.", ["243", "365"], /243|not|wrong/i],
+    ["It isn’t a berry, and it can't be.", ["Yes, it is", "No"], /isn|can't/i],
+  ];
+  for (const [line, sides, tell] of cases) {
+    let before = 0;
+    for (let rung = 0; rung <= TOP; rung++) {
+      const words = blackout(line, sides, rung), shown = words.filter((w) => w !== null);
+      expect(shown.join(" ")).not.toMatch(tell);
+      expect(shown.length).toBeGreaterThanOrEqual(before);
+      expect(words.length).toBe(line.split(" ").length);
+      before = shown.length;
+    }
+    expect(blackout(line, sides, 0).every((w) => w === null)).toBe(true);
+    expect(blackout(line, sides, 99).some((w) => w === null)).toBe(true);
+  }
+  const long = `${"padding ".repeat(30)}and Edinburgh is not east of Bristol ${"more ".repeat(20)}`, cut = blackout(long, ["Bristol", "Edinburgh"], 4);
+  expect(cut.length).toBe(20); // 18 of them, and a "…" at each end
+  expect(cut.join(" ")).not.toMatch(/Edinburgh|Bristol/);
+  expect(blackout("• It is so.", ["a", "b"], 0)).toHaveLength(3);
+  for (const l of LADDERS) expect(l.steps).toHaveLength(TOP + 1);
+});
+
+it("Roxy goes from memory, isn't shown the proof, and can bluff or back down", async () => {
+  const arg = { question: "Which is further west?", a: "Bristol", b: "Edinburgh" };
+  let asked = "";
+  expect(await gutFeeling(arg, async (_s, u) => { asked = u; return '{"pick":"first","sure":80}'; })).toBe(80); // hers is asked about first
+  expect(asked).toContain("First: Edinburgh");
+  expect(await gutFeeling(arg, async () => '{"pick":"second","sure":90}')).toBe(10);
+  for (const bad of ["", '{"pick":"first"}', '{"pick":"both","sure":80}', '{"pick":"first","sure":400}']) expect(await gutFeeling(arg, async () => bad)).toBeNull();
+  expect([roxyRaises(90, 3, 0.99), roxyRaises(10, 1, 0.5), roxyRaises(10, 3, 0.6)]).toEqual([true, true, false]);
+});
+
+it("a whole game against Roxy plays itself out", async () => {
+  const t = start(), code = await t.mutation(api.dare.send, { key: sam, name: "Sam", toName: "", ...says, ladder: 1, roxy: true });
+  const view = async () => (await t.query(api.rooms.view, { code }))!;
+  await t.mutation(internal.dare.roxyFeels, { code, gut: 95 });
+  await t.mutation(internal.progress.show, { roundId: (await view()).roundId, step: "done", lines: 1, thrownOut: 0, verdict: { outcome: "a", reason: "", proofs, thrownOut: 0 } });
+  await t.mutation(api.dare.open, { code });
+  for (const rung of [0, 2]) {
+    await t.mutation(api.dare.raise, { code, key: sam, rung });
+    await t.mutation(internal.dare.roxyMoves, { code, rung: rung + 1 });
+    await t.mutation(internal.dare.roxyMoves, { code, rung: rung + 1 }); // once only
+    expect((await view()).dare).toMatchObject({ rung: rung + 2, said: expect.stringMatching(/^raise-/) });
+  }
+  expect((await view()).dare).not.toHaveProperty("gut");
+  await t.mutation(api.dare.raise, { code, key: sam, rung: TOP });
+  expect(await view()).toMatchObject({ phase: "proof", bName: "Roxy", dare: { gut: 95 } });
 });
 
 it("you can't take your own side, and nobody can take it twice", async () => {
@@ -59,8 +177,7 @@ it("others can back a side, but the two of them can't vote on themselves", async
   await found();
   await t.mutation(api.dare.take, { code, key: jo, name: "Jo" }); // was watching, now arguing
   const now = await view();
-  expect(now.votesIn).toBe(1);
-  expect(now.reveal!.results.map((r) => r.side)).toEqual(["a"]);
+  expect(now.votesIn).toBe(1); // Kim's still counts, Jo's doesn't
 });
 
 it("the other person can fix their own side only, and nobody can once it's locked", async () => {
@@ -74,26 +191,13 @@ it("the other person can fix their own side only, and nobody can once it's locke
   await expect(t.mutation(api.dare.reword, { code, key: jo, question: "", a: "", b: "Bristol" })).rejects.toThrow("too late");
 });
 
-it("only the loser can say they've paid up, and only once it's open", async () => {
-  const { t, code, view, found } = await sent();
-  await found("b");
-  await t.mutation(api.dare.paid, { code, key: sam });
-  expect((await view()).dare!.paid).toEqual([]);
-  await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
-  await t.mutation(api.dare.paid, { code, key: jo }); // won, so owes nothing
-  await t.mutation(api.dare.paid, { code, key: sam });
-  await t.mutation(api.dare.paid, { code, key: sam });
-  const { dare } = await view();
-  expect(dare!.paid).toEqual([dare!.from]);
-});
-
 it("Roxy stands in, but only if the sender asks", async () => {
   const { t, code, view, found } = await sent();
   await found();
   await t.mutation(api.dare.askRoxy, { code, key: jo });
   expect((await view()).dare!.to).toBeUndefined();
   await t.mutation(api.dare.askRoxy, { code, key: sam });
-  expect(await view()).toMatchObject({ phase: "proof", bName: "Roxy" });
+  expect(await view()).toMatchObject({ bName: "Roxy", dare: { playing: true, said: expect.stringMatching(/^sit-/) } });
 });
 
 it("the preview never gives it away, and can't be used to sneak code in", async () => {
@@ -101,9 +205,9 @@ it("the preview never gives it away, and can't be used to sneak code in", async 
   await found();
   const page = await (await t.fetch(`/d/${code}`)).text();
   expect(page).toContain("Sam says “Bristol”. Jo says “Edinburgh”.");
-  expect(page).toContain("Loser makes the tea");
+  expect(page).toContain("Loser makes the tea once");
   expect(page).not.toMatch(/example\.org|is right|further west than/);
-  const bad = await t.mutation(api.dare.send, { key: kim, name: "<script>", toName: "", ...says, forfeit: "\"><img src=x>" });
+  const bad = await t.mutation(api.dare.send, { key: kim, name: "<script>", toName: "\"><img src=x>", ...says, ladder: 9 });
   expect(await (await t.fetch(`/d/${bad}`)).text()).not.toMatch(/<script|<img/);
   expect((await t.fetch("/d/nothing")).status).toBe(200);
 });

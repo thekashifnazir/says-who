@@ -24,6 +24,7 @@ function noise(c: AudioContext, at: number, long: number, loud: number, from: nu
 }
 export const sfx = {
   lock() { const c = out(); if (!c) return; note(c, 190, 0, 0.16, 0.2, "square", 120); note(c, 82, 0.05, 0.9, 0.22, "sine", 55); },
+  raise(rung: number) { const c = out(); if (!c) return; const f = 220 * 1.26 ** rung; note(c, f, 0, 0.18, 0.16, "square", f * 1.5); note(c, f * 1.5, 0.12, 0.5, 0.14); note(c, 70, 0.02, 0.5, 0.2, "sine", 48); },
   right() { const c = out(); if (!c) return; note(c, 784, 0, 0.35, 0.13); note(c, 1175, 0.13, 0.6, 0.13); for (let i = 0; i < 16; i++) noise(c, 0.1 + i * 0.09 + Math.random() * 0.05, 0.09, 0.05, 1500, 1900); },
   wrong() { const c = out(); if (!c) return; note(c, 196, 0, 0.3, 0.1, "sawtooth", 185); note(c, 147, 0.32, 0.7, 0.1, "sawtooth", 98); },
   splat() { const c = out(); if (!c) return; noise(c, 0, 0.42, 0.2, 1700, 190); note(c, 120, 0, 0.24, 0.24, "sine", 42); for (const [at, f] of [[0.28, 210], [0.42, 300], [0.54, 240]] as const) note(c, f, at, 0.1, 0.12, "sine", f * 2.2); },

@@ -55,6 +55,16 @@ export function pick(moment: Moment, key: string): number {
   return n;
 }
 
+/** One of Roxy's lines. Once each, however many times the screen redraws. */
+export function useClip(url: string | null, id: string) {
+  useEffect(() => {
+    if (!url || !audio || muted || last === id) return;
+    last = id;
+    audio.src = url;
+    audio.play().catch(() => setTalking(false));
+  }, [url, id]);
+}
+
 /** What the internet says at this moment. Same key, same line. */
 export function useLine(moment: Moment | null, key: string): string {
   const n = useMemo(() => (moment ? pick(moment, key) : 0), [moment, key]);

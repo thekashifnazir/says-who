@@ -8,9 +8,9 @@
    "name": "plain",
    "ok": true,
    "row": {
-    "question": "Is Edinburgh further west than Bristol?",
-    "a": "Yes",
-    "b": "No",
+    "question": "Which is further west, Edinburgh or Bristol?",
+    "a": "Edinburgh",
+    "b": "Bristol",
     "aName": "Dan",
     "bName": "Priya"
    }
@@ -41,7 +41,7 @@
    "name": "WhatsApp export with chatter",
    "ok": true,
    "row": {
-    "question": "Can you see the Great Wall of China from space?",
+    "question": "Can you see the Great Wall of China from space with the naked eye?",
     "a": "Yes",
     "b": "No",
     "aName": "Mo",
@@ -53,8 +53,8 @@
    "ok": true,
    "row": {
     "question": "Is a tomato a vegetable?",
-    "a": "Not a vegetable",
-    "b": "A vegetable",
+    "a": "No",
+    "b": "Yes",
     "aName": "Jas",
     "bName": "Lee"
    }
@@ -86,8 +86,8 @@
    "ok": true,
    "row": {
     "question": "Does lightning ever strike the same place twice?",
-    "a": "Never strikes twice",
-    "b": "Can strike twice",
+    "a": "No",
+    "b": "Yes",
     "aName": "Ana",
     "bName": "Ben"
    }
@@ -96,7 +96,7 @@
    "name": "taste",
    "ok": true,
    "row": {
-    "question": "In a cup of tea, should the milk go in first or last?",
+    "question": "Should milk or tea go in the cup first?",
     "a": "Milk first",
     "b": "Tea first",
     "aName": "Kit",
@@ -107,7 +107,7 @@
    "name": "taste",
    "ok": true,
    "row": {
-    "question": "In a cup of tea, should the milk go in first or last?",
+    "question": "When making a cup of tea, should the milk go in first or the tea?",
     "a": "Milk first",
     "b": "Tea first",
     "aName": "Kit",
@@ -129,7 +129,7 @@
    "name": "no names",
    "ok": true,
    "row": {
-    "question": "Do goldfish have a three second memory?",
+    "question": "Do goldfish have a three-second memory?",
     "a": "Yes",
     "b": "No",
     "aName": "",
@@ -140,8 +140,8 @@
    "name": "two rows, use the last",
    "ok": true,
    "row": {
-    "question": "Which mountain is the tallest?",
-    "a": "Everest",
+    "question": "What's the tallest mountain on Earth?",
+    "a": "Mount Everest",
     "b": "Mauna Kea",
     "aName": "Priya",
     "bName": "Dan"
@@ -151,7 +151,7 @@
    "name": "two rows, use the last",
    "ok": true,
    "row": {
-    "question": "Which mountain is the tallest in the world?",
+    "question": "Which mountain is the tallest?",
     "a": "Mount Everest",
     "b": "Mauna Kea",
     "aName": "Priya",
@@ -193,10 +193,10 @@
    "ok": true,
    "row": {
     "question": "Is a banana a berry?",
-    "a": "Yes",
-    "b": "No",
-    "aName": "Dan",
-    "bName": "Priya"
+    "a": "No",
+    "b": "Yes",
+    "aName": "Priya",
+    "bName": "Dan"
    }
   },
   {
@@ -214,7 +214,7 @@
    "name": "three people",
    "ok": true,
    "row": {
-    "question": "Which are older, sharks or trees?",
+    "question": "Which is older, sharks or trees?",
     "a": "Sharks",
     "b": "Trees",
     "aName": "Mo",
@@ -226,8 +226,8 @@
    "ok": true,
    "row": {
     "question": "Are sharks or trees older?",
-    "a": "Sharks",
-    "b": "Trees",
+    "a": "Sharks are older",
+    "b": "Trees are older",
     "aName": "Mo",
     "bName": "Ellie"
    }

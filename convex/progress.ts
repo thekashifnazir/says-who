@@ -99,7 +99,9 @@ export const keepPicture = internalMutation({
     const proofs = round?.verdict?.proofs ?? [];
     const shown = proofs.find((p) => p.url === url);
     // The line on screen and the page in the picture have to match, so the pictured one goes first.
-    const fits = shown && (round?.phase === "vote" || round?.phase === "will" || (round?.phase === "proof" && proofs[0] === shown));
+    // Once the line's up, blacked out, it can't change under them.
+    const playing = round && (await ctx.db.get("rooms", round.roomId))?.dare?.playing;
+    const fits = shown && (!playing || proofs[0] === shown) && (round?.phase === "vote" || round?.phase === "will" || (round?.phase === "proof" && proofs[0] === shown));
     if (round?.verdict && fits && !round.picture) {
       await ctx.db.patch("rounds", roundId, { picture, live: "found", ...timed(round, "photo"), verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
     } else await ctx.storage.delete(picture);

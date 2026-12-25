@@ -1,8 +1,10 @@
 import { ConvexError, v } from "convex/values";
 import { MAX_CHAT, sidesInChat, type Row } from "../shared/chat.ts";
 import { RIVAL } from "../shared/jury.ts";
+import { gutFeeling, LADDERS, losers, roxyRaises, step, TAUNTS, TOP, turnAt, type Taunt } from "../shared/nerve.ts";
+import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
-import { action, internalQuery, mutation, type MutationCtx } from "./_generated/server";
+import { action, internalAction, internalMutation, internalQuery, mutation, type MutationCtx } from "./_generated/server";
 import { startSearch } from "./find";
 import { asPlayer, checkKey, currentRound, newRound, roomByCode, trimTo } from "./lib/host.ts";
 import { modelFromSettings } from "./lib/outside.ts";
@@ -11,9 +13,10 @@ import { LETTERS } from "./rooms";
 import { settle } from "./votes";
 
 /**
- * Arguing with somebody who isn't here. You send a link, and the search runs
- * while it's on its way. The answer stays sealed until they've locked in their
- * side, then it opens on both phones at once.
+ * A game of nerve about a real argument. You send a link, and the proof is found
+ * while it's on its way. Once you're both in, the line goes up blacked out. Raise,
+ * and the dare gets bigger and a few more words come off. Or back down. Neither
+ * phone is sent anything it isn't showing.
  */
 const LONG_CODE = 8; // nobody's typing this one in, so make it hard to guess
 const who = { code: v.string(), key: v.string() };
@@ -53,7 +56,7 @@ async function seal(ctx: MutationCtx, room: Pick<Doc<"rooms">, "_id" | "code">, 
 }
 
 export const send = mutation({
-  args: { key: v.string(), name: v.string(), toName: v.string(), question: v.string(), mine: v.string(), theirs: v.string(), forfeit: v.string() },
+  args: { key: v.string(), name: v.string(), toName: v.string(), question: v.string(), mine: v.string(), theirs: v.string(), ladder: v.number(), roxy: v.optional(v.boolean()) },
   returns: v.string(),
   handler: async (ctx, args) => {
     checkKey(args.key);
@@ -65,8 +68,9 @@ export const send = mutation({
     // Nobody hosts one of these, so nobody is given the host's key.
     const roomId = await ctx.db.insert("rooms", { code, ownerKey: crypto.randomUUID() + crypto.randomUUID(), players: 1, keep: true });
     const from = await ctx.db.insert("players", { roomId, key: args.key, name, face: "🦊", score: 0 });
-    await ctx.db.patch("rooms", roomId, { dare: { from, toName, forfeit: trimTo(args.forfeit, 60), opened: false, paid: [] } });
+    await ctx.db.patch("rooms", roomId, { dare: { from, toName, ladder: LADDERS[args.ladder] ? args.ladder : 0, rung: 0, opened: false, paid: [] } });
     await seal(ctx, { _id: roomId, code }, 1, { question: args.question, a: args.mine, b: args.theirs, aName: name, bName: toName });
+    if (args.roxy) await seatRoxy(ctx, code);
     return code;
   },
 });
@@ -77,10 +81,74 @@ async function dared(ctx: MutationCtx, code: string) {
   return { ...now, dare: now.room.dare };
 }
 
-/** Both in, and the search is back? Then it opens, for everybody at once. */
-async function openIfReady(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"rounds">) {
-  if (room.dare?.to && round.phase === "vote" && round.search?.step === "done") await settle(ctx, room, round);
+type Now = Awaited<ReturnType<typeof dared>>;
+type Dare = NonNullable<Doc<"rooms">["dare"]>;
+const save = async (ctx: MutationCtx, { room, dare }: Pick<Now, "room" | "dare">, change: Partial<Dare>) => { await ctx.db.patch("rooms", room._id, { dare: { ...dare, ...change } }); };
+
+/** Both in, and the search is back? Then the line goes up, blacked out. If nothing settled it there's nothing to be nervous about, so it just says so. */
+async function startIfReady(ctx: MutationCtx, code: string) {
+  const now = await dared(ctx, code), { room, round, dare } = now;
+  if (!dare.to || dare.playing || round.phase !== "vote" || round.search?.step !== "done") return;
+  if (!round.verdict || round.verdict.outcome === "cant_settle" || !round.verdict.proofs.length) return await settle(ctx, room, round);
+  await save(ctx, now, { playing: true, moved: Date.now() });
 }
+
+/** Whoever's go it is, and only if it really is their go. */
+async function myGo(ctx: MutationCtx, code: string, key: string) {
+  const now = await dared(ctx, code), me = await asPlayer(ctx, now.room._id, key), side = turnAt(now.dare.rung ?? 0);
+  if (!now.dare.playing || now.round.phase !== "vote" || !me || me._id !== (side === "a" ? now.dare.from : now.dare.to)) throw new ConvexError("It isn’t your go.");
+  return { ...now, side };
+}
+
+async function goUp(ctx: MutationCtx, now: Now, said?: string) {
+  const rung = (now.dare.rung ?? 0) + 1;
+  await save(ctx, now, { rung, moved: Date.now(), ...(said ? { said } : {}) });
+  const next = turnAt(rung) === "b" && now.dare.to ? await ctx.db.get("players", now.dare.to) : null;
+  if (next?.scripted) await ctx.scheduler.runAfter(2200 + Math.random() * 2200, internal.dare.roxyMoves, { code: now.room.code, rung }); // she likes to make you wait
+}
+
+const giveIn = async (ctx: MutationCtx, now: Now, folded: "a" | "b", said?: string) => {
+  await save(ctx, now, { folded, moved: Date.now(), ...(said ? { said } : {}) });
+  await settle(ctx, now.room, now.round);
+};
+
+/** The dare gets bigger, a few more words come off, and it's their problem now. At the top there's nowhere left to go, so it opens. */
+export const raise = mutation({
+  args: { ...who, rung: v.number() }, // the one you were looking at, so a double tap can't raise twice
+  returns: v.null(),
+  handler: async (ctx, { code, key, rung }) => {
+    const now = await myGo(ctx, code, key);
+    if ((now.dare.rung ?? 0) !== rung) return null;
+    if (rung >= TOP) await settle(ctx, now.room, now.round);
+    else await goUp(ctx, now);
+    return null;
+  },
+});
+
+/** You owe what you'd already agreed to. It opens anyway, so you find out whether you needed to. */
+export const backDown = mutation({
+  args: who,
+  returns: v.null(),
+  handler: async (ctx, { code, key }) => {
+    const now = await myGo(ctx, code, key);
+    await giveIn(ctx, now, now.side);
+    return null;
+  },
+});
+
+/** They've wandered off. Two minutes is long enough to think about it. */
+export const PATIENCE = 120_000;
+export const openAnyway = mutation({
+  args: who,
+  returns: v.null(),
+  handler: async (ctx, { code, key }) => {
+    const { room, round, dare } = await dared(ctx, code), me = await asPlayer(ctx, room._id, key);
+    if (!dare.playing || round.phase !== "vote" || !me || (me._id !== dare.from && me._id !== dare.to)) return null;
+    if (Date.now() - (dare.moved ?? 0) < PATIENCE) throw new ConvexError("Give them two minutes.");
+    await settle(ctx, room, round);
+    return null;
+  },
+});
 
 /** Somebody who isn't the sender has the page open. It's worth telling the sender. */
 export const opened = mutation({
@@ -121,21 +189,58 @@ async function dropVote(ctx: MutationCtx, round: Doc<"rounds">, playerId: Doc<"p
   await ctx.db.patch("rounds", round._id, { votes: { ...round.votes, [vote.side]: round.votes[vote.side] - 1 } });
 }
 
-async function sit(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"rounds">, dare: NonNullable<Doc<"rooms">["dare"]>, to: Doc<"players">["_id"], name: string, extra: number) {
+async function sit(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"rounds">, dare: Dare, to: Doc<"players">["_id"], name: string, extra: number) {
   await ctx.db.patch("rooms", room._id, { players: room.players + extra, dare: { ...dare, to, opened: true } });
   await ctx.db.patch("rounds", round._id, { bName: name });
-  await openIfReady(ctx, (await ctx.db.get("rooms", room._id))!, (await ctx.db.get("rounds", round._id))!);
+  await startIfReady(ctx, room.code);
 }
 
-/** Nobody about? Roxy takes the other side, and she never needs asking twice. */
+const line = (mood: Taunt) => `${mood}-${1 + Math.floor(Math.random() * TAUNTS[mood].length)}`;
+
+/** Nobody about? Roxy takes the other side. She plays from memory, and never sees the proof. */
+async function seatRoxy(ctx: MutationCtx, code: string) {
+  const { room, round, dare } = await dared(ctx, code);
+  if (dare.to) return;
+  const roxy = await ctx.db.insert("players", { roomId: room._id, key: `roxy:${crypto.randomUUID()}`, name: RIVAL.name, face: RIVAL.face, score: 0, scripted: true });
+  await ctx.scheduler.runAfter(0, internal.dare.roxyThinks, { code, question: round.question, a: round.a, b: round.b });
+  await sit(ctx, room, round, { ...dare, said: line("sit") }, roxy, RIVAL.name, 1);
+}
+
 export const askRoxy = mutation({
   args: who,
   returns: v.null(),
   handler: async (ctx, { code, key }) => {
-    const { room, round, dare } = await dared(ctx, code);
-    if (dare.to || (await asPlayer(ctx, room._id, key))?._id !== dare.from) return null;
-    const roxy = await ctx.db.insert("players", { roomId: room._id, key: `roxy:${crypto.randomUUID()}`, name: RIVAL.name, face: RIVAL.face, score: 0, scripted: true });
-    await sit(ctx, room, round, dare, roxy, RIVAL.name, 1);
+    const { room, dare } = await dared(ctx, code);
+    if ((await asPlayer(ctx, room._id, key))?._id === dare.from) await seatRoxy(ctx, code);
+    return null;
+  },
+});
+
+export const roxyThinks = internalAction({
+  args: { code: v.string(), question: v.string(), a: v.string(), b: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, ...argument }) => {
+    const ask = modelFromSettings();
+    const gut = ask && (await allowed(ctx, "understand", code)) ? await gutFeeling(argument, ask).catch(() => null) : null;
+    if (gut !== null) await ctx.runMutation(internal.dare.roxyFeels, { code, gut });
+    return null;
+  },
+});
+
+export const roxyFeels = internalMutation({
+  args: { code: v.string(), gut: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { code, gut }) => { await save(ctx, await dared(ctx, code), { gut }); return null; },
+});
+
+export const roxyMoves = internalMutation({
+  args: { code: v.string(), rung: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { code, rung }) => {
+    const now = await dared(ctx, code);
+    if (!now.dare.playing || now.round.phase !== "vote" || now.dare.rung !== rung) return null;
+    if (roxyRaises(now.dare.gut ?? 50, rung, Math.random())) await goUp(ctx, now, line("raise"));
+    else await giveIn(ctx, now, "b", line("fold"));
     return null;
   },
 });
@@ -155,28 +260,25 @@ export const reword = mutation({
   },
 });
 
-/** They locked in before the search was back. Any screen that sees it finish can open it. */
+/** They were both in before the search was back. Any screen that sees it finish can start the game. */
 export const open = mutation({
   args: { code: v.string() },
   returns: v.null(),
   handler: async (ctx, { code }) => {
-    const { room, round } = await dared(ctx, code);
-    await openIfReady(ctx, room, round);
+    await startIfReady(ctx, code);
     return null;
   },
 });
 
-/** Done your forfeit? Say so, and it goes on the page. */
+/** Done your dare? Say so, and it goes on the page. */
 export const paid = mutation({
   args: who,
   returns: v.null(),
   handler: async (ctx, { code, key }) => {
-    const { room, round, dare } = await dared(ctx, code);
-    const me = await asPlayer(ctx, room._id, key);
+    const now = await dared(ctx, code), { round, dare } = now, me = await asPlayer(ctx, now.room._id, key);
     if (!me || round.phase !== "proof" || dare.paid.includes(me._id)) return null;
-    const outcome = round.verdict?.outcome;
-    const owes = (me._id === dare.from && (outcome === "b" || outcome === "both_wrong")) || (me._id === dare.to && (outcome === "a" || outcome === "both_wrong"));
-    if (owes) await ctx.db.patch("rooms", room._id, { dare: { ...dare, paid: [...dare.paid, me._id] } });
+    const mine = me._id === dare.from ? "a" : me._id === dare.to ? "b" : null;
+    if (mine && losers(round.verdict?.outcome, dare.folded).includes(mine)) await save(ctx, now, { paid: [...dare.paid, me._id] });
     return null;
   },
 });
@@ -190,6 +292,6 @@ export const preview = internalQuery({
     if (!now || !dare) return null;
     const { question, a, b, aName, bName, phase } = now.round;
     if (phase === "proof") return { title: `Settled: ${question}`, text: `${aName} said “${a}”. ${bName} said “${b}”. See the line that settled it.` };
-    return { title: `${aName} says “${a}”. ${bName ? `${bName} says` : "You say"} “${b}”.`, text: `The proof’s sealed until you lock in.${dare.forfeit ? ` Loser ${dare.forfeit}.` : ""}` };
+    return { title: `${aName} says “${a}”. ${bName ? `${bName} says` : "You say"} “${b}”.`, text: `The proof’s been found. Who’s going to back down first? Loser ${step(dare.ladder ?? 0, dare.rung ?? 0)}, and it only goes up.` };
   },
 });

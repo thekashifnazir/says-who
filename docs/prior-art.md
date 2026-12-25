@@ -30,6 +30,18 @@ Searched: web "app settle argument with friend send link both sides AI verdict",
 
 Verdict: build, with a change. The link, the card and the forfeit all exist. We didn't find one that finds the proof first and keeps it sealed from both sides, or that settles it with a line code has checked is on the page. Don't claim the link is new.
 
+### A game of nerve (checked 2026-12-25)
+
+Searched: web "trivia game with poker betting raise fold bluff hidden reveal", "game redacted text reveal one word at a time bet raise stakes", "game of chicken back down raise stakes argument app friends", "Wits & Wagers fold raise hints two player"; GitHub "trivia poker", "redacted word reveal game", "bluff trivia multiplayer"; the week 2 gallery.
+
+| Name | What it does | Use |
+|---|---|---|
+| [Quizpoker](https://play.google.com/store/apps/details?id=app.quizpoker.mobile) | Poker betting on made-up estimation questions, with a tip after each round. Chips and bets happen at the table | Closest. Betting on facts with hints isn't new |
+| Wits & Wagers | Bet on whose guess is nearest | Learn from |
+| [Redactle](https://redactle.net) | Guess a blacked-out Wikipedia page, word by word | Blacking out a page isn't new either |
+
+Verdict: build. We didn't find one that plays it on your own real argument, with a real page's line as the hidden card and a dare that grows. Don't claim that betting on facts, or blacked-out text, is new.
+
 ## Verdict on the whole thing
 
 Verdict: build, with a change. AI judges that give an opinion are common. We didn't find one that puts the exact line on screen, has code check it's on the page, and has the room vote first. Don't claim to be the first.

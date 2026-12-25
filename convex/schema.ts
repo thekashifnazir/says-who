@@ -74,12 +74,20 @@ export const rival = v.object({
   heard: v.array(heard), // empty until they've decided
 });
 
-/** An argument sent by link: who sent it, who took it on, and what the loser agreed to. */
+/** One game of nerve: who sent it, who took it on, how high it's gone, and who blinked. */
 export const dare = v.object({
   from: v.id("players"), to: v.optional(v.id("players")),
-  toName: v.string(), forfeit: v.string(),
+  toName: v.string(),
+  ladder: v.optional(v.number()), // what they're playing for
+  rung: v.optional(v.number()), // how many times it's been raised
+  playing: v.optional(v.boolean()), // both in, and there's a line to be nervous about
+  folded: v.optional(side),
+  moved: v.optional(v.number()), // when the last move was, in case somebody wanders off
+  said: v.optional(v.string()), // Roxy's last words, by the name of the sound file
+  gut: v.optional(v.number()), // how sure Roxy was, from memory. Kept back until it's open
+  forfeit: v.optional(v.string()), // links sent before there was any raising
   opened: v.boolean(), // somebody else has seen it
-  paid: v.array(v.id("players")), // who's done their forfeit
+  paid: v.array(v.id("players")), // who's done their dare
 });
 
 export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });

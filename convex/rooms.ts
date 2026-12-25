@@ -1,11 +1,13 @@
-import { ConvexError, v } from "convex/values";
+import { ConvexError, v, type Infer } from "convex/values";
 import { cardById } from "../shared/bank.ts";
 import { DEMO } from "../shared/demo.ts";
+import { blackout } from "../shared/nerve.ts";
+import { domainOf } from "../shared/proof.ts";
 import { PICTURES } from "../shared/pictures.ts";
 import { HOUSE_RIVAL } from "../shared/rivals.ts";
 import { QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { presence } from "./lib/here.ts";
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
@@ -76,7 +78,7 @@ export const view = query({
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       rival: v.union(rival, v.null()),
-      dare: v.union(dare, v.null()),
+      dare: v.union(v.null(), v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string() })) })),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
@@ -102,7 +104,7 @@ export const view = query({
       lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
       rival: round.rival ?? null,
-      dare: room.dare ?? null,
+      dare: room.dare ? nerve(room.dare, round) : null,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.
       will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 }, proofNext: proofToCome(round) } : null,
       votesIn: round.votes.a + round.votes.b,
@@ -119,6 +121,13 @@ export const view = query({
     };
   },
 });
+
+/** What both phones get to see of the game. Hidden words aren't sent at all, and Roxy's gut feeling waits for the end. */
+function nerve(now: Infer<typeof dare>, round: Doc<"rounds">) {
+  const { gut, ...rest } = now, ladder = now.ladder ?? 0, rung = now.rung ?? 0, first = round.verdict?.proofs[0];
+  const clue = now.playing && round.phase === "vote" && first ? { words: blackout(first.also ? `${first.quote} ${first.also}` : first.quote, [round.a, round.b], rung), site: domainOf(first.url) } : null;
+  return { ...rest, ladder, rung, clue, ...(round.phase === "proof" && gut !== undefined ? { gut } : {}) };
+}
 
 /** The questions in the quiz that's just finished. */
 async function askedIn(ctx: QueryCtx, roomId: Id<"rooms">, quiz: number) {

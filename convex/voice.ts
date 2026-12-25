@@ -1,6 +1,7 @@
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, env } from "./_generated/server";
+import { action, env, type ActionCtx } from "./_generated/server";
+import { checkKey } from "./lib/host.ts";
 import { modelFromSettings } from "./lib/outside.ts";
 import { readJson, type Argument, type AskModel } from "../shared/settle.ts";
 import { allowed, TOO_BUSY } from "./limits";
@@ -41,29 +42,42 @@ async function elevenlabsPass(key: string): Promise<Response> {
 
 const vPass = v.object({ via: v.union(v.literal("assemblyai"), v.literal("elevenlabs")), token: v.string() });
 
-/** A one-minute pass for the host's browser. If AssemblyAI won't give one, or gave one that didn't work, ElevenLabs does. */
+type Pass = Infer<typeof vPass>;
+/** If AssemblyAI won't give a pass, or gave one that didn't work, ElevenLabs does. */
+async function passFor(ctx: ActionCtx, code: string, backup?: boolean): Promise<Pass> {
+  const services = [
+    { via: "assemblyai" as const, key: backup || env.SPARE_ASSEMBLYAI ? undefined : env.ASSEMBLYAI_API_KEY, ask: assemblyaiPass },
+    { via: "elevenlabs" as const, key: env.ELEVENLABS_API_KEY, ask: elevenlabsPass },
+  ];
+  if (!services.some((s) => s.key)) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
+  if (!(await allowed(ctx, "listen", code))) throw new ConvexError(TOO_BUSY);
+  if (backup) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-fell-back" });
+  for (const { via, key, ask } of services) {
+    if (!key) continue;
+    const response = await ask(key).catch(() => null);
+    const body = response?.ok ? ((await response.json().catch(() => null)) as { token?: unknown } | null) : null;
+    if (typeof body?.token === "string") return { via, token: body.token };
+    await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-pass-failed", status: response?.status ?? 0 });
+  }
+  throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
+}
+
+/** A one-minute pass for the host's browser. */
 export const listenPass = action({
   args: { code: v.string(), ownerKey: v.string(), backup: v.optional(v.boolean()) },
   returns: vPass,
-  handler: async (ctx, { backup, ...args }): Promise<Infer<typeof vPass>> => {
+  handler: async (ctx, { backup, ...args }): Promise<Pass> => {
     const round = await ctx.runQuery(internal.argue.hosting, args);
     if (round.phase !== "talk") throw new ConvexError("This argument has already been heard.");
-    const services = [
-      { via: "assemblyai" as const, key: backup || env.SPARE_ASSEMBLYAI ? undefined : env.ASSEMBLYAI_API_KEY, ask: assemblyaiPass },
-      { via: "elevenlabs" as const, key: env.ELEVENLABS_API_KEY, ask: elevenlabsPass },
-    ];
-    if (!services.some((s) => s.key)) throw new ConvexError("The microphone isn't set up yet. Type the argument instead.");
-    if (!(await allowed(ctx, "listen", args.code))) throw new ConvexError(TOO_BUSY);
-    if (backup) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-fell-back" });
-    for (const { via, key, ask } of services) {
-      if (!key) continue;
-      const response = await ask(key).catch(() => null);
-      const body = response?.ok ? ((await response.json().catch(() => null)) as { token?: unknown } | null) : null;
-      if (typeof body?.token === "string") return { via, token: body.token };
-      await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-pass-failed", status: response?.status ?? 0 });
-    }
-    throw new ConvexError("The microphone wouldn't start. Type the argument instead.");
+    return await passFor(ctx, args.code, backup);
   },
+});
+
+/** The same, for somebody saying what they're arguing about before there's a link to put it in. */
+export const hear = action({
+  args: { key: v.string(), backup: v.optional(v.boolean()) },
+  returns: vPass,
+  handler: async (ctx, { key, backup }): Promise<Pass> => { checkKey(key); return await passFor(ctx, key, backup); },
 });
 
 export const LISTENER = `You are given what a microphone heard while two people argued.

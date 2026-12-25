@@ -25,4 +25,4 @@ export const says = (name: string) => (name === "You" ? "You say" : name === "Th
 export const isRight = (name: string) => (name === "You" ? "You’re right." : name === "Them" ? "They’re right. Sorry." : `${name}, you’re right.`);
 
 /** "...a berry.21" has a footnote number stuck to it. It's on the page, but it isn't part of what they said. */
-export const unmarked = (quote: string) => quote.replace(/([\p{Ll})”"][.!?])\d{1,3}$/u, "$1");
+export const unmarked = (quote: string) => quote.replace(/^[•·▪*]\s+/, "").replace(/([\p{Ll})”"][.!?])\d{1,3}$/u, "$1");
