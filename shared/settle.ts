@@ -1,4 +1,4 @@
-import { canBeProof, domainOf, findOnPage, onlyARange, ownerOf, relevantParts, standing } from "./proof.ts";
+import { canBeProof, domainOf, findOnPage, hearsay, onlyARange, ownerOf, relevantParts, standing } from "./proof.ts";
 
 /** Sends one request to an AI model and returns its text. Swappable on purpose. */
 export type AskModel = (system: string, user: string) => Promise<string>;
@@ -114,6 +114,7 @@ export async function secondLook(arg: Argument, picked: Lines, ask: AskModel): P
   const proofs: Proof[] = [];
   picked.lines.forEach(({ url, title, quote, supports }, i) => {
     if (supports !== "neither" && onlyARange(quote, arg[supports])) rejected.push({ quote, url, why: "only a range that allows it" });
+    else if (hearsay(quote)) rejected.push({ quote, url, why: "only what people say" });
     else if (says[i] === supports) proofs.push({ url, title, quote, supports });
     else rejected.push({ quote, url, why: `second check said ${says[i]}` });
   });

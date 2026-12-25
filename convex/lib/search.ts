@@ -5,7 +5,7 @@ import { searchFor, searchPages, SKIP } from "./outside.ts";
 export type Provider = "firecrawl" | "tavily";
 
 /**
- * The everyday search: one credit brings back six pages with their full text,
+ * The everyday search: one credit brings back ten pages with their full text,
  * which leaves Firecrawl's credits for photographing the page that wins. To add
  * another search, write a function like this one and put it in SEARCHES.
  */
@@ -17,7 +17,7 @@ async function tavily(question: string, a: string, b: string): Promise<Source[]>
     body: JSON.stringify({
       query: searchFor(question, a, b).slice(0, 400),
       search_depth: "basic", // one credit, whatever comes back
-      max_results: 6,
+      max_results: 10,
       include_raw_content: "markdown",
       safe_search: true,
       exclude_domains: SKIP,

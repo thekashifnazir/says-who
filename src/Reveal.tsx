@@ -42,7 +42,7 @@ function Took({ room }: { room: Room }) {
     ["Second look", "then our code ruled", t.check - t.pick],
     ...(t.photo ? [["Firecrawl", "photographed the page", t.photo - t.check] as [string, string, number]] : []),
   ];
-  return <div className="took"><p><strong>Settled live in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
+  return <div className="took"><p><strong>Found and checked in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
 }
 
 /** Two real lines that can't both be right. Nobody wins, but you can see why. */
@@ -120,7 +120,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.proofs.length > 1 ? "Real pages say both. Read them and carry on arguing." : `${v.reason} So nobody scores, and nobody can say we made it up.`}</p>}
             {!settled && <Clash room={room} />}
-            {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "✗ Firecrawl couldn’t get the live page to show it. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
+            {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "The live page wouldn’t open for a photo. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}

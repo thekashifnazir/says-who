@@ -16,7 +16,8 @@ const LONG_ENOUGH = 3300;
 /** For a few seconds the whole screen is the winner jumping about and the loser getting gunged. Then the proof and the scores. */
 export function useCutaway(room: Room, on: boolean) {
   const [showing, setShowing] = useState<string | null>(null);
-  const seen = useRef("");
+  const seen = useRef(""), alone = useRef(false);
+  alone.current = room.reveal?.results.length === 0;
   const beat = room.reveal?.beat ?? -1, key = `${room.roundId}`, outcome = room.reveal?.verdict?.outcome;
   const start = on && beat === 2 && !calm() && (outcome === "a" || outcome === "b" || outcome === "both_wrong");
   useLayoutEffect(() => { // before anything's drawn, or the scores flash up first
@@ -26,7 +27,7 @@ export function useCutaway(room: Room, on: boolean) {
   }, [start, key]);
   useEffect(() => {
     if (!showing) return;
-    const t = setTimeout(() => setShowing(null), LONG_ENOUGH);
+    const t = setTimeout(() => setShowing(null), alone.current ? 2300 : LONG_ENOUGH);
     return () => clearTimeout(t);
   }, [showing]);
   return showing === key && beat >= 2;
@@ -80,7 +81,7 @@ export function Show({ room, line, cut, moment, away, shown, aside, players, onR
       <div className={`says ${loud(room.a, room.b)}`}>
         {(s === "a" ? room.aName : room.bName) && <b>{says(s === "a" ? room.aName : room.bName)}</b>}
         <span className="claim">{claim(s)}</span>
-        {picks && <small>{backers.length || ai ? [...backers.slice(0, 6).map((p) => `${p.face} ${p.name}`), ...(backers.length > 6 ? [`+${backers.length - 6} more`] : []), ...(ai ? ["🤖 Claude Haiku"] : [])].join(", ") : "Nobody backed this."}</small>}
+        {picks && ((room.reveal?.results.length ?? 0) > 0 || ai) && <small>{backers.length || ai ? [...backers.slice(0, 6).map((p) => `${p.face} ${p.name}`), ...(backers.length > 6 ? [`+${backers.length - 6} more`] : []), ...(ai ? ["🤖 Claude Haiku"] : [])].join(", ") : "Nobody backed this."}</small>}
       </div>
     );
   };

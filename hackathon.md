@@ -14,7 +14,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T02:27:00Z
+- **Last updated:** 2026-12-25T03:06:00Z
 
 ## See it work, with no microphone
 
@@ -29,8 +29,9 @@
 | 14 live arguments by an independent AI auditor, first try | 10 right, 4 refused, 0 wrong sides | `eval/results/live-14.json` |
 | 16 new live arguments, after the fixes | 15 right, 1 refused, 0 wrong sides | `eval/results/live-tavily.json` |
 | 30 more by an independent AI auditor, answers committed before the run | 30 right (22 sides, 4 "both wrong", 4 refusals), 0 wrong sides, 7 seconds usual wait | `eval/results/live-audit-30.json` |
-| 60 saved arguments, final code | 42 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| Automatic tests, run on every push | 100 pass | `.github/workflows/test.yml` |
+| The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong on the final code | `eval/results/live-audit-30-repeats.json` |
+| 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
+| Automatic tests, run on every push | 101 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -102,3 +103,6 @@ found that the page photo was lost if the room moved on to the pitches early, an
 heckle was sent to every phone. The photo now waits, and heckles have their own table that
 only the big screen reads (`convex/progress.ts`, `convex/presence.ts`). When good pages
 disagree, both lines now go up side by side (`src/Reveal.tsx`).
+Running the 30 audit arguments again showed the perfect score had been partly luck. It took
+"Most accounts credit Glasgow" as proof, twice. Hearsay is now thrown out by code
+(`hearsay` in `shared/proof.ts`), and all 60 saved arguments still have none wrong.

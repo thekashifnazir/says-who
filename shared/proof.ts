@@ -121,6 +121,16 @@ export function findOnPage(offered: string, page: string): Found {
   return { ok: false, reason: "not on the page" };
 }
 
+const TOLD = new RegExp([
+  "\\b(most|many|some|several) (accounts|people|sources|historians|experts|stories|reports)\\b[^.]{0,25}\\b(credit|say|believe|claim|think|agree|point|trace)",
+  "\\b(often|widely|commonly|popularly|generally|usually|traditionally|frequently) (said|believed|credited|thought|considered|claimed|attributed|regarded|accepted)\\b",
+  "\\b(is|are|was|were) (said|believed|credited|thought|rumou?red|reputed|claimed|alleged|considered) (to|with|as)\\b",
+  "\\b(legend|folklore|rumou?r) (has it|says)|\\b(allegedly|reportedly|supposedly|some say|it['’]s said)\\b",
+].join("|"), "i");
+const PUT_RIGHT = /\b(myth|not|never|no|false|wrong|but|contrary|actually|however|misconception|debunked)\b|n['’]t\b/i;
+/** "Most accounts credit Glasgow" tells you what people say, not what's so. Lines that go on to put it right are fine. */
+export const hearsay = (quote: string) => TOLD.test(quote) && !PUT_RIGHT.test(quote);
+
 /** Sites where anybody can post anything. Fun to read, not proof. */
 const NOT_PROOF = [
   "reddit.com", "quora.com", "facebook.com", "instagram.com", "tiktok.com", "x.com", "twitter.com",

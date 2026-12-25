@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canBeProof, findOnPage, ownerOf, plainText, relevantParts, onlyARange } from "../shared/proof.ts";
+import { canBeProof, findOnPage, hearsay, ownerOf, plainText, relevantParts, onlyARange } from "../shared/proof.ts";
 
 const page = `# Sharks
 
@@ -85,4 +85,9 @@ it("knows a range that allows an answer isn't proof of it", () => {
   expect(onlyARange("Adults have between 206 and 213 bones.", "212")).toBe(true);
   expect(onlyARange("It weighs 1,000 to 2,000 kg.", "1,500 kg")).toBe(true);
   for (const [quote, claim] of [["Adults have between 206 and 213 bones.", "206"], ["Adults have 212 bones.", "212"], ["It ran from 1939 to 1945.", "The bell"], ["Between 206 and 213 bones.", "300"]]) expect(onlyARange(quote, claim)).toBe(false);
+});
+
+it("doesn't take hearsay for proof, but keeps lines that put it right", () => {
+  for (const q of ["Most accounts credit Glasgow, Scotland, in the early 1970s.", "Marco Polo is widely credited with bringing pasta to Italy.", "Legend has it the sandwich was invented at a card table."]) expect(hearsay(q), q).toBe(true);
+  for (const q of ["Panama hats are often attributed to Panama, but they come from Ecuador.", "It's often said that bulls hate red. They don't.", "The M6 is the longest motorway in Britain.", "Contrary to popular belief, no one has said this quote in Casablanca."]) expect(hearsay(q), q).toBe(false);
 });

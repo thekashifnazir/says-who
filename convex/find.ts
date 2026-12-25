@@ -6,8 +6,8 @@ import { trimTo } from "./lib/host.ts";
 import { modelFromSettings, pictureOf } from "./lib/outside.ts";
 import { findPages } from "./lib/search.ts";
 import { spare } from "./limits";
-import { canBeProof, standing } from "../shared/proof.ts";
-import { pickLines, secondLook, type Lines } from "../shared/settle.ts";
+import { canBeProof, ownerOf, standing } from "../shared/proof.ts";
+import { pickLines, secondLook, type Lines, type Source } from "../shared/settle.ts";
 import { proof } from "./schema";
 
 /**
@@ -46,6 +46,14 @@ export async function startSearch(ctx: MutationCtx, args: Infer<typeof vArgument
   await ctx.scheduler.runAfter(90_000, internal.progress.giveUp, { roundId: args.roundId, workflowId });
 }
 
+/** Five to read: the two that fit the question best, then museums, universities and big names ahead of the rest. No site gets in twice. */
+export function best(pages: Source[]): Source[] {
+  const seen = new Set<string>();
+  const [first, second, ...rest] = pages.filter((p) => { const who = ownerOf(p.url); return !seen.has(who) && Boolean(seen.add(who)); });
+  const trusted = rest.map((p, i) => ({ p, i })).sort((x, y) => standing(y.p.url) - standing(x.p.url) || x.i - y.i).map(({ p }) => p);
+  return [first, second, ...trusted].filter((p) => p !== undefined).slice(0, 5);
+}
+
 function model() {
   const ask = modelFromSettings();
   if (!ask) throw new Error("No AI model is set");
@@ -62,7 +70,7 @@ export const readPages = internalAction({
       const status = Number(/answered (\d{3})/.exec(found.trouble)?.[1] ?? 0);
       await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "search-fell-back", status });
     }
-    const pages = found.pages.filter((p) => canBeProof(p.url)).slice(0, 5);
+    const pages = best(found.pages.filter((p) => canBeProof(p.url)));
     await ctx.runMutation(internal.progress.keepPages, { roundId, pages });
     return null;
   },
@@ -96,9 +104,9 @@ export const checkAgain = internalAction({
         proofs: shown.slice(0, 3).map((p) => ({ ...p, title: trimTo(p.title, 160) })),
       },
     });
-    // A picture is nice, but not worth putting a worse source first. Two goes at most, as each one costs.
+    // The best sources get their picture taken first. Three goes at most, as each one costs.
     const [top] = ruling.proofs;
-    return ruling.outcome === "cant_settle" ? [] : ruling.proofs.filter((p) => standing(p.url) === standing(top.url)).slice(0, 2).map(({ url, quote }) => ({ url, quote }));
+    return ruling.outcome === "cant_settle" ? [] : ruling.proofs.filter((p) => standing(p.url) === standing(top.url)).concat(ruling.proofs.filter((p) => standing(p.url) !== standing(top.url))).slice(0, 3).map(({ url, quote }) => ({ url, quote }));
   },
 });
 

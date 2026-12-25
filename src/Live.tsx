@@ -90,7 +90,7 @@ export function LiveRun({ me, bar, flat, onLine, onAside, onFloor }: Step & { on
 }
 
 /** What it made of them. It carries on by itself, because nobody here can correct it. */
-export function LiveCheck({ room, me, bar, run, floor, own }: Step & { own: boolean; floor?: Floor; run: (job: Promise<unknown>) => void }) {
+export function LiveCheck({ room, me, bar, run, floor, own }: Step & { own: { you: string; them: string } | null; floor?: Floor; run: (job: Promise<unknown>) => void }) {
   const open = useMutation(api.argue.openVote);
   const again = useMutation(api.argue.again);
   const { question, a, b } = room, clear = Boolean(question && a && b), { a: aName, b: bName } = own ? { a: "You", b: "Them" } : CLIPS[0].names;
@@ -98,13 +98,13 @@ export function LiveCheck({ room, me, bar, run, floor, own }: Step & { own: bool
   const lookUp = () => { if (!sent.current) { sent.current = true; run(open({ ...me, question, a, b, aName, bName }).then((said) => { if (said) sent.current = false; return said; }).catch((e: unknown) => { sent.current = false; throw e; })); } };
   useEffect(() => {
     if (!clear) return;
-    const t = setTimeout(lookUp, 3400);
+    const t = setTimeout(lookUp, own ? 1800 : 3000);
     return () => clearTimeout(t);
   }, [clear]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <section className="body check livecheck">
-        {clear ? <><p className="small">Worked out from what {own ? "you typed" : "it just heard"}</p><h1>{question}</h1><div className="two"><p className="tag a"><b>{own ? "You say" : aName}</b> {a}</p><p className="tag b"><b>{own ? "They say" : bName}</b> {b}</p></div><Hogged floor={floor} a={aName} b={bName} /></> : <h1>{own ? "That doesn’t sound like two sides of one thing." : "It couldn’t make that one out. It happens to people too."}</h1>}
+        {clear ? <><p className="small">Worked out from what {own ? "you typed" : "it just heard"}</p><h1>{question}</h1><div className="two"><p className="tag a"><b>{own ? "You say" : aName}</b> {a}{own && <small>“{own.you}”</small>}</p><p className="tag b"><b>{own ? "They say" : bName}</b> {b}{own && <small>“{own.them}”</small>}</p></div><Hogged floor={floor} a={aName} b={bName} /></> : <h1>{own ? "That doesn’t sound like two sides of one thing." : "It couldn’t make that one out. It happens to people too."}</h1>}
       </section>
       {bar(clear ? <><button className="btn ghost" onClick={() => run(again(me))}>{own ? "That’s not it" : "Play it again"}</button><button className="btn big" onClick={lookUp}>Look it up</button></> : <button className="btn big" onClick={() => run(again(me))}>{own ? "Try again" : "Play it again"}</button>)}
     </>

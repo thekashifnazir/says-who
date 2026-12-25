@@ -18,7 +18,11 @@ it("the live results are the saved ones", () => {
   expect([first.wrong, second.wrong, third.wrong]).toEqual([0, 0, 0]);
   expect(readme).toContain(`| Right result | ${first.right} | ${second.right} | ${third.right} |`);
   expect(readme).toContain(`First try, ${first.all} arguments | Next, ${second.all} new ones | Latest, ${third.all} new ones`);
-  expect(readme).toContain(`**${third.right}** of ${third.all} right`);
+  const repeats = (JSON.parse(readFileSync("eval/results/live-audit-30-repeats.json", "utf8")) as { runs: { rows: Row[] }[] }).runs.map((r) => count(r.rows));
+  const sum = (k: "right" | "wrong" | "all") => repeats.reduce((n, r) => n + r[k], 0);
+  expect(repeats.at(-1)!.wrong).toBe(0);
+  expect(readme).toContain(`**${repeats.at(-1)!.right}** of 30 right`);
+  expect(readme).toContain(`${sum("right")} of ${sum("all")} right, ${sum("all") - sum("right") - sum("wrong")} refused, and ${sum("wrong")} wrong`);
   expect(readme).toContain(`in ${first.all + second.all + third.all} live arguments`);
 });
 

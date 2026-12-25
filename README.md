@@ -25,9 +25,9 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
 
-| **0** wrong sides | **30** of 30 right | **7** seconds | **60** saved arguments |
+| **0** wrong sides | **28** of 30 right | **7** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the newest set<br><sub>questions and answers fixed first</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>42 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>it refused the other two</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -147,7 +147,7 @@ The cloud’s voice is an ElevenLabs one, recorded once and played from files.
 
 ## <a name="results"></a>4. 📊 How well it works
 
-**It has never named the wrong side in a live test. When it isn’t sure, it says so.**
+**On first tries it has never named the wrong side. Run again and again, it was wrong 2 times in 150.**
 
 Real arguments, each run through the app with its live services. The right answers were written down first.
 
@@ -163,13 +163,15 @@ Real arguments, each run through the app with its live services. The right answe
 
 <br>
 
-An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
+An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). All 30 came out right first time, which was partly luck. We ran them five more times while improving how pages are chosen: 140 of 150 right, 8 refused, and 2 wrong, both on the same question. It took "Most accounts credit Glasgow" as proof of where chicken tikka masala was invented. A line that only tells you what people say no longer counts, and the final run had none wrong. [Every repeat](eval/results/live-audit-30-repeats.json).
+
+In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
 
 An independent AI auditor also wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
 
 Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
 
-**What this doesn't show:** these are small numbers. None wrong in the latest 30 could still be hiding a real rate of about one in ten, and AIs wrote the questions. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
+**What this doesn't show:** these are small numbers, and AIs wrote the questions. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
 
 </details>
 

@@ -102,7 +102,7 @@ function talkPlan(aspect: number): Plan {
     ...base, tall,
     pods: { a: { at: [-x, 0, 0], yaw: 0.24, size }, b: { at: [x, 0, 0], yaw: -0.24, size } },
     screen: { ...base.screen, at: [0, tall ? 5.75 : 4.7, -2.8], w: tall ? 5.2 : Math.min(9.6, half * 1.9), h: tall ? 4 : 4.6 },
-    cloud: { ...base.cloud, lock: up, vote: up, page: up, rest: gone, party: gone, verdict: { at: [0, tall ? 5.3 : 3.55, -0.4], size: tall ? 0.6 : 0.62, say: "below" }, talk: { at: [0, tall ? 5.95 : 4.45, -0.4], size: tall ? 0.62 : 0.66, say: "below" } },
+    cloud: { ...base.cloud, lock: up, vote: up, page: up, rest: gone, party: gone, verdict: { at: [0, tall ? 5.3 : 2.75, -0.4], size: tall ? 0.6 : 0.62, say: "below" }, talk: { at: [0, tall ? 5.95 : 4.45, -0.4], size: tall ? 0.62 : 0.66, say: "below" } },
     shots: {
       ...base.shots, talk: home, lock: game, vote: game, page: game, rest: game, party: game,
       verdict: tall ? { pos: [0, 3.6, dist], look: [0, 3.1, 0], tan: 0.31 } : { pos: [0, 3.1, dist - 1.2], look: [0, 2.72, 0], tan: 0.29 },

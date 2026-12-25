@@ -98,12 +98,13 @@ export async function settle(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"r
     if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
   }
   await ctx.db.patch("rounds", round._id, { phase: "proof", results, beat: 0, versusBefore: versus });
-  await ctx.scheduler.runAfter(beats(round)[0], internal.votes.nextBeat, { roundId: round._id });
+  await ctx.scheduler.runAfter(beats({ ...round, results })[0], internal.votes.nextBeat, { roundId: round._id });
 }
 
 const BEATS = [2400, 3400, 2200];
 const QUICK = [1100, 2300, 1400]; // a quiz has nine more to get through
-const beats = (round: Doc<"rounds">) => (round.until && !round.will ? QUICK : BEATS); // only a quiz question has a clock and no pitches
+const ALONE = [250, 1500, 1200]; // nobody picked a side, so there's nothing to wait for
+const beats = (round: Doc<"rounds">) => (round.results?.length === 0 && !round.until ? ALONE : round.until && !round.will ? QUICK : BEATS); // only a quiz question has a clock and no pitches
 
 /** The server keeps time, so no phone can get ahead of the big screen. */
 export const nextBeat = internalMutation({

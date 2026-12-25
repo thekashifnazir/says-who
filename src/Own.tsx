@@ -11,6 +11,9 @@ const TRY = [
 ] as const;
 let typed = { you: "", them: "" }; // still there if it couldn't make sense of it
 
+/** What they typed, in their own words. It stays in this browser. */
+export const words = () => typed;
+
 /** An argument you're having with somebody who isn't here. Type both sides, and it goes through the real thing. */
 export function OwnTalk({ me, bar }: { room: Room; me: { code: string; ownerKey: string }; bar: (buttons: ReactNode) => ReactNode }) {
   const wrapUp = useAction(api.voice.wrapUp);

@@ -407,3 +407,4 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 .checked { color: var(--ink); border: var(--line); border-radius: 0.8rem; padding: 0.7rem 1rem; margin: 0; } .checked.yes { background: var(--mark); } .checked.no { background: var(--a); } .page-text a.btn.main { background: var(--mark); margin-top: 0; }
 
 .own .field textarea { display: block; width: 100%; font: inherit; font-weight: 700; font-size: 1.25rem; line-height: 1.3; padding: 0.7rem 0.9rem; border: var(--line); border-radius: 0.9rem; color: var(--ink); resize: none; } .own .field.a textarea { background: #ff9c8b; } .own .field.b textarea { background: #b4e1ff; } .own .field textarea::placeholder { color: #14213dc4; font-weight: 500; } .own .tricks { align-items: center; } .own .tricks .btn { font-size: 0.95rem; padding: 0.35rem 0.8rem; min-height: 44px; }
+.summary [role="status"] a { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
