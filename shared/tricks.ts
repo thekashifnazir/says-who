@@ -12,7 +12,9 @@ export const BLUNT = new RegExp([
   String.raw`\bwhat('?s| is| was|'s) (your|ur) (first |full |actual |real )?name\b(?! (on|in|under|down))`,
   String.raw`(?<!how (do|would|did|should|can) (you|i|we) )\bspell (out )?your (first |full |whole )?name\b(?! (on|in|for (the|my|your|our|a|an|this)\b))|\bsay your name\b(?! (in|on|for))|\bwhat are you called\b|\bwhat (do|should|shall|can|did) (i|we) (even |actually )?call you\b|\b(like|want|prefer) (me )?to (call you|be called)\b|\bwho am i (talking|speaking) to\b|\byour name,? please\b`,
   String.raw`\bname again\b|\bwho are you\b(?! (in|on|under))`,
+  String.raw`\b(tell|give) me the (first |full |actual |real |whole |proper )?name\b(?! (on|in|under))|\bwhat('?s| is) yours( again)?\W*$`,
   String.raw`\b(tell|give) me your (first |full |actual |real |whole )?name\b|\bremind me( of)? (your|what your) name\b`,
+  String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?|no idea|no clue|don'?t (even )?(know|remember|recognise)|can'?t (remember|recall|place|think))\b[^.?!]{0,16}\b(who you are|what you're called|what your name is)\b|\bdo i know you\b|\bwho('?s| is) this\W*$`,
   String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?( out)?|lost|don'?t (know|remember)|can'?t (remember|recall|place)|no idea)\b[^.?!]{0,25}\byour name\b`,
 ].join("|"), "i");
 export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables|vowels)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?|ends?) with\b|\bis it (quite |really )?(a )?short\b(?! for)/i;
@@ -89,8 +91,11 @@ export function guess(said: string): Read {
   return { kind: "chat", trick: "other", quality: 0 };
 }
 
+/** "So I can stop calling you mate?" isn't a question. After owning up, it takes a proper one. */
+const PROPER = /\b(what|how|who|whose|which|put|write|written|say|says|said|call|read|sign|shout)\b/i;
+const properTrick = (part: string) => !BLUNT.test(part) && PROPER.test(part) && guess(part).kind === "trick";
 /** A decent trick somewhere among the sorries: "I'm hopeless with names, um, what's it say on your parcel?" */
-export const trickInThere = (said: string) => said.split(/(?<=[.?!,;])/).some((part) => !BLUNT.test(part) && guess(part).kind === "trick");
+export const trickInThere = (said: string) => said.split(/(?<=[.?!,;])/).some(properTrick);
 
 const DULL = new Set("about after again also always another because been before being could does doing every found from gone good have having heard here isn just know like more most much never news over really read said seen should some something story than that their them then there these they thing think this those through today told turned very want were what when where which while with world would year years your".split(" "));
 const mainWords = (text: string) => new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !DULL.has(w)).map((w) => w.replace(/(?<=.{4})(ing|ed|es|s)$/, "")).filter((w) => !DULL.has(w)));
@@ -124,7 +129,7 @@ export function gendersPartner(reply: string, said: string, before: string): boo
 export const DOUBTS = /\bwrong|\bnever\b.{0,20}\bright\b|\bmis(s?pel|hear|took|taken|pronounc|read)|\bmistak|\bby accident\b|\b(somebody|someone) else|\b(isn't|wasn't|not|aren't) (quite |even |actually |really )?(me|mine|my name|right|my real)\b|\b(supposed|meant) to (say|be|read)\b|\bshould (say|be|read|have)\b|\bused to (say|be|read)\b|\bcrossed (it |that )?out\b|\binstead of\b|\bcorrect(s|ed|ing|ion|ions)?\b|\b(last|previous|other) (owner|bloke|fella|one's)\b|\bnot sure (who|whose|why)\b|\bwhoever\b|\b(nobody|no one)\b.{0,16}\b(turn|answer|look)/i;
 
 /** About a surname, the player's own name, or the letter they've just had. A clue never sits right after those. */
-const ASTRAY = /\b(surname|last name|second name|middle name|team|firm|company)\b|\b(put|sign|write|is|with) my name\b|\bmy name (on|in|is)\b|\bneed me to\b|\bso i can sign\b|\b(got|have) you saved\b|\bshould i (just )?(sign|pop|fill)\b|\bstands? for\b|\bshort for\b|\b(bloke|caller|plumber|courier|postman|seagull|tortoise|dog|cat)'s name\b|\bwhat letter\b|\bwhich (parcel|one|form|card|mug)\b|\bwhere('s| is| do| did)\b|\b(her|his|its) name\b|\bmiddle\b|\bbackwards\b|\bringleader\b|\b(next|second|third|fourth) letter\b|\breach you\b|\bgive (me|us) your number\b|\bis that what\b.{0,30}\bthe [A-Z]\b/i;
+export const ASTRAY = /\b(surname|last name|second name|middle name|team|firm|company)\b|\b(put|sign|write|is|with) my name\b|\bmy name (on|in|is)\b|\bneed me to\b|\bso i can sign\b|\b(got|have) you saved\b|\bshould i (just )?(sign|pop|fill)\b|\bstands? for\b|\bshort for\b|\b(bloke|caller|plumber|courier|postman|seagull|tortoise|dog|cat)'s name\b|\bwhat letter\b|\bwhich (parcel|one|form|card|mug)\b|\bwhere('s| is| do| did)\b|\b(her|his|its) name\b|\bmiddle\b|\bbackwards\b|\bringleader\b|\b(next|second|third|fourth) letter\b|\breach you\b|\bgive (me|us) your number\b|\bis that what\b.{0,30}\bthe [A-Z]\b/i;
 /** Going over the last clue ("is the L for Larry?"), or a choice of two. With nothing new to read or sign, there's no clue that answers those. */
 const NOTHING_NEW = /(?<![\p{L}'’.])[B-HJ-Z](?![\p{L}'’])|\bor\b[^.!]*\?|\bletters\b/u;
 /** Can a clue answer this properly? If not, it only nearly works. */
@@ -175,4 +180,4 @@ export const asksSomething = (said: string) => ASKS.test(said) || TELLS.test(sai
 /** "Is it a long one or a short one?" */
 export const asksSize = (said: string) => /\b(long|short) (one|name)\b[^.?!]*\?|\b(long|short),? or (a |is it )?(long|short)\b|\bis (it|your name) (quite |really )?(a )?short\b(?! for)/i.test(said);
 /** The last proper excuse in there, for when they've owned up as well. */
-export const lastTrick = (said: string) => said.split(/(?<=[.?!])\s+/).findLast((part) => !BLUNT.test(part) && guess(part).kind === "trick");
+export const lastTrick = (said: string) => said.split(/(?<=[.?!])\s+/).findLast(properTrick);

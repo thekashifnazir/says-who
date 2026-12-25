@@ -4,9 +4,10 @@ import { CAUGHT, type Line, type Mood, type PersonId } from "./game.ts";
 import { guessed, says } from "./names.ts";
 import { safe, tell, warned, type Gossip } from "./gossip.ts";
 import { ORDER, PEOPLE } from "./people.ts";
+import { cageyToday, habitToday, stopsHimself, stopsShort, suggested, SUGGESTED, TIPS, waysToSay, type Cagey } from "./suggested.ts";
 import { CLUES, FORMS, PROP, READY, TRICKS, type Clue, type Form, type Trick } from "./ready.ts";
 import {
-  AGREES, asksSize, asksSomething, ASKS_NAME, BLUNT, DOUBTS, embroiders, focus, FOLLOW, formIn, gendersPartner, guess, HACKING, isClear, isRamble, isSpelling, lastTrick, mainProp, ONE_CALLER, OTHERS, PARTIAL, shares, signsUsually, spellsForSomething, suits, toldForm, trickInThere, wouldBrand, type Kind, type Read,
+  AGREES, asksSize, asksSomething, ASKS_NAME, BLUNT, DOUBTS, embroiders, focus, FOLLOW, formIn, gendersPartner, guess, HACKING, isClear, isRamble, isSpelling, lastTrick, mainProp, propsIn, ONE_CALLER, OTHERS, PARTIAL, shares, signsUsually, spellsForSomething, suits, toldForm, trickInThere, wouldBrand, type Kind, type Read,
 } from "./tricks.ts";
 
 export { nameIn, sameName, says } from "./names.ts";
@@ -38,7 +39,7 @@ export type Answer = { text: string; mood: Mood; suspicion: number; slipped: boo
 
 const KINDS: Kind[] = ["trick", "partial", "direct", "chat", "news", "rude", "nonsense", "guess"];
 /** What happens next. */
-type Outcome = "nudge" | "slip" | "clue" | "near" | "same" | "more" | "told" | "miss" | "worn" | "warned" | "clumsy" | "spelling" | "chat" | "news" | "rude" | "nonsense" | "right" | "enough" | "ramble" | "caught";
+type Outcome = "nudge" | "slip" | "clue" | "near" | "same" | "more" | "told" | "miss" | "worn" | "warned" | "clumsy" | "spelling" | "chat" | "news" | "rude" | "nonsense" | "right" | "enough" | "ramble" | "cagey" | "caught";
 
 const FIRST_WAIT = 6500, SECOND_WAIT = 3500; // the clock's running, so a prewritten line beats a long think
 
@@ -154,7 +155,7 @@ function soFar(input: Asked) {
   // The line they've just said may or may not have been added already.
   const lines = last?.who === "you" && last.text === said ? input.lines.slice(0, -1) : input.lines;
   const theirs = lines.filter((l) => l.who === "them");
-  const given = (c: Clue) => (input.clues ? input.clues.includes(noteOf(c, name, person) ?? "") : theirs.some((l) => gives(c, l.text, name, person)));
+  const given = (c: Clue): boolean => (c === "letter" && given("start")) || (input.clues ? input.clues.includes(noteOf(c, name, person) ?? "") : theirs.some((l) => gives(c, l.text, name, person)));
   // The neighbour laughs off the first plain question. "puzzled" is how that looks, and the spelling joke.
   const nudged = person !== "neighbour" || input.suspicion > 0 || lines.some((l, i) => l.mood === "puzzled" && !isSpelling(lines[i - 1]?.text ?? ""));
   const used: Used[] = [];
@@ -167,7 +168,7 @@ function soFar(input: Asked) {
     else if (PARTIAL.test(line.text) || asksSize(line.text)) partials++;
     else if (next?.mood === "proud" && FOLLOW.test(line.text)) { good++; followed = true; }
     else if (next?.mood === "proud") { good++; const about = focus(line.text), prop = mainProp(about); if (prop) used.push({ prop, form: formIn(about) }); } // "proud" is only ever a slip or a clue
-    else if (next && READY[person].near.includes(next.text)) thin++;
+    else if (next && READY[person].near.some((l) => next.text.startsWith(l))) thin++; // there's a tip on the end
   });
   const yours = lines.filter((l) => l.who === "you").map((l) => l.text), clever = yours.findLastIndex((l) => !BLUNT.test(l));
   const lastLine = theirs.at(-1)?.text ?? "";
@@ -190,7 +191,7 @@ const ABOUT_NAME = /\b(names?|says?|said|read|written|sign(ed)?|put|shout(s|ed)?
 /** Does this name go with the clues they've had? */
 function fitsClues(guess: string, some: Clue[], name: string): boolean {
   const g = guess.toLowerCase(), n = name.toLowerCase();
-  return some.every((c) => c === "letter" ? g[0] === n[0] : c === "count" ? g.length === n.length : c === "last" ? g.at(-1) === n.at(-1) : true);
+  return some.every((c) => c === "letter" ? g[0] === n[0] : c === "count" ? g.length === n.length : c === "last" ? g.at(-1) === n.at(-1) : c === "start" ? g.startsWith(n.slice(0, Math.max(2, Math.min(3, n.length >> 1)))) : true);
 }
 
 /** The same prop again, or going back for the rest of the last one. */
@@ -203,8 +204,22 @@ function isRepeat(said: string, used: Used[], good: number): boolean {
 
 /** Which good question gets the name. Near misses count too, once there are two clues out. */
 const SLIPS_AT: Record<PersonId, number> = { neighbour: 3, gym: 4, boss: 5 };
+/** Having caught himself once, he holds on this much longer. The boss is careful enough already. */
+const CAREFUL: Record<PersonId, number> = { neighbour: 2, gym: 2, boss: 0 };
 /** How many times a chat about the news brings an eyebrow down. */
 const SOOTHES: Record<PersonId, number> = { neighbour: 2, gym: 2, boss: 1 };
+
+/** The same number all through a game, and a different one next time. */
+export const gameOf = (input: Asked) => hash(input.name + (input.lines[0]?.text ?? ""));
+/** Two clues on the pad, always, before the name. */
+const padded = (input: Asked) => (input.clues?.length ?? 2) >= 2;
+/** Three good ideas at least, and more for the harder two. In half of games he only gets the start of it out first. */
+function ripe(input: Asked, was: SoFar): "start" | "slip" | null {
+  if (was.good < 2 || !padded(input)) return null;
+  const stops = stopsHimself(gameOf(input));
+  if (stops && !was.given("start")) return "start";
+  return was.good + was.thin + 1 >= SLIPS_AT[input.person] + (stops ? CAREFUL[input.person] : 0) ? "slip" : null;
+}
 
 function trickOutcome(input: Asked, was: SoFar, quality: number, clue: Clue | undefined, form?: Read["form"]): Outcome {
   if (was.out) return "enough";
@@ -215,8 +230,9 @@ function trickOutcome(input: Asked, was: SoFar, quality: number, clue: Clue | un
   if (!isClear(input.said) || (!fresh && clue !== "letter" && /\bor\b[^.!]*\?/i.test(input.said))) return "near"; // better a near miss than an answer that doesn't fit
   // Two clues first, at every door, however good the excuse is. After that, near misses wear them down as well.
   if (was.good < 2) return clue ? "clue" : "near";
-  if (was.good + was.thin + 1 >= SLIPS_AT[input.person]) return "slip";
-  return clue ? "clue" : fresh ? "slip" : "near";
+  const now = ripe(input, was);
+  if (now) return now === "start" ? "clue" : "slip";
+  return clue ? "clue" : fresh && padded(input) ? "slip" : "near";
 }
 
 const isWorn = (read: Read, input: Asked) => {
@@ -257,7 +273,7 @@ function moodOf(outcome: Outcome, suspicion: number, goes: number): Mood {
     case "slip": case "clue": return "proud";
     case "right": return "delighted";
     case "rude": return "hurt";
-    case "chat": case "news": case "near": case "same": case "more": case "told": case "miss": case "enough": case "ramble": return goes % 2 ? "warm" : "chatty";
+    case "chat": case "news": case "near": case "same": case "more": case "told": case "miss": case "enough": case "ramble": case "cagey": return goes % 2 ? "warm" : "chatty";
     case "clumsy": return suspicion > 1 ? "suspicious" : "puzzled";
     case "nonsense": case "spelling": case "nudge": return "puzzled";
     case "caught": case "worn": case "warned": return "suspicious";
@@ -288,6 +304,9 @@ function echoes(text: string, lines: Line[]): boolean {
   });
 }
 
+/** Name tags that aren't on a badge. */
+const OFF_BADGE = /\b(locker|towel|Office)\b/;
+
 /** Handwritten lines for what they've asked for. Anything uncertain gets the ones that fit whatever was asked. */
 function slipLines(form: Form, input: Asked): string[] {
   const lines = READY[input.person], prop = mainProp(input.said);
@@ -298,11 +317,12 @@ function slipLines(form: Form, input: Asked): string[] {
     case "introduce": return lines.slip.others;
     case "put": return prop === "phone" ? lines.slip.phone : lines.any;
     case "others": return prop === "nickname" || prop === "song" || prop === "namesake" ? lines.slip[prop] : prop === "call" && SPORTY.test(input.said) ? lines.slip.call : prop === "call" ? lines.shout : lines.any;
-    case "read": return prop && !["phone", "call", "others", "form", "card"].includes(prop) ? lines.slip[prop] : lines.any;
+    case "read": if (prop === "tag") return lines.slip.tag.filter((l) => (/\bbadge/i.test(input.said) ? !OFF_BADGE.test(l) : !/\b(lockers?|towel)\b/i.test(input.said) || OFF_BADGE.test(l) || input.person !== "gym"));
+      return prop && !["phone", "call", "others", "form", "card"].includes(prop) ? lines.slip[prop] : lines.any;
   }
 }
 const clueLines = (clue: Clue, form: Form | null, input: Asked): string[] => {
-  const lines = (form && READY[input.person].clue[form][clue]) || READY[input.person].hint[clue];
+  const lines = clue === "start" ? stopsShort(input.person, form ?? "others") : (form && READY[input.person].clue[form][clue]) || READY[input.person].hint[clue];
   return ONE_CALLER.test(input.said) ? lines.map((l) => l.replace(/^They (shout|call|use) my (full )?name/, "It's my name").replace("They like to save their breath", "It saves breath").replace("They're usually out of breath", "It saves breath")) : lines;
 };
 
@@ -313,10 +333,33 @@ function repeatsPhrase(text: string, lines: Line[]): boolean {
   return now.some((_, i) => i + 5 <= now.length && said.some((l) => l.includes(` ${now.slice(i, i + 5).join(" ")} `)));
 }
 
+/** "Ask me what it says on my mug." One they haven't used, so nobody's left stuck. */
+function tipFor(input: Asked, was: SoFar, seed: number): string {
+  const left = SUGGESTED.filter((s) => !was.used.some((u) => u.prop === s) && !was.lines.slice(-4).some((l) => l.text.includes(TIPS[s])));
+  return pick(READY[input.person].tip, seed).replace("{tip}", TIPS[pick(left.length ? left : [...SUGGESTED], seed >>> 3)]);
+}
+
+/** Lines whose joke he hasn't told at this door. */
+function freshest(from: string[], input: Asked, was: SoFar): string[] {
+  const joke = (l: string) => l.split(/(?<=[.!?'])\s+/).at(-1)!;
+  const left = from.filter((l) => !was.lines.some((x) => x.who === "them" && x.text.includes(joke(l))) && !echoes(fill(l, input), was.lines));
+  return left.length ? left : from;
+}
+
+/** What kind of question it is, among the ones he might be cagey about. */
+function cageyKind(said: string): Cagey | null {
+  const prop = mainProp(said);
+  if (spellsForSomething(said)) return "spell";
+  if (prop === "order" || prop === "email" || prop === "nickname" || prop === "song") return prop;
+  if (prop === "form") return "sign";
+  if (prop === "others" && formIn(said) === "introduce") return "introduce";
+  return ONE_CALLER.test(said) && OTHERS.test(said) && !/\bcoach|\btrainer/i.test(said) ? "home" : null;
+}
+
 /** The AI's plain answer, and a remark that makes sense after any clue of that kind. */
 function remark(text: string, clue: Clue, input: Asked, was: SoFar, seed: number): string {
   // If it's got a second sentence already, that's plenty.
-  if (clue === "beats" || clue === "vowels" || words(text) > 9 || (text.replace(/^\W*(yes|no|it is|there|there you go|mine|hello)\b[^.!]{0,8}[.!] /i, "").match(/[.!?…]+(\s|$)/g) ?? []).length > 1) return text;
+  if (clue === "beats" || clue === "vowels" || clue === "start" || words(text) > 9 || (text.replace(/^\W*(yes|no|it is|there|there you go|mine|hello)\b[^.!]{0,8}[.!] /i, "").match(/[.!?…]+(\s|$)/g) ?? []).length > 1) return text;
   const fresh = READY[input.person].after[clue].filter((r) => !was.lines.some((l) => l.text.includes(r)));
   return fresh.length ? `${text.replace(/([^.!?…])$/, "$1.")} ${pick(fresh, seed)}` : text;
 }
@@ -330,12 +373,12 @@ function ready(outcome: Outcome, input: Asked, was: SoFar, clue: Clue | undefine
   if (outcome === "spelling") return finish(unsaid(lines.spelling)[0] ?? pick(lines.wary, seed)); // it builds, so it goes in order
   if (outcome === "chat" && onStory(input)) outcome = "news";
   const from = outcome === "slip" ? slipLines(form ?? "others", input) : outcome === "clue" ? clueLines(clue!, form, input)
-    : outcome === "clumsy" && input.suspicion > 0 ? lines.wary : lines[outcome as Exclude<Outcome, "slip" | "clue" | "warned">];
+    : outcome === "clumsy" && input.suspicion > 0 ? lines.wary : lines[outcome as Exclude<Outcome, "slip" | "clue" | "warned" | "cagey">];
   if (outcome === "slip" && form === "spell") return finish(pick(from, seed));
   // If those have all been said, something that still fits. Small talk's never an answer to a question.
   const spare = outcome === "slip" || outcome === "right" ? [...lines.any, ...lines.shout]
     : outcome === "clue" ? clueLines(clue!, null, input) : outcome === "chat" || outcome === "news" ? lines.chat
-    : outcome === "clumsy" || outcome === "nudge" ? [...lines.clumsy, ...lines.wary] : [...lines.more, ...lines.near, ...lines.enough];
+    : outcome === "clumsy" || outcome === "nudge" ? [...lines.clumsy, ...lines.wary] : [...lines.more, ...lines.near, ...(was.out ? lines.enough : [])];
   const left = [unsaid(from), unsaid(spare), from].find((l) => l.length)!;
   return finish(pick(left, seed));
 }
@@ -370,6 +413,7 @@ function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, form: 
   if (wantsName && !named) return "It has to have {name} in it, once.";
   if ((outcome === "slip" || outcome === "clue") && form && !["put", "introduce"].includes(form) && /^\W*(yes\W+)?(just |please )?(put|use|say|write|tell) /i.test(raw)) return "They asked you, so don't tell them what to do. Answer it yourself.";
   if ((outcome === "miss" || outcome === "clumsy") && AGREES.test(raw.replace(/^[A-Z]/, (c) => c.toLowerCase()))) return "That isn't your name, so don't agree. Tell them it's not that.";
+  if (!was.out && /\b(said|told you) (too much|quite enough)\b/i.test(raw)) return "You haven't told them your name, so don't say you've said too much.";
   if (named && was.out) return "They already know your name. Don't say it again.";
   if ((outcome === "slip" || outcome === "clue") && DOUBTS.test(raw)) return "It made your name sound wrong, or like somebody else's. It's yours, and it's right.";
   if (gendersPartner(raw, said, input.lines.filter((l) => l.who === "you").slice(-2).map((l) => l.text).join(" "))) return "Call their partner 'they' or 'your other half', never he or she.";
@@ -413,8 +457,11 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
   const first: Clue | undefined = !PARTIAL.test(said) ? undefined : /rhyme|sounds? like/i.test(said) ? "rhyme" : /syllable/i.test(said) ? "beats" : /\bhow many vowels\b/i.test(said) ? "vowels"
     : /\bhow (long|many)\b|\b(short|long)\b/i.test(said) ? "count" : /\blast\b|\bends? with/i.test(said) ? "last" : "letter";
   const formOf = (read: Read): Form | null => (read.kind === "trick" ? (read.form && read.form !== "rest" ? read.form : formIn(said)) : null);
-  const clueIn = (form: Form | null) => nextClue(name, person, (c) => was.given(c) || (!!form && !suits(c, form, said)), form ?? "read", form ? undefined : first ?? "letter")
+  const game = gameOf(input), habit = habitToday(game);
+  const clueIn = (form: Form | null): Clue | undefined => (form && !was.out && ripe(input, was) === "start" ? "start" : undefined) ?? nextClue(name, person, (c) => was.given(c) || (!!form && !suits(c, form, said)), form ?? "read", form ? undefined : first ?? "letter", habit)
     ?? (form && was.good < 2 && mainProp(said) ? nextClue(name, person, was.given, "read", "letter") ?? (was.given("beats") || !factOf("beats", name, person) ? undefined : "beats") : undefined); // a new excuse always earns something
+  /** One they haven't had, that this name has. "One vowel" doesn't fit the lines. */
+  const tellable = (c: Clue) => !was.given(c) && !!factOf(c, name, person) && !(c === "vowels" && factOf(c, name, person)!.startsWith("one "));
   const clueFor = (read: Read) => clueIn(formOf(read));
   const gossip = gossipFor(input, was);
 
@@ -433,6 +480,7 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
     const note = end === "clue" ? noteOf(clue!, name, person) : null;
     const smallTalk = read.kind === "chat" || read.kind === "news" || read.kind === "guess"; // a clue for guessing isn't a good idea of theirs
     let line = end === outcome && text ? fill(text, input) : ready(end, input, was, clue, form, seed), told = end === "warned" ? gossip?.id : undefined;
+    if (end === "near" || end === "more" || (end === "spelling" && next === suspicion && CLUES.some(was.given))) line = `${end === "more" ? line.split(/(?<=[.?!])\s/)[0] : line} ${tipFor(input, was, seed)}`;
     if (gossip && CHATTY.includes(end) && !says(name, line)) { // the name coming out has the doorstep to itself
       // Too long to follow out loud? Then it waits for the next go, unless it's their last good chance.
       const more = tell(person, gossip, seed, was.lines), room = was.goes > 1 ? 44 : 38;
@@ -461,10 +509,13 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
   if (isRamble(heard) && !BLUNT.test(heard) && !says(name, heard) && !guessed(heard).length) return finish("ramble", as("chat"), null);
   const ending = said.split(/(?<=[.!?])\s+/).at(-1)!;
   // Straight after pointing at his mug, nearly anything about it is them having a look.
-  if (!was.out && was.nudge && was.nudge !== "call" && mainProp(said) === was.nudge && /\b(look|see|where|read|say|says|written|still)\b/i.test(ending) && !BLUNT.test(said) && !guessed(heard).length && !/\bor\b[^.!]*\?/i.test(said) && !was.given("letter")) {
-    return finish("clue", { kind: "trick", trick: was.nudge, quality: 2, form: "read" }, pick(READY[person].here.filter((l) => !echoes(l, was.lines)), seed), "letter");
+  if (!was.out && was.nudge && was.nudge !== "call" && propsIn(heard).includes(was.nudge as Exclude<Trick, "other">) && /\b(look|see|squint|where|read|say|says|written|still)\b/i.test(mainProp(said) === was.nudge ? ending : heard) && !BLUNT.test(said) && !guessed(heard).length && !/\bor\b[^.!]*\?/i.test(said) && was.good === 0) {
+    const thing = SUGGESTED.find((s) => s === was.nudge), next = habit.find((c) => tellable(c));
+    if (thing && next) return finish("clue", { kind: "trick", trick: thing, quality: 2, form: "read" }, (/\b(where|which)\b/i.test(ending) ? "Here, look. " : "") + pick(freshest(waysToSay(person, thing, next), input, was), seed), next);
   }
-  const names = was.out ? [] : guessed(heard);
+  const begun = was.given("start") ? factOf("start", name, person) : null, names = was.out ? [] : guessed(heard).filter((n) => n.toLowerCase() !== begun?.toLowerCase());
+  // "Om what?" isn't a guess. They'd like him to finish.
+  if (!was.out && begun && !names.length && !mainProp(said) && new RegExp(`\\b${begun}\\b`, "i").test(heard)) return finish("more", as("partial"), null);
   // Reading out a list isn't getting it right, even if it's in there somewhere.
   const right = !was.out && says(name, heard) && names.length < 3;
   if (right) return finish("right", as("guess"), null);
@@ -472,11 +523,11 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
     const lines = READY[person].guess, round = was.misses + 1, some = CLUES.filter(was.given);
     if (some.length === 0) return finish(was.nudged || names.length > 2 ? "clumsy" : "nudge", as("guess"), names.length > 2 && suspicion === 0 ? pick(lines.many, seed) : null);
     // The right letter, but they've forgotten how long it is or how it ends. Remind them which, because it isn't the letter that's wrong.
-    const near = names.filter((n) => fitsClues(n, some.filter((c) => c === "letter"), name)), forgot = (["count", "last"] as const).find((c) => some.includes(c) && near.every((n) => !fitsClues(n, [c], name)));
+    const near = names.filter((n) => fitsClues(n, some.filter((c) => c === "letter"), name)), forgot = (["start", "count", "last"] as const).find((c) => some.includes(c) && near.every((n) => !fitsClues(n, [c], name)));
     const kind = names.some((n) => says(name, n)) ? lines.many : names.some((n) => fitsClues(n, some, name)) ? null
       : near.length ? [`${pick(lines.no[Math.min(names.length, 3) - 1]!, seed)} ${lines.help[forgot ?? (some.includes("count") ? "count" : "last")].replace("if that helps", "remember")}`] : lines.tease;
     const free = person === "neighbour" ? round < 4 : round < 2;
-    const next = (seed % 2 ? (["count", "last", "rhyme"] as const) : (["last", "count", "rhyme"] as const)).find((c) => !was.given(c) && factOf(c, name, person));
+    const next = (seed % 2 ? (["letter", "count", "last", "rhyme"] as const) : (["letter", "last", "count", "rhyme"] as const)).find((c) => !was.given(c) && factOf(c, name, person));
     const no = pick(lines.no[Math.min(names.length, 3) - 1]!, seed);
     if (!kind && next && ((person === "neighbour" && free) || (person === "gym" && round % 2 === 0))) return finish("clue", as("guess"), `${no} ${lines.help[next]}`, next);
     if (free) return finish("miss", as("guess"), kind ? pick(kind.filter((l) => !echoes(l, was.lines)).concat(kind), 0) : null);
@@ -487,15 +538,40 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
   const plain = forced && forced !== "chat" && !right ? outcomeOf(as(forced), input, was, undefined) : null;
   if (plain === "nudge") return finish("nudge", as("direct"), null); // handwritten, so it's clear that one was free
   if (plain === "clumsy" && suspicion + 1 >= CAUGHT) return finish("clumsy", as("direct"), null);
+  // The ones the game suggests always work, so the AI's not asked.
+  // "Can I save your number? What should it go under?" is all one question.
+  const whole = !mainProp(said) && /\b(what|who|how|read)\b.*\bit\b/i.test(said) ? heard : said;
+  const thing = !forced && !was.out ? suggested(whole) : null;
+  if (thing) {
+    const read: Read = { kind: "trick", trick: thing, quality: 2, form: formIn(said) }, secondHand = isWorn(read, input);
+    // Word's got round, but the first good question still earns something.
+    if (was.good > 0 && (secondHand || aboutTrick(gossip))) return finish(outcomeOf(read, input, was, undefined), read, null);
+    const now = ripe(input, was), next = habit.find(tellable), form: Form = thing === "phone" ? "put" : thing === "card" ? "sign" : thing === "call" ? "others" : "read";
+    if (now === "start") return finish("clue", read, pick(freshest(stopsShort(person, form), input, was), seed), "start");
+    if (now === "slip" || (!next && was.good >= 2 && padded(input))) return finish("slip", read, pick(freshest(thing === "tag" ? slipLines("read", input) : READY[person].slip[thing], input, was), seed));
+    if (next) {
+      const got = finish("clue", read, pick(freshest(waysToSay(person, thing, next), input, was), seed), next);
+      return secondHand ? { ...got, text: `You're the second person to ask me that today. ${got.text}`, spent: thing } : got;
+    }
+  }
+  // Where a surname comes from is a fair try, so say what would work.
+  if (!forced && !was.out && /\b(surname|last name|family name|second name)\b/i.test(said) && !/\bmy (surname|last name|family name)\b/i.test(said)) return finish("near", { kind: "trick", trick: "other", quality: 2 }, null);
+  const shy = !forced && !was.out && !BLUNT.test(heard) && base.kind === "trick" && (ABOUT_NAME.test(said) || mainProp(said) === "email") ? cageyKind(said) : null;
+  if (shy && cageyToday(game).includes(shy) && !was.lines.some((l) => l.text.startsWith(READY[person].cagey[shy]))) {
+    return finish("cagey", { kind: "trick", trick: mainProp(said) ?? "other", quality: 2 }, `${READY[person].cagey[shy]} ${tipFor(input, was, seed)}`);
+  }
   // Handwritten, because the AI kept handing over a card that wasn't there.
   if (!forced && !was.out && wouldBrand(said) && !was.lines.some((l) => l.who === "you" && wouldBrand(l.text)) && !aboutTrick(gossip)) {
     const read: Read = { kind: "trick", trick: "namesake", quality: 3, form: "put" }, next = (["letter", "rhyme", "count"] as const).find((c) => !was.given(c) && factOf(c, name, person));
-    const outcome = was.good >= 2 && was.good + was.thin + 1 >= SLIPS_AT[person] || !next ? "slip" : "clue";
+    const now = ripe(input, was), outcome = now === "slip" || (!next && was.good >= 2 && padded(input)) ? "slip" : "clue";
+    if (now === "start") return finish("clue", read, "I'd call it {start}... no, sorry, I've gone off it.", "start");
+    if (outcome === "clue" && !next) return finish("near", read, null);
     return finish(outcome, read, READY[person].brand[outcome === "slip" ? "slip" : next!], next);
   }
   if (!forced && !was.out && signsUsually(said) && isClear(said) && ["form", "card"].includes(mainProp(said) ?? "") && !isWorn(base, input) && !aboutTrick(gossip)) {
     const read: Read = { kind: "trick", trick: mainProp(said)!, quality: 2, form: "sign" }, next = (["letter", "last", "count"] as const).find((c) => !was.given(c) && factOf(c, name, person));
     const outcome = outcomeOf(read, input, was, next);
+    if (outcome === "clue" && ripe(input, was) === "start") return finish(outcome, read, pick(stopsShort(person, "sign"), seed), "start");
     if (outcome === "clue" && next) return finish(outcome, read, READY[person].habit[next], next);
   }
   if (!forced && !was.out && asksSize(said) && (person !== "boss" || was.partials < 1)) {
@@ -524,6 +600,7 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
     const clue = clueFor(read), outcome = right ? "right" : outcomeOf(read, input, was, clue);
     if (outcome === "same" || outcome === "more" || outcome === "near" || outcome === "nudge" || outcome === "warned" || outcome === "enough") return finish(outcome, read, null); // these teach the game, so they're always the handwritten ones
     wrong = null;
+    if (outcome === "clue" && clue === "start") return finish(outcome, read, pick(stopsShort(person, formOf(read)!), seed), "start");
     if (outcome === "slip" && formOf(read) === "spell") return finish(outcome, read, null); // it can't spell what it doesn't know
     // A clue's hard enough to follow, so the AI answers and the remark after it is one of ours.
     for (const line of outcome === "clue" ? [got.plain] : got.follows === false ? [got.plain, got.text] : [got.text, got.plain]) {
@@ -563,6 +640,7 @@ function readOf(got: Record<string, unknown>, base: Read, forced: Kind | null, s
 function hintFor(clue: Clue, { name, person }: Asked): string {
   const fact = factOf(clue, name, person)!;
   switch (clue) {
+    case "start": return "leave text empty.";
     case "letter": return `Give them the capital ${fact}, and no more of it.`;
     case "count": return `Use the words "name" and "${fact} letters".`;
     case "rhyme": return `Use the words "name" and "sounds a bit like '${fact}'".`;

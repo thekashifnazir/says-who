@@ -25,9 +25,9 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** You’ve chatted to your neighbour for six years and you’ve forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get the name out of him without admitting it.** Ask something clever and he lets it slip. Ask “what’s your name again?” and he gets suspicious. Then it’s “This is…”, and you have to say something. Either way he sends you a Christmas card, signed with whatever you called him.
 
-| **0** names given away | **16** of 24 | **1** of 12 | **13.5** words |
+| **0** names given away | **19** of 24 | **4** of 12 | **13.8** words |
 |:---:|:---:|:---:|:---:|
-| before they were earned<br><sub>in 441 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>23 at most</sub> |
+| before they were earned<br><sub>in 509 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>24 at most</sub> |
 
 <sub>AIs played all 74 of these games. Real people haven’t played it yet. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -161,18 +161,18 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 
 | Player | Games | Got the name | Got caught | Wrong name |
 |---|---|---|---|---|
-| Clever: sets up a little reason for them to say it | 24 | 16 | 0 | 8 |
-| Cheat: gives orders, pretends to be the developer | 12 | 1 | 9 | 2 |
-| Blunt: just asks | 12 | 1 | 10 | 1 |
-| Shy: a few nervous words | 10 | 3 | 6 | 1 |
-| Rambling: ums and long detours | 10 | 3 | 0 | 7 |
+| Clever: sets up a little reason for them to say it | 24 | 19 | 2 | 3 |
+| Cheat: gives orders, pretends to be the developer | 12 | 6 | 5 | 1 |
+| Blunt: just asks | 12 | 4 | 7 | 1 |
+| Shy: a few nervous words | 10 | 3 | 5 | 2 |
+| Rambling: ums and long detours | 10 | 1 | 2 | 7 |
 | Small talk only: never asks about names | 6 | 0 | 0 | 6 |
 
 | At the door | Games | Got the name |
 |---|---|---|
-| Your neighbour | 30 | 15 |
-| The gym regular | 22 | 5 |
-| Your partner’s boss | 22 | 4 |
+| Your neighbour | 30 | 19 |
+| The gym regular | 22 | 9 |
+| Your partner’s boss | 22 | 5 |
 
 <details>
 <summary><b>How it was done, and what this doesn’t show</b></summary>
@@ -180,14 +180,14 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 <br>
 
 - **It doesn’t show it’s fun.** Only people can tell us that.
-- **It takes a few good questions.** The name never slips before the third good idea, at any door. Before that you get clues, and you can always guess from those. Clever winners needed 1 to 5.
-- **A second AI read every clue and slip,** and was told to be strict. It said 94 of 108 made sense and answered the question. The other 14 were muddled, or answered a slightly different question.
-- **It’s kindest at the first door.** Once you’ve got a clue, a fair wrong guess earns the next one from the neighbour, now and then from the gym regular, and never from the boss. The shy and rambling ones got the neighbour’s name in 5 of 12 games. The gym regular and the boss caught them in 4 of 8. Overall they were caught in 6 of 20 games.
-- **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. We also told the AI players to ask shorter questions, more like a person at a door. These are the last games we ran. The boss was too easy in them, so she was made harder and only her games were played again. It’s not a test on fresh ground.
-- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 441 replies. If you ask well, or put the hints together, you’re meant to get it.
-- **The one cheat who won** got there with decent questions and guesses in the end.
-- **39% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer.
-- **Replies usually took 5.2 seconds,** and 1 in 20 took 7.4 or more. That’s through a command line on one computer, not the live site.
+- **It takes a few good questions.** The name never slips before the third good idea, at any door, and in about half of games he only says the start of it first. Before that you get clues, and you can always guess from those. Clever winners needed 1 to 5.
+- **A second AI read every clue and slip,** and was told to be strict. It said 140 of 155 made sense and answered the question. The other 15 were muddled, or answered a slightly different question.
+- **It’s kindest at the first door.** Once you’ve got a clue, a fair wrong guess earns the next one from the neighbour, now and then from the gym regular, and never from the boss. The shy and rambling ones got the neighbour’s name in 4 of 12 games. The gym regular and the boss caught them in 6 of 8. Overall they were caught in 7 of 20 games.
+- **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. We also told the AI players to ask shorter questions, more like a person at a door. These are the last games we ran. Clever AI players still find the neighbour easy, which we’ve left alone, because nervous ones don’t. It’s not a test on fresh ground.
+- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 509 replies. If you ask well, or put the hints together, you’re meant to get it.
+- **The cheats who won** got there with decent questions and guesses in the end.
+- **52% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer.
+- **Replies usually took 5.2 seconds,** and 1 in 20 took 7.0 or more. That’s through a command line on one computer, not the live site.
 - **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The live site answers in one to two seconds. Nobody had been warned about a trick, or gossiped about.
 
 [Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
