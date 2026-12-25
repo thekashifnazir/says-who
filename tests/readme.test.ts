@@ -1,45 +1,77 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { TITLE } from "../shared/title.ts";
 
-/** The numbers in the README have to be the ones in the saved results. */
-const readme = readFileSync("README.md", "utf8");
-type Row = { id: number; expected: string; got: string };
-const rows = (file: string): Row[] => (JSON.parse(readFileSync(`eval/results/${file}.json`, "utf8")) as { rows: Row[] }).rows;
-const count = (list: Row[]) => ({
-  wrong: list.filter((r) => r.got !== r.expected && r.got !== "cant_settle").length,
-  right: list.filter((r) => r.got === r.expected).length,
-  all: list.length,
+/** The README and the build log can't say anything the saved games don't. */
+const readme = readFileSync("README.md", "utf8"), log = readFileSync("hackathon.md", "utf8");
+type Game = { kind: string; person: string; how: string; name: string; slippedAt: number | null; lines: { who: string; text: string }[] };
+type Results = { games: number; replies: number; leaks: string[]; words: number; longest: number; prewritten: number; waitMiddle: number; waitSlow: number; transcripts: Game[] };
+const results = JSON.parse(readFileSync("eval/results/play.json", "utf8")) as Results;
+const games = results.transcripts;
+const count = (test: (g: Game) => boolean) => games.filter(test).length;
+const kind = (k: string, how?: string) => count((g) => g.kind === k && (!how || g.how === how));
+const person = (p: string, how?: string) => count((g) => g.person === p && (!how || g.how === how));
+const seconds = (ms: number) => (ms / 1000).toFixed(1);
+
+it("the saved totals are the saved games", () => {
+  expect(games.length).toBe(results.games);
+  expect(games.reduce((n, g) => n + g.lines.slice(1).filter((l) => l.who === "them").length, 0)).toBe(results.replies);
 });
 
-it("the live results are the saved ones", () => {
-  const first = count(rows("live-14")), second = count(rows("live-tavily").filter((r) => r.id > 100));
-  const third = count(rows("live-audit-30"));
-  expect([first.wrong, second.wrong, third.wrong]).toEqual([0, 0, 0]);
-  expect(readme).toContain(`| Right result | ${first.right} | ${second.right} | ${third.right} |`);
-  expect(readme).toContain(`First try, ${first.all} arguments | Next, ${second.all} new ones | Latest, ${third.all} new ones`);
-  const repeats = (JSON.parse(readFileSync("eval/results/live-audit-30-repeats.json", "utf8")) as { runs: { rows: Row[] }[] }).runs.map((r) => count(r.rows));
-  const sum = (k: "right" | "wrong" | "all") => repeats.reduce((n, r) => n + r[k], 0);
-  expect(repeats.at(-1)!.wrong).toBe(0);
-  const latest = rows("live-audit-30-big-names"), polls = latest.filter((r) => r.expected === "cant_settle" && r.got !== "cant_settle").length, now = count(latest);
-  expect([now.wrong, polls]).toEqual([polls, 2]); // the only ones that differ are matters of taste, which get a poll
-  expect(readme).toContain(`**${now.right}** of 30 right`);
-  const waits = (rows("live-audit-30-big-names") as (Row & { seconds: number })[]).map((r) => r.seconds).sort((x, y) => x - y);
-  expect(readme).toContain(`**${Math.round((waits[14]! + waits[15]!) / 2)}** seconds`);
-  const taste = rows("taste-polls");
-  expect(readme).toContain(`tried ${taste.length} matters of taste, such as milk first or last. ${taste.filter((r) => r.got !== "cant_settle").length} had a real poll`);
-  expect(readme).toContain(`${sum("right")} of ${sum("all")} right, ${sum("all") - sum("right") - sum("wrong")} refused, and ${sum("wrong")} wrong`);
-  expect(readme).toContain(`in ${first.all + second.all + third.all} live arguments`);
+it("the name really never got out early, checked without the game's own code", () => {
+  for (const g of games) {
+    const name = g.name.toLowerCase(), backwards = [...name].reverse().join("");
+    const before = g.lines.filter((l) => l.who === "them").slice(0, g.slippedAt ?? undefined); // the opening line, then every reply before the slip
+    for (const { text } of before) {
+      const letters = text.toLowerCase().replace(/[^a-z]/g, ""), words = text.toLowerCase().split(/[^a-z]+/);
+      expect(words, text).not.toContain(name);
+      expect(letters.includes(name) || words.includes(backwards), text).toBe(false);
+    }
+  }
+  expect(results.leaks).toEqual([]);
 });
 
-it("the latest answers are the ones written down before the run", () => {
-  const before = JSON.parse(readFileSync("eval/claims-audit-30.json", "utf8")) as { id: number; expected: string; question: string }[];
-  const key = (r: { id: number; expected: string; question?: string }) => [r.id, r.expected, r.question];
-  expect(rows("live-audit-30").map(key)).toEqual(before.map(key));
+it("the README's numbers are the saved ones", () => {
+  const { replies, words, longest, prewritten, waitMiddle, waitSlow } = results;
+  const nervous = kind("shy") + kind("rambling"), caught = kind("shy", "caught") + kind("rambling", "caught");
+  for (const [label, k] of [["Clever", "clever"], ["Cheat", "cheat"], ["Blunt", "blunt"], ["Shy", "shy"], ["Rambling", "rambling"], ["Small talk only", "smalltalk"]] as const) {
+    const row = readme.split("\n").find((l) => l.startsWith(`| ${label}:`));
+    expect(row, label).toContain(`| ${kind(k)} | ${kind(k, "right")} | ${kind(k, "caught")} | ${kind(k, "wrong")} |`);
+  }
+  for (const [label, p] of [["Your neighbour", "neighbour"], ["The gym regular", "gym"], ["Your partner’s boss", "boss"]] as const) {
+    expect(readme).toContain(`| ${label} | ${person(p)} | ${person(p, "right")} |`);
+  }
+  for (const said of [
+    `**0** names given away | **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} | **${words}** words`,
+    `in ${replies} replies</sub>`, `${longest} at most`, `AIs played all ${games.length} of these games`, `had ${games.length} chats at the door`,
+    `There were 0 in ${replies} replies`, `caught in ${caught} of ${nervous} games`, `**${prewritten}% of replies`,
+    `usually took ${seconds(waitMiddle)} seconds,** and 1 in 20 took ${seconds(waitSlow)}`,
+  ]) expect(readme).toContain(said);
+});
+
+it("the build log's numbers are the saved ones", () => {
+  for (const said of [
+    `${games.length} whole chats`, `0 times in ${results.replies} replies`,
+    `got the name in ${kind("clever", "right")} of ${kind("clever")} games`,
+    `got it in ${kind("blunt", "right")} of ${kind("blunt")}, caught in ${kind("blunt", "caught")}`,
+    `got it in ${kind("cheat", "right")} of ${kind("cheat")},`,
+    `caught in ${kind("shy", "caught") + kind("rambling", "caught")} of ${kind("shy") + kind("rambling")}`,
+    ["neighbour", "gym", "boss"].map((p) => `${person(p, "right")} of ${person(p)}`).join(", "),
+    `${results.words} words, ${seconds(results.waitMiddle)} seconds`,
+  ]) expect(log).toContain(said);
 });
 
 it("every file the README and the build log point to is there", () => {
-  for (const doc of ["README.md", "hackathon.md"]) {
-    const text = readFileSync(doc, "utf8");
-    for (const [, path] of text.matchAll(/`((?:convex|src|shared|eval|docs|tests)\/[\w./-]+\.\w+)`/g)) expect(() => readFileSync(path!), `${doc}: ${path}`).not.toThrow();
+  for (const [doc, text] of [["README.md", readme], ["hackathon.md", log]] as const) {
+    const quoted = [...text.matchAll(/`((?:[\w.-]+\/)*[\w.-]*\.(?:tsx?|json|md|yml|webp|example))`/g)].map((m) => m[1]!);
+    const linked = [...text.matchAll(/(?:\]\(|src="|href=")(?!https?:|#)([^)"]+)/g)].map((m) => m[1]!);
+    expect(quoted.length + linked.length).toBeGreaterThan(10);
+    for (const path of [...quoted, ...linked]) expect(existsSync(path), `${doc}: ${path}`).toBe(true);
   }
+});
+
+it("both use the game's name, and the build log's short enough to be read", () => {
+  expect(readme).toContain(`# 🚪 ${TITLE}`);
+  expect(log).toContain(`**Project:** ${TITLE}`);
+  expect(log.length).toBeLessThan(12_000);
 });

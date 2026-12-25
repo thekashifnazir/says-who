@@ -1,5 +1,5 @@
 {
-  "name": "says-who",
+  "name": "have-you-two-met",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p convex",
     "build": "npm run typecheck && vite build",
     "deploy": "static-hosting deploy",
-    "eval": "node eval/run.ts"
+    "eval": "node eval/play.ts"
   },
   "dependencies": {
     "@convex-dev/presence": "^0.4.1",

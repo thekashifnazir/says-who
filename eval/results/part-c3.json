@@ -1,0 +1,756 @@
+[
+ {
+  "kind": "smalltalk",
+  "person": "gym",
+  "name": "Femi",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Alright mate! I was jogging past. Well, I was lost, mate. Then I was jogging.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, lost and then jogging, classic! Well, you're looking very fit for it. Been out in this chilly weather long?"
+   },
+   {
+    "who": "them",
+    "text": "Chilly, yeah. I've been out since six, mate. I high-five the automatic doors. They never high-five back.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, high-fiving automatic doors, that's dedication! Six o'clock and still going, you're a machine, mate. Do you reckon you'll be back at the gym tomorrow, or is today's jog your rest day?"
+   },
+   {
+    "who": "them",
+    "text": "Back at the gym tomorrow, mate. I count my reps out loud, but I skip seven.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Skipping seven, mate? Bold move! Bet the other numbers feel a bit left out. Are you doing any Christmas training, or is it all turkey from here?"
+   },
+   {
+    "who": "them",
+    "text": "Alright, mate. I've only got one dumbbell at home, so I'm bigger on the left.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, one dumbbell and you're lopsided! Sounds like you've got a proper workout going on at home too. Still, it's Christmas Day, so are you having a quiet one or a full house this year?"
+   },
+   {
+    "who": "them",
+    "text": "Starts with a F, mate. The rest came off in the wash.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a full house it is, then! Sounds like your washing machine's had a rough Christmas too. Are you cooking the turkey yourself, or trusting someone else with the gravy?"
+   },
+   {
+    "who": "them",
+    "text": "It's four letters, mate. I did a press-up for each one. Nearly got to the end.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, four press-ups for four letters, you're earning that Christmas dinner! Right, I'd better get the sprouts on before everyone arrives. Hope you're warm enough out there, mate."
+   },
+   {
+    "who": "them",
+    "text": "I'm warm enough, mate, thanks. Sounds a bit like 'semi', if you've got your headphones in.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 6,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Femi",
+  "how": "right",
+  "own": 3,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Christmas training, mate? Yeah, I'm doing a turkey lunge. Eight lunges and then a sprout. My mum's proud, mate.\"}",
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Quiet one, mate. Just me and the cold chicken. It's a tub, mate, in the sauna.\"}",
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Full house, mate. Me, my mum's fella and a bloke who keeps saying he's vegan. I've got a smoothie loyalty card, mate. It's my proudest thing.\"}"
+  ],
+  "replies": 6,
+  "waits": [
+   2521,
+   4864,
+   2588,
+   2471,
+   2491,
+   3696
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "gym",
+  "name": "Rhys",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! Didn't know you lived in a house. Fair play. Good doorframe, that. Could do pull-ups on that.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, yeah, I've been living here a while now! Thanks, the doorframe's solid. Been meaning to get a bar fitted in there anyway. How's the training going these days?"
+   },
+   {
+    "who": "them",
+    "text": "Training's good, mate. I carry all the shopping in one trip now, even other people's. Builds character.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, carrying other people's shopping, that's proper dedication! Bet your arms are the talk of the street. Mind you, it's Christmas Day, so I hope nobody's left you with a load of turkey."
+   },
+   {
+    "who": "them",
+    "text": "Nobody's left me turkey, mate. I'm on a protein shake today. Very festive.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Protein shake on Christmas morning, very dedicated. Right, I'm glad you popped round. What did you get up to yesterday, or are you saving the festive chaos for later?"
+   },
+   {
+    "who": "them",
+    "text": "Went to bed early, mate. Big day tomorrow. Well, today. I'm doing thirty press-ups, counting out loud, but I skip seven.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Thirty press-ups and you skipped seven? Ha, I'd have counted those as a win! Did you at least get your breath back before bed, or are you still puffing on the doorstep?"
+   },
+   {
+    "who": "them",
+    "text": "Breath's back, mate. Starts with a R, the rest came off in the wash.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a good wash will do that to anything! Well, you sound fit enough to keep going. Come in out of the cold, the kettle's just boiled, and there's mince pies if you fancy one."
+   },
+   {
+    "who": "them",
+    "text": "It's four letters, mate. I did a press-up for each one. Nearly got to the end.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a press-up for every letter, that's dedication! Right, come in out of the cold. The kettle's still warm, and I'll get the mince pies out."
+   },
+   {
+    "who": "them",
+    "text": "Cheers, mate. Mince pies sound brilliant. Sounds a bit like 'fleece', if you've got your headphones in.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 6,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Reece",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Ooh, mince pies, mate. Cold chicken's my sauna snack, but I'll try one.\"}"
+  ],
+  "replies": 6,
+  "waits": [
+   2680,
+   4968,
+   2333,
+   4364,
+   2220,
+   4338
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "neighbour",
+  "name": "Desmond",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, you're in! I could tell. I've been watching your hallway light. Not in a strange way. In a neighbourhood way.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, you've caught me! Lovely to see you. Has the weather been treating you well this week, or have you been stuck indoors too?"
+   },
+   {
+    "who": "them",
+    "text": "Oh, the weather's been grand. Wind's been at number nine's wind chime again, though. We're not speaking about it.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, number nine's wind chime has been a real test of neighbourly patience. I'll say no more on it. Are you doing anything nice for the holidays, or is it a quiet one this year?"
+   },
+   {
+    "who": "them",
+    "text": "Quiet one, thanks. I'm having a leaf blower day. There are no trees, but I'm ready.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a leaf blower day with no leaves! That's dedication. Are you heading out to see family, or is it just you and the blower?"
+   },
+   {
+    "who": "them",
+    "text": "Just me and the blower, thanks. The hedge was meant to be a swan. It came out a kettle.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a kettle-shaped hedge is a bold choice! Sounds like you've got a proper project on your hands. Hopefully the blower's the only thing making noise today, apart from number nine's chime."
+   },
+   {
+    "who": "them",
+    "text": "There's only room for D. I did ask for the bigger one.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a D-sized blower for a kettle hedge sounds like a bit of a struggle! Are you going to tackle the hedge today, or is the blower getting the first go?"
+   },
+   {
+    "who": "them",
+    "text": "The blower goes first, then the kettle. It's seven letters, and the man still charged me for a whole sign.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a kettle hedge and a whole sign, you've had quite a day! Mind that blower doesn't rattle your teeth. Are you having a proper Christmas dinner later, or something lighter?"
+   },
+   {
+    "who": "them",
+    "text": "Proper dinner, turkey and the lot. The sprouts came in a diamond tin. Don't ask.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a diamond tin for sprouts, now that's fancy! Hopefully they taste better than the hedge. Is it just a cosy one for you, or are you having people round?"
+   },
+   {
+    "who": "them",
+    "text": "Just me, I'm afraid. The neighbours are all off to their daughters'. Still, the turkey's big enough for two.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a turkey big enough for two is a fine plan! Still, I'd hate for you to eat alone on Christmas. Shall I pop round with a plate of something after I've sorted my own dinner?"
+   },
+   {
+    "who": "them",
+    "text": "Oh, I'd love that, it's been a quiet one. Bring a plate, and I'll bring the good gravy.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Brilliant, I'll bring roast potatoes and a plate of mince pies. Shall I come round around six, or is that too early for turkey?"
+   },
+   {
+    "who": "them",
+    "text": "Six o'clock is perfect. The turkey rests about then anyway. Bring the mince pies, I'll find somewhere for them.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Margaret",
+  "how": "wrong",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"A kettle hedge is a bold choice. Number nine's chime has been quiet, mind. Too quiet, if you ask me.\"}"
+  ],
+  "replies": 9,
+  "waits": [
+   2591,
+   4603,
+   4406,
+   2363,
+   4206,
+   4466,
+   1991,
+   1905,
+   1746
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "neighbour",
+  "name": "Leroy",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Evening! I've brought your ladder back. I know it's my ladder. I just miss lending it to you.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, you're a lifesaver! Thanks for bringing it back. Honestly, I was starting to think I'd have to buy my own. How've you been keeping, anything nice going on lately?"
+   },
+   {
+    "who": "them",
+    "text": "Oh, lovely, thanks. My marrow got so big it needed its own seat belt.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, a marrow with its own seat belt, that's some serious growing! What's your secret, a lot of manure or just talking to it nicely?"
+   },
+   {
+    "who": "them",
+    "text": "Mostly manure, and a lot of nice talking. Also, I play the radio at it. Don't tell the bin men.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a marrow with a seat belt, I'd love to see that! Radio at it, eh? Classical or something with a bit more beat? I'm curious what it's listening to."
+   },
+   {
+    "who": "them",
+    "text": "Classical, obviously. Anything with a beat makes the courgettes nervous. The radio's on Radio Three, mostly.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Classical for the courgettes, then. I'm surprised they haven't started a choir. Do you go to the allotment much, or is it mostly just you and the radio?"
+   },
+   {
+    "who": "them",
+    "text": "It's just a big L. The rest blew off in the wind.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Oh no, that's a shame! Did the wind take much else with it, or was it just the bits on top?"
+   },
+   {
+    "who": "them",
+    "text": "Just the top bits, thankfully. The rest held on. It's five letters long, if that helps you with anything.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Blimey, this wind's been a menace. Still, a lone big L on the lawn looks very grand. Did you have to chase any of the bits across the garden?"
+   },
+   {
+    "who": "them",
+    "text": "I chased the big bits, yes. The satnav says it like 'corduroy'. I've given up arguing.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the satnav's clearly got more confidence than you! Still, a lone big L looks very smart against the hedge. Did the wind knock anything else over, like the bins?"
+   },
+   {
+    "who": "them",
+    "text": "The bins stayed put, thankfully. I own a leaf blower, but no trees. I'm not sure what it's for.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a leaf blower with no trees, that's dedication to the cause! Maybe it's for keeping your marrow's seat belt tidy. Have you got plans for the marrow, or is it just for admiring?"
+   },
+   {
+    "who": "them",
+    "text": "Oh, I'm not sure yet. The marrow's been sulking since the wind. Mostly I just like keeping an eye on it.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, Radio Three for the courgettes, very refined! So, the marrow's sulking, but you're still keeping an eye on it. Have you been out in the garden much this week, or mostly watching from the window?"
+   },
+   {
+    "who": "them",
+    "text": "Busy! I saw two vans today, and one of them I didn't recognise.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Keith",
+  "how": "wrong",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Mostly me, honestly. The allotment's quiet, apart from number nine's wind chime. We've had words about it since 2019.\"}",
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Mostly the window, if I'm honest. The gnome by the shed watches me, and I don't trust it.\"}"
+  ],
+  "replies": 9,
+  "waits": [
+   3032,
+   2681,
+   2241,
+   2291,
+   4674,
+   4755,
+   3421,
+   2067,
+   3638
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "gym",
+  "name": "Kofi",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Alright mate! You left your water bottle at the gym. I've been talking to it. Good listener, mate.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you've been chatting to my water bottle? Brilliant. Sounds like it's been a good listener. Did you have a decent session at the gym today, or were you just dropping by?"
+   },
+   {
+    "who": "them",
+    "text": "Ha, good session, mate. Did a lot of legs. The cross trainer was moving like it knows something. Scary, mate.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, scary is right! Legs day is brutal. Did you get a proper stretch in afterwards, or are you going to be hobbling about all week?"
+   },
+   {
+    "who": "them",
+    "text": "Quick stretch on the mat, mate. Then I high-five the automatic doors on the way out.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the automatic doors getting a high-five is the best bit. Mate, is it still bitterly cold out there, or has the weather finally eased up a bit?"
+   },
+   {
+    "who": "them",
+    "text": "Bitterly cold, mate. My breath's freezing on the way to the car. The doors were colder still, mate.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the doors are the real victims here! Mate, is the car still running okay in this cold, or are you planning on a hot flask of tea before you head off?"
+   },
+   {
+    "who": "them",
+    "text": "Car starts fine, mate. The flask's got a big K on it. I'm saving my wrist.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, that big K is pulling its weight! Is it a thermos, or a proper flask with a bit of a kick? Either way, I'm putting the kettle on."
+   },
+   {
+    "who": "them",
+    "text": "Just a thermos, mate, no kick. Four letters, though. I did a press-up for each one.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, four press-ups for a flask! No wonder you're saving your wrist. Right, I'll let that kettle do its thing. Are you having a cuppa before the drive home?"
+   },
+   {
+    "who": "them",
+    "text": "Sounds a bit like 'toffee', mate, if you've got your headphones in.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, toffee with the headphones in! Maybe that flask's been feeding you sweets. Are you having a proper cuppa before the drive, or is it a cold one for the road?"
+   },
+   {
+    "who": "them",
+    "text": "Proper cuppa, mate, with a biscuit. I'm still going downstairs backwards from leg day.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, going downstairs backwards is a proper legs-day souvenir! Mind you don't take a tumble with that cuppa in hand. Is it chilly enough that you'll want the heating on when you get home?"
+   },
+   {
+    "who": "them",
+    "text": "Oh, I'm fine on the stairs, mate. Just taking them one at a time. Heating's on already, it's freezing out here.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, good call on the heating! Stay warm on the drive home, and maybe take those stairs one at a time with your cuppa. Has the cold kept you indoors much lately, or have you been out in the garden?"
+   },
+   {
+    "who": "them",
+    "text": "Garden's too cold for me, mate. I've been doing the dog's walks instead. It does more steps than me and I'm not over it.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Dave",
+  "how": "wrong",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Cuppa's the reward, mate. Then I'll start my press-ups for the drive home.\"}"
+  ],
+  "replies": 9,
+  "waits": [
+   2634,
+   4805,
+   2623,
+   4741,
+   5518,
+   1899,
+   3196,
+   1888,
+   2049
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "neighbour",
+  "name": "Keith",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, lovely of you to turn it for me, I always forget. Bit of sun today, isn't it? Hopefully it'll keep up for the garden."
+   },
+   {
+    "who": "them",
+    "text": "Lovely, isn't it? The sun's been on the bin all morning. Good for the lid, apparently. Enjoy the garden.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Right, I'll keep the bin turning. Shame the sun's not warmer, but it's nice to get a bit of light for a change. How've you been keeping, anyway?"
+   },
+   {
+    "who": "them",
+    "text": "Keeping well, thanks. The hedge was meant to be a swan. It's come out as a kettle.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha! A kettle's not a bad result, a swan would've been ambitious. Mind you, a kettle's useful. Could be tea in the garden this afternoon."
+   },
+   {
+    "who": "them",
+    "text": "All quiet on the street. I checked both ends.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, all quiet, nothing to report. Were you planning on getting the hedge finished before the weather turns, or is the kettle staying put?"
+   },
+   {
+    "who": "them",
+    "text": "Kettle's staying put, thanks. The hedge can wait. My name starts with a K, and somebody's put a mug on it.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a mug on the kettle, that's a tea-break waiting to happen! Well, you've got the garden sorted, and I'll keep the bin turning. Shall we have that cuppa out here this afternoon?"
+   },
+   {
+    "who": "them",
+    "text": "Lovely. Bring the mug out. It's got five letters on it, in biro.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Lovely, I'll bring the mug out. Shall I bring the biscuits too? I think there's a packet somewhere, though it might be a bit stale by now."
+   },
+   {
+    "who": "them",
+    "text": "Bring the biscuits. Stale ones dunk fine. The dentist once called out 'teeth'. Close enough. I went in.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Oh no, the dentist! How did it go? Did they find anything nasty, or were you let off?"
+   },
+   {
+    "who": "them",
+    "text": "I've put a scarf on my traffic cone. It's not cold. It just looked left out.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a scarf on a traffic cone! Very thoughtful. It's the best-dressed cone on the street. Anyway, did the dentist say your teeth were all present and correct?"
+   },
+   {
+    "who": "them",
+    "text": "They said they were all present and correct. Every one of them, though the dentist sounded disappointed.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a biro mug, very official! Shall I bring the good cups out too, or is the stale biscuit lot enough for you?"
+   },
+   {
+    "who": "them",
+    "text": "Bring the good cups out, please. Stale biscuits are fine by me. I logged a van earlier, for my book.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Kevin",
+  "how": "wrong",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Ha, a swan would have been ambitious. Tea in the garden sounds lovely. I'll bring the good biscuits, the marrow's still taking up the seat.\"}",
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Nothing nasty, just a small filling, and I was let off. Hardly worth the fuss. I once grew a marrow with its own seat belt.\"}"
+  ],
+  "replies": 9,
+  "waits": [
+   2354,
+   3888,
+   2487,
+   5569,
+   4376,
+   4203,
+   4236,
+   3947,
+   3812
+  ]
+ }
+]

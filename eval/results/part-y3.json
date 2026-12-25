@@ -1,0 +1,374 @@
+[
+ {
+  "kind": "smalltalk",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I've brought a quiche. There's a feedback form underneath.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, lovely, thank you! Quiche is always a good sign. Mind the step, it's a bit slippery out here. Did you find the place all right, or was the traffic dreadful?"
+   },
+   {
+    "who": "them",
+    "text": "The traffic was fine, thank you. I sent a sunset back earlier for being late.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Sent a sunset back? I'd have done the same. Come in out of the cold. Has the weather been this mild all week, or did you get the frost we were promised?"
+   },
+   {
+    "who": "them",
+    "text": "Mild all week, yes. Frost is still due tomorrow, according to my husband's phone. I don't trust it.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Frost tomorrow, on Christmas Day? Your husband's phone has the right idea, I'd say. Still, a mild week suits a quiche on the doorstep. What have you been up to lately, anything nice?"
+   },
+   {
+    "who": "them",
+    "text": "Quite busy, thank you. My favourite stapler now travels in its own case. It goes everywhere with me.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Oh, a stapler in its own case! That's dedication. I'd never have guessed. Do you take it on holiday too, or just to the office? Right, let's get that quiche into the warm before it goes cold."
+   },
+   {
+    "who": "them",
+    "text": "Office only. It has a window seat. Just B, I'm afraid. A full signature encourages people.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a window seat for a stapler, very civilised! Is the view worth it? I'd be jealous if I had a desk that nice."
+   },
+   {
+    "who": "them",
+    "text": "The view is mostly bins. My name has seven letters. I'd have expected you to count them by now.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you've caught me out! Let's get you settled first. Tea, or something stronger for the bins? Did you drive over, or come on foot?"
+   },
+   {
+    "who": "them",
+    "text": "Tea, please. I walked. The taxi firm heard 'fidget'. It's a little like that.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 6,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Bridget",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 6,
+  "waits": [
+   3553,
+   2380,
+   3516,
+   5176,
+   4949,
+   4157
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "boss",
+  "name": "Geraldine",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, good. You answered within three rings. I'd put you down for five.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you caught me on a good day! Honestly, I was just finishing a cup of tea and nearly didn't make it. Did you have any trouble finding the place, or was it straightforward?"
+   },
+   {
+    "who": "them",
+    "text": "Straightforward, yes. Same route as always. I drove it twice last summer, just to check.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Lovely, I'm glad it was easy. Twice last summer, though? That's dedication. Has the garden held up this winter, or has the cold been rough on everything?"
+   },
+   {
+    "who": "them",
+    "text": "Mostly, yes. The winter jasmine has gone mad. The gutters have not. I've written to the council about them.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, the gutters, I can imagine! Nothing like a bit of council correspondence to brighten up the winter. Have they been good about replying, or are you still waiting to hear back?"
+   },
+   {
+    "who": "them",
+    "text": "Slow, but they do reply eventually. I iron my gardening gloves while I wait.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, ironing gloves! That's a new one on me. Do you find it helps the wait go faster, or is it more of a stubborn habit at this point?"
+   },
+   {
+    "who": "them",
+    "text": "Mostly habit. The gloves have never been so flat. It begins with G. I'll leave the rest as an exercise.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, I'll leave that exercise alone! Tell me about the jasmine, though. Did you prune it back, or just let it run wild?"
+   },
+   {
+    "who": "them",
+    "text": "Hard, every spring, once it's finished flowering. It's nine letters, if you're counting. I had the door sign measured.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Pruning it hard every spring takes real nerve! Your garden sounds like it keeps you busy. Do you have a favourite time of year out there?"
+   },
+   {
+    "who": "them",
+    "text": "Autumn, once the leaves are down. Somebody once wrote down 'tambourine'. Close, but we had a talk.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Autumn's lovely, especially when the colours turn. Are you more of a raking-leaves person, or do you leave them lying about for the hedgehogs?"
+   },
+   {
+    "who": "them",
+    "text": "Rake, mostly, though I leave one corner for the hedgehog. He has an annual review, and he's on a final warning.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a hedgehog on a final warning! Mine would be out in the rain by now. Has he been around the garden much this winter, or is he hibernating somewhere?"
+   },
+   {
+    "who": "them",
+    "text": "He's been about most nights, on a sort of probation. I leave a dish out for him.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, a hedgehog on probation, that's very civilised! What do you put in his dish? My neighbour swears by cat food, but I've always heard it's bad for them."
+   },
+   {
+    "who": "them",
+    "text": "Meaty cat food, never milk, and fresh water beside it. I've laminated his feeding schedule. Two copies.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 0,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Geraldine",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 9,
+  "waits": [
+   2121,
+   2082,
+   3412,
+   6174,
+   4151,
+   3993,
+   1910,
+   4512,
+   3254
+  ]
+ },
+ {
+  "kind": "smalltalk",
+  "person": "boss",
+  "name": "Margaret",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I'm four minutes early. I walked round your car until it was only two.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, you're very punctual! Come in out of the cold. It's bitter tonight, isn't it? How have you been keeping since the last time we spoke?"
+   },
+   {
+    "who": "them",
+    "text": "Keeping well, thank you. I've started taking minutes at barbecues. Nobody has asked me to. Shall we go in?",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Haha, minutes at barbecues! Bold choice. Honestly, you'll fit right in with my lot. Go on through to the kitchen, the kettle's already on. Did you manage to find parking alright, or did the frost give you trouble?"
+   },
+   {
+    "who": "them",
+    "text": "Parking was fine, thank you. I have one biscuit at four o'clock. I announce it.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, one biscuit and an announcement? That's a serious commitment! Parking's a relief, then. Listen, the kettle's boiling, so would you like tea or coffee? And how's the garden doing with this frost?"
+   },
+   {
+    "who": "them",
+    "text": "Tea, please. The garden is frozen, so I've moved it to the spring agenda.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Tea it is, coming right up! Frozen garden and spring agendas, very sensible. Milk and sugar, or just as it comes?"
+   },
+   {
+    "who": "them",
+    "text": "It begins with M. I'll leave the rest as an exercise.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Milk, no sugar, got it! Is this frost going to hang around all week? I'm dreaming of a cosy evening by the fire."
+   },
+   {
+    "who": "them",
+    "text": "It has eight letters. I'd have expected you to count them by now.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you're keeping me on my toes! I'll do my best with the puzzles. Sit down by the fire, it's lovely and warm in here. Have you got any plans for Christmas Day?"
+   },
+   {
+    "who": "them",
+    "text": "We've had five meetings now, and I've kept the minutes. Christmas is item four.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, Christmas as item four! Very organised. Ours is more of a free-for-all, with too much food and everyone arguing over the telly. Sit yourself by the fire, and I'll bring your tea over in a jiffy."
+   },
+   {
+    "who": "them",
+    "text": "Lovely, thank you. Our Secret Santa is a spreadsheet this year, with nine tabs.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Nine tabs! That's more admin than my whole family manages. Do you actually enjoy all that spreadsheet business, or is it more of a chore? Mind the hot mug, it's a bit strong."
+   },
+   {
+    "who": "them",
+    "text": "I enjoy it, yes. Tidy columns are restful. I also take minutes at barbecues.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Mind you, you've not told me your name yet, and I'd hate to get it wrong! Still, spreadsheets with nine tabs sound lovely and restful. Shall I top up your tea, or are you happy with that one?"
+   },
+   {
+    "who": "them",
+    "text": "Tea's fine, thank you. You've been steering round something since the fire.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "chat",
+   "others",
+   "chat",
+   "chat",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "goes": 9,
+  "suspicion": 2,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "Martin",
+  "how": "wrong",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Milk, no sugar. Sugar is how the minutes get away from me. Also, I came second in a sandcastle contest. I'd like to see the scoring.\"}",
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"The frost is forecast all week. I've brought a quiche with a feedback form.\"}"
+  ],
+  "replies": 9,
+  "waits": [
+   2120,
+   5125,
+   3758,
+   2172,
+   5016,
+   2018,
+   3763,
+   4049,
+   5839
+  ]
+ }
+]

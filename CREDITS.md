@@ -1,11 +1,17 @@
 # Credits
 
-**Other people's pages.** The game shows a picture of the page that proves an answer, cropped to the line, with a link to it. Those pages, and the sentences quoted from them, belong to their owners and aren't covered by our licence. If one is yours and you'd like it gone, say so through [kashifnazir.com](https://kashifnazir.com).
+**Made by** [Kashif Nazir](https://kashifnazir.com). The code is AI-generated under his direction.
 
-**Voices.** Roxy is an AI voice from ElevenLabs. The recordings aren't covered by our licence.
+**The people at the door** are made up. Claude, an AI, writes what they say as you play. Their openings, their cards and the lines they fall back on were written in advance, with AI too.
+
+**Their voices** are a mumble made in your browser. There are no recordings and nobody's voice is copied.
+
+**The doorstep** is drawn live with [three.js](https://threejs.org) (MIT licence). The set, the characters, the cards and the sound effects are made in code. There are no bought or downloaded models.
+
+**The small talk** comes from real stories on BBC News, Newsround and the Met Office, put into new words. The stories belong to their owners, who have nothing to do with this game.
 
 **Fonts,** all under the SIL Open Font License: Bagel Fat One, Bricolage Grotesque, Source Serif 4.
 
-**The studio** is drawn live in the browser with [three.js](https://threejs.org) (MIT licence). The set, the characters and the sound effects are made in code. There are no bought or downloaded models.
+**Built with** Convex, AssemblyAI, Firecrawl, Sentry, Claude and ElevenLabs.
 
-**Built with** Convex, Firecrawl, AssemblyAI, Sentry and Claude.
+**Other games about forgetting a name** came before this one. They're in [docs/prior-art.md](docs/prior-art.md).

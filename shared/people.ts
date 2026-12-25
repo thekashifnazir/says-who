@@ -174,7 +174,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "you set your satnav to a stricter voice",
       "you holiday in the same cottage each year, to check it",
     ],
-    themes: ["laminat", "minute", "quiche", "stapler", "satnav", "cat\\b", "biscuit", "spreadsheet", "hallway", "sandcastle", "sunset", "dentist"],
+    themes: ["laminat", "minuted|the minutes", "quiche", "stapler", "satnav", "cat\\b", "biscuit", "spreadsheet", "hallway", "sandcastle", "sunset", "dentist"],
     cards: {
       right: [
         "Correct, and on time. Your hallway is now a seven. Regards, and even love, from {name}",

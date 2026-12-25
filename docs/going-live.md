@@ -1,49 +1,53 @@
 # Going live
 
-**Live since 24 December 2026:** https://enchanted-avocet-117.eu-west-1.convex.site
+**The address:** https://enchanted-avocet-117.eu-west-1.convex.site, live since 24 December 2026. It started as an older game, "Says Who?", so the project and repo still have that name.
 
 To put a new version up, from a clean copy of the repo with `CONVEX_DEPLOYMENT=prod:enchanted-avocet-117` in its `.env.local`:
 ```sh
 SITE_URL=https://enchanted-avocet-117.eu-west-1.convex.site npm run deploy
 ```
-Steps 1 to 3 below are done. They're kept for starting again from nothing.
+Steps 1 to 3 are for starting again from nothing.
 
 ## 1. Sign in and make the project
 ```sh
 npx convex login
 npx convex dev --once --configure new
 ```
-This swaps the practice setup on this Mac for a real Convex project. Pick the team, call it `says-who`.
+This swaps the practice setup on this computer for a real Convex project.
 
 ## 2. Add the keys
-Copy each key, then run its line. They go to the live site and never into a file.
+Copy each key, then run its line. They go to the live site and never into a file. All of them are optional, and `.env.example` says what each one's for.
 ```sh
 pbpaste | npx convex env set ANTHROPIC_API_KEY --prod
-pbpaste | npx convex env set FIRECRAWL_API_KEY --prod
 pbpaste | npx convex env set ASSEMBLYAI_API_KEY --prod
+pbpaste | npx convex env set ELEVENLABS_API_KEY --prod
+pbpaste | npx convex env set FIRECRAWL_API_KEY --prod
 pbpaste | npx convex env set SENTRY_DSN --prod
 ```
-Set a monthly spending cap in the Anthropic console as well. The app has its own daily limits (`convex/limits.ts`), and this is the backstop.
+Set a monthly spending cap in the Anthropic console as well. The game has its own daily limits (`convex/limits.ts`), and this is the backstop.
 
 ## 3. Put it online
 ```sh
 SITE_URL=https://YOUR-SITE.convex.site npm run deploy
 ```
-The site's name is shown on the Convex dashboard after step 1. `SITE_URL` fills in the share picture, sitemap and search address.
+The site's name is on the Convex dashboard after step 1. `SITE_URL` fills in the share picture, sitemap and search address.
 
-## 4. Check it's really working
-- [x] Home page and one solo game (sound still to be heard on a phone)
-- [ ] Two real phones join by scanning the code
-- [ ] Two real voices argue, and both get the right words
-- [x] "Look it up" finds a line, and the page picture turns up
-- [ ] Turn the wifi off mid-game and back on
-- [ ] Paste the link into a chat: the share picture shows
-- [x] A test error turns up in Sentry with nobody's words in it
-- [ ] Convex, Firecrawl and Anthropic usage look sensible
+## 4. The first time this game replaces the older one
+- The tables have changed. The old game's rooms aren't used any more.
+- The small talk arrives at 5am. To have it straight away: `npx convex run news:refresh --prod`. It costs about 9 Firecrawl credits.
 
-## 5. Before entering
+## 5. Check it's really working
+Nothing here is ticked, because this game hasn't been put online yet.
+- [ ] Answer the door on a phone, out loud, and hear the mumble
+- [ ] Say a name, get a card, and share it
+- [ ] Two real phones: send a friend the link and play it through
+- [ ] Paste a link into a chat: the picture and the words show
+- [ ] The day's small talk has arrived
+- [ ] A test error turns up in Sentry with nobody's words in it
+- [ ] Convex, Firecrawl, AssemblyAI and Anthropic usage look sensible
+
+## 6. Before entering
 - [ ] README wording approved
-- [ ] Links in `README.md` and `hackathon.md`
 - [ ] Repo made public, after one last secret scan
 - [ ] Video and gallery picture
 - [ ] Kashif submits on buildbreak.sh. Week 2 closes Monday 28 December, 07:59 UK

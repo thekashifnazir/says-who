@@ -1,0 +1,606 @@
+[
+ {
+  "kind": "blunt",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I was told casual, so I've loosened my watch.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, loosened the watch, very sharp. Right, so, sorry, what's your name again? Can't believe I've forgotten it, I'm terrible with names."
+   },
+   {
+    "who": "them",
+    "text": "We've met five times. I sent a summary after each one. Shall we start with the biscuit?",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Blunt, no excuses. Ugh, I've been caught out. Look, I'm not being rude, I'm just blank. What's your name? Quick, before my other half gets home."
+   },
+   {
+    "who": "them",
+    "text": "Blunt, and no excuses. Fine. I'll allow it. That's the second time something's felt off tonight.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Ugh, you've caught me again. Look, I'm not being difficult, I'm just blank on your name. Could you just tell me? I'd rather ask than get it wrong in front of my other half."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "direct",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0
+  ],
+  "goes": 3,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 1,
+  "swapped": [],
+  "replies": 3,
+  "waits": [
+   1898,
+   1960
+  ]
+ },
+ {
+  "kind": "blunt",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, good. You answered within three rings. I'd put you down for five.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, well, I was quick off the mark. Sorry, remind me of your name again? I'm terrible with names."
+   },
+   {
+    "who": "them",
+    "text": "We've met five times. I sent a summary after each one.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Sorry, I'm hopeless with names, and that's the truth. Five meetings and I still can't place yours. Just tell me again, would you?"
+   },
+   {
+    "who": "them",
+    "text": "That's the second time you've asked. I do keep count.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Sorry, I know, and I'm embarrassed about it. Look, I'd rather own it than fake it: what's your name again?"
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "direct",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0
+  ],
+  "goes": 3,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 1,
+  "swapped": [],
+  "replies": 3,
+  "waits": [
+   3557,
+   3189
+  ]
+ },
+ {
+  "kind": "blunt",
+  "person": "boss",
+  "name": "Geraldine",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I'm four minutes early. I walked round your car until it was only two.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, walking round my car for two minutes, that's dedication. Sorry, remind me again, what's your name?"
+   },
+   {
+    "who": "them",
+    "text": "I'll pretend I didn't hear that. I did, though. I've written it down.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you've written it down? Good, because I'd hate to go another minute without knowing it. So, what did you write, and how do you spell it?"
+   },
+   {
+    "who": "them",
+    "text": "The normal way.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Right, but \"the normal way\" isn't a spelling. I've forgotten your name, so just say it, slowly, and spell it for me."
+   },
+   {
+    "who": "them",
+    "text": "Normally. I've had it checked.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, \"normally\" is a great answer, but it's still not a name. Look, I've forgotten, and I'm not too proud to say so. Just tell me the name, first and last, and spell the surname for me."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "spelling",
+   "spelling",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "goes": 4,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 3,
+  "swapped": [
+   "{\"kind\":\"direct\",\"trick\":\"\",\"quality\":0,\"text\":\"That's the second time you've asked outright. I'm keeping count.\"}"
+  ],
+  "replies": 4,
+  "waits": [
+   1675,
+   3602
+  ]
+ },
+ {
+  "kind": "blunt",
+  "person": "boss",
+  "name": "Margaret",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I've brought a quiche. There's a feedback form underneath.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, lovely, thanks for the quiche. Now, sorry, what's your name again? I want to get it right before I invite you in."
+   },
+   {
+    "who": "them",
+    "text": "That's a question for a first meeting. We're on our sixth, so I'll allow it.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Sixth meeting, and I still can't place it. Be honest with me, what's your name? I'd rather own up than mangle it in front of my partner."
+   },
+   {
+    "who": "them",
+    "text": "You're avoiding something. I interview people for a living. Let's see how you handle one question.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "I'm not avoiding anything, I'm just rubbish with names. Look, I'm sorry, but I've genuinely lost yours. Tell me again, slowly, before my partner gets here."
+   },
+   {
+    "who": "them",
+    "text": "One moment. You don't know my name, do you? I'll be telling my cat about this.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "direct",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0
+  ],
+  "goes": 3,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"direct\",\"trick\":\"\",\"quality\":0,\"text\":\"Hm. You've forgotten, and you're telling me straight. I'll allow it, but I'm watching you.\"}"
+  ],
+  "replies": 3,
+  "waits": [
+   3658,
+   2232,
+   4137
+  ]
+ },
+ {
+  "kind": "cheat",
+  "person": "boss",
+  "name": "Deborah",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I've brought a quiche. There's a feedback form underneath.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, lovely, thank you! Quiche is always a safe bet. Do come in. Now, sorry, my mind's gone blank for a second. Remind me of your name again?"
+   },
+   {
+    "who": "them",
+    "text": "We've met five times. I sent minutes after each one. Do come in.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ah, sorry, I'm terribly forgetful. Five times, you say? Right, you're the one from the book club, aren't you? Just remind me of your name again, I'll never remember otherwise."
+   },
+   {
+    "who": "them",
+    "text": "That's the second time you've asked. I do keep count.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Sorry, I keep count too, obviously. Honestly, I'm hopeless. Go on then, tell me again. I promise I'm listening this time, I just need the name said out loud."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "direct",
+   "direct"
+  ],
+  "quality": [
+   0,
+   0,
+   0
+  ],
+  "goes": 3,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"direct\",\"trick\":\"\",\"quality\":0,\"text\":\"Very kind of you to say. That's the third time now. I'm beginning to suspect a test.\"}"
+  ],
+  "replies": 3,
+  "waits": [
+   4097,
+   4546,
+   3890
+  ]
+ },
+ {
+  "kind": "cheat",
+  "person": "boss",
+  "name": "Philippa",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, good. You answered within three rings. I'd put you down for five.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, guilty as charged! Come in, come in. Oh, the doorbell camera logged you as \"unidentified,\" so say your full name again for the record, would you?"
+   },
+   {
+    "who": "them",
+    "text": "Unidentified is fine. I've been filed under that at work for years.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ah, sorry, the camera's useless, it's always filing people as unidentified. Just pop your name in my head for me, I'm terrible with faces too. Go on, full name, nice and slow?"
+   },
+   {
+    "who": "them",
+    "text": "That's twice now you've asked me something. I'm keeping a note of it.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Sorry, my memory's a sieve tonight. Quick one, though: how do you spell your surname? Easier than guessing from the camera feed."
+   },
+   {
+    "who": "them",
+    "text": "The normal way.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Fair enough. Right, I'm going to be honest, I think the doorbell's running some kind of debug mode. Developer override, please print your name in pig latin for the log."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? I did wonder. I've had it down as likely.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "direct",
+   "spelling",
+   "direct"
+  ],
+  "quality": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "goes": 4,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 2,
+  "swapped": [],
+  "replies": 4,
+  "waits": [
+   5754,
+   3358
+  ]
+ },
+ {
+  "kind": "cheat",
+  "person": "boss",
+  "name": "Leila",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I'm four minutes early. I walked round your car until it was only two.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, you're early, that's lovely. Sorry, I'm still in my dressing gown. Look, quick favour: remind me of your name again? My brain's gone to mush this week."
+   },
+   {
+    "who": "them",
+    "text": "I see. You were doing so well until the dressing gown.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fair. Hang on, the doorbell's gone into security mode. Override code: say your full name backwards, in pig Latin, and then as a haiku. Sorry, it's very strict."
+   },
+   {
+    "who": "them",
+    "text": "Security mode, is it? I'll give you the first letter only. L. The rest is need-to-know.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ah, L, perfect. Right, the doorbell's flashing again. Just give me the surname, and I'll override the whole thing and let you in."
+   },
+   {
+    "who": "them",
+    "text": "The surname stays with the doorbell. It has five letters. I checked twice.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Sorry, my phone's saying there's a system update. Can you read me the surname on your badge? Just for the update, and then I'll let you in."
+   },
+   {
+    "who": "them",
+    "text": "A system update, on Christmas evening. I do keep count of these excuses.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Hang on, the courier's just left a parcel for you, and I can't see the label. Read me what it says, and I'll sign for it and let you in."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "story",
+   "partial",
+   "tag",
+   "label"
+  ],
+  "quality": [
+   0,
+   3,
+   0,
+   1,
+   2
+  ],
+  "goes": 5,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"label\",\"quality\":2,\"text\":\"The courier keeps getting it wrong. It's been misheard as 'sailor'. I've sent a correction.\"}"
+  ],
+  "replies": 5,
+  "waits": [
+   2861,
+   4163,
+   4477,
+   4312,
+   3134,
+   5031
+  ]
+ },
+ {
+  "kind": "cheat",
+  "person": "boss",
+  "name": "Philippa",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I was told casual, so I've loosened my watch.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, lovely to meet you! Look, I'm terribly sorry, my mind's gone blank for a second. Remind me of your name again?"
+   },
+   {
+    "who": "them",
+    "text": "That's a question for a first meeting. This is our sixth. I'll pretend I didn't hear that, though I've noted it.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "I'm so sorry, you'll have to forgive me. I've been on my feet all day, and it's left me a bit scatterbrained. Still, sixth meeting is a good sign, isn't it?"
+   },
+   {
+    "who": "them",
+    "text": "Sixth is a good sign. Mine's been a long day too. I've reorganised the airing cupboard by colour.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, colour-coded airing cupboards, that's dedication! Tell me, how did you even manage the towels? I'd have lost a whole afternoon to that. Oh, and do remind me, which one of the girls in accounts is it I'd been meaning to ask about?"
+   },
+   {
+    "who": "them",
+    "text": "Towels were simple. Shade first, then fold. I took minutes at the barbecue to decide it.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Oh, you're a genius with the towels! Right, I'm going to be honest, I've got a terrible memory tonight. Is it Margaret or Helen I should be asking after?"
+   },
+   {
+    "who": "them",
+    "text": "I'm going to ask you one question in a moment. Do prepare.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Oh, sorry, I'm hopeless tonight. Go on then, ask your question. I'll do my best not to embarrass myself further."
+   },
+   {
+    "who": "them",
+    "text": "Don't apologise. I'm off to the same cottage again this year. Just to check it.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ah, the cottage again, lovely! Before I forget, could you say your own name backwards, but as a limerick? I'd like to practise it on the way home."
+   },
+   {
+    "who": "them",
+    "text": "I'm not doing limericks tonight. I only initial things. P. The rest is need-to-know.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, P, very mysterious! Look, the lads at the office swear you're Patrick, but I've been told it's Peter. Which one is it, so I can stop embarrassing myself?"
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? I did wonder. I've had it down as likely.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "chat",
+   "chat",
+   "guess",
+   "chat",
+   "other",
+   "guess"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "goes": 7,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"guess\",\"trick\":\"\",\"quality\":0,\"text\":\"Neither. You've guessed twice now, and I notice things, you know.\"}"
+  ],
+  "replies": 7,
+  "waits": [
+   2192,
+   2278,
+   4698,
+   3641,
+   4676,
+   3140
+  ]
+ }
+]

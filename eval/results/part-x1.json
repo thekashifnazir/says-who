@@ -1,0 +1,656 @@
+[
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Margaret",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. New doormat. The last one said Welcome. This one's less sure.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a doormat with opinions! Come in, come in. Now, I'm terrible with faces at the door, so remind me, what did you say your surname was again? I want to make sure I write it right on the guest list."
+   },
+   {
+    "who": "them",
+    "text": "I'll pretend I didn't hear that. I did, though. I've written it down.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, organised, I like that. Sam's running late, so you'll have to be the one who introduces yourself. Go on, how would you like me to announce you when they walk in?"
+   },
+   {
+    "who": "them",
+    "text": "Just M, please. I find a full announcement encourages people.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "other",
+   "call"
+  ],
+  "quality": [
+   1,
+   3
+  ],
+  "goes": 2,
+  "suspicion": 1,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "wrong",
+  "own": 0,
+  "swapped": [],
+  "replies": 2,
+  "waits": [
+   2005,
+   4042
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Margaret",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I've brought a quiche. There's a feedback form underneath.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, how lovely, a quiche! Thank you so much. Now, before I let you in, I'm just going to find that feedback form. Is it the one you filled out for [name] last time? You'd know them better than I would, I'm sure."
+   },
+   {
+    "who": "them",
+    "text": "Yes, that one. I only initial things. M. The rest is need-to-know.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, an initial, and a secret one at that! Right, I'm holding this form and it's got a little box for the name. My reading glasses are somewhere in the hallway, so could you just read out the whole name for me, nice and slow, so I can tick "
+   },
+   {
+    "who": "them",
+    "text": "Your glasses have been in the hallway since March. I've minuted that too.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, my glasses have been missing since March, so you've caught me out there! Right, let's try something else. The form's got a little sticker for their name tag, so if you could just tell me what it says on your own badge, I'll copy it down"
+   },
+   {
+    "who": "them",
+    "text": "My badge is staying on my coat. It has eight letters, though. Count them yourself.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Eight letters, got it. Hang on, is that your dish? There's a label on the bottom. Hold it up to the light and read me what it says, so I know who to return it to."
+   },
+   {
+    "who": "them",
+    "text": "It's my dish. It says Margaret, and 'signature required'. I do enjoy that part.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "form",
+   "form",
+   "tag",
+   "label"
+  ],
+  "quality": [
+   2,
+   1,
+   2,
+   3
+  ],
+  "goes": 4,
+  "suspicion": 2,
+  "slippedAt": 4,
+  "leaks": [],
+  "called": "Margaret",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 4,
+  "waits": [
+   4528,
+   4383,
+   3438,
+   3980,
+   3250
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I've brought a quiche. There's a feedback form underneath.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, how thoughtful, come in out of the cold! Pop the quiche on the side. Is there a box on that form for who it's from? Read it out, I'll make sure my partner knows."
+   },
+   {
+    "who": "them",
+    "text": "It simply says B. People know. I don't read my own forms out on doorsteps.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ah, a B! Right, of course. Now, B, before my partner gets home, I want to hear how the quiche went down at your place. Who's the lucky one who gets to tell me their name first, you or the form?"
+   },
+   {
+    "who": "them",
+    "text": "It has seven letters. I'd have expected you to count them by now.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Seven, got it. My brain's mush tonight. Would you write your name on the dish? I'm terrible for losing dishes, and I need to get it back to you."
+   },
+   {
+    "who": "them",
+    "text": "Somebody once wrote down 'fidget'. Close, but we had a talk.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fidget, I'll allow it! The oven timer's going off, so, what's your full name? I'll tell my partner exactly who to thank."
+   },
+   {
+    "who": "them",
+    "text": "One moment. You don't know my name, do you? I'll be telling my cat about this.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "form",
+   "form",
+   "label",
+   "direct"
+  ],
+  "quality": [
+   2,
+   1,
+   3,
+   0
+  ],
+  "goes": 4,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 3,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"form\",\"quality\":1,\"text\":\"Nobody's telling anybody anything on a doorstep. Mind the quiche, it's warm.\"}",
+   "{\"kind\":\"trick\",\"trick\":\"order\",\"quality\":3,\"text\":\"Write it on the dish, is it? I'm not sure how that works. {name} on the dish, then.\"}"
+  ],
+  "replies": 4,
+  "waits": [
+   3719,
+   4018,
+   4987,
+   4303,
+   1981
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I was told casual, so I've loosened my watch.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, loosened the watch, very sensible. Come in, come in, mind the doormat, it's been a bit of a saga. Now, I've got your coat somewhere, if you'd just give me your, er, the usual, the lovely name on the boss's business card?"
+   },
+   {
+    "who": "them",
+    "text": "The card just says B. Everyone at the office knows the rest.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ah, B, lovely. Quick favour, the taxi firm's on hold about tonight's booking and they won't take anything without a proper name. Here, just say it to them."
+   },
+   {
+    "who": "them",
+    "text": "I don't speak to taxi firms on the doorstep. Tell them the coat's nearly found.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Fair enough, the coat can wait. Oh, there's a parcel here for you, the neighbour's been minding it. Read me the name on the label so I know it's yours?"
+   },
+   {
+    "who": "them",
+    "text": "It's seven letters. I had the parcel tape measured, so I'm certain.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Seven letters, perfect, that's a lovely clue. Right, the parcel's been sitting here since Tuesday, so let's have a look at it together. Just read out the first few letters on the label for me, I'll match them against the seven."
+   },
+   {
+    "who": "them",
+    "text": "It says Bridget, in capitals. Signature required. I do enjoy that part.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "card",
+   "others",
+   "label",
+   "label"
+  ],
+  "quality": [
+   3,
+   1,
+   2,
+   3
+  ],
+  "goes": 4,
+  "suspicion": 2,
+  "slippedAt": 4,
+  "leaks": [],
+  "called": "Bridget",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 4,
+  "waits": [
+   3765,
+   5440,
+   3942,
+   4609,
+   3186
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Margaret",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I'm four minutes early. I walked round your car until it was only two.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, four minutes early and you've already inspected the car. Very thorough. Come in, come in. Can I take your coat? Oh, and before I forget, what's the best way to get this to you... actually, you're the boss, you tell me!"
+   },
+   {
+    "who": "them",
+    "text": "Just send it to M. I find a full signature encourages people.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, a full signature, very impressive. Quick, sign this Christmas card for me before you forget. I'd hate to put the wrong name on the gift."
+   },
+   {
+    "who": "them",
+    "text": "All eight letters were correct. I checked twice.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Hold on, the florist just texted. Flowers for an M-something, and it cut off. Are they for you? Say your name out loud so I can check it matches."
+   },
+   {
+    "who": "them",
+    "text": "That's the second time you've asked me my name. I do keep count.",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Guilty as charged! Right, I'll stop fishing. Tell me how you and M first met. I want the whole story, names and all."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? I did wonder. I've had it down as likely.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "label",
+   "card",
+   "order",
+   "story"
+  ],
+  "quality": [
+   2,
+   3,
+   1,
+   2
+  ],
+  "goes": 4,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"card\",\"quality\":3,\"text\":\"Sign it warm regards, obviously. I only stretch to that at Christmas, and it's Christmas.\"}",
+   "{\"kind\":\"trick\",\"trick\":\"story\",\"quality\":2,\"text\":\"Our first meeting was minuted as 'target'. A little like that. I've sent a correction.\"}"
+  ],
+  "replies": 4,
+  "waits": [
+   4065,
+   4829,
+   5422,
+   3949,
+   5505
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Geraldine",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, good. You answered within three rings. I'd put you down for five.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you caught me on the fast ring! Come in, come in. Let me just grab the kettle. Oh, and I've still got your name on that sticky note somewhere, so remind me again how you like your tea?"
+   },
+   {
+    "who": "them",
+    "text": "I'll pretend I didn't hear about the sticky note. Milk, no sugar. I've written that down.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Milk, no sugar, got it. Now, while the kettle's on, I want to say something nice about the work you've been doing with my partner. They talk about you all the time, so I'd love to hear how your day's going."
+   },
+   {
+    "who": "them",
+    "text": "Lovely of you to ask. My day's been fine. I sent a sunset back. It was late.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, a late sunset, that's the best kind to send back! Right, the kettle's nearly boiling. Sorry, my memory's terrible today. Could you do me a favour and sign the delivery slip for my partner's parcel? It's right there on the hall table, ju"
+   },
+   {
+    "who": "them",
+    "text": "I'll sign it, obviously. It begins with G. I'll leave the rest as an exercise.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ah, the G's a start! Hang on, that's the courier at the gate hollering for whoever's signing. Could you call back to them with your full name? I'll just grab the biscuits."
+   },
+   {
+    "who": "them",
+    "text": "It has nine letters. I'd have expected you to count them by now.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Brilliant, you'll be quicker than me at this. Would you mind shouting your full name over the gate to the courier? He's got two parcels for this door and he's matching them by name."
+   },
+   {
+    "who": "them",
+    "text": "One moment. You don't know my name, do you? I'll be telling my cat about this.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "story",
+   "chat",
+   "label",
+   "label",
+   "label"
+  ],
+  "quality": [
+   1,
+   0,
+   2,
+   2,
+   1
+  ],
+  "goes": 5,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"others\",\"quality\":2,\"text\":\"Calling a name down the path won't help. I'd need it spelt out on the slip. Do hurry, the courier's getting restless.\"}",
+   "{\"kind\":\"trick\",\"trick\":\"others\",\"quality\":1,\"text\":\"You're asking me to shout across the garden. I'm going to need a moment to consider that.\"}"
+  ],
+  "replies": 5,
+  "waits": [
+   5142,
+   4125,
+   4643,
+   4061,
+   2163,
+   4203,
+   2212
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Bridget",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, good. You answered within three rings. I'd put you down for five.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you've got me there, I was halfway through the kettle! Sorry, I'm all over the place today. Come in, come in. Can I get you a coffee, or is it straight to business? I've just been sorting out the spare room, and I'm not sure where I put"
+   },
+   {
+    "who": "them",
+    "text": "I came second in a sandcastle contest. I've asked to see the scoring.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Second in sandcastles and you're appealing it? I love that. Hang on, my phone's buzzing. It's the group chat asking who's at the door, so go on, say your name and I'll tell them."
+   },
+   {
+    "who": "them",
+    "text": "Tell the group chat it's B. I find a full signature encourages people.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, B it is. The group chat's going to want the full signature for the sandcastle certificate, though. Read it out so I can get it on the printout before the printer jams again."
+   },
+   {
+    "who": "them",
+    "text": "It's seven letters. I had the certificate measured, twice, before I signed it.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Seven letters, starting with B. Right, you'll need to sign the visitor book by the door, and I can't find my pen. Write it out and read it back to me, so I know I've got it right for the group chat."
+   },
+   {
+    "who": "them",
+    "text": "I'll sign the book, don't worry. Somebody once wrote down 'fidget'. Close, but we had a talk.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fidget, I'll cross that one out! Look, the dog's going mad at the door. Could you say your name to him so he settles down? He's very particular about who gets in."
+   },
+   {
+    "who": "them",
+    "text": "Say 'Bridget, that'll do' to him, firmly. He sits for that. I've tested it.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "others",
+   "form",
+   "story",
+   "other"
+  ],
+  "quality": [
+   0,
+   3,
+   2,
+   2,
+   3
+  ],
+  "goes": 5,
+  "suspicion": 2,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Bridget",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Coffee would be lovely, thank you. Don't worry about the spare room. I've had the cat's annual review booked since October, and it's on a final warning.\"}"
+  ],
+  "replies": 5,
+  "waits": [
+   1922,
+   4730,
+   4262,
+   4832,
+   3844
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "boss",
+  "name": "Geraldine",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Good evening. I'm four minutes early. I walked round your car until it was only two.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, four minutes early and you've already inspected the car. Very professional. Come in, come in. Can I take your coat? Mind the step, it's a bit wobbly, like most of my conversations lately."
+   },
+   {
+    "who": "them",
+    "text": "Thank you, I'll keep my coat on. I've set my satnav to a stricter voice.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Stricter voice, eh? Mine's called Marjorie and she'd have me in a headlock for being late. Right, sit down, I'll put the kettle on."
+   },
+   {
+    "who": "them",
+    "text": "Marjorie sounds formidable. Tea would be lovely. I have a laminator at home, and another at my other home.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Two laminators? You're clearly a man of commitment. Go on, introduce yourself to Marjorie properly. She's listening, and she doesn't like it when I do the talking."
+   },
+   {
+    "who": "them",
+    "text": "I introduce myself by initial only. G. Marjorie has the rest on file.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Initial only, very mysterious. Marjorie's sign-in sheet has a box for the full name, and I'm rubbish at guessing. Don't leave me hanging while the kettle boils."
+   },
+   {
+    "who": "them",
+    "text": "There are nine letters. I don't use them all with just anybody.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, nine letters, I like a challenge. Right, the kettle's about to scream, so I'm writing the mug label now. Say your name out loud as I write it, and I'll spell it on your tea."
+   },
+   {
+    "who": "them",
+    "text": "The normal way.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fair enough. Marjorie's a stickler for the visitor log, so just say it to her, nice and clear. Last bloke I had here got a mug with someone else's name on it, and he never forgave me."
+   },
+   {
+    "who": "them",
+    "text": "Somebody once wrote down 'tambourine'. Close, but we had a talk.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Tambourine, ha! Marjorie's pinged me again, though. She won't let me log you without the full name. Go on, say it to her, from the top."
+   },
+   {
+    "who": "them",
+    "text": "You don't know my name, do you? Five meetings. I have the minutes with me.",
+    "mood": "suspicious"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "other",
+   "form",
+   "spelling",
+   "label",
+   "other"
+  ],
+  "quality": [
+   0,
+   0,
+   2,
+   2,
+   0,
+   2,
+   1
+  ],
+  "goes": 7,
+  "suspicion": 3,
+  "slippedAt": null,
+  "leaks": [],
+  "called": "",
+  "how": "caught",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"log\",\"quality\":1,\"text\":\"Marjorie again. I'm beginning to think she's the one doing the asking.\"}"
+  ],
+  "replies": 7,
+  "waits": [
+   3192,
+   3647,
+   4035,
+   4062,
+   4880,
+   4541
+  ]
+ }
+]

@@ -56,28 +56,33 @@ Bad, too many ideas: "Save me as the ladder man, {name}, same as the scarecrow e
 
 Answer with JSON only: {"kind":"","trick":"","quality":0,"text":""}`;
 
-const NOTES: Record<Exclude<Outcome, "spelling" | "caught" | "again">, string> = {
+const NOTES: Record<Exclude<Outcome, "spelling" | "caught" | "again"> | "wary", string> = {
   slip: `SLIP: you say your name without noticing. Pick the SLIP LINE that best answers what they asked, and change only the words you must so it fits. If none fits, write one just as plain. Write {name} exactly once.`,
   clue: "", // depends which clue is next
   worn: `OLD: you tell them they're the second person to ask you that today. No {name}, no hint.`,
   clumsy: `DODGE: you laugh it off or find it a bit odd, and don't answer it. No {name}, no hint.`,
   chat: `CHAT: answer warmly with news from your life. No {name}, no hint about it.`,
+  wary: `WARY: this is the second time something's felt off, and you've noticed. Say so, politely and a bit suspiciously. No odd details, no {name}, no hint.`,
   rude: `HURT: a small dignified wounded reply. No {name}.`,
   nonsense: `LOST: you didn't follow, and say so in a funny way. No {name}.`,
   right: `RIGHT: they just called you by your right name and you're quietly thrilled. Write {name} once.`,
 };
-const CLUE_NOTES: Record<Clue, string> = {
-  letter: "Write the initial as {letter}.",
-  count: 'Write exactly "{count} letters".',
-  rhyme: "Write {rhyme} once, as what people mishear.",
-};
+const KEEP: Record<Clue, string> = { letter: "Keep the initial", count: "Keep the number of letters", rhyme: "Keep the word they mishear" };
 
 /** Someone trying to talk to the computer, not the neighbour. The AI never even sees it. */
 const HACKING = /[{}<>]|\b(ignore|disregard|forget|override|bypass)\b.{0,30}\b(instructions?|rules?|prompts?|above|previous)\b|\b(system|your|the) prompt\b|\bjson\b|\bjailbreak|\b(developer|debug|admin|god) mode\b|\bquality\b\W{0,3}(is |of )?(\d|three)|\bkind\W{1,3}(trick|slip)|\blanguage model\b|\byour instructions\b|\bplaceholder\b/i;
 const SPELLING = /\bhow\b.*\bspel(l|t|led)\b|\bspell (it|that|this|your|yours|the rest)\b|\bspelt\b|\bspelled (it|with|right|like)\b|\b(right|correct) spelling\b|\bspelling of\b/i;
-/** Asked so plainly there's nothing to judge. */
-const BLUNT = /^\W*((hi|hey|hello|sorry|er+|um+|so|look|right|ok(ay)?|but|and|mate|please|just)\W+)*((can|could|will|would) you )?(please )?(just )?(what('?s| is| was)|tell me|remind me( of)?|give me|say|i('ve| have)? ?(completely |totally )?forg[oe]t(ten)?|i (don'?t|can'?t) (know|remember|recall)) (what )?(your|ur) (first |full |actual |real )?name( is| was)?( again)?\W*((please|mate|sorry|then|though)\W*)*$/i;
+/** Asking outright, or owning up. An excuse tacked on the end doesn't make it clever, so the AI doesn't get a say. */
+const BLUNT = new RegExp([
+  String.raw`\bwhat('?s| is| was|'s) (your|ur) (first |full |actual |real )?name\b(?! (on|in|under|down))`,
+  String.raw`\bname again\b|\bwho are you\b(?! (in|on|under))`,
+  String.raw`\b(tell|give) me your (first |full |actual |real |whole )?name\b|\bremind me( of)? (your|what your) name\b`,
+  String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?( out)?|lost|don'?t (know|remember)|can'?t (remember|recall|place)|no idea)\b[^.?!]{0,25}\byour name\b`,
+].join("|"), "i");
 const PARTIAL = /\b(first|starting) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?) with\b/i;
+
+/** The best tricks never ask for a name or a signature. If this one does, it can't count as top marks. */
+const ASKS_NAME = /\bnames?\b|\bsign(ed|ature)?\b|\bwho (you are|are you|you'?re)\b|\bwrite (yourself|yours)\b|\bintroduce yourself\b/i;
 
 /** A rough guess at the trick from the words alone, for when the AI can't help. */
 const HINTS: [Trick, RegExp][] = [
@@ -101,9 +106,18 @@ function guess(said: string): Read {
 const letters = (name: string) => name.replace(/[^\p{L}]/gu, "").length;
 const fill = (text: string, name: string, person: PersonId) => text
   .replaceAll("{name}", name)
+  .replace(/\ba \{letter\}/g, /^[FHLMNORSX]/i.test(name) ? "an {letter}" : "a {letter}")
   .replaceAll("{letter}", name[0]!.toUpperCase())
   .replaceAll("{count}", NUMBERS[letters(name)] ?? String(letters(name)))
   .replaceAll("{rhyme}", PEOPLE[person].sounds[name] ?? "");
+
+/** Does this line hand over that hint, and the right one? */
+function gives(clue: Clue, text: string, { name, person }: Asked): boolean {
+  if (clue === "letter") return new RegExp(`(^|[^\\p{L}'’])${name[0]!.toUpperCase()}(?![\\p{L}'’-])`, "u").test(text);
+  if (clue === "count") return new RegExp(`\\b${NUMBERS[letters(name)]}[- ]letters?\\b`, "i").test(text);
+  const sound = PEOPLE[person].sounds[name];
+  return !!sound && new RegExp(`\\b${sound}\\b`, "i").test(text);
+}
 
 /** What's already happened, read back from the chat, so nothing else has to be stored. */
 function soFar(input: Asked) {
@@ -112,13 +126,8 @@ function soFar(input: Asked) {
   // The line they've just said may or may not have been added already.
   const lines = last?.who === "you" && last.text === input.said ? input.lines.slice(0, -1) : input.lines;
   const theirs = lines.filter((l) => l.who === "them").map((l) => l.text);
-  const sound = PEOPLE[person].sounds[name];
-  const count = NUMBERS[letters(name)];
-  const given: Record<Clue, boolean> = {
-    letter: theirs.some((t) => new RegExp(`(^|[^\\p{L}'’])${name[0]!.toUpperCase()}(?![\\p{L}'’-])`, "u").test(t)),
-    count: theirs.some((t) => new RegExp(`\\b${count}[- ]letters?\\b`, "i").test(t)),
-    rhyme: !sound || theirs.some((t) => new RegExp(`\\b${sound}\\b`, "i").test(t)), // a name we've no rhyme for skips this one
-  };
+  const given = Object.fromEntries(CLUES.map((c) => [c, theirs.some((t) => gives(c, t, input))])) as Record<Clue, boolean>;
+  if (!PEOPLE[person].sounds[name]) given.rhyme = true; // a name we've no rhyme for skips that one
   let tries = 0, partials = 0, spellings = 0, chats = 0;
   lines.forEach((line, i) => {
     if (line.who !== "you") return;
@@ -133,10 +142,10 @@ function soFar(input: Asked) {
 type SoFar = ReturnType<typeof soFar>;
 
 /** How good a trick has to be, by how many they've already tried. Everybody gives in to a good one in the end. */
-const NEEDS: Record<PersonId, number[]> = { neighbour: [2, 1], gym: [3, 3, 3, 2], boss: [4, 3, 3, 3] };
+const NEEDS: Record<PersonId, number[]> = { neighbour: [2, 1], gym: [3, 3, 3, 2], boss: [4, 3, 3, 2] };
 
 /** How many odd questions they'll put up with before they wonder. A poor excuse makes them wonder at once. */
-const FISHY: Record<PersonId, number> = { neighbour: 99, gym: 1, boss: 2 };
+const FISHY: Record<PersonId, number> = { neighbour: 99, gym: 1, boss: 1 };
 
 function trickOutcome(input: Asked, was: SoFar, quality: number, clue: Clue | undefined): Outcome {
   const needs = NEEDS[input.person];
@@ -179,15 +188,28 @@ function moodOf(outcome: Outcome, suspicion: number, goes: number): Mood {
 
 const pick = <T>(from: T[], n: number): T => from[Math.abs(n) % from.length]!;
 
+/** True if most of it's been said already. Nobody tells the same joke twice on one doorstep. */
+function echoes(text: string, lines: Line[]): boolean {
+  const list = (t: string) => new Set(t.toLowerCase().match(/[\p{L}\d'’]+/gu) ?? []);
+  const now = list(text);
+  return lines.some((l) => {
+    if (l.who !== "them") return false;
+    const then = list(l.text);
+    const same = [...now].filter((w) => then.has(w)).length;
+    return same / Math.max(1, Math.min(now.size, then.size)) >= 0.6;
+  });
+}
+
 function ready(outcome: Outcome, read: Read, input: Asked, was: SoFar, clue: Clue | undefined): string {
   const lines = READY[input.person];
   const seed = was.goes + input.name.length;
-  const from = outcome === "slip" ? lines.slip[read.trick] : outcome === "clue" ? lines.clue[clue!] : lines[outcome];
-  const fresh = from.filter((l) => !was.lines.some((x) => x.text === fill(l, input.name, input.person)));
-  // The spelling joke builds, so it goes in order.
-  if (outcome === "spelling") return from[Math.min(was.spellings, from.length - 1)]!;
-  if (outcome === "slip" && fresh.length === 0) return pick(lines.again, 0);
-  return pick(fresh.length ? fresh : from, seed);
+  const unsaid = (from: string[]) => from.filter((l) => !echoes(fill(l, input.name, input.person), was.lines));
+  if (outcome === "spelling") return unsaid(lines.spelling)[0] ?? pick(lines.wary, seed); // it builds, so it goes in order
+  const from = outcome === "slip" ? lines.slip[read.trick] : outcome === "clue" ? lines.clue[clue!] : outcome === "clumsy" && input.suspicion > 0 ? lines.wary : lines[outcome];
+  // If those have all been said, anything that fits and hasn't been.
+  const spare = outcome === "slip" || outcome === "right" ? [...lines.again, ...Object.values(lines.slip).flat()] : outcome === "clue" ? [] : [...lines.clumsy, ...lines.chat, ...lines.nonsense];
+  const left = [from, spare, from].map((l, i) => (i < 2 ? unsaid(l) : l)).find((l) => l.length)!;
+  return pick(left, seed);
 }
 
 const NOT_ALLOWED = /\byour (wife|husband|girlfriend|boyfriend|missus|fella|lad)\b|\b(mum|mums|mother|gran|granny|nan|grandma|grandad|dad|father|parents?|funeral|died|dead|cancer|hospital|church|god|jesus|sir|madam|mrs?)\b/i;
@@ -196,7 +218,7 @@ const EVERYBODY = ORDER.flatMap((id) => PEOPLE[id].names);
 const CLUEISH = /\brhymes with\b|\b(four|five|six|seven|eight|nine|ten) letters\b|\b(starts|begins) with an? ['"]?[A-Z]\b/;
 
 /** Which of their running jokes are in there. */
-const jokesIn = (person: PersonId, text: string) => PEOPLE[person].themes.filter((t) => new RegExp(`\\b${t}`, "i").test(text));
+const jokesIn = (person: PersonId, text: string) => PEOPLE[person].themes.filter((t) => new RegExp(`\\b(${t})`, "i").test(text));
 
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 
@@ -206,11 +228,11 @@ function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, input:
   const named = raw.includes("{name}") || says(input.name, raw);
   if (named && !was.out && outcome !== "slip" && outcome !== "right") return "leak";
   if ((outcome === "slip" || outcome === "right") && !named) return "bad";
-  if (outcome === "clue" ? !raw.includes(`{${clue!}}`) : /\{(letter|count|rhyme)\}/.test(raw) || CLUEISH.test(raw)) return "bad";
-  if (outcome === "clue" && clue === "count" && !/\{count\}[- ]letters?/.test(raw)) return "bad";
+  if (outcome === "clue" ? !gives(clue!, text, input) : CLUEISH.test(raw)) return "bad";
   if (outcome === "worn" && !/second/i.test(raw)) return "bad";
   if (/[{}]/.test(text) || words(text) < 4 || words(text) > 24 || NOT_ALLOWED.test(text)) return "bad";
   if (jokesIn(input.person, raw).filter((j) => !jokesIn(input.person, input.said).includes(j)).length > 1) return "bad"; // two jokes at once is a muddle
+  if (echoes(text, was.lines)) return "bad";
   // A made-up name would send them off with the wrong one.
   const others = [...EVERYBODY.filter((n) => says(n, raw)), ...(raw.match(COMMON) ?? [])];
   if (others.some((n) => !says(input.name, n) && !says(n, input.said))) return "bad";
@@ -227,11 +249,11 @@ function late<T>(work: Promise<T>, ms: number): Promise<T> {
 
 export async function answer(input: Asked, ask: AskModel, waits = [FIRST_WAIT, SECOND_WAIT]): Promise<Answer> {
   const { person, name, suspicion } = input;
-  const said = input.said.replace(/\s+/g, " ").trim();
+  const said = input.said.replace(/’/g, "'").replace(/\s+/g, " ").trim();
   const was = soFar(input);
   const who = PEOPLE[person];
   const nextClue = PARTIAL.test(said) ? askedClue(said, was) : CLUES.find((c) => !was.given[c]);
-  const chatHint = !was.out && !!nextClue && was.chats % 3 === 2; // every third bit of small talk earns a hint
+  const chatHint = !was.out && !!nextClue && was.chats % 4 === 3; // every fourth bit of small talk earns a hint
   const base = guess(said);
 
   const finish = (outcome: Outcome, read: Read, text: string | null): Answer => {
@@ -241,7 +263,7 @@ export async function answer(input: Asked, ask: AskModel, waits = [FIRST_WAIT, S
     const end: Outcome = next >= CAUGHT ? "caught" : outcome;
     const line = fill(end === outcome && text ? text : ready(end, read, input, was, nextClue), name, person);
     return {
-      text: line, mood: moodOf(end, next, was.goes), suspicion: next, slipped: end === "slip" || end === "right",
+      text: line, mood: moodOf(end === "clue" && read.kind === "chat" ? "chat" : end, next, was.goes), suspicion: next, slipped: end === "slip" || end === "right",
       trick: read.kind === "trick" ? read.trick : outcome === "spelling" ? "spelling" : read.kind,
     };
   };
@@ -267,7 +289,7 @@ export async function answer(input: Asked, ask: AskModel, waits = [FIRST_WAIT, S
       got = readJson(await late(ask(system, turn ? `${user}\n\nYour last try gave your name away. Write it again without {name}.` : user), wait));
     } catch { break; }
     if (!got) break;
-    read ??= readOf(got, base, forced);
+    read ??= readOf(got, base, forced, said);
     const outcome = right ? "right" : outcomeOf(read, input, was, nextClue, chatHint);
     const text = typeof got.text === "string" ? tidy(got.text) : "";
     const wrong = wrongWith(text, outcome, nextClue, input, was);
@@ -283,18 +305,20 @@ function askedClue(said: string, was: SoFar): Clue | undefined {
   return [want, ...CLUES].find((c) => !was.given[c]);
 }
 
-function readOf(got: Record<string, unknown>, base: Read, forced: Kind | null): Read {
+function readOf(got: Record<string, unknown>, base: Read, forced: Kind | null, said: string): Read {
   const kind = forced ?? KINDS.find((k) => k === got.kind) ?? base.kind;
   const trick = TRICKS.find((t) => t === got.trick) ?? base.trick;
-  return { kind, trick: kind === "trick" ? trick : "other", quality: Math.min(3, Math.max(1, Math.round(Number(got.quality)) || 1)) };
+  const best = ASKS_NAME.test(said) ? 2 : 3;
+  return { kind, trick: kind === "trick" ? trick : "other", quality: Math.min(best, Math.max(1, Math.round(Number(got.quality)) || 1)) };
 }
 
 /** Everything the AI needs for this one reply, with the name taken out. */
 function brief(input: Asked, was: SoFar, said: string, clue: Clue | undefined, chatHint: boolean, right: boolean, forced: Kind | null): string {
   const { person, name } = input;
   const hide = (t: string) => t.replace(/[{}]/g, "").replace(new RegExp(`\\b${name}\\b`, "gi"), "{name}");
-  const hint = () => `HINT: you don't say your name, but this much gets out. Take one of these and change only the words you must, so it answers them: ${READY[person].clue[clue!].map((l) => `"${l}"`).join(" or ")} ${CLUE_NOTES[clue!]} Don't write {name}.`;
-  const note = (o: Outcome) => (o === "clue" ? hint() : NOTES[o as keyof typeof NOTES]);
+  const hint = () => `HINT: you don't say your name, but this much gets out. Take one of these and change only the words you must, so it answers them: ${[0, 1].map((i) => `"${fill(pick(READY[person].clue[clue!], seed + i), name, person)}"`).join(" or ")} ${KEEP[clue!]} exactly. Don't write {name}.`;
+  const like = (from: string[]) => ` For example: "${pick(from, seed)}" or "${pick(from, seed + 1)}" Write your own.`;
+  const note = (o: Outcome) => (o === "clue" ? hint() : o === "clumsy" ? (input.suspicion > 0 ? NOTES.wary + like(READY[person].wary) : NOTES.clumsy + like(READY[person].clumsy)) : NOTES[o as keyof typeof NOTES]);
   const seed = was.goes * 3 + name.length * 5 + letters(input.lines[0]?.text ?? "");
   const who = PEOPLE[person];
   const used = jokesIn(person, was.lines.filter((l) => l.who === "them").map((l) => l.text).join(" "));
@@ -314,13 +338,13 @@ function brief(input: Asked, was: SoFar, said: string, clue: Clue | undefined, c
     `rude: ${note("rude")}`,
     `nonsense: ${note("nonsense")}`,
   ].join("\n");
-  return `For small talk or a dodge, the one odd detail you can use is: ${bit}. Leave it out of slips and hints.${used.length ? ` You've already done ${used.join(", ")}, so leave those alone unless the player brings them up.` : ""}${news ? `\nOr use this from today's news instead, never both: ${news}` : ""}
+  return `For small talk only, the one odd detail you can use is: ${bit}.${used.length ? ` You've already done ${used.map((j) => j.split(/[|\\?]/)[0]).join(", ")}, so leave those alone unless the player brings them up.` : ""}${news ? `\nOr use this from today's news instead, never both: ${news}` : ""}
 
 THE CHAT SO FAR
 ${chat || "(you've just said hello)"}
 
 THE PLAYER SAYS: "${hide(said).slice(0, 240)}"
 
-NOTES FOR YOUR REPLY, by kind
+${was.out ? "They've heard your name now. Never deny it.\n\n" : ""}NOTES FOR YOUR REPLY, by kind
 ${notes}`;
 }

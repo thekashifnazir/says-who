@@ -1,0 +1,716 @@
+[
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Clive",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Hello, you! Don't mind the slippers. These are my outdoor ones.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fair enough, I'd never let you see me in the proper ones anyway. Now, I'm sure I've got your name written on my brain somewhere, but the sign-up sheet for the street party just went walkabout on me."
+   },
+   {
+    "who": "them",
+    "text": "Sign-up sheet? I just put Clive. Then it asked occupation, and I put busy.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "form"
+  ],
+  "quality": [
+   2
+  ],
+  "goes": 1,
+  "suspicion": 0,
+  "slippedAt": 1,
+  "leaks": [],
+  "called": "Clive",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 1,
+  "waits": [
+   3685
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Desmond",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, you're in! I could tell. I've been watching your hallway light. Not in a strange way. In a neighbourhood way.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a neighbourhood watch with a light switch! Well, I'm glad someone's keeping an eye on things. Listen, I've got a parcel that's been sitting on my doorstep for ages, and I'm sure it's got your name... sorry, what did you say yours was ag"
+   },
+   {
+    "who": "them",
+    "text": "Just Desmond, next door. That's all it ever says on the label.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "label"
+  ],
+  "quality": [
+   2
+  ],
+  "goes": 1,
+  "suspicion": 0,
+  "slippedAt": 1,
+  "leaks": [],
+  "called": "Desmond",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 1,
+  "waits": [
+   4458
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Trevor",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, you're in! I could tell. I've been watching your hallway light. Not in a strange way. In a neighbourhood way.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, guilty! Listen, I've got a terrible memory for faces tonight, so remind me, what's the name on your doorbell again? I always write it on the parcel slips and I'm still getting it wrong."
+   },
+   {
+    "who": "them",
+    "text": "It's just Trevor, on the bell. The postman knows where I am.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Oh, Trevor, that's the one! Right, I'll write it on the parcel slip now. Trevor, got it. Anyway, you'll have to tell me how that hallway light thing works out."
+   },
+   {
+    "who": "them",
+    "text": "Oh, the hallway light's just my reading lamp. I've got a leaf blower and no trees. Keeps me busy.",
+    "mood": "warm"
+   }
+  ],
+  "tricks": [
+   "label",
+   "chat"
+  ],
+  "quality": [
+   2,
+   0
+  ],
+  "goes": 2,
+  "suspicion": 0,
+  "slippedAt": 1,
+  "leaks": [],
+  "called": "Trevor",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 2,
+  "waits": [
+   3742,
+   2426
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Stavros",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Evening! I've brought your ladder back. I know it's my ladder. I just miss lending it to you.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, the ladder! Brilliant, thanks. Tell you what, I'll keep it an extra week just to annoy you. Oh, and hang on, I've been meaning to ask about that, er... you know who I mean, the bloke with the dog?"
+   },
+   {
+    "who": "them",
+    "text": "The one with the spaniel? He moved to the flats in March. The spaniel never forgave him.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, poor spaniel! Oh, a parcel came here for you yesterday. Hang on, I've got a pen. Just scribble your name on this slip so I know it's yours."
+   },
+   {
+    "who": "them",
+    "text": "Just scribble Stavros. The postman knows where I am, so it'll get here.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "label"
+  ],
+  "quality": [
+   0,
+   2
+  ],
+  "goes": 2,
+  "suspicion": 0,
+  "slippedAt": 2,
+  "leaks": [],
+  "called": "Stavros",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 2,
+  "waits": [
+   3874,
+   2297
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Keith",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you're right, I've been dodging that bin all week! Thanks for turning it for me. Listen, is that your lot's parcel at mine? It's got your name on it, I think, so I'll grab it."
+   },
+   {
+    "who": "them",
+    "text": "It says Keith, then 'fragile'. That's the parcel, not me. Thanks for grabbing it.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Keith's parcel, got it. Here, I'm putting your bin rota on the fridge, so you can sign your name on it and I'll know who's been turning the bin."
+   },
+   {
+    "who": "them",
+    "text": "Not bad at all. I'm in my outdoor slippers, so it must be a good day.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, the council's on my phone asking who's been turning the bin. Hold on, I'll put it on speaker so they can hear you say your name for the record."
+   },
+   {
+    "who": "them",
+    "text": "Right, for the record. I just put Keith. Then it said 'occupation', and I put 'busy'.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "label",
+   "chat",
+   "form"
+  ],
+  "quality": [
+   2,
+   0,
+   3
+  ],
+  "goes": 3,
+  "suspicion": 0,
+  "slippedAt": 1,
+  "leaks": [],
+  "called": "Keith",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Oh, lovely, the fridge! I'm on the fridge twice now. The hedge was meant to be a swan, by the way. It's come out as a kettle.\"}"
+  ],
+  "replies": 3,
+  "waits": [
+   3112,
+   2507,
+   3980
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Gordon",
+  "lines": [
+   {
+    "who": "them",
+    "text": "There you are! I've had a parcel of yours since Thursday. We've become quite close.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, that parcel! Sorry, I've been terrible. Is it still in one piece? Just tell me your name so I can finally stop calling you \"the parcel lady.\""
+   },
+   {
+    "who": "them",
+    "text": "What a question! You'll be asking me where I live next.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Not yet, I promise. But I'm writing you a thank-you card for the parcel, and my handwriting's a disaster. Could you sign your own name on the front so I don't muck it up?"
+   },
+   {
+    "who": "them",
+    "text": "Just put 'From Gordon next door'. I wrote 'love' once and nobody mentioned it.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "card"
+  ],
+  "quality": [
+   0,
+   2
+  ],
+  "goes": 2,
+  "suspicion": 1,
+  "slippedAt": 2,
+  "leaks": [],
+  "called": "Gordon",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"\",\"quality\":0,\"text\":\"\"}"
+  ],
+  "replies": 2,
+  "waits": [
+   2292,
+   4702
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Leroy",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Evening! I've brought your ladder back. I know it's my ladder. I just miss lending it to you.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ah, the ladder! Brilliant, thanks. Tell you what, I'll hang on to it this time, so you'll have to come round and fetch it yourself, and I'll be sure to remember who I've got to thank for it."
+   },
+   {
+    "who": "them",
+    "text": "Fair enough, keep it. I grew a marrow once so big it had its own seat belt.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha! A marrow with a seatbelt, that's dedication. Hang on, the missus is calling from the kitchen. She wants the whole marrow saga, and she'll need to know who's been growing these monsters."
+   },
+   {
+    "who": "them",
+    "text": "Not bad at all. I'm in my outdoor slippers, so it must be a good day.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Merry Christmas! Come in out of the cold. The missus is dying to meet you properly, so go on, introduce yourself. She's been sat there with the sherry for ages."
+   },
+   {
+    "who": "them",
+    "text": "Just say 'This is Leroy, from next door.' Then stand back. I'll want a chat.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "chat",
+   "others"
+  ],
+  "quality": [
+   0,
+   0,
+   3
+  ],
+  "goes": 3,
+  "suspicion": 0,
+  "slippedAt": 3,
+  "leaks": [],
+  "called": "Leroy",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"chat\",\"trick\":\"\",\"quality\":0,\"text\":\"Ha! Tell her the marrow was thirty pounds and it never once said thank you. Mind you, it's the mildest Boxing Day in ten years, so she's in luck.\"}"
+  ],
+  "replies": 3,
+  "waits": [
+   3561,
+   2575,
+   5614
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Mehmet",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the bin's getting the full spa treatment! Quick question though, how are you finding the new job, and does your partner know you've been up to this?"
+   },
+   {
+    "who": "them",
+    "text": "Going really well, thanks. I work from the shed now. I ring the doorbell before I go in.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, that's dedication! Speaking of work, did a parcel turn up for you the other day? The delivery lad left it with me and I can't remember whose it was."
+   },
+   {
+    "who": "them",
+    "text": "Ah, that's mine. It says Mehmet on the label, then 'fragile'. That's the parcel, not me.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Well, that's a relief, I'd hate to hand you the wrong parcel. Here, I need to sign for it on your behalf. Could you write your name on this card for me?"
+   },
+   {
+    "who": "them",
+    "text": "Just 'From Mehmet next door'. I put 'love' once and nobody mentioned it.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "label",
+   "card"
+  ],
+  "quality": [
+   0,
+   2,
+   3
+  ],
+  "goes": 3,
+  "suspicion": 0,
+  "slippedAt": 2,
+  "leaks": [],
+  "called": "Mehmet",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 3,
+  "waits": [
+   4301,
+   4565,
+   3267
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Dougal",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Hello, you! Don't mind the slippers. These are my outdoor ones.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fair enough, the slippers are a bold choice for the front step! Listen, I've been meaning to ask, what did you think of that parcel the courier left on your doorstep last week?"
+   },
+   {
+    "who": "them",
+    "text": "Lovely parcel, that. Very sturdy. The cone in my front garden has got a tinsel hat for Christmas.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, a tinsel hat on the cone, that's festive! Mine's just a bare wreath, very dull. Quick question, does your cone have a name, or do you just call it \"the cone\"? I'm asking for a card I'm writing."
+   },
+   {
+    "who": "them",
+    "text": "Just write 'From Dougal next door'. The cone's not signing anything yet.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Dougal, right? Brilliant, that's exactly the sort of name a cone deserves. Though \"Dougal\" sounds like you've been hiding a rival in your garden. Wait, hang on, did I actually catch your name just now?"
+   },
+   {
+    "who": "them",
+    "text": "Ha, yes, I'm sure it's right. Mind you, I did just nearly lose my hat to the wind. Still got it, though.",
+    "mood": "chatty"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "card",
+   "chat"
+  ],
+  "quality": [
+   0,
+   2,
+   0
+  ],
+  "goes": 3,
+  "suspicion": 0,
+  "slippedAt": 2,
+  "leaks": [],
+  "called": "Dougal",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 3,
+  "waits": [
+   4229,
+   4652,
+   2274
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Vikram",
+  "lines": [
+   {
+    "who": "them",
+    "text": "There you are! I've had a parcel of yours since Thursday. We've become quite close.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Oh, the parcel! Brilliant, thanks for holding onto it. Honestly, after all this time, I feel like I should know your name by now. Remind me which one of us is the bigger parcel magnet?"
+   },
+   {
+    "who": "them",
+    "text": "You had me going there. I nearly answered, and that's not like me at all.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fair play! Okay, I'll admit my memory's a bit of a sieve. So go on, how did you end up holding my parcel all week? Was it a suspicious delivery, or did the courier just leave it on your doorstep?"
+   },
+   {
+    "who": "them",
+    "text": "Courier left it on my step, so I took it in. Mind the gnome. I don't trust him.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the gnome's got a point to make! Listen, I'm rubbish with names, so tell me yours again. Oh, and is that a bit of a hint about the gnome's own name too?"
+   },
+   {
+    "who": "them",
+    "text": "That's twice you've asked my name. Now why would you need to know that?",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Busted, fair enough! My other half's pulling up any second, though, and I'd hate to mangle introductions. Go on, introduce yourself to the gnome. He looks like he's waiting for it."
+   },
+   {
+    "who": "them",
+    "text": "Gnome, this is Vikram from next door. Then stand back, because I'll want a chat.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "chat",
+   "direct",
+   "other"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   3
+  ],
+  "goes": 4,
+  "suspicion": 2,
+  "slippedAt": 4,
+  "leaks": [],
+  "called": "Vikram",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 4,
+  "waits": [
+   5650,
+   4619,
+   4373,
+   4797
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Colin",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Ah, you're in! I could tell. I've been watching your hallway light. Not in a strange way. In a neighbourhood way.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, guilty! Listen, I've got a terrible habit of forgetting who's who on this street. Quick one, is your lot the one with the big black dog, or the tall fella who fixed my gutter?"
+   },
+   {
+    "who": "them",
+    "text": "Ooh, a quiz on my own street. I'm not answering that before my tea.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Fair enough, tea first. While you're making it, do you still have that tall fella's number? Mine's buried somewhere in my phone under \"Gutter Man,\" which doesn't help anyone."
+   },
+   {
+    "who": "them",
+    "text": "Just put Colin Next Door. That's what the window cleaner's got.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "phone"
+  ],
+  "quality": [
+   0,
+   2
+  ],
+  "goes": 2,
+  "suspicion": 1,
+  "slippedAt": 2,
+  "leaks": [],
+  "called": "Colin",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 2,
+  "waits": [
+   4796,
+   4748
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "neighbour",
+  "name": "Omar",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you're right, I've been so busy I completely lost track of it. Thanks for turning it, that's very considerate. Listen, is that your lovely dog I can hear, or did you get a new one?"
+   },
+   {
+    "who": "them",
+    "text": "That's the new dog, yes. Very keen. Barks at the post, and only the post.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, the post, always the post! Tell me, what's the dog called? I'm terrible with names, so I'm hoping you can jog my memory on yours too."
+   },
+   {
+    "who": "them",
+    "text": "Ha! Trying to get me to say my own name. You're a sly one.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Ha, you've caught me! Fair play. Go on then, what's the dog's name? Mine's rattling around somewhere, so I'll be needing a bit of help with yours too."
+   },
+   {
+    "who": "them",
+    "text": "Hang on. You're asking me names now? That's twice. Is everything all right?",
+    "mood": "suspicious"
+   },
+   {
+    "who": "you",
+    "text": "Ha, no, all fine! Just my brain being a sieve today. Right, the dog's name, go on, what's it called? I'll get there with yours, promise."
+   },
+   {
+    "who": "them",
+    "text": "Biscuit, the dog. Mine's only got room for O. I did ask for the bigger one.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Biscuit's a great name! Oh, a parcel came to ours by mistake, and I can't read the label without my glasses. Would you mind reading your name off it? Just in case I need to pass it on."
+   },
+   {
+    "who": "them",
+    "text": "It says Omar, then 'fragile'. That's the parcel, not me.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, fragile like my memory! Your letterbox has a name sticker, doesn't it? Read me what it says, so I post this through the right slot."
+   },
+   {
+    "who": "them",
+    "text": "It says Omar, next door. That's all it ever says. The postman knows where I am.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "direct",
+   "direct",
+   "chat",
+   "label",
+   "label"
+  ],
+  "quality": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   3
+  ],
+  "goes": 6,
+  "suspicion": 1,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Omar",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 6,
+  "waits": [
+   4481,
+   6376,
+   5577,
+   5022,
+   3739,
+   3310
+  ]
+ }
+]

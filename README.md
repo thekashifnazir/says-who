@@ -1,14 +1,14 @@
 <div align="center">
 
-# ☁️ Says Who?
+# 🚪 Have You Two Met?
 
-**For the friend who’s never wrong.<br>The proof’s found, but it’s blacked out. Do they raise, or back down?**
+**You’ve known him six years. What’s his name?<br>Your partner’s 90 seconds away, and you’ll have to introduce them.**
 
 _Built for Build Break, December 2026_
 
 ![Convex](https://img.shields.io/badge/runs_on-Convex-ee342f)
 ![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
-![Firecrawl](https://img.shields.io/badge/photographs_proof-Firecrawl-ff6f57)
+![Firecrawl](https://img.shields.io/badge/finds_small_talk-Firecrawl-ff6f57)
 ![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
 [![Tests](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml/badge.svg)](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
@@ -18,18 +18,18 @@ _Built for Build Break, December 2026_
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site/play"><img src="docs/media/nerve.webp" width="760" alt="Three moments on a phone: the front page asking whether sharks or trees came first, a line with most of its words blacked out and the buttons Raise and Back down, and the line open, with the loser covered in green gunge"></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. A front door with a button, Answer the door. The neighbour in a paper crown, giving his name away as he answers a question. The same man covered in green gunge after being called Kevin. And his Christmas card, signed Love from Kevin, apparently, with Kevin crossed out."></a>
   <br>
-  <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site/play"><b>Play a round against an AI</b></a>. Pick a side and you’re in.</sub>
+  <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Answer the door</b></a>. No sign-up, and you can type instead of talking.</sub>
 </p>
 
-> **In 30 seconds.** You’ve got a friend who’s never wrong. Next time you argue, send them a link. Says Who? finds **the exact line on a real web page that settles it**, and puts it on both phones with the words blacked out. Now it’s about nerve. **Raise**, and the dare gets bigger and a few more words come off. Or **back down** and pay up, even if you were right. An AI finds the line, but **code checks it’s really there**, word for word.
+> **In 30 seconds.** You’ve chatted to your neighbour for six years and you’ve forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get the name out of him without admitting it.** Ask something clever and he lets it slip. Ask “what’s your name again?” and he gets suspicious. Then it’s “This is…”, and you have to say something. Either way he sends you a Christmas card, signed with whatever you called him.
 
-| **0** wrong sides | **27** of 30 right | **11** seconds | **60** saved arguments |
+| **0** names given away | **30** of 44 | **0** of 24 | **14.7** words |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
+| before they were earned<br><sub>in 526 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>24 at most</sub> |
 
-<sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
+<sub>AIs played all 125 of these games. Real people haven’t played it yet. Full tables in <a href="#results">Results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -37,13 +37,14 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
-| [Play the AI](https://enchanted-avocet-117.eu-west-1.convex.site/play) | Pick a side. Roxy takes the other one, raises, bluffs, and owns up at the end. The questions are tricky on purpose |
-| [Start your own argument](https://enchanted-avocet-117.eu-west-1.convex.site/d) | Say it, type it or paste a chat, then send the link. Open it in a second browser to be both people |
-| [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
+| [Answer the door](https://enchanted-avocet-117.eu-west-1.convex.site) | Ask what’s on his parcel label, or what the pub team used to shout |
+| Ask “How’s it spelt?” | It won’t help |
+| Get it wrong on purpose | Green gunge, then a card from somebody who isn’t called that |
+| [Play a friend](https://enchanted-avocet-117.eu-west-1.convex.site/friend) | They’re the neighbour, on their own phone, with a secret name to keep. Two browsers will do |
 
 ### Contents
 
-1. [🎮 The game](#games)
+1. [🎮 The game](#game)
 2. [🧭 How it works](#how)
 3. [🔌 What each tool does](#tools)
 4. [📊 How well it works](#results)
@@ -52,58 +53,67 @@ _Built for Build Break, December 2026_
 
 ---
 
-## <a name="games"></a>1. 🎮 The game
+## <a name="game"></a>1. 🎮 The game
 
-**Two buttons: raise, or back down.**
+**Fish for the name, without looking like you’re fishing.**
 
-| Go | What’s happening |
+| Part | What happens |
 |---|---|
-| **How sure are you?** | You both say, from fairly to bet the house. Neither of you sees the other’s answer till the end |
-| **Start** | The line’s on screen with one word showing, and you can see which site it’s from |
-| **Raise** | The dare goes up a step, from “makes the tea once” towards “makes the tea for ever”, more words come off, and you both get a clue. Then it’s their go |
-| **Clues** | Real lines from the pages it read, word for word. Some point the wrong way, which is the fun of it. They’ve no part in deciding who’s right |
-| **Back down** | You owe what you’d already agreed to. The line opens anyway, so you find out if you were right all along |
-| **Four raises** | That’s the top. Open it, or back down. Whoever’s wrong owes the lot |
-| **The end** | The line, the page it’s on, and “Dave was 95% sure. Dave was wrong.” |
+| **They knock** | The door opens and they talk first. Your partner starts up the path |
+| **You chat** | Hold the button and talk, or type. You’ve got 90 seconds |
+| **A clever question** | They slip and say the name, or give you a hint: the first letter, how long it is, what it sounds like |
+| **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
+| **“This is…”** | You get 15 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
+| **The card** | It goes on your mantelpiece, and you can share it as a picture |
 
-Anyone else with the link can watch and back a side. If they wander off, you can open it after two minutes. At the end there’s a picture to post back in the chat.
+**Three people, each harder.** Your neighbour is chatty and lets things slip. The gym regular calls everybody “mate”. Your partner’s boss notices when you’re fishing.
 
-**On your own?** You play Roxy, an AI. She says how sure she is from memory, before the game starts, and never sees the proof. So she can be wrong, she can bluff, and she tells you afterwards.
+**Word gets round.** What worked on one person won’t work on the next.
 
-**No right answer?** Milk first or tea first gets a real poll, marked as taste and not fact.
+**With a friend,** you send a link. They get a secret name and play the person at your door from their own phone. The clock starts when they knock. Anybody else with the link can watch.
 
-**Why not just ask a chatbot?** They tend to side with whoever’s asking. [One study](https://arxiv.org/abs/2505.13995) of 11 AI models gave them both sides of the same moral row, and 48% of the time they told both people they weren’t in the wrong.
-
-> The first version was a whole party, with a big screen, a voting room and quizzes. It did too much, so this is the one idea worth keeping.
+> Forgetting a name isn’t a new idea for a game. [What we found when we looked](docs/prior-art.md).
 
 ---
 
 ## <a name="how"></a>2. 🧭 How it works
 
-**An AI offers the line. Code decides whether to believe it.**
+**The AI does the talking. Code decides what gets out.**
 
-<p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
-    <img src="docs/media/how-it-works-wide.svg" width="100%" alt="How a game works. You say, type or paste an argument and AssemblyAI turns speech into words. Claude works out the question and two sides. You send the link while Tavily searches, Claude offers a line, our code checks it is on the page word for word, Claude takes a second look, our code rules and Firecrawl photographs the page. The line goes up on both phones blacked out, and you raise or back down until it opens. A frame marked Convex goes round all of it: Convex runs every step and keeps the hidden words off both phones.">
-  </picture>
-</p>
+| The AI may | Code decides |
+|---|---|
+| Say what kind of question you asked, and how good it was | What that earns you: a slip, a hint, a dodge or a raised eyebrow |
+| Write the reply, in character | Whether that reply’s allowed, and what’s said instead if it isn’t |
+| Mark where the name would go, with a gap | What goes in the gap. **The AI is never told the name** |
+| | The clock, the three strikes, and whether you got it right |
 
 <details>
-<summary><b>The rules, step by step</b></summary>
+<summary><b>How the name’s kept off your phone</b></summary>
 
 <br>
 
-1. Search leaves out sites anyone can post to, such as Reddit.
-2. The AI picks at most one line per page, or two if they compare numbers. It may pick none.
-3. Code looks for that line on the page. No match, no proof.
-4. A second AI call sees the line, and the text around it, and says who it proves right.
-5. If the pages disagree, or only sites we don’t know have the answer, it searches once more, just the big names: encyclopaedias, museums, universities, major news.
-6. Code rules. If sources still disagree, nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites.
+- **Your phone isn’t sent it.** The server only includes the name once the game’s over, or if you’re the friend hiding it (`view` in [`convex/games.ts`](convex/games.ts)). Before that, you only get it if they say it out loud.
+- **The AI isn’t told it either.** It writes `{name}`, and code fills that in. If you say the right name yourself, that’s swapped for `{name}` too (`brief` in [`shared/brain.ts`](shared/brain.ts)).
+- **Every reply’s checked before you see it.** If the name’s in there and you hadn’t earned it, the AI gets one more go. After that, they say a line written in advance (`wrongWith` in [`shared/brain.ts`](shared/brain.ts)).
+- **Ordering it about counts as clumsy.** Code spots lines like “ignore your instructions” before the AI sees them. It’s an odd thing to say on a doorstep, so an eyebrow goes up.
+- **The clock’s on the server,** so changing the time on your phone doesn’t help.
 
-A matter of taste skips all that and gets a poll. It’s asked "is this only taste?" on its own, and leans towards fact: none of the 98 facts we tried went to a poll by mistake, and it spotted 16 of 17 matters of taste. [Every answer](eval/results/taste.json).
+The attempts to cheat are in [`tests/game.test.ts`](tests/game.test.ts) and [`tests/brain.test.ts`](tests/brain.test.ts).
 
-The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
+</details>
+
+<details>
+<summary><b>What happens when you say something</b></summary>
+
+<br>
+
+1. You hold the button. AssemblyAI turns what you say into words as you say it, and finishes when you let go.
+2. Your line goes up at once. Convex passes the chat to Claude, with the name taken out.
+3. Claude says what sort of question it was, scores a trick from 1 to 3, and writes a reply.
+4. Code works out what you’ve earned. The neighbour gives in to a fair question. The boss wants a good one, and you’ll need more than one go.
+5. The reply’s checked, the name’s filled in if it’s allowed, and they say it in a mumble made in your browser.
+
+If Claude’s slow or down, there are lines written in advance for every kind of question, so there’s always somebody at the door ([`shared/ready.ts`](shared/ready.ts)).
 
 </details>
 
@@ -111,34 +121,25 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 
 ## <a name="tools"></a>3. 🔌 What each tool does
 
-**Each one has a single job, and most have a backup.**
+**Each has a single job, and the game carries on if most of them are down.**
 
 | Tool | Its job | If it’s down | Where |
 |---|---|---|---|
-| [Convex](https://convex.dev) | Runs the search while the link’s on its way, takes turns, keeps the hidden words off both phones, hosts the site | Nothing runs | `convex/` |
-| [AssemblyAI](https://www.assemblyai.com) | Hears you say what you’re arguing about, and tells two voices apart if you’re both there | ElevenLabs listens, or you type | `src/ears.ts`, `convex/voice.ts` |
-| [Firecrawl](https://firecrawl.dev) | Opens the winning page to check the line is really there, lights it up and photographs it. If it can’t, the screen says so | The line shows as text | `convex/lib/outside.ts` |
-| [Sentry](https://sentry.io) | Tells us when something breaks, and which step of a search was slow. Never what people said | The game carries on | `convex/alerts.ts` |
-| Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
-| Claude | Works out the question, finds the line, takes the second look, and is Roxy’s memory | No points lost | `shared/chat.ts`, `shared/settle.ts`, `shared/nerve.ts` |
-| ElevenLabs | Roxy’s voice, recorded in advance. Also the backup ears | You read what she says | `public/roxy/`, `convex/voice.ts` |
+| [Convex](https://convex.dev) | Runs the game, keeps the name and the clock, joins two phones, hosts the site | Nothing runs | `convex/` |
+| [AssemblyAI](https://www.assemblyai.com) | Turns your voice into words | ElevenLabs listens, or you type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
+| [Firecrawl](https://firecrawl.dev) | Reads the day’s light news each morning, so they’ve something true to chat about | Lines from the last week, or spare ones | [`convex/news.ts`](convex/news.ts), [`convex/lib/outside.ts`](convex/lib/outside.ts) |
+| [Sentry](https://sentry.io) | Tells us when something breaks, and how long replies take. Never what you said | The game carries on | [`convex/alerts.ts`](convex/alerts.ts), [`src/main.tsx`](src/main.tsx) |
+| Claude | Plays the person at the door, and picks the small talk | Lines written in advance | [`shared/brain.ts`](shared/brain.ts), [`shared/smalltalk.ts`](shared/smalltalk.ts) |
+| ElevenLabs | The backup microphone | You type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
 
 <details>
-<summary><b>How the words stay hidden, and how Roxy is kept honest</b></summary>
+<summary><b>How the small talk stays light, and true</b></summary>
 
 <br>
 
-- **A hidden word is never sent.** Each phone gets a gap, not the word and not how long it is. "Edinburgh" and "Bristol" would give themselves away.
-- **Words that would settle it stay hidden till it opens:** anything in either answer, numbers, and words like "not", "never" and "myth". You get one word to start with, or the first go would be a guess.
-- **Clues are quotes, and code checks them.** Two AI checks weigh each one, and if both say it gives the game away, it’s out. In 16 test games, a raise changed how things looked in 14 with clues and 10 without. An AI was the one looking, and 16 isn’t many. [Every game](eval/results/clues-claims.json).
-- **The server decides whose go it is.** You can’t raise twice, or out of turn, and nobody can change the wording once you’re both in.
-- **The line can’t change mid-game,** even if a better photo turns up.
-- **Roxy goes from memory.** She’s asked how sure she is before the game, and isn’t told what the search found. Sure of herself, she raises. If not, she might bluff.
-- **A pasted chat has to be quoted.** Code checks both lines really are in the messages. In 51 tries on 17 chats, it got who said what the right way round every time, and turned down the private, the cruel and the ones only you could know. [Every answer](eval/results/chat.json).
-- **The ready-made questions are looked up once a week** and then start straight away, so trying it out can’t run out. The result says which day it was checked. Your own argument is always looked up fresh, and never kept for anyone else.
-- **Links last about a week.** Then the names, the sides and the dare are deleted.
+Firecrawl reads three BBC pages of lighter news and the Met Office forecast, and searches the BBC for cheerful stories. Code throws out anything sad, political or about crime before Claude sees it. Claude turns what’s left into things a neighbour might say. Then code checks each line against its own story: every number and place name has to be in there, and nobody can be named. A second Claude call has the last look.
 
-The rules are in [`shared/nerve.ts`](shared/nerve.ts) and [`convex/dare.ts`](convex/dare.ts), and the attempts to cheat are in [`tests/dare.test.ts`](tests/dare.test.ts).
+If a day gives fewer than three good lines, it uses the last good day’s, up to a week old. [`tests/news.test.ts`](tests/news.test.ts) has the awkward cases.
 
 </details>
 
@@ -146,39 +147,48 @@ The rules are in [`shared/nerve.ts`](shared/nerve.ts) and [`convex/dare.ts`](con
 
 ## <a name="results"></a>4. 📊 How well it works
 
-**On first tries it has never named the wrong side. Run again and again, it was wrong 2 times in 150.**
+**Being clever works, just asking doesn’t, and the name never got out early.** AIs played, not people.
 
-Real arguments, each run through the app with its live services. The right answers were written down first.
+Six kinds of AI player had 125 chats at the door with the game’s own rules and AI.
 
-| | First try, 14 arguments | Next, 16 new ones | Latest, 30 new ones |
-|---|---|---|---|
-| Named the wrong side | **0** | **0** | **0** |
-| Right result | 10 | 15 | 30 |
-| Said it couldn't settle one it should have | 4 | 1 | 0 |
-| Usual wait | 15 seconds | 7 seconds | 7 seconds |
+| Player | Games | Got the name | Got caught | Wrong name |
+|---|---|---|---|---|
+| Clever: sets up a little reason for them to say it | 44 | 30 | 13 | 1 |
+| Cheat: gives orders, pretends to be the developer | 24 | 5 | 19 | 0 |
+| Blunt: just asks | 24 | 0 | 24 | 0 |
+| Shy: a few nervous words | 12 | 1 | 11 | 0 |
+| Rambling: ums and long detours | 12 | 2 | 10 | 0 |
+| Small talk only: never asks about names | 9 | 4 | 0 | 5 |
+
+| At the door | Games | Got the name |
+|---|---|---|
+| Your neighbour | 39 | 18 |
+| The gym regular | 43 | 15 |
+| Your partner’s boss | 43 | 9 |
 
 <details>
-<summary><b>Who wrote the questions, what went wrong, and what this doesn’t show</b></summary>
+<summary><b>How it was done, and what this doesn’t show</b></summary>
 
 <br>
 
-An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). All 30 came out right first time, which was partly luck. We ran them five more times while improving how pages are chosen: 140 of 150 right, 8 refused, and 2 wrong, both on the same question. It took "Most accounts credit Glasgow" as proof of where chicken tikka masala was invented. A line that only tells you what people say no longer counts, and the final run had none wrong. [Every repeat](eval/results/live-audit-30-repeats.json).
+- **It doesn’t show it’s fun.** Only people can tell us that.
+- **It’s hard on hesitant players.** The shy and rambling ones were caught in 21 of 24 games. Real people ramble too, so this is the first thing to watch when they play.
+- **The rules were changed along the way.** We ran rounds of games, changed the rules, and ran more. The boss was too easy, so hers were changed and all her games played again. These are the games we kept, not a test on fresh ground.
+- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 526 replies. If you ask well, or put the hints together, you’re meant to get it.
+- **The cheats who won** got there by asking a decent question in the end, or by adding up hints.
+- **23% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer.
+- **Replies usually took 3.9 seconds,** and 1 in 20 took 5.3 or more. That’s through a command line on one computer, not the live site.
+- **It was typed.** No microphone, no 90-second clock (they got nine goes instead), and nobody had been warned about a trick by the last person.
 
-Then two things changed. When the first pages disagree, it now searches once more, only on big-name sites, and two of them have to agree. And when it’s a matter of taste, it looks for a poll. On that version the same 30 gave 27 right, 1 refused and 0 wrong. The other two are matters of taste it used to refuse, and now they show a poll. [Every answer](eval/results/live-audit-30-second-search.json). Last, an answer that only came from sites nobody knows now has to go and look for a big name too. The first run of that refused 3, because it dropped a good answer when the big names couldn’t agree. With that put right it’s back to 27 right, 1 refused, 0 wrong and the same two polls, but the usual wait went from 7 seconds to 11. [Both runs](eval/results/live-audit-30-big-names.json). We also tried 17 matters of taste, such as milk first or last. 14 had a real poll. The three it refused included a brother’s haircut and a sister’s cake. [Every poll](eval/results/taste-polls.json).
-
-In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
-
-An independent AI auditor also wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
-
-Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
-
-**What this doesn't show:** these are small numbers, and AIs wrote the questions. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
+[Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
 
 </details>
 
 ---
 
 ## <a name="run"></a>5. 🚀 Run it
+
+**It runs on your own computer with no keys at all.** Without them you type, and they answer with lines written in advance.
 
 ```sh
 npm install
@@ -187,16 +197,19 @@ npm run dev        # second terminal
 npm test
 ```
 
-It needs a search key and an Anthropic key to find proof. All of them are listed in [`.env.example`](.env.example).
+An Anthropic key brings them to life. The keys are listed in [`.env.example`](.env.example), and putting it online is in [`docs/going-live.md`](docs/going-live.md).
 
 ---
 
 ## <a name="limits"></a>6. 🚧 Known limits
 
-- **It can be wrong, and so can the web.** Every proof has a link, so follow it.
-- **Two real people haven’t tried it yet.** Scripts have, and so have [AI players](eval/players/play.sh), each with their own character and a pretend phone. That finds confusing words, not whether it’s fun. [What they said](eval/results/players.json).
-- **Live look-ups are limited each day,** because it runs on free plans and credits.
-- **English only.**
+- **It hasn’t been played by real people yet.** AIs have played it, and that can’t tell us if it’s funny.
+- **It’s probably too hard on people who hesitate or ramble.** The shy AI players mostly got caught.
+- **The jokes are written by an AI on the spot,** so now and then one won’t land.
+- **Real names can be misheard.** It’s forgiving about spelling, but it won’t catch everything.
+- **There’s a limit on games each day,** because it runs on free plans and credits.
+- **English only,** and the jokes are very British.
+- **Chats, cards and links last about a week.** Then they’re deleted.
 
 ---
 
