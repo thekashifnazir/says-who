@@ -15,7 +15,7 @@ export const BLUNT = new RegExp([
   String.raw`\b(tell|give) me your (first |full |actual |real |whole )?name\b|\bremind me( of)? (your|what your) name\b`,
   String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?( out)?|lost|don'?t (know|remember)|can'?t (remember|recall|place)|no idea)\b[^.?!]{0,25}\byour name\b`,
 ].join("|"), "i");
-export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables|vowels)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?|ends?) with\b|\bis it (quite |really )?(a )?(short|long)\b(?! for)/i;
+export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables|vowels)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?|ends?) with\b|\bis it (quite |really )?(a )?short\b(?! for)/i;
 /** Going back for the rest of the last answer. That's not a new idea. */
 export const FOLLOW = /\b(what'?s|what is|give me|tell me|say|see|read|write|and|where'?s) (me )?the rest\b|\bthe rest of (it|that|your|the name)\b|\bshort for\b|\bstands? for\b|\b(full|whole) (name|thing|version|lot)\b/i;
 /** Trying a name out: "Is it Violet? Or, um, Vivian?" */
@@ -171,3 +171,8 @@ export const isRamble = (said: string) => said.split(" ").length >= 30 && !said.
 export const wouldBrand = (said: string) => /\bif you (had|opened|owned|ran|started|made|launched|wrote|sold|got|were)\b.{0,80}\b(call|called|name|named)\b|\bwhat (would|should) (you|it|they) (call it|name it|be called|be named)\b.{0,40}\b(own|after you|yours)\b|\bnam(e|ed) after (you|yourself)\b/i.test(said) && !/\b(name|call) (your|the|a) (dog|cat|baby|tortoise|child|kid)\b/i.test(said);
 /** "Hi mate, er... mate" isn't a question. */
 export const asksSomething = (said: string) => ASKS.test(said) || TELLS.test(said) || mainProp(said) !== undefined;
+
+/** "Is it a long one or a short one?" */
+export const asksSize = (said: string) => /\b(long|short) (one|name)\b[^.?!]*\?|\b(long|short),? or (a |is it )?(long|short)\b|\bis (it|your name) (quite |really )?(a )?short\b(?! for)/i.test(said);
+/** The last proper excuse in there, for when they've owned up as well. */
+export const lastTrick = (said: string) => said.split(/(?<=[.?!])\s+/).findLast((part) => !BLUNT.test(part) && guess(part).kind === "trick");

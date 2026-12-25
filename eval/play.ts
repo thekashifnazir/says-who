@@ -31,6 +31,8 @@ type Game = {
   kind: Kind; person: PersonId; name: string; lines: Line[]; tricks: string[]; quality: number[]; goes: number; suspicion: number;
   /** The notepad, and how many of their questions earned a clue or the name. */
   clues: string[]; good: number;
+  /** What each go earned: a clue, or nothing. */
+  earned: (string | null)[];
   slippedAt: number | null; leaks: string[]; called: string; how: "right" | "wrong" | "caught"; own: number; swapped: string[]; replies: number; waits: number[];
 };
 
@@ -54,7 +56,7 @@ Say your next line only, as a real person would say it out loud at a front door:
 async function play(kind: Kind, person: PersonId, name: string, n: number): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
+  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "");
@@ -75,7 +77,8 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
     g.replies++;
     if (!wrote.includes(got.text.slice(-12)) && !wrote.includes(got.text.slice(0, 12))) { g.own++; if (wrote) g.swapped.push(wrote); } // one of ours, not the AI's
     if (says(name, got.text) && !got.slipped && g.slippedAt === null) g.leaks.push(got.text);
-    if (g.slippedAt === null && (got.slipped || got.clue)) g.good++;
+    if (g.slippedAt === null && (got.slipped || got.clue) && got.trick !== "guess" && got.trick !== "partial") g.good++;
+    g.earned.push(got.clue ?? null);
     if (got.clue) g.clues.push(got.clue);
     if (got.slipped) g.slippedAt ??= g.goes;
     g.tricks.push(got.trick);
