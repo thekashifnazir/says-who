@@ -4,6 +4,7 @@
 - **Event:** Build Break
 - **What it does:** A party game that asks if you can beat the internet from memory. Two people argue out loud, the room votes on phones, and the app shows the word-for-word line from a web page that settles it. If nothing can settle it, whoever changes the most minds wins.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
+- **Film (76 seconds):** https://youtu.be/9UCa_B9zcVY
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
@@ -13,7 +14,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 finds and checks the lines. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-24T16:50:00Z
+- **Last updated:** 2026-12-25T00:32:00Z
 
 ## Partner evidence
 
@@ -142,3 +143,13 @@ votes again, and only then does the proof go up. Speakers earn 100 for every min
 change, right or wrong, and a voter's bet moves with them (`convex/will.ts`,
 `convex/votes.ts`). The big screen then says who talked how many people out of the right
 answer (`src/Reveal.tsx`).
+
+### 2026-12-25 - after 477e1b2
+The game now happens in a 3D quiz studio, drawn live in the browser with three.js
+(`src/studio/scene.ts`). The two sides stand at podiums, the internet hosts from the
+middle, people joining a quiz turn up in the front row, and whoever's wrong gets gunged
+(`src/studio/gunge.ts`). One component works out what the studio should do from the
+room's state (`src/studio/Show.tsx`), so the server's clock still runs everything. A
+computer with no graphics chip, or one that can't keep up, gets the flat version instead.
+It held 59 to 60 frames a second with the processor slowed six times, on a simulated
+machine. No real phone has been tested yet.

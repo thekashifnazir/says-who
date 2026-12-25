@@ -13,14 +13,14 @@ _Built for Build Break, December 2026_
 ![Tests: 92](https://img.shields.io/badge/tests-92-4c9a2a)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
-[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
+[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**Watch it**](https://youtu.be/9UCa_B9zcVY) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
 
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/party.gif" width="760" alt="The demo: a scripted argument, you pick a side on a phone, and the line that settles it goes up on the big screen"></a>
+  <a href="https://youtu.be/9UCa_B9zcVY"><img src="docs/media/party.gif" width="760" alt="From the film: a TV and five phones. Two players switch sides, the wrong answer gets gunged on the TV, and it spills onto the loser's phone"></a>
   <br>
-  <sub>▶ The one-minute demo. The argument and the two other players are scripted. The proof is real. <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Try it yourself</b></a>, no microphone needed.</sub>
+  <sub>▶ <a href="https://youtu.be/9UCa_B9zcVY"><b>Watch the film</b></a>, 76 seconds. The game screens are real, played by a script with the waits shortened. The room is animated and the voices are AI. Or <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>try the one-minute demo</b></a>, no microphone needed.</sub>
 </p>
 
 > **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
