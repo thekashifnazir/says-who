@@ -5,7 +5,7 @@ import { api } from "../convex/_generated/api";
 import { SECONDS, type GameView } from "../shared/game";
 import { Path, TalkBox, Top, useJob, useScene, useWarm } from "./bits";
 import { playerKey } from "./keys";
-import { useLeft, useRoomAboveKeyboard, useTheirVoice } from "./Play";
+import { useLeft, useTheirVoice } from "./Play";
 import { useMumbling } from "./mumble";
 import { CLOSED, PEOPLE_IDS, shareUrl, WHO, type Go } from "./types";
 
@@ -80,7 +80,6 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
   const send = (words: string) => run(() => reply({ code, key, words }));
   const words = here ? "“Er… this is…”" : asked ? asked.text : "Say hello. You’ve known them for six years.";
   useTheirVoice(game);
-  useRoomAboveKeyboard();
   useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null, reading: false });
   return (
     <section className="play hider">

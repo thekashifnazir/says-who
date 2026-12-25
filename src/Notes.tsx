@@ -1,17 +1,46 @@
 import { useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import type { GameView, PersonId } from "../shared/game";
+import type { GameView, Line, PersonId } from "../shared/game";
+import { PEOPLE } from "../shared/people";
+import { FIRST_NAMES } from "../shared/smalltalk";
 import { WHO } from "./types";
 
 /** The bits of paper round the edges: what you've worked out, today's paper, and what the street's calling them. */
 
+const NAMES = new Set([...FIRST_NAMES, ...Object.values(PEOPLE).flatMap((p) => p.names.map((n) => n.toLowerCase()))]);
+/**
+ * Names they've said out loud, as guesses. It could be anybody's name, and the pad doesn't know: it's only
+ * going by a long list of first names. Not the ones you said first.
+ */
+export function namesHeard(lines: Line[]): string[] {
+  const heard: string[] = [], yours = new Set<string>();
+  for (const { who, text } of lines) {
+    if (who === "you") { for (const w of text.toLowerCase().match(/\p{L}+/gu) ?? []) yours.add(w); continue; }
+    for (const m of text.matchAll(/\p{Lu}\p{L}+/gu)) {
+      const name = m[0][0] + m[0].slice(1).toLowerCase(), key = name.toLowerCase();
+      if (!NAMES.has(key) || yours.has(key) || heard.includes(name)) continue;
+      // Anything can have a capital at the start of a sentence, so there it has to be said on its own: "Desmond!"
+      const starts = /(^|[.!?]\s+)["'“‘]*$/.test(text.slice(0, m.index)), alone = /^\s*(["'”’]?\s*)([,.!?]|$)/.test(text.slice(m.index + m[0].length));
+      if (!starts || alone) heard.push(name);
+    }
+  }
+  return heard.slice(-3);
+}
+
+/** What sort of thing to ask, till you've had a go. */
+export function Nudge({ person }: { person: PersonId }) {
+  const [n, setN] = useState(0), { ask } = WHO[person];
+  useEffect(() => { const t = setInterval(() => setN((i) => i + 1), 3500); return () => clearInterval(t); }, []);
+  return <p className="nudge">Say anything. <b key={n}>{ask[n % ask.length]}.</b></p>;
+}
+
 /** What you've worked out so far. Each new clue lands with a pop. `tip` borrows the page for a few seconds. */
-export function Notepad({ clues, big = false, tip }: { clues: string[]; big?: boolean; tip?: string }) {
+export function Notepad({ clues, guesses = [], big = false, tip }: { clues: string[]; guesses?: string[]; big?: boolean; tip?: string }) {
   return (
     <div className={`notepad ${big ? "big" : ""}`} role="status" aria-label="Your notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg>
-      {tip ? <span className="tip">{tip}</span> : clues.length ? <ul>{clues.map((c) => <li key={c}>{c}</li>)}</ul> : <span className="none">No clues yet</span>}
+      {tip ? <span className="tip">{tip}</span> : clues.length + guesses.length ? <ul>{clues.map((c) => <li key={c}>{c}</li>)}{guesses.map((g) => <li key={g} className="guess">{g}?</li>)}</ul> : <span className="none">No clues yet</span>}
     </div>
   );
 }

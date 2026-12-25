@@ -10,7 +10,7 @@ import { fresh, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { hush, mumble, useMumbling } from "./mumble";
-import { Notepad, Paper, Real, Street, useTip } from "./Notes";
+import { namesHeard, Notepad, Nudge, Paper, Real, Street, useTip } from "./Notes";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
 
 /** Seconds left. A phone's clock can be minutes out, so when we saw this part begin, we go by that instead. */
@@ -31,20 +31,29 @@ export function useLeft(game: GameView): number {
   return ends ? Math.min(total, Math.max(0, Math.ceil((ends - Date.now()) / 1000))) : total;
 }
 
-/** On phones the keyboard covers the page. This keeps the face and the bubble above it. */
-export function useRoomAboveKeyboard() {
+/**
+ * How much room there is. A phone's keyboard covers the page without changing its size, so ask what can really be seen.
+ * low: the keyboard's up. wide: a phone on its side, or a very short window. tiny: both.
+ */
+function useRoomAboveKeyboard() {
   useEffect(() => {
     const view = window.visualViewport;
     if (!view) return;
-    const fit = () => { document.documentElement.style.setProperty("--tall", `${Math.round(view.height)}px`); if (view.offsetTop > 0) scrollTo(0, 0); };
+    const { style, dataset } = document.documentElement;
+    const fit = () => {
+      const { width: w, height: h } = view;
+      style.setProperty("--tall", `${Math.round(h)}px`);
+      dataset.room = h <= 270 ? "tiny" : h > 520 ? "" : w >= 600 ? "wide" : "low";
+      if (view.offsetTop > 0) scrollTo(0, 0); };
     fit();
     view.addEventListener("resize", fit);
-    return () => { view.removeEventListener("resize", fit); document.documentElement.style.removeProperty("--tall"); };
+    return () => { view.removeEventListener("resize", fit); style.removeProperty("--tall"); delete dataset.room; };
   }, []);
 }
 
 export function PlayGame({ code, go }: { code: string; go: Go }) {
   const game = useQuery(api.games.view, { code, key: playerKey() }), live = useRef(false);
+  useRoomAboveKeyboard();
   if (game && game.phase !== "over") live.current = true;
   if (game === undefined) return <Quiet go={go}><p aria-busy="true">Knock knock…</p></Quiet>;
   if (!game) return <Quiet go={go}><h1>Nobody’s home.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Quiet>;
@@ -79,26 +88,26 @@ function Doorstep({ game, go }: { game: GameView; go: Go }) {
   const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS;
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
-  const thinking = !here && (game.thinking || busy), clues = game.clues ?? [], tip = useTip(game);
+  const thinking = !here && (game.thinking || busy), clues = game.clues ?? [], guesses = game.mode === "solo" ? namesHeard(game.lines) : [], tip = useTip(game);
   // They pick the paper up when you do, and whenever it's what you're both on about.
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
   useTheirVoice(game);
-  useRoomAboveKeyboard();
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
   return (
     <section className="play">
       <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={Boolean(tip)} onRead={setOpen} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} />}</div>
-      {!here && game.mode === "solo" && <Notepad clues={clues} tip={tip} />}
+      {!here && game.mode === "solo" && <Notepad clues={clues} guesses={guesses} tip={tip} />}
       <Bubble text={theirs?.text ?? "…"} thinking={thinking} />
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
         {error}
-        {here && clues.length > 0 && <Notepad clues={clues} big />}
+        {here && clues.length + guesses.length > 0 && <Notepad clues={clues} guesses={guesses} big />}
         {here && <h1 className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
         {!here && yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>}
+        {!here && !yours && role === "you" && game.mode === "solo" && <Nudge person={person} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : here ? <TalkBox key="name" both hurry={left} label={`Hold and say ${WHO[person].his} name`} placeholder={WHO[person].his === "his" ? "His name" : "Her name"} send="Say it" wait={busy ? "Here goes…" : undefined} onListening={setListening} onSay={(words) => run(() => introduce({ code, key, words }))} />
           : (
@@ -160,18 +169,20 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
     <section className={`result ${how}`}>
       <Top go={go} />
       <h1 ref={title} tabIndex={-1}>{heading}</h1>
+      {card && <div className="post"><Mantelpiece cards={[card]} /></div>}
+      <div className="onward">
+        <button className="btn main huge" disabled={busy} onClick={() => answer(mine ? next : "neighbour")}>{mine ? `Next: ${WHO[next].the}` : "Answer a door yourself"}</button>
+        {card && <Share card={card} code={code} />}
+      </div>
+      {error}
       <dl className="names">
         {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{ending?.called || "Nothing"}</dd></div>}
         <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
       </dl>
       {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}
       {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
-      {card && <Card card={card} code={code} />}
       <Street person={person} but={ending?.called} />
       {game.paper && <Real story={game.paper} />}
-      {error}
-      {/* Stays in reach at the bottom, however long the rest is. */}
-      <button className="btn main huge next" disabled={busy} onClick={() => answer(mine ? next : "neighbour")}>{mine ? `Next: ${WHO[next].the}` : "Answer a door yourself"}</button>
       <div className="after">
         {mine && <button className="btn" disabled={busy} onClick={() => answer(person)}>Same again</button>}
         <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
@@ -180,8 +191,8 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   );
 }
 
-/** The card they send. The picture's drawn straight away, because phones only share what's ready when you tap. */
-function Card({ card, code }: { card: CardView; code: string }) {
+/** The picture's drawn straight away, because phones only share what's ready when you tap. */
+function Share({ card, code }: { card: CardView; code: string }) {
   const [file, setFile] = useState<File | null>(null), [note, setNote] = useState("");
   useEffect(() => { let gone = false; void drawCard(card).then((f) => { if (!gone) setFile(f); }).catch(() => {}); return () => { gone = true; }; }, [card.code]); // eslint-disable-line react-hooks/exhaustive-deps
   const share = async () => {
@@ -194,5 +205,5 @@ function Card({ card, code }: { card: CardView; code: string }) {
       setNote(file ? "Picture saved, and the link’s copied." : "Copied the link.");
     } catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setNote(`Couldn’t share it from here. The link’s ${url}`); }
   };
-  return <div className="post"><Mantelpiece cards={[card]} /><button className="btn" onClick={() => void share()}>Share the card</button><p className="note" role="status">{note}</p></div>;
+  return <><button className="btn" onClick={() => void share()}>Share the card</button><p className="note" role="status">{note}</p></>;
 }
