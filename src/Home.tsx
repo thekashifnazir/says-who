@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { Signal, Top, useJob, useScene, useWarm } from "./bits";
+import { Signal, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
 import { CLOSED, PEOPLE_IDS, WHO, type Go } from "./types";
 
@@ -63,5 +63,18 @@ export function Home({ go }: { go: Go }) {
         <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
       </div>
     </>
+  );
+}
+
+/** Any address we don't know. */
+export function NoSuchDoor({ go }: { go: Go }) {
+  const { answer, busy, error } = useStart(go), title = useArrive<HTMLHeadingElement>();
+  useScene(CLOSED);
+  return (
+    <section className="front">
+      <Top go={go} />
+      <div className="pitch small"><h1 ref={title} tabIndex={-1}>Nobody lives at this address.</h1><p>Well, he does. He won’t say who he is.</p></div>
+      <div className="knock"><Signal />{error}<button className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button></div>
+    </section>
   );
 }

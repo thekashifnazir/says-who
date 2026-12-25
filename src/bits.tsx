@@ -5,7 +5,7 @@ import { CAUGHT } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { mic, playerKey, prefersTyping } from "./keys";
 import { warm } from "./listen";
-import { sayError, type Go, type Scene } from "./types";
+import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
 
 /** Pieces every screen uses. */
@@ -23,6 +23,11 @@ export function useArrive<T extends HTMLElement>(when: unknown = true) {
   const ref = useRef<T>(null);
   useEffect(() => { if (when && (!document.activeElement || document.activeElement === document.body)) ref.current?.focus({ preventScroll: true }); }, [when]);
   return ref;
+}
+
+/** People copy the address bar, so give it the address that has a preview. Reloading that one lands back here. */
+export function useShareableAddress(code: string, when = true) {
+  useEffect(() => { if (when && location.href !== shareUrl(code)) history.replaceState(null, "", shareUrl(code)); }, [code, when]);
 }
 
 /** Have we lost the server? A blip of a second doesn't count. */

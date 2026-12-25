@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Home, loadPlay } from "./Home";
+import { Home, loadPlay, NoSuchDoor } from "./Home";
 import { SetScene } from "./bits";
 import "./mumble"; // it needs to hear the first tap, or phones keep it quiet
 import { Door } from "./studio/Door";
@@ -28,14 +28,14 @@ export function App() {
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
   if (Page) return <Suspense><Page /></Suspense>;
-  const code = /^\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
+  const code = /^(?:\/api)?\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
   const { look, ...door } = scene;
   // One doorstep behind every screen, so the door you knock on is the door that opens.
   return (
     <SetScene value={change}>
       <main className={`house on-${look}`}>
         {look !== "none" && <div className="stage"><Door {...door} onNo3D={nothing}>{null}</Door></div>}
-        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : <Home go={go} />}</Suspense>
+        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
     </SetScene>
   );

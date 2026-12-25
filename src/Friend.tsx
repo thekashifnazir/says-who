@@ -3,7 +3,7 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { SECONDS, type GameView } from "../shared/game";
-import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useWarm } from "./bits";
+import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
 import { playerKey } from "./keys";
 import { useLeft, useTheirVoice } from "./Play";
 import { useMumbling } from "./mumble";
@@ -33,6 +33,7 @@ export function PickFriend({ go }: { go: Go }) {
 export function SendLink({ game, go }: { game: GameView; go: Go }) {
   const join = useMutation(api.games.join), { busy, run, error } = useJob(), [copied, setCopied] = useState(false), warm = useWarm(), title = useArrive<HTMLHeadingElement>();
   const { code, person, role } = game, url = shareUrl(code), who = WHO[person].the, mine = role === "you";
+  useShareableAddress(code);
   // You see your own shut door, with them behind the glass. They see who they're going to be.
   useScene({ ...CLOSED, look: "game", person, open: !mine });
   const text = "I’ve forgotten your name. Don’t let me get it out of you.", shares = "share" in navigator;

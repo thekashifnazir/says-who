@@ -2,7 +2,7 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { NAME_SECONDS, SECONDS, type CardView, type GameView, type Line } from "../shared/game";
-import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene } from "./bits";
+import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { drawCard } from "./card";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
@@ -10,7 +10,7 @@ import { fresh, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { hush, mumble, useMumbling } from "./mumble";
-import { namesHeard, Notepad, Nudge, Paper, Real, Street, useTip } from "./Notes";
+import { Notepad, Nudge, Paper, Real, Street, useTip } from "./Notes";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
 
@@ -90,14 +90,14 @@ export function useTheirVoice({ person, lines }: GameView) {
 /** Names that were said, by game. If one never got through, that isn't them standing there. */
 const named = new Map<string, string>();
 
-function Doorstep({ game, go }: { game: GameView; go: Go }) {
+function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go: Go }) {
   const { code, person, role } = game, key = playerKey();
   const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
   const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS, { his } = WHO[person];
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
-  const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], guesses = game.mode === "solo" ? namesHeard(game.lines) : [], tip = useTip(game);
+  const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], tip = useTip(game);
   // They pick the paper up when you do, and whenever it's what you're both on about.
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
@@ -114,14 +114,14 @@ function Doorstep({ game, go }: { game: GameView; go: Go }) {
     <section className="play">
       <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={Boolean(tip)} onRead={setOpen} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} />}</div>
-      {!here && game.mode === "solo" && <Notepad clues={clues} guesses={guesses} tip={tip} />}
+      {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} tip={tip} />}
       <Bubble box={bubble} text={theirs?.text ?? "…"} thinking={thinking} />
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
         <Signal />
         {here ? naming.error : chat.error || naming.error}
-        {here && clues.length + guesses.length > 0 && <Notepad clues={clues} guesses={guesses} big />}
+        {here && (clues.length > 0 || game.heard) && <Notepad clues={clues} heard={game.heard} big />}
         {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
         {!here && yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>}
         {!here && !yours && role === "you" && game.mode === "solo" && <Nudge person={person} />}
@@ -172,6 +172,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   useEffect(() => { cool(); if (live) void mumble(last, person, MOODS[how]); return () => hush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
   useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
+  useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
   const bubble = useArrive<HTMLDivElement>();
   const mine = role === "you", hid = role === "them", tell = tellingLine(game), next = nextUp(person);

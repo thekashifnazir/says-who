@@ -95,12 +95,12 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .paper::backdrop { background: #14213dcc; }
 .paper > div { padding: 0.8rem 1rem 1rem; display: grid; gap: 0.6rem; }
 .paper h2 { border-bottom: 3px double var(--ink); padding-bottom: 0.35rem; }
-.paper img { width: 100%; max-height: 32dvh; object-fit: cover; border: 3px solid var(--ink); filter: saturate(0.85); }
+.paper img { display: block; max-width: 100%; max-height: 38dvh; width: auto; height: auto; margin: 0 auto; border: 3px solid var(--ink); filter: saturate(0.85); }
 .paper .story { font: 700 1.25rem/1.25 "Source Serif 4 Variable", Georgia, serif; text-wrap: balance; }
 .paper .from a { color: var(--ground); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
 .paper .hint { font-weight: 700; }
 .paper.real { margin-top: 0.4rem; transform: rotate(0.6deg); }
-.paper.real img { max-height: 11rem; }
+.paper.real img { max-height: none; }
 /* What everybody else said. */
 .street { width: 100%; max-width: 34rem; background: var(--dark); border-radius: 1.2rem; padding: 0.9rem 1rem; text-align: center; display: grid; gap: 0.5rem !important; }
 .street h2 { font-size: 1.3rem; }

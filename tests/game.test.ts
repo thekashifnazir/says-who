@@ -72,6 +72,39 @@ it("never sends the name while it's still a secret, to the player or anybody wat
   }
 });
 
+it("tells the notepad the name only once they've said it themselves", async () => {
+  const { t, view, say, ready } = await solo(start(), "boss");
+  await t.run(async (ctx) => {
+    const d = (await ctx.db.query("doors").first())!;
+    await ctx.db.patch("doors", d._id, { name: "Leila", lines: [{ who: "them", text: "Good evening. Your neighbour says you introduced him as Wendy.", mood: "warm" }] });
+  });
+  const heard = async () => await Promise.all([sam, kim].map(async (key) => (await view(key)).heard));
+  expect(await heard()).toEqual([null, null]); // that's gossip, and it's somebody else's name
+
+  brain.mockResolvedValueOnce(answered("I once knew a Margaret. She had views on staplers.", { clue: "Starts with L" }));
+  await say("Is it Leila?");
+  expect(await heard()).toEqual([null, null]); // you said it. She hasn't, and the pad mustn't tell you you're right
+  expect(JSON.stringify({ ...(await view()), lines: [] })).not.toMatch(/leila/i);
+
+  let tell: (a: ReturnType<typeof answered>) => void = () => {};
+  brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
+  const going = say("What's on your badge?");
+  await vi.waitFor(() => expect(brain).toHaveBeenCalledTimes(2));
+  expect(await heard()).toEqual([null, null]); // not while she's still thinking of it
+  tell(answered("It says Leila. In capitals."));
+  await going;
+  expect(await heard()).toEqual(["Leila", "Leila"]);
+  await ready();
+  expect((await view()).heard).toBe("Leila");
+});
+
+it("keeps the notepad out of a game with a friend", async () => {
+  const { t, code, view, join, reply } = await friends();
+  await join();
+  await reply(`I'm ${await secret(t, code)}, you know that.`);
+  for (const key of [sam, jo, kim]) expect((await view(key)).heard).toBeNull();
+});
+
 it("only tells the friend who's hiding it", async () => {
   const { t, code, view, join } = await friends();
   await join();
