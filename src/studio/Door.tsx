@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Ending, Mood, PersonId } from "../../shared/game";
+import { view } from "../look";
 import { stillFace, stillFor } from "./layout";
 import type { Cue, Doorstep } from "./scene";
 import "./door.css";
@@ -23,6 +24,7 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
   const [shape, setShape] = useState<ReturnType<typeof stillFor>>(() => stillFor(innerWidth, innerHeight));
   const cue: Cue = { person, open, mood, talking, listening, suspicion, partner, ending, reading }, latest = useRef(cue);
   latest.current = cue;
+  view.whole = !open;
   // Without 3D, being caught is two pictures: their face, then your own front door.
   const [slammed, setSlammed] = useState(false);
   useEffect(() => { setSlammed(false); if (ending !== "caught") return; const id = setTimeout(() => setSlammed(true), 2300); return () => clearTimeout(id); }, [ending, person]);

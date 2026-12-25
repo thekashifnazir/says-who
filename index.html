@@ -16,26 +16,27 @@
     <!--COLOURS-->
     <style>
       html, body { margin: 0; background: var(--page); }
-      #shell { position: relative; height: 100vh; height: 100svh; min-height: 578px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; text-align: center; color: var(--on-page); font: 600 18.7px/1.3 "Bricolage Grotesque Variable", system-ui, sans-serif; }
-      #shell svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-      #shell h1 { position: relative; margin: 9px 70px 0 10px; padding: .3em .2em .38em; box-sizing: border-box; background: var(--panel); color: var(--on-panel); border: 4px solid #14213d; border-radius: 17px; font: 400 clamp(25.5px, 7.6vw, 37.4px)/1.05 "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif; white-space: nowrap; }
-      #shell p { position: relative; margin: 0; padding: 15px max(19px, calc(50vw - 221px)) 172px; background: var(--page); border-top: 4px solid #14213d; border-radius: 27px 27px 0 0; text-wrap: balance; }
+      #shell { --sheet: 231.2px; --screen: max(100svh, 578px); position: relative; height: var(--screen); overflow: hidden; text-align: center; color: var(--on-page); background: var(--hall-wall); font: 700 18.7px/1.28 "Bricolage Grotesque Variable", system-ui, sans-serif; }
+      #shell svg { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--screen) - var(--sheet) + 24px); }
+      #shell h1 { position: relative; margin: 0 auto; padding-top: 18.7px; max-width: 5.2em; color: var(--logo); font: 400 min(16.6vw, 10.4svh, 91.8px)/.92 "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif; letter-spacing: .015em; rotate: -4deg; -webkit-text-stroke: .16em #14213d; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #14213d); }
+      #shell p { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sheet); box-sizing: border-box; margin: 0; padding: 12px max(19px, calc(50vw - 204px)); background: var(--page); border-top: 4px solid #14213d; border-radius: 24px 24px 0 0; text-wrap: balance; }
       .d { fill: var(--hall-door); } .e { fill: var(--hall-deep); } .b { fill: var(--hall-brass); } .t { fill: var(--hall-trim); }
-      @media (min-width: 800px) { #shell { justify-content: center; } #shell h1, #shell p { margin: 0 0 0 20px; width: clamp(255px, calc(50vw - 38svh - 44px), 425px); } #shell h1 { white-space: normal; font-size: clamp(34px, 3.6vw, 58px); border-radius: 24px 24px 0 0; border-bottom: 0; } #shell p { box-sizing: border-box; padding: 19px 19px 170px; border: 4px solid #14213d; border-radius: 0 0 24px 24px; } }
+      @media (max-height: 760px) and (max-width: 799px) { #shell { --sheet: 202.3px; font-size: 17.3px; line-height: 1.22; } }
+      @media (min-width: 800px) { #shell { --side: clamp(255px, calc(50vw - 36svh - 41px), 459px); --sheet: 0px; } #shell h1, #shell p { position: absolute; width: var(--side); left: max(20px, calc((50vw - 36svh - var(--side)) / 2)); right: auto; } #shell h1 { max-width: none; bottom: 50%; font-size: calc(var(--side) / 5.1); } #shell p { top: calc(50% + 27px); bottom: auto; height: 210px; padding: 19px; border: 4px solid #14213d; border-radius: 24px; } }
     </style>
     <script>
       // The front door's own picture, asked for early. Other pages don't start at the door.
       (function () {
         if (location.pathname !== "/") return document.documentElement.classList.add("elsewhere");
-        var shape = innerWidth / innerHeight, link = document.createElement("link");
-        link.rel = "preload"; link.as = "image"; link.href = "/studio/neighbour-shut-" + (shape < 0.515 ? "phone" : shape < 1 ? "short" : "laptop") + ".webp";
+        var link = document.createElement("link");
+        link.rel = "preload"; link.as = "image"; link.href = "/studio/neighbour-shut-" + (innerWidth < 800 ? "short" : "laptop") + ".webp";
         document.head.appendChild(link);
       })();
     </script>
     <style>.elsewhere #shell { display: none; }</style>
   </head>
   <body><div id="root"><main id="shell">
-    <svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#14213d" stroke-width="4"><path class="t" d="M8 0H382V700H8Z" /><path class="d" d="M52 44H338V704H52Z" /><path class="t" d="M78 78H312V440H78Z" /><path d="M92 92H298V426H92Z" fill="#7d86d6" /><path d="M124 92V426M92 150H298" stroke="#fff" stroke-width="8" /><path d="M146 466H246V500H146Z" class="b" /><circle cx="312" cy="484" r="19" class="b" /><path d="M82 548H184V680H82ZM206 548H308V680H206Z" class="e" /></svg>
-    <h1>%TITLE%</h1><p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p>
+    <svg viewBox="0 0 390 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#14213d" stroke-width="4"><path fill="#7d4a35" d="M-400 560H800V660H-400Z" /><path class="t" d="M66 146H324V566H66Z" /><path class="d" d="M88 172H302V562H88Z" /><path class="t" d="M108 200H282V436H108Z" /><path fill="#5c67c4" d="M118 210H272V426H118Z" /><path class="b" d="M152 452H238V476H152Z" /><circle class="b" cx="284" cy="466" r="12" /><path class="e" d="M108 492H188V544H108ZM202 492H282V544H202Z" /><path fill="#4fae6e" d="M96 580H294L318 626H72Z" /></svg>
+    <h1>%TITLE%</h1><p>Six years next door. You’ve forgotten his name. Your partner’s coming.</p>
   </main></div><noscript>You’ll need JavaScript on to answer the door.</noscript><script type="module" src="/src/main.tsx"></script></body>
 </html>

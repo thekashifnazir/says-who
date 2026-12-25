@@ -25,11 +25,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .house { display: grid; grid-template: "door" auto / minmax(0, 1fr); }
 .stage { grid-area: door; position: relative; height: var(--tall, 100dvh); overflow: hidden; background: var(--panel); }
 .stage > .doorstep { width: 100%; height: 100%; }
-.on-home > .stage, .front { height: max(100svh, 34rem); }
+.front { height: max(100svh, 34rem); }
 .front, .play { grid-area: door; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
 .front > *, .play > :not(.gap) { pointer-events: auto; }
 .top { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0.6rem 0 1rem; text-align: left; }
-.brand { font-family: var(--display); font-size: 1.15rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.brand { font-size: 1.3rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; rotate: -2deg; }
 .on-home .front .brand { visibility: hidden; }
 .sound { background: var(--panel); border: 0; color: var(--on-panel); width: 44px; height: 44px; padding: 10px; border-radius: 1rem; cursor: pointer; }
 
@@ -38,15 +38,36 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pitch p { margin-top: 0.5rem; font-size: 1.05rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .knock { margin-top: auto; padding: 1rem 1rem max(1.4rem, env(safe-area-inset-bottom)); display: grid; gap: 0.8rem; justify-items: center; }
 .knock .huge { font-size: 1.9rem; padding: 0.9rem 2.2rem; }
+/* The name of the game, like a Saturday night show. */
+.logo, .brand, .result > h1, .plain > h1, .pitch h1 { font-family: var(--display); color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; letter-spacing: 0.015em; }
+.logo { font-size: min(16.6vw, 10.4svh, 5.4rem); line-height: 0.92; text-align: center; max-width: 5.2em; rotate: -4deg; filter: drop-shadow(0 0.07em 0 var(--ink)); }
 /* The front page. The scene gets the top of the screen to itself, then it ends and the page begins. */
-.on-home > .stage { position: relative; }
-.welcome { height: max(100svh, 34rem); justify-content: space-between; }
-.plate { width: 100%; padding: 0.55rem 0.6rem 0; display: flex; gap: 0.5rem; align-items: stretch; }
-.plate h1 { flex: 1; background: var(--panel); color: var(--on-panel); border: var(--line); border-radius: 1rem; font-size: clamp(1.5rem, 7.6vw, 2.2rem); white-space: nowrap; padding: 0.3em 0.2em 0.38em; }
-.plate .sound { flex: none; width: 52px; height: auto; border: var(--line); }
-.sheet { width: 100%; background: var(--page); color: var(--on-page); border-top: var(--line); border-radius: 1.6rem 1.6rem 0 0; padding: 0.9rem 1.1rem 0.4rem; display: grid; gap: 0.7rem; justify-items: center; }
-.sheet p { font-size: 1.1rem; font-weight: 600; line-height: 1.3; text-wrap: balance; max-width: 26rem; }
-.sheet .huge { width: 100%; max-width: 24rem; font-size: 1.8rem; padding: 0.75rem 1rem; }
+.on-home { --sheet: 13.6rem; --screen: max(100svh, 34rem); }
+.on-home > .stage { height: calc(var(--screen) - var(--sheet) + 1.4rem); }
+.on-home:not(:has(.welcome)) > .stage { height: max(100svh, 34rem); }
+.on-home > .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 62% at 50% 58%, #0000 55%, #0b1440b0 100%); }
+.welcome { height: var(--screen); }
+.welcome .logo { margin: 1.1rem 0 0; z-index: 1; }
+.welcome .sound { position: absolute; right: 0.5rem; top: 0.5rem; border: 3px solid var(--ink); }
+.sheet { margin-top: auto; height: var(--sheet); width: 100%; background: var(--page); color: var(--on-page); border-top: var(--line); border-radius: 1.4rem 1.4rem 0 0; padding: 0.7rem 1.1rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.sheet p { font-size: 1.1rem; font-weight: 700; line-height: 1.28; text-wrap: balance; max-width: 24rem; }
+.sheet .huge { width: 100%; max-width: 24rem; font-size: 1.85rem; padding: 0.65rem 1rem; }
+/* KNOCK KNOCK! It bursts out as his knuckles land, once a round. */
+.knocks { position: absolute; inset: 0 0 auto; height: calc(var(--screen) - var(--sheet)); pointer-events: none !important; }
+.knocks b { position: absolute; font: 400 min(17vw, 9.6svh, 5rem)/1 var(--display); text-transform: uppercase; color: var(--paper); -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; opacity: 0; }
+.knocks b:first-child { left: 2%; top: 30%; rotate: -11deg; }
+.knocks b:last-child { right: 2%; top: 68%; rotate: 7deg; color: var(--logo); }
+.knocks[data-beat="odd"] b { animation: burst-a 1.9s both; }
+.knocks[data-beat="even"] b { animation: burst-b 1.9s both; }
+.knocks b:last-child { animation-delay: 0.21s !important; }
+@keyframes burst-a { 0% { opacity: 0; transform: scale(0.2); } 6% { opacity: 1; transform: scale(1.22); } 11% { transform: scale(0.96); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.8) translateY(0.4em); } }
+@keyframes burst-b { 0% { opacity: 0; transform: scale(0.2); } 6% { opacity: 1; transform: scale(1.22); } 11% { transform: scale(0.96); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.8) translateY(0.4em); } }
+.sheet[data-beat="odd"] .huge:not(:disabled) { animation: nudge-a 0.7s; }
+.sheet[data-beat="even"] .huge:not(:disabled) { animation: nudge-b 0.7s; }
+@keyframes nudge-a { 0%, 30%, 60%, 100% { transform: none; } 12%, 42% { transform: translateY(-3px); } 76% { transform: translateY(-6px) scale(1.025); } }
+@keyframes nudge-b { 0%, 30%, 60%, 100% { transform: none; } 12%, 42% { transform: translateY(-3px); } 76% { transform: translateY(-6px) scale(1.025); } }
+/* No 3D, so nobody to knock in time with: it just says so. */
+.on-home:has(.doorstep.flat) .knocks b { opacity: 1; }
 .below { position: relative; background: var(--page); max-width: 62rem; width: 100%; margin: 0 auto; padding: 1.4rem 1rem 2rem; display: grid; gap: 2rem; }
 .below section { display: grid; gap: 0.9rem; }
 .steps { list-style: none; counter-reset: n; margin: 0; padding: 0.3rem 1.1rem; background: var(--board); color: var(--on-board); border: var(--line); border-radius: 1.2rem; }
@@ -64,7 +85,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 /* The game: what's happening at the top, their words, their face, then yours. */
 .play { height: var(--tall, 100dvh); gap: 0.5rem; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 .play .top { padding: 0 0.6rem 0 0.75rem; margin-bottom: -0.5rem; }
-.play .brand { font-size: 1.02rem; white-space: nowrap; background: var(--panel); color: var(--on-panel); border-radius: 0.8rem; padding: 0 0.6rem; }
+.play .brand { font-size: 1.16rem; white-space: nowrap; }
 .play .knock .huge { font-size: 1.55rem; padding: 0.9rem 1.5rem; white-space: nowrap; }
 .tells { width: calc(100% - 1.5rem); max-width: 40rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1rem; padding: 0.25rem 0.7rem; text-align: left; }
 .path { flex: 1 1 auto; min-width: 0; }
@@ -135,7 +156,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .stamp strong { color: var(--ink); font: 400 clamp(3.4rem, 17vw, 6rem)/1 var(--display); background: var(--hot); border: 5px solid var(--ink); border-radius: 1rem; padding: 0.05em 0.3em 0.12em; box-shadow: 0 7px 0 var(--ink); rotate: -4deg; animation: slam 0.3s 2.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes slam { from { opacity: 0; transform: scale(3.2) rotate(10deg); } }
 @keyframes jolt { 20% { transform: translate(-8px, 6px); } 50% { transform: translate(7px, -4px); } 80% { transform: translate(-4px, 2px); } }
-.result.caught h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); color: var(--ink); background: var(--hot); border: var(--line); border-radius: 1rem; padding: 0 0.35em 0.1em; box-shadow: 0 5px 0 var(--ink); rotate: -2deg; margin: 0.4rem 0 0.1rem; }
+.result.caught h1 { -webkit-text-stroke: 0;  font-size: clamp(2.2rem, 9vw, 3.4rem); color: var(--ink); background: var(--hot); border: var(--line); border-radius: 1rem; padding: 0 0.35em 0.1em; box-shadow: 0 5px 0 var(--ink); rotate: -2deg; margin: 0.4rem 0 0.1rem; }
 .bubble { position: relative; isolation: isolate; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.3rem; padding: 0.55rem 1rem 0.65rem; margin: 0 0.75rem; max-width: 34rem; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .bubble::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 0.6rem); bottom: -0.8rem; width: 1.1rem; height: 1.1rem; background: inherit; border: var(--line); border-width: 0 4px 4px 0; transform: rotate(45deg); }
 .bubble.long { font-size: 1.02rem; }
@@ -248,19 +269,21 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 
 @media (max-width: 799px) {
   .result > .top { position: absolute; inset: 0 0 auto; padding: 0 0.6rem 0 0.75rem; }
-  .result > .top .brand { background: var(--panel); color: var(--on-panel); border-radius: 0.8rem; padding: 0 0.6rem; }
   .result > h1 { margin-top: 0.6rem; }
   .result.caught { --card-room: calc(78dvh - 18.3rem); }
 }
 @media (min-width: 800px) {
   /* The door's in the middle, so the words go beside it. */
-  .welcome { align-items: flex-start; justify-content: center; padding-left: max(1.2rem, calc(50vw - 38svh - 27rem)); }
-  .plate, .sheet { width: clamp(15rem, calc(50vw - 38svh - 2.6rem), 25rem); }
-  .plate { padding: 0; position: static; }
-  .plate h1 { white-space: normal; font-size: clamp(2rem, 3.6vw, 3.4rem); border-radius: 1.4rem 1.4rem 0 0; border-bottom: 0; }
-  .plate .sound { position: absolute; right: 0.6rem; top: 0.6rem; height: 52px; }
-  .sheet { border: var(--line); border-radius: 0 0 1.4rem 1.4rem; padding: 1.1rem 1.1rem 1.2rem; box-shadow: 0 5px 0 var(--ink); }
-  .sheet .huge { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+  .on-home { --sheet: 0rem; --side: clamp(15rem, calc(50vw - 36svh - 2.4rem), 27rem); }
+  .on-home > .stage { height: var(--screen) !important; }
+  .welcome { align-items: flex-start; justify-content: center; gap: 1.6rem; padding-left: max(1.2rem, calc((50vw - 36svh - var(--side)) / 2)); }
+  .welcome .logo { width: var(--side); max-width: none; margin: 0; font-size: calc(var(--side) / 5.1); }
+  .sheet { margin: 0; height: auto; width: var(--side); border: var(--line); border-radius: 1.4rem; padding: 1.1rem 1.1rem 1.2rem; box-shadow: 0 5px 0 var(--ink); }
+  .sheet .huge { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+  .knocks { left: auto; right: 0; width: calc(100vw - var(--side) - 2rem); }
+  .knocks b { font-size: 13svh; }
+  .knocks b:first-child { left: 8%; top: 14%; }
+  .knocks b:last-child { right: 14%; top: 66%; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; padding: 0.6rem 1.4rem; }
   .steps li + li { border: 0; }
     .folded { max-width: none; }
@@ -335,17 +358,17 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
   .worry svg { width: 1.5rem; }
 }
 /* Signs over the scene get an edge, so they stand off whatever's behind them. */
-:is(.play, .front) > .top :is(.brand, .sound), .play :is(.yours, .quiet, .this, .waiting, .url, .there) { border: 3px solid var(--ink); }
-@media (max-width: 799px) { .result > .top :is(.sound, .brand) { border: 3px solid var(--ink); } }
-/* Shorter screens: smaller words on the front page before any of him gets covered. */
-@media (max-height: 760px) and (max-width: 799px) { .sheet { gap: 0.5rem; padding-top: 0.7rem; } .sheet p { font-size: 1rem; line-height: 1.25; } .sheet .huge { font-size: 1.55rem; padding: 0.55rem 1rem; } }
-@media (max-height: 600px) and (max-width: 799px) { .sheet p { font-size: 0.92rem; } .sheet .huge { font-size: 1.4rem; } }
+:is(.play, .front) > .top .sound, .play :is(.yours, .quiet, .this, .waiting, .url, .there) { border: 3px solid var(--ink); }
+@media (max-width: 799px) { .result > .top .sound { border: 3px solid var(--ink); } }
+/* Shorter screens: smaller words on the front page, so he keeps his room. */
+@media (max-height: 760px) and (max-width: 799px) { .on-home { --sheet: 11.9rem; } .sheet { gap: 0.45rem; padding-top: 0.55rem; } .sheet p { font-size: 1.02rem; line-height: 1.22; } .sheet .huge { font-size: 1.55rem; padding: 0.45rem 1rem; } .sheet .btn:last-child { min-height: 44px; padding-block: 0.3rem; } }
 @media (max-height: 520px) and (min-width: 800px) {
-  .on-home > .stage, .welcome { height: max(100svh, 20rem); }
-  .plate h1 { font-size: 1.5rem; }
+  .on-home { --screen: max(100svh, 20rem); }
+  .welcome { gap: 0.7rem; }
   .sheet { padding: 0.6rem 0.7rem 0.7rem; gap: 0.5rem; }
   .sheet p { font-size: 0.95rem; line-height: 1.25; }
   .sheet .huge { font-size: 1.15rem; padding: 0.5rem; white-space: nowrap; }
 }
 /* Zoomed right in, the game scrolls under them. Everywhere else the picture scrolls away with the page. */
 :is([data-room="wide"], [data-room="small"]) .on-game > .stage { position: sticky; top: 0; }
+@media (prefers-reduced-motion: reduce) { .knocks b { opacity: 1; } }

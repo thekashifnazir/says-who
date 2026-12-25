@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
@@ -23,17 +23,32 @@ export function useStart(go: Go) {
   return { answer, busy: job.busy, error: job.error };
 }
 
+/** Counts each round of knocking. The door says when, so the lettering lands with the sound. Odd or even is all the styles need, to start again. */
+function useKnocks(): "none" | "odd" | "even" {
+  const [n, setN] = useState(0), last = useRef(0);
+  useEffect(() => {
+    const on = (e: Event) => { if (e.timeStamp - last.current > 1500) { last.current = e.timeStamp; setN((k) => k + 1); } };
+    addEventListener("knock", on);
+    return () => removeEventListener("knock", on);
+  }, []);
+  return n === 0 ? "none" : n % 2 ? "odd" : "even";
+}
+const Knocks = ({ beat }: { beat: string }) => <div className="knocks" data-beat={beat} aria-hidden="true"><b>Knock</b><b>Knock!</b></div>;
+
 export function Home({ go }: { go: Go }) {
   const { answer, busy, error } = useStart(go);
   const cards = useQuery(api.games.cards, { key: playerKey() });
+  const beat = useKnocks();
   useScene(CLOSED);
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   return (
     <>
       <section className="front welcome">
-        <div className="plate"><h1>{TITLE}</h1><Sound /></div>
-        <div className="sheet">
-          <p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p>
+        <h1 className="logo">{TITLE}</h1>
+        <Sound />
+        <Knocks beat={beat} />
+        <div className="sheet" data-beat={beat}>
+          <p>Six years next door. You’ve forgotten his name. Your partner’s coming.</p>
           <Signal />{error}
           <button className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button>
           <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
