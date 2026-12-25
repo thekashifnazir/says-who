@@ -135,7 +135,7 @@ def wide():
     d.text(44, 1168, "No arguing?", "heavy", 22, WHITE, GROUND)
     d.text(188, 1168, "Quick quiz with friends, or solo against an AI’s saved answers.", "body", 21, WHITE, GROUND)
     d.text(188, 1200, "Ready-made questions, proof found in advance. No mic, no search.", "body", 21, WHITE, GROUND)
-    d.save(TITLE, DESC, HERE.parent / "how-it-works-wide.svg", ROOT / "public/diagram/how-it-works-wide.svg")
+    d.save(TITLE, DESC, HERE.parent / "how-it-works-wide.svg")
 
 
 def tall():
@@ -193,7 +193,7 @@ def tall():
     y = d.para(24, y + 32, "Quick quiz with friends, or solo against an AI’s saved answers. Ready-made questions, proof found in advance. No mic, no search.", "body", 17, WHITE, GROUND, 352)
     if abs(y + 16 - d.h) > 6:
         d.problems.append(f"make the tall picture {y + 16:.0f} high")
-    d.save(TITLE, DESC, HERE.parent / "how-it-works-tall.svg", ROOT / "public/diagram/how-it-works-tall.svg")
+    d.save(TITLE, DESC, HERE.parent / "how-it-works-tall.svg")
 
 
 wide()
