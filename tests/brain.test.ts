@@ -239,6 +239,30 @@ describe("the news", () => {
   });
 });
 
+describe("gossip", () => {
+  const parcels = { id: "1", from: "neighbour" as const, kind: "trick" as const, what: "label" }, barbara = { ...parcels, id: "2", kind: "called" as const, what: "Barbara" };
+  const gym = { person: "gym" as const, name: "Kofi", lines: [{ who: "them" as const, text: "Alright mate!" }, { who: "you" as const, text: "Hi" }, { who: "them" as const, text: "Good to see you, mate." }] };
+  it("follows the answer, and the AI's told to leave it out", async () => {
+    const ask = vi.fn(async (_s: string, _u: string) => JSON.stringify({ kind: "chat", text: "Not bad, mate. Counted to ten twice." }));
+    const got = await answer(asked({ ...gym, gossip: [barbara] }), ask);
+    expect(got).toMatchObject({ told: "2", suspicion: 0 });
+    expect(got.text).toMatch(/^Not bad, mate\. Counted to ten twice\. .*your neighbour says you introduced him as Barbara\./);
+    expect(ask.mock.calls[0]![1]).toContain("leave this out of it");
+  });
+  it("stands in for the answer when it's about the trick they've just tried", async () => {
+    const got = await answer(asked({ ...gym, said: "What does it say on your locker?", gossip: [{ ...parcels, fits: true }] }), reply("trick", "It says {name}.", 3, "tag"));
+    expect(got).toMatchObject({ told: "1", spent: "label", slipped: false, suspicion: 0 });
+    expect(got.clue).toBeUndefined();
+    expect(got.text).toMatch(/parcels/);
+  });
+  it("keeps quiet if it's theirs, there's been enough, or it has the name in it", async () => {
+    for (const more of [{ gossip: [{ ...barbara, from: "gym" as const }] }, { gossip: [barbara], heard: 2 }, { gossip: [{ ...barbara, what: "Kofi" }] }]) {
+      expect((await answer(asked({ ...gym, ...more }), reply("chat", "Not bad, mate. Counted to ten twice."))).told).toBeUndefined();
+    }
+    for (const kind of ["right", "rude", "nonsense"] as const) expect((await answer(asked({ ...gym, said: kind === "right" ? "It's Kofi!" : "Blah", gossip: [barbara] }), reply(kind === "right" ? "guess" : kind, "{name}! That's me, mate, well done."))).told).toBeUndefined();
+  });
+});
+
 describe("remembering you", () => {
   const memories = ["They introduced you as Barbara last time", "They asked about your shed"];
   it("opens with an old grudge now and then, said to your face", () => {
