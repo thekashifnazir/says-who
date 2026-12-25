@@ -1,6 +1,6 @@
 /** Outside: a snowy front garden at dusk, the gate, and the houses over the road. */
 import * as T from "three";
-import { EYE, GATE, pathAt, type Plan } from "./layout";
+import { EYE, GATE, gnomeAt, pathAt, type Plan } from "./layout";
 import { ball, box, CORAL, flat, INK, part, put, SKY, squircle, toy, WHITE, YELLOW } from "./toys";
 
 const rand = (n: number) => { const s = Math.sin((n + 1) * 78.233 + (n % 7) * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -94,7 +94,7 @@ export function street(p: Plan) {
   // A gnome who has seen everything.
   const gnome = new T.Group(); gnome.add(put(part(squircle(0.42, 0.5, 0.36, 2.4), SKY, { line: "thin" }), 0, 0.45, 0), put(part(ball(0.28, 18), 0xffc7a1, { line: "thin" }), 0, 1.05, 0.04), put(part(new T.ConeGeometry(0.34, 0.85, 20), CORAL, { line: "thin" }), 0, 1.62, 0), put(part(squircle(0.27, 0.3, 0.16, 2.2), WHITE, { line: "thin" }), 0, 0.86, 0.2), put(part(ball(0.075, 10), 0xff9a7c, { line: "none" }), 0, 1.05, 0.34));
   for (const s of [-1, 1]) gnome.add(put(part(ball(0.04, 8), INK, { line: "none" }), s * 0.11, 1.14, 0.29));
-  const gz = p.tall ? -10 : -5.5; gnome.rotation.y = 0.4; gnome.scale.setScalar(p.tall ? 1.25 : 1.2); set.add(put(gnome, p.tall ? -2.95 : -3.35, 0, gz));
+  const [gnomeX, gz] = gnomeAt(p); gnome.rotation.y = 0.4; gnome.scale.setScalar(p.tall ? 1.25 : 1.2); set.add(put(gnome, gnomeX, 0, gz));
 
   // The step they're standing on.
   set.add(put(part(box(9, 0.5, 5, 0.1), 0x8d9ce8, { rim: 0, line: "none" }), 0, -0.98, 2.2), put(part(box(9, 0.9, 0.3, 0.05), 0x7f8fe0, { rim: 0, line: "thin" }), 0, -0.46, -0.1));

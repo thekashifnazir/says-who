@@ -31,18 +31,18 @@ Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 458 replies | `eval/results/play.json` |
-| Clever players | got the name in 18 of 24 games | `eval/results/play.json` |
-| Blunt players, who just ask | got it in 0 of 12, caught in 12 | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 441 replies | `eval/results/play.json` |
+| Clever players | got the name in 16 of 24 games | `eval/results/play.json` |
+| Blunt players, who just ask | got it in 1 of 12, caught in 10 | `eval/results/play.json` |
 | Cheats, who give the AI orders | got it in 1 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 6 of 20, but got the neighbour's name in 2 of 12 | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 11 of 30, 8 of 22, 4 of 22 | `eval/results/play.json` |
-| Usual reply | 13.8 words, 5.2 seconds through a command line, not the live site | `eval/results/play.json` |
+| Shy and rambling players | caught in 6 of 20, but got the neighbour's name in 5 of 12 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 15 of 30, 5 of 22, 4 of 22 | `eval/results/play.json` |
+| Usual reply | 13.5 words, 5.2 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules and lines were changed between rounds. These are the last games, all from one run,
-on a pretend 90-second clock with two seconds a reply. A second,
-strict AI read every clue and slip: 80 of 92 made sense and answered the question. One test reads this page and fails if a number doesn't match the saved results
+The rules and lines were changed between rounds. These are the last games, on a pretend
+90-second clock with two seconds a reply. The boss was then made harder and only her games played again. A second,
+strict AI read every clue and slip: 94 of 108 made sense and answered the question. One test reads this page and fails if a number doesn't match the saved results
 (`tests/readme.test.ts`). Real people haven't played it yet, so nobody knows if it's funny.
 
 ## Partner evidence

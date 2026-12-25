@@ -1,14 +1,14 @@
 /** The doorstep: outside, the hall, who's at the door, and the camera. Loaded after the page is already usable. */
 import * as T from "three";
 import type { Ending, Mood, PersonId } from "../../shared/game";
-import { Person } from "./cast";
+import { Person, type Now } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
 import { hall } from "./hall";
-import { faceAt, MOUTH, plan, type Plan } from "./layout";
+import { faceAt, gnomeAt, MOUTH, plan, roomFor, type Plan } from "./layout";
 import { Partner } from "./partner";
 import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
-import { box, CORAL, ease, pixel, SKY, toy, WHITE, YELLOW } from "./toys";
+import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, WHITE, YELLOW } from "./toys";
 
 export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
@@ -31,6 +31,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   if (byHand()) throw new Error("no graphics chip");
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", stencil: false });
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.toneMapping = T.NoToneMapping;
+  const { work: shadows, spare } = shadowsWork(gl); gl.shadowMap.enabled = shadows;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 0.5, 130);
   scene.background = new T.Color(0x2742a6);
 
@@ -42,19 +43,37 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 4, far: 30 });
   scene.add(sky, key, key.target);
 
-  let W = 1, H = 1, ratio = Math.min(devicePixelRatio || 1, 1.75), p: Plan = plan(390, 844), shape = "";
+  let W = 1, H = 1, room = { left: 0, right: 0, up: 0, lean: 1, across: 2 }, ratio = Math.min(devicePixelRatio || 1, 1.75), p: Plan = plan(390, 844), shape = "";
   // What the frosted glass sees: the same view, very small.
   const blur = new T.WebGLRenderTarget(64, 64, { type: T.HalfFloatType });
   let out: ReturnType<typeof street> | null = null, inside: ReturnType<typeof hall> | null = null, lights: Lights[] = [];
   let who = new Person(first.person);
   const partner = new Partner(), gunge = new Gunge();
   scene.add(who.group, partner.group, gunge.mesh);
+  // No real shadows on this phone? A soft patch on the snow by them, and one by the gnome.
+  const patches = shadows ? null : [blob(4.6, 3), blob(2.6, 1.1)] as const;
+  if (patches) scene.add(...patches);
 
   const bin = (g: T.Object3D) => g.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as T.Material[]) { (m as T.MeshToonMaterial).map?.dispose(); m.dispose(); } } });
   function build() {
     for (const s of [out?.set, inside?.set]) if (s) { scene.remove(s); bin(s); }
     out = street(p); inside = hall(p, blur.texture); lights = [...out.lights, ...inside.lights];
-    scene.add(out.set, inside.set);
+    scene.add(out.set, inside.set); flashed = -1;
+  }
+
+  /* somebody looking through the letterbox */
+  const peeper = new T.Group(), hatch = new T.Mesh(new T.PlaneGeometry(1, 0.26), flat(INK)), peeping = [-0.17, 0.17].map((x) => {
+    const eye = new T.Group(), dot = put(new T.Mesh(new T.CircleGeometry(0.062, 18), flat(INK)), 0, 0, 0.012); eye.add(new T.Mesh(new T.CircleGeometry(0.135, 26), flat(WHITE)), dot);
+    peeper.add(put(eye, x, 0, 0.012)); return { eye, dot };
+  });
+  peeper.add(hatch); peeper.visible = false; scene.add(peeper);
+  let eyeX = 0, flashed = -1;
+  function peep(open: number, gx: number, dt: number) {
+    peeper.visible = open > 0.02;
+    if (!peeper.visible) return;
+    eyeX = ease(eyeX, gx, 13, dt); peeper.position.set(0, (p.tall ? 2.15 : 2.05) - 0.52, p.door.z + 0.262); hatch.scale.x = p.tall ? 0.74 : 1.0;
+    const blink = t % 1.9 < 0.13 ? 0.12 : 1; peeper.scale.y = 0.3 + open * 0.7;
+    for (const { eye, dot } of peeping) { eye.scale.y = open * blink * 0.86; dot.position.x = eyeX * 0.062; }
   }
 
   /* confetti */
@@ -81,21 +100,21 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   }
 
   /* running order */
-  let cue = first, t = 0, since = 99, opened = first.open ? 99 : 0, hinge = first.open ? 1 : 0, spin = 0, wait = 0.9, raps = 0, rap = 0, told = 0, landed = false, relief = 99, slammed = false, cut = 0, gloom = 0, foot = 0, squeaked = first.partner > 0.05;
+  let cue = first, t = 0, since = 99, opened = first.open ? 99 : 0, hinge = first.open ? 1 : 0, spin = 0, raps = 0, heard = 0, rap = 0, landed = false, relief = 99, slammed = false, cut = 0, gloom = 0, foot = 0, squeaked = first.partner > 0.05;
   const pointer = { x: 0, y: 0, at: -9 }, cam = { pos: new T.Vector3(), look: new T.Vector3(), tan: 0.3, set: false }, at = new T.Vector3();
   let faceX = -1, faceY = -1;
   const glow = new T.Color();
+  // Filled in again every frame.
+  const now: Now = { mood: "warm", suspicion: 0, talking: false, listening: false, ending: null, since: 0, closed: true, still, pointer: [0, 0], partner: 0, reading: false, room, relief: 99, gone: -1 };
+  const walk = { partner: 0, rush: false, ending: null as Ending | null, since: 0, open: false, still };
 
   function step(dt: number) {
     t += dt; since += dt; opened += dt; relief += dt;
     const { ending } = cue, caught = ending === "caught", placed = cam.set, gone = caught ? since - SLAM : -1, bang = gone >= 0;
     const closed = !cue.open, shut = closed || bang, s = shut ? p.shut : p.open;
     if (bang && !slammed) { slammed = true; if (!still) sfx.slam(); }
-    // Knock knock knock, a wait, and again. Only the first couple of goes make a noise.
-    if (closed && !still) {
-      wait -= dt;
-      if (wait < 0) { rap = 1; if (told < 2) sfx.knock(); raps++; if (raps % 3 === 0) { wait = 3.6; told++; } else wait = 0.21; }
-    }
+    // He knocks whenever he gets round to it. Only the first couple of goes make a noise.
+    if (closed && !still && who.move.raps !== raps) { raps = who.move.raps; rap = 1; if (heard++ < 6) sfx.knock(); dispatchEvent(new CustomEvent("knock", { detail: { rap: who.move.rap } })); } // the page joins in
     rap = Math.max(0, rap - dt * 8);
     // The door swings back and bounces off the wall.
     if (still) hinge = shut ? 0 : 1;
@@ -121,12 +140,16 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     // Behind the glass they're right up against it. When it opens they step back.
     const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
     who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
-    who.update(t, dt, { ...cue, talking: cue.talking && !shut, listening: cue.listening && !shut, since, closed, reading: Boolean(cue.reading) && !shut, relief, gone: bang ? gone : -1, knock: rap, still, pointer: [px, py] });
-    partner.update(t, dt, p, { partner: caught ? 1 : cue.partner, rush: caught, ending, since, open: !shut, still });
+    now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.reading = Boolean(cue.reading) && !shut;
+    now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
+    who.update(t, dt, now); peep(closed && !still && hinge < 0.02 ? who.move.peep : 0, who.move.gx, dt);
+    if (patches) patches[0].position.set(p.stand + 1.1 + who.place.x, 0.1, Math.min(-2.3, who.place.z - 2.3 + who.group.position.z));
+    walk.partner = caught ? 1 : cue.partner; walk.rush = caught; walk.ending = ending; walk.since = since; walk.open = !shut; partner.update(t, dt, p, walk);
     if (bang && !still && gone < 1.7 && Math.floor((gone * 10) / Math.PI) > foot) { foot++; sfx.stomp(Math.min(0.8, gone * 0.45)); }
     if (!squeaked && partner.z > -30 && !shut) { squeaked = true; sfx.gate(); }
     out!.update(still ? 3 : t, partner.z);
-    lights.forEach(({ mesh, base }, n) => { base.forEach((c, i) => mesh.setColorAt(i, glow.copy(c).multiplyScalar(still || (Math.floor(t * 1.6) + i + n) % 3 ? 1 : 0.42))); mesh.instanceColor!.needsUpdate = true; });
+    const flash = Math.floor(t * 1.6);
+    if (still || flash !== flashed) { flashed = flash; lights.forEach(({ mesh, base }, n) => { base.forEach((c, i) => mesh.setColorAt(i, glow.copy(c).multiplyScalar(still || (flash + i + n) % 3 ? 1 : 0.42))); mesh.instanceColor!.needsUpdate = true; }); }
     if (bits.visible) flutter(dt);
 
     // Where their mouth is, for the page.
@@ -146,11 +169,11 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   function draw(dt: number) {
     step(dt);
     if (hinge < 0.97) { // the view through the glass
-      inside!.set.visible = false; gunge.mesh.visible = false;
+      const peeking = peeper.visible; inside!.set.visible = gunge.mesh.visible = peeper.visible = false;
       const old = pixel.value; pixel.value = old * 1.6;
       gl.setRenderTarget(blur); gl.render(scene, camera); gl.setRenderTarget(null);
       gl.shadowMap.autoUpdate = false; // same shadows, so once is enough
-      pixel.value = old; inside!.set.visible = true;
+      pixel.value = old; inside!.set.visible = true; peeper.visible = peeking;
       gl.getDrawingBufferSize(inside!.glass.uniforms.size!.value);
     }
     gl.render(scene, camera);
@@ -159,7 +182,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   function resize() {
     const r = canvas.parentElement!.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
     if (w < 2 || h < 2 || (w === W && h === H)) return;
-    W = w; H = h; p = plan(W, H);
+    W = w; H = h; p = plan(W, H); if (patches) { const [x, z] = gnomeAt(p); patches[1].position.set(x + 0.8, 0.1, z - 0.3); } room = roomFor(p, W, H);
     const now = JSON.stringify([p.door, p.slope, p.tall]);
     if (now !== shape) { shape = now; build(); }
     blur.setSize(Math.max(48, Math.round(W / 5)), Math.max(48, Math.round(H / 5)));
@@ -192,8 +215,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   return {
     cue(c) {
       const was = cue; cue = c;
-      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); scene.add(who.group); settle(); }
-      if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { wait = 0.9; raps = told = 0; partner.reset(); squeaked = false; } }
+      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); settle(); }
+      if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();
       if (c.ending !== was.ending) {
         clearTimeout(cut); relief = 99; slammed = false; foot = 0;
@@ -210,6 +233,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     resize,
     run(want) { if (still || want === on) return; on = want; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     stats: () => ({ fps, ratio, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),
-    dispose() { gone = true; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); gl.dispose(); },
+    dispose() { gone = true; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); spare.dispose(); gl.dispose(); },
   };
 }

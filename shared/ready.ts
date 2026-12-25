@@ -45,6 +45,10 @@ export type Lines = {
   more: string[];
   /** They've gone on a bit, and there was no question in it. */
   ramble: string[];
+  /** Wrong guesses once there's a clue out. `no` is for one name, two, or more. `tease` is for ignoring the clue. */
+  guess: { no: string[][]; help: Record<"count" | "last" | "rhyme", string>; tease: string[]; many: string[] };
+  /** "Is it a long one or a short one?" */
+  size: string;
   /** The name's out, and they're still asking about it. */
   enough: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
@@ -117,7 +121,7 @@ export const READY: Record<PersonId, Lines> = {
       order: ["They write {name} on it, then shout it, and I say 'Present!' Every time.", "'{name}, with sprinkles.' On a tea. I like to be asked about it."],
       story: ["I'd just call it '{name}'. Then 'Volume One', so people know there's more coming.", "'{name}: The Shed Years.' It's mostly about the shed."],
     },
-    say: ["It's {name}! There, I've said it.", "{name}! There. They'll have heard that at number nine.", "It's only me, {name}! I always say 'only me'. It saves worrying people."],
+    say: ["It's {name}! There, I've said it.", "{name}! There. They'll have heard that at number nine.", "It's {name}! Only me! I always say 'only me'. It saves worrying people."],
     spell: ["{name}. {spelt}. The normal way.", "{spelt}. {name}! It's all in there."],
     any: [
       "That'd be '{name}'. It's plain, but it's done me well.", "Oh, just '{name}'. Nobody's ever put much work into it.", "Just '{name}'. I did suggest something grander, but it didn't catch on.",
@@ -206,10 +210,9 @@ export const READY: Record<PersonId, Lines> = {
     same: ["We've done the {prop}. It's told you all it knows.", "The {prop} again? You'll make it big-headed.", "You asked me that a minute ago. I've not had time to change it.", "You're very taken with that {prop}. I'm starting to feel left out.", "Same question, same answer. I'm very reliable like that.", "You've asked about the {prop} already. Do you want to buy it?"],
     told: ["You've had that one! It hasn't moved since.", "I've told you that bit already. I'd have to charge you for a second look.", "Same as when I told you before. You want to write these things down."],
     miss: ["Not that one! Good effort, though.", "Ooh, no. I'd have liked that one, mind.", "No, but you said it nicely.", "Not even close! I'm enjoying this."],
-    news: [
-      "Isn't it marvellous? I read it twice, and then I read it to the cone.", "I knew you'd like that one! Number nine just shut the window.", "Oh, you've made my week, asking about that. Nobody ever does.",
-      "I could talk about that till bin day. You're good company, you are.",
-    ],
+    news: ["If you ask me, somebody should get a medal for it.", "I reckon there's more to it than they're letting on. There always is.", "I'd have it on the front page every single day.", "I think it's the best thing to happen since they moved the bus stop.", "I've got a theory about it, but I'd need a diagram and a bit of string.", "I told number nine. Number nine's pretending not to care.", "I'd like to shake somebody's hand about it, but I don't know whose."],
+    guess: { no: [["No, not that one.", "Ooh, no. Nice try, though."], ["Neither, I'm afraid.", "Not either of those, no."], ["None of those, I'm afraid.", "That's a good long list, but no."]], help: {"count": "It's got {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a bit like '{rhyme}', if that helps."}, tease: ["That doesn't even start with the right letter! Were you listening?", "You've picked the wrong letter altogether. I did tell you.", "Have another look at what I told you. You're in the wrong bit of the alphabet."], many: ["One at a time! It's not a raffle. Which one are you going for?", "Steady on, that's half the phone book. Pick one."] },
+    size: "It's {count} letters. I've always thought of that as medium.",
     spelling: ["The normal way.", "Normally. There was a fancy version, but it was extra.", "Same as when you last asked. I haven't had it changed."],
     chat: [
       "Can't complain. I tried, but they'd stopped answering the phone.",
@@ -225,7 +228,7 @@ export const READY: Record<PersonId, Lines> = {
     ],
     rude: ["Oh. Well, I'll take that home and think about it.", "That's a shame. I'd saved you a mince pie."],
     nonsense: ["I didn't catch a word of that, but I liked how you said it.", "You sound like my satnav on a roundabout."],
-    right: ["{name}, that's me! It still gives me a little lift when somebody says it.", "Present! Nobody says {name} quite like you do."],
+    right: ["That's me! {name}. It still gives me a little lift when somebody says it.", "Yes! {name}. I knew you'd get there. Well, I hoped.", "{name}, that's the one! I'm ever so pleased."],
     caught: ["Hang on. You don't know my name, do you? Six years. I've watered your tomatoes.", "You don't know my name, do you? And I told you twice.", "Oh. You don't know my name, do you? I've lent you a ladder."],
     again: ["As I say, {name}. It hasn't changed since you asked.", "Still {name}! I'd have told you if I'd switched."],
   },
@@ -361,9 +364,9 @@ export const READY: Record<PersonId, Lines> = {
     same: ["Same question twice, mate? You've got to mix it up.", "We've done the {prop}, mate. Let it rest. That's when it grows.", "Not the {prop} again, mate. You'll only get big on one side.", "You just asked me that, mate. Are we doing sets?", "That's two goes on the {prop}, mate. Someone else might be waiting.", "You've asked me that, mate. I'm not quick, but I was here for it."],
     told: ["You've had that one, mate. No doubling up.", "Already done that bit, mate. You've got to count your reps.", "I told you that one, mate. I'd not normally remember either."],
     miss: ["Nope, mate. Good effort, though.", "Not that one, mate. I've been called worse.", "Close, mate. Well, not close. But I liked it."],
-    news: [
-      "I know, mate! I read it out to the whole sauna.", "You saw that too, mate? We've got so much in common.", "That's made my day, mate. I've told the dog and everything.", "Best thing I've read all week, mate. I did an extra set about it.",
-    ],
+    news: ["I reckon that takes proper training, mate.", "If you ask me, mate, that's an Olympic sport waiting to happen.", "I think about it on the rowing machine, mate. It gets me through.", "I'd pay to watch that, mate. I'd bring a chair.", "I told the dog, mate. He had to go and lie down.", "I reckon I could do it, mate. Not well. But I could."],
+    guess: { no: [["No, mate, not that one.", "Nope, mate."], ["Neither, mate.", "Not either of them, mate."], ["None of them, mate.", "Good list, mate, but no."]], help: {"count": "It's {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a bit like '{rhyme}', if that helps."}, tease: ["Wrong letter, mate. That's the easy bit.", "That doesn't even start right, mate. Go back a step.", "You've forgotten the letter, mate. I only gave you the one."], many: ["One at a time, mate. You'll pull something.", "That's a lot of names, mate. Pick one and commit."] },
+    size: "It's {count} letters, mate. I'd call that a medium.",
     spelling: ["The normal way, mate.", "Normally, mate. Left to right.", "Same as before, mate. I've not touched it."],
     chat: [
       "Good, mate. Did legs yesterday, so I came up your path backwards.",
@@ -379,7 +382,7 @@ export const READY: Record<PersonId, Lines> = {
     ],
     rude: ["Harsh, mate. I'm mostly water and feelings.", "That one hurt, mate. And I've dropped a kettlebell on my foot."],
     nonsense: ["Didn't get any of that, mate, but I'm nodding.", "Is that Pilates, mate?"],
-    right: ["Mate! You said {name}! Nobody says {name}! They all just say mate.", "That's me, mate! {name}! I've gone all goosebumps."],
+    right: ["That's me, mate! {name}! I've gone all goosebumps.", "Yes, mate! {name}! Nobody ever says it. They all just say mate.", "{name}! Get in, mate. That's made my knees go."],
     caught: [
       "Hang on, mate. You don't know my name, do you? You've held my ankles, mate.", "You don't know my name, do you, mate? Two years. I spotted you on the bench.",
       "You don't know my name, do you, mate? It's alright. I'll just go and lift something.",
@@ -517,9 +520,9 @@ export const READY: Record<PersonId, Lines> = {
     same: ["We've covered the {prop}. Do keep up with your own questions.", "The {prop} again. I'd expected a second idea.", "You asked me that a moment ago. It hasn't changed.", "That's the same question. I'll charge you for the second one.", "You've had your answer on the {prop}. Move along to the next one.", "Asking twice about the {prop} won't make it more interesting."],
     told: ["I've already told you that. It was very clear at the time.", "That was covered. I shan't be reading it out again.", "Asked and answered. Do take notes."],
     miss: ["No. But I admire the nerve.", "It isn't. I'll overlook that one.", "Not quite. I'll allow you one of those."],
-    news: [
-      "Quite. I've waited all day for somebody to raise that.", "You follow the news. I'm moving your hallway up a mark.", "I enjoyed that one. I smiled. There were witnesses.", "Exactly. I cut it out and filed it under 'pleasant'.",
-    ],
+    news: ["I have views on it. I've put them in order.", "If you ask me, it should have been done sooner, and with a rota.", "I think it shows what people can do when nobody holds a meeting.", "I'd have asked for a second opinion. Then I'd have given it.", "I approve. I don't say that often, so do enjoy it.", "I read it standing up. It seemed only right."],
+    guess: { no: [["No."], ["Neither."], ["None of those."]], help: {"count": "It has {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a little like '{rhyme}', if that helps."}, tease: ["That doesn't begin with the right letter. I did say it clearly.", "Wrong letter. I'd check your notes.", "You've been given a letter. Do use it."], many: ["I won't be guessed at in bulk. Choose one.", "That's a list, not a question. Choose one."] },
+    size: "It has {count} letters. I'd call that sufficient.",
     spelling: ["The normal way.", "Normally. I've had it checked.", "As previously stated."],
     chat: [
       "Very well, thank you. I had a biscuit at four. Just the one.",
@@ -535,7 +538,7 @@ export const READY: Record<PersonId, Lines> = {
     ],
     rude: ["I'll let you take that back before I write it down.", "Noted. In pen."],
     nonsense: ["I'm going to minute that as 'a noise'.", "Could you send me that in writing? I'd like to frown at it properly."],
-    right: ["{name}. Yes. Correct, and with eye contact. Well done.", "Correct. {name}. I'd prepared for a much worse evening."],
+    right: ["Correct. {name}. I'd prepared for a much worse evening.", "Yes. {name}. And with eye contact. Well done.", "{name}. Quite right. I shall put that in the minutes."],
     caught: [
       "You don't know my name, do you? Five meetings. I have the minutes with me.", "One moment. You don't know my name, do you? I'll be telling my cat about this.",
       "You don't know my name, do you? I did wonder. I've had it down as likely.",

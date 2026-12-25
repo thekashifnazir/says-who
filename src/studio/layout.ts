@@ -32,11 +32,32 @@ export function plan(W: number, H: number): Plan {
   return { tall, stand: 0.12, slope: 0.2, door: { z, half, h: 5.55 }, shut: { pos: [0, 3, 13.4], look: [0, 2.78, z], tan }, open: { pos: [0, 3.05, EYE], look: [0, 2.6, 0], tan } };
 }
 
+/** The gap the page leaves for them: how far they can go left, right, up and toward you, and how far to go to be out of sight behind a shut door. */
+export function roomFor(p: Plan, W: number, H: number): { left: number; right: number; up: number; lean: number; across: number } {
+  const across = p.door.half * 0.9 + 0.35;
+  if (p.tall) return { left: 0.27, right: 0.13, up: H <= 760 ? 0.06 : 0.12, lean: 1.1, across };
+  // On its side, a phone has the words down the left and the buttons down the right.
+  if (H <= 520) { const free = (W / 2 - 300) / (H / (2 * EYE * p.open.tan)) - 1.08; return { left: clamp(free + p.stand, 0.05, 0.5), right: clamp(free - p.stand, 0.03, 0.3), up: 0.12, lean: 0.7, across }; }
+  return { left: 0.62, right: 0.22, up: 0.1, lean: 0.65, across };
+}
+
 /** How far to the side the path is at a depth. It wanders a little. */
 export const pathAt = (p: Plan, z: number) => (EYE - z) * p.slope - (p.tall ? 0.25 : 0.05) + Math.sin(z * 0.16) * 0.3;
 export const GATE = -31;
 /** How deep in the picture your partner is: always the same share closer, so it feels quicker near the end. */
 export const partnerZ = (at: number) => { const far = EYE - GATE + 6, near = EYE + 2.5; return EYE - far * (near / far) ** (clamp(at, 0, 1) ** 1.15); };
+
+/** Where the gnome stands. */
+export const gnomeAt = (p: Plan): [x: number, z: number] => (p.tall ? [-2.95, -10] : [-3.35, -5.5]);
+/**
+ * They stop at the gnome on the way, then have to hurry. `pats` is when, as a share of the walk. Either side of that it's a
+ * steady walk that begins and ends exactly when it always did.
+ */
+export const pats = (p: Plan): [from: number, to: number] => (p.tall ? [0.62, 0.72] : [0.79, 0.87]);
+export function strolled(p: Plan, at: number): number {
+  const [a, b] = pats(p), stop = p.tall ? 0.67 : 0.845;
+  return at <= a ? (at / a) * stop : at < b ? stop : stop + ((at - b) / (1 - b)) * (1 - stop);
+}
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

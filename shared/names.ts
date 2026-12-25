@@ -96,3 +96,20 @@ export function nameIn(heard: string): string {
   return "";
 }
 const title = (w: string) => (w[0]!.toUpperCase() + w.slice(1)).slice(0, 24);
+
+const NOT_NAMES = new Set("christmas boxing santa monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december tesco starbucks costa english british scottish welsh irish maybe honestly anyway still what where when how why who did does are was were would could should shall will sounds something someone anything nothing lovely merry happy right quick fair ooh oooh ahh hiya blimey gosh bless cheers thanks thank".split(" "));
+const CUES = new Set("is it it's its was be like for not or maybe perhaps um er erm called a you're be, and".split(" "));
+/** The names they're trying out: "Is it Mark, or Martin?" Only when it sounds like a guess. */
+export function guessed(said: string): string[] {
+  if (!/\?|\bis it\b|\bit's\b/i.test(said)) return [];
+  const out: string[] = [];
+  let run = -9;
+  for (const m of said.matchAll(/(?<![\p{L}'])(\p{Lu}\p{Ll}{2,})(?![\p{L}'])/gu)) {
+    const word = m[1]!, before = said.slice(0, m.index).trimEnd(), cue = before.split(/\s+/).at(-1)?.toLowerCase().replace(/[.,!?…]+$/, "") ?? "";
+    if (FILLER.has(plain(word)) || NOT_NAMES.has(plain(word))) continue;
+    const follows = said.slice(m.index + word.length), near = m.index - run < 9; // the next in a list
+    const alone = before.split(/[.?!]/).at(-1)!.trim().split(/\s+/).length <= 3; // "No, sorry, Kirsty?", but not "Did it get to Leeds?"
+    if (CUES.has(cue) || (alone && /^\s*\?/.test(follows)) || near) { out.push(word); run = m.index + word.length; }
+  }
+  return [...new Set(out)];
+}

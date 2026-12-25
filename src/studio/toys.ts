@@ -93,3 +93,32 @@ export function words(c: CanvasRenderingContext2D, text: string, x: number, y: n
 
 /** Eases a number toward another, the same at any frame rate. */
 export const ease = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt);
+
+/**
+ * Do shadows work here? Three.js asks the graphics chip to compare depths as it reads them, and somewhere that isn't there
+ * (Safari on a simulated iPhone, for one) every answer comes back "in shadow" and the whole picture goes dark. So: two dabs
+ * of white, one in the sun and one behind a bit of card, and look at what colour they come out. Keep `spare` till the end:
+ * the real scene uses the same shader, so it costs next to nothing.
+ */
+export function shadowsWork(gl: T.WebGLRenderer): { work: boolean; spare: T.Material } {
+  const scene = new T.Scene(), spare = toy(WHITE, { rim: 0 }), sun = new T.DirectionalLight(0xffffff, 3), eye = new T.OrthographicCamera(-2, 2, 1, -1, 0.1, 20), seen = new T.WebGLRenderTarget(4, 2), dots = new Uint8Array(32);
+  const wall = new T.Mesh(new T.PlaneGeometry(4, 2), spare), card = new T.Mesh(new T.BoxGeometry(2, 2, 0.1), Object.assign(flat(WHITE), { colorWrite: false, depthWrite: false })); // casts a shadow, but can't be seen itself
+  wall.receiveShadow = card.castShadow = true; sun.castShadow = true; sun.position.z = eye.position.z = 10; sun.shadow.mapSize.set(64, 64); sun.shadow.normalBias = 0.035; sun.shadow.camera.far = 20;
+  scene.add(wall, put(card, 1, 0, 2), sun, new T.HemisphereLight(0xffffff, 0xffffff, 0.1));
+  gl.setRenderTarget(seen); gl.clear(); gl.render(scene, eye); gl.readRenderTargetPixels(seen, 0, 0, 4, 2, dots); gl.setRenderTarget(null);
+  const [lit, dark] = [dots[0]!, dots[12]!];
+  for (const m of [wall, card]) m.geometry.dispose(); card.material.dispose(); sun.dispose(); seen.dispose();
+  return { work: lit > 100 && dark < lit * 0.6, spare };
+}
+/** A soft patch on the snow, for when they don't. */
+export function blob(w: number, d: number) {
+  const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { c: { value: new T.Color(0x3a4fae) } },
+    vertexShader: "varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform vec3 c; varying vec2 v; void main() { gl_FragColor = vec4(c, smoothstep(1.0, 0.35, length(v)) * 0.55);
+      #include <colorspace_fragment>
+    }`,
+  }));
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
