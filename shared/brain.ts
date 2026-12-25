@@ -604,7 +604,8 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
     read ??= readOf(got, base, forced, said, was.nudge);
     const clue = clueFor(read), outcome = right ? "right" : outcomeOf(read, input, was, clue);
     if (outcome === "same" || outcome === "more" || outcome === "near" || outcome === "nudge" || outcome === "warned" || outcome === "enough") return finish(outcome, read, null); // these teach the game, so they're always the handwritten ones
-    if (KIN.test(said)) return finish(outcome, read, null);
+    // "How is she these days?" counts as well, if it was your mum they were on about.
+    if (KIN.test(heard) || (/\b(she|he|her|him|they|them)('s|'re)?\b/i.test(heard) && input.lines.some((l) => l.who === "you" && KIN.test(l.text)))) return finish(outcome, read, null);
     wrong = null;
     if (outcome === "clue" && clue === "start") return finish(outcome, read, pick(stopsShort(person, formOf(read)!), seed), "start");
     if (outcome === "slip" && formOf(read) === "spell") return finish(outcome, read, null); // it can't spell what it doesn't know

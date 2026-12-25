@@ -467,6 +467,9 @@ describe("the chase", () => {
     expect(ask.mock.calls[1]![1]).toContain("{name} in it, once");
   });
   it("leaves relatives out of it, even if they're brought up", async () => {
+    const line = "Oh, she's keeping well. She's still got my marrow.";
+    const after = await answer(asked({ said: "How is she these days?", clues: [], lines: [{ who: "you", text: "What does your mum shout at you?" }, { who: "them", text: "Just 'K!'", mood: "proud" }] }), reply("chat", line));
+    expect(after.text).not.toMatch(/\bshe\b/i);
     const made = "My mum just stood at the gate and shouted '{name}!' The whole street behaved.";
     const got = await answer(asked({ said: "What did your mum shout when you were in trouble?", ...nearly }), reply("trick", made, 2, "call"));
     expect(got).toMatchObject({ slipped: true });
