@@ -24,6 +24,15 @@ describe("waiting outside", () => {
   });
 });
 
+it("knocks straight away, then again every five to seven seconds, with something else in between", () => {
+  for (const who of ["neighbour", "gym"] as const) for (let go = 0; go < 20; go++) {
+    const r = new Restless(who), at: number[] = []; let raps = 0;
+    for (let i = 0; i < 60 * 60; i++) { const m = r.step(1 / 60, { ...quiet, closed: true }); if (m.raps !== raps) { raps = m.raps; if (m.rap === 1) at.push(i / 60); } }
+    expect(at[0]).toBeLessThan(1);
+    for (let i = 1; i < at.length; i++) { expect(at[i]! - at[i - 1]!).toBeGreaterThan(4.6); expect(at[i]! - at[i - 1]!).toBeLessThan(7.6); }
+  }
+});
+
 it("stops dead for an ending", () => {
   const r = new Restless("gym");
   for (let i = 0; i < 90; i++) r.step(1 / 30, quiet);

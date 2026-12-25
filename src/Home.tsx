@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
@@ -25,9 +25,9 @@ export function useStart(go: Go) {
 
 /** Counts each round of knocking. The door says when, so the lettering lands with the sound. Odd or even is all the styles need, to start again. */
 function useKnocks(): "none" | "odd" | "even" {
-  const [n, setN] = useState(0), last = useRef(0);
+  const [n, setN] = useState(0);
   useEffect(() => {
-    const on = (e: Event) => { if (e.timeStamp - last.current > 1500) { last.current = e.timeStamp; setN((k) => k + 1); } };
+    const on = (e: Event) => { if ((e as CustomEvent<{ rap: number }>).detail?.rap === 1) setN((k) => k + 1); };
     addEventListener("knock", on);
     return () => removeEventListener("knock", on);
   }, []);

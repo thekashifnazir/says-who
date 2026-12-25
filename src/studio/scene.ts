@@ -71,8 +71,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   function peep(open: number, gx: number, dt: number) {
     peeper.visible = open > 0.02;
     if (!peeper.visible) return;
-    eyeX = ease(eyeX, gx, 13, dt); peeper.position.set(0, (p.tall ? 2.15 : 2.05) - 0.52, p.door.z + 0.262); hatch.scale.x = p.tall ? 0.74 : 1.0;
-    const blink = t % 1.9 < 0.13 ? 0.12 : 1; peeper.scale.y = 0.3 + open * 0.7;
+    eyeX = ease(eyeX, gx, 13, dt); const k = inside!.slot(peeper.position); hatch.scale.x = p.tall ? 0.74 : 1.0;
+    const blink = t % 1.9 < 0.13 ? 0.12 : 1; peeper.scale.set(k, k * (0.3 + open * 0.7), k);
     for (const { eye, dot } of peeping) { eye.scale.y = open * blink * 0.86; dot.position.x = eyeX * 0.062; }
   }
 

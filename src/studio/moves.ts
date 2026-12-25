@@ -9,7 +9,7 @@ const ZERO = {
   /** The head. */ hx: 0, hy: 0, hz: 0,
   /** Where they're looking, and how much that matters more than looking at you. */ gx: 0, gy: 0, gaze: 0,
   /** Where each hand goes, and how much. */ lx: 0, ly: 0, lz: 0, lk: 0, rx: 0, ry: 0, rz: 0, rk: 0,
-  /** Eyes wider. */ wide: 0, /** Face squashed on the glass. */ press: 0, /** What they're holding gets tipped or turned. */ tip: 0,
+  /** Eyes wider. */ wide: 0, /** Face squashed on the glass. */ press: 0, /** What they're holding gets tipped or turned. */ tip: 0, /** A great big fist, up against the glass. */ fist: 0,
   /** Eyes at the letterbox, 0 to 1. */ peep: 0, /** Goes up by one every time a knuckle lands. */ raps: 0, /** Which of the three it was: 1, 2 or 3. */ rap: 0, /** How quickly the body follows. */ rate: 0,
 };
 export type Move = typeof ZERO;
@@ -38,10 +38,10 @@ export const WAITING = {
     look(m, on, sin(u * 3.7) > 0 ? 0.95 : -0.95, sin(u * 2.1) * 0.5); right(m, on, 1.0, 3.05, 0.6);
   } },
   /** Three raps, then an ear to the door. */
-  knock: { long: 2.9, do(u, m) {
-    const up = hold(u, 0, 1.15, 0.18, 0.25), ear = hold(u, 1.15, 2.8, 0.2, 0.3); let hit = 0;
+  knock: { long: 2.3, do(u, m) {
+    const up = hold(u, 0, 1.15, 0.18, 0.25), ear = hold(u, 1.1, 2.25, 0.2, 0.25); let hit = 0;
     for (const r of RAPS) hit = max(hit, 1 - abs(u - r) * 9);
-    m.z = -0.45 + up * 0.3 + ear * 0.7; right(m, up, 0.8, 2.85, 0.45 + hit * 0.6); m.x = up * -0.2; m.y = hit * 0.1; m.hy = ear * 1.15; m.hz = ear * 0.22; m.wide = ear * 0.3; look(m, ear, -0.9, 0.3); m.rate = 13;
+    m.z = -0.45 + up * 0.3 + ear * 0.7; m.fist = up; right(m, up, 0.92, 3.5 - hit * 0.12, 0.35 + hit * 0.72); m.x = up * -0.24; m.y = hit * 0.1; m.hy = ear * 1.15; m.hz = ear * 0.22; m.wide = ear * 0.3; look(m, ear, -0.9, 0.3); m.rate = 13;
   } },
   /** Coo-ee. */
   wave: { long: 2.7, do(u, m) {
@@ -78,19 +78,20 @@ export const WAITING = {
 } satisfies Record<string, Act>;
 type Wait = keyof typeof WAITING;
 const QUEUE: Record<PersonId, Wait[]> = {
-  neighbour: ["knock", "knock", "knock", "peer", "wave", "shake", "pace", "letterbox", "wander", "stamp", "watch"], // it's a door: he knocks
-  gym: ["knock", "knock", "peer", "wave", "pace", "letterbox", "wander", "stamp"],
+  neighbour: ["peer", "wave", "shake", "pace", "letterbox", "wander", "stamp", "watch"],
+  gym: ["peer", "wave", "pace", "letterbox", "wander", "stamp"],
   boss: ["loom", "peer", "knock", "watch", "letterbox"],
 };
+/** It's a door: these two knock first, and again after everything else they do. She thinks once is enough. */
+const KNOCKERS: PersonId[] = ["neighbour", "gym"];
+const BRISK = 4; // seconds. Anything longer between knocks gets hurried along
 /** You can't miss these, so one of them's always first. */
 const BOLD: Wait[] = ["peer", "wave", "knock"];
-/** Never more than four other things between knocks, for anybody who does a lot of knocking. */
-const longWait = (o: Wait[]) => { let run = 0; return o.filter((a) => a === "knock").length > 2 && o.some((a) => (run = a === "knock" ? 0 : run + 1) > 4); };
 /** A new order: never the last one again, and never the same thing twice running. */
 export function shuffle(all: readonly Wait[], was: readonly Wait[], first: boolean): Wait[] {
   const next = [...all];
   do for (let i = next.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [next[i], next[j]] = [next[j]!, next[i]!]; }
-  while (next[0] === was.at(-1) || (first && !BOLD.includes(next[0]!)) || next.some((a, i) => a === next[i + 1]) || longWait(next) || next.every((a, i) => a === was[i]));
+  while (next[0] === was.at(-1) || (first && !BOLD.includes(next[0]!)) || next.some((a, i) => a === next[i + 1]) || next.every((a, i) => a === was[i]));
   return next;
 }
 
@@ -175,17 +176,17 @@ export type Room = { left: number; right: number; up: number; lean: number; acro
 export class Restless {
   move = newMove();
   private act: Act | null = null; private u = 0; private k = 1; private wait = 0;
-  private queue: Wait[] = []; private n = 0; private fresh = true; private shut = false;
+  private knocked = false; private speed = 1; private queue: Wait[] = []; private n = 0; private fresh = true; private shut = false;
   private last: Fidget | "" = ""; private mood: Mood = "warm"; private due = false; private hush = 0; private spoke = false;
   private from = 0; private to = 0; private walked = 9; private rest = 1;
   constructor(readonly id: PersonId) {}
 
-  private begin(act: Act) { this.act = act; this.u = 0; this.k = 1; }
+  private begin(act: Act, speed = 1) { this.act = act; this.u = 0; this.k = 1; this.speed = speed; }
   /** Runs what's on, and says if there's nothing on. A thing that's cut short fades instead of stopping dead. */
   private run(dt: number, room: number, cut: boolean): boolean {
     const m = this.move, a = this.act;
     if (!a) return true;
-    const before = this.u; this.u += dt; this.k = cut ? max(0, this.k - dt * 5) : this.k;
+    const before = this.u; this.u += dt * this.speed; this.k = cut ? max(0, this.k - dt * 5) : this.k;
     if (this.u >= a.long || this.k <= 0) { this.act = null; return true; }
     a.do(this.u, m, room);
     if (a === WAITING.knock) for (let i = 0; i < RAPS.length; i++) if (before < RAPS[i]! && this.u >= RAPS[i]!) { m.raps++; m.rap = i + 1; }
@@ -196,14 +197,16 @@ export class Restless {
   step(dt: number, s: Now): Move {
     const m = this.move, way = WAYS[this.id];
     clear(m);
-    if (s.closed !== this.shut) { this.shut = s.closed; this.act = null; this.wait = s.closed ? 0.1 : 0.7; this.fresh = s.closed; this.from = this.to = 0; this.walked = 9; }
+    if (s.closed !== this.shut) { this.shut = s.closed; this.act = null; this.wait = s.closed ? 0.1 : 0.7; this.fresh = s.closed; this.knocked = false; this.from = this.to = 0; this.walked = 9; }
     if (s.ending) { this.act = null; this.from = this.to = 0; this.walked = 9; this.due = false; return m; }
     if (s.closed) {
       if (this.run(dt, s.room.across, false)) {
         m.z = -0.7; m.rate = 10; this.wait -= dt;
         if (this.wait < 0) {
           if (this.fresh || this.n >= this.queue.length) { this.queue = shuffle(QUEUE[this.id], this.queue, this.fresh); this.n = 0; this.fresh = false; }
-          this.begin(WAITING[this.queue[this.n++]!]); this.wait = 0.12 + Math.random() * 0.4;
+          this.knocked = !this.knocked && KNOCKERS.includes(this.id);
+          const next: Act = this.knocked ? WAITING.knock : WAITING[this.queue[this.n++]!];
+          this.begin(next, Math.max(1, next.long / BRISK)); this.wait = 0.12 + Math.random() * 0.4;
         }
       }
       return m;

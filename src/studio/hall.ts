@@ -60,7 +60,7 @@ export function hall(p: Plan, behind: T.Texture) {
   const mat = new T.Mesh(new T.PlaneGeometry(mw, md), new T.MeshBasicMaterial({ map: hello })), edge = new T.Mesh(new T.PlaneGeometry(mw + 0.16, md + 0.2), flat(INK));
   mat.rotation.x = edge.rotation.x = -Math.PI / 2; set.add(put(edge, 0, -0.02, z + 1.2), put(mat, 0, 0, z + 1.2));
   // The evening gets in under the door.
-  const crack = new T.Mesh(new T.PlaneGeometry(half * 2 - 0.1, 0.09), flat(0xffe9a8)), spill = halo(0xffc56b, half * 3.4, 0.55); spill.rotation.x = -Math.PI / 2; spill.scale.y = 0.5;
+  const crack = new T.Mesh(new T.PlaneGeometry(half * 2 - 0.04, 0.16), flat(0xffe9a8)), spill = halo(0xffc56b, half * 3.4, 0.55); spill.rotation.x = -Math.PI / 2; spill.scale.y = 0.5;
   set.add(put(crack, 0, 0.0, z + 0.2), put(spill, 0, 0.02, z + 0.75));
   // Lights up one side of the frame, over the top and down the other.
   const fx = half + 0.24, fy = h + 0.32; string([[-fx, 0.7], [-fx, h * 0.5], [-fx, fy]], 0, 4); string([[-fx, fy], [0, fy + 0.04], [fx, fy]], 0.2, 4); string([[fx, fy], [fx, h * 0.5], [fx, 0.7]], 0, 4);
@@ -122,16 +122,18 @@ export function hall(p: Plan, behind: T.Texture) {
   let painted = false; over.frustumCulled = false; over.onBeforeRender = (_, scene) => { if (!painted) { painted = true; daylight(scene); } };
   return {
     set, lights, glass: frost, frame: set.getObjectByName("photo"),
+    /** Where the letterbox is just now, for whoever's peering through it, and how big everything's drawn. */
+    slot(at: T.Vector3) { const k = set.scale.x; at.set(0, bottom - 0.52, z + 0.262).multiplyScalar(k).add(set.position); return k; },
     /**
      * `open` is 0 shut to 1 right back against the wall. `rattle` is somebody knocking: it's only ever not 0 while their
-     * knuckles are on the wood. The page hears about each one, so the lettering lands when the sound does.
+     * knuckles are on the wood.
      */
     swing(open: number, rattle: number) {
       const now = performance.now(), dt = Math.min(0.05, (now - was) / 1000); was = now;
-      if (rattle && !rapping && open < 0.01) { hit = 1; shed(); dispatchEvent(new Event("knock")); }
+      if (rattle && !rapping && open < 0.01) { hit = 1; shed(); }
       rapping = rattle !== 0; hit = Math.max(0, hit - dt * 3.4);
       const jolt = hit * hit * Math.sin(now * 0.075);
-      door.rotation.y = -open * 1.92; leaf.rotation.y = jolt * 0.035; leaf.rotation.z = jolt * 0.008; leaf.position.z = Math.abs(jolt) * 0.12; door.visible = open < 0.995 || !p.tall; chain.visible = crack.visible = spill.visible = open < 0.02; chain.rotation.z = jolt * 0.05;
+      door.rotation.y = -open * 1.92; leaf.rotation.y = jolt * 0.055; leaf.rotation.z = jolt * 0.011; leaf.position.z = Math.abs(jolt) * 0.16; door.visible = open < 0.995 || !p.tall; chain.visible = crack.visible = spill.visible = open < 0.02; chain.rotation.z = jolt * 0.05;
       // Shut, you see all of it. As it opens, you're drawn into the doorway.
       const to = view.whole ? 1 : 0; back = first || calm ? to : Math.abs(to - back) < 0.002 ? to : ease(back, to, 6, dt); first = false;
       const k = 1 - back * (1 - fit), up = back * ground; set.scale.setScalar(k); set.position.set(0, up, z * (1 - k)); frost.uniforms.zoom!.value = back;

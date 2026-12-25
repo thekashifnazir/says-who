@@ -7,6 +7,7 @@ import { newMove, Restless, WAYS, type Move, type Room } from "./moves";
 import { ball, box, CORAL, ease, flat, frontOf, INK, part, print, put, SKY, squircle, toy, WHITE, words, YELLOW } from "./toys";
 
 /* ---------------- arms ---------------- */
+const KNUCKLE = new T.CapsuleGeometry(0.075, 0.5, 3, 6);
 const HAND = ball(1, 20);
 class Limb {
   hand = new T.Group();
@@ -18,6 +19,7 @@ class Limb {
     this.long = 1 + o.thick * 2;
     this.a = part(geo, o.sleeve, { line: "thin" }); this.b = part(geo, o.sleeve, { line: "thin" });
     const fist = part(HAND, o.skin, { line: "thin" }); fist.scale.setScalar(o.fist);
+    for (const x of [-0.36, 0, 0.36]) { const line = part(KNUCKLE, INK, { line: "none", cast: false }); line.rotation.z = x * -0.25; fist.add(put(line, x, 0.2, 0.93 - Math.abs(x) * 0.2)); }
     this.hand.add(fist);
     this.cuff = part(new T.CylinderGeometry(o.thick * 1.28, o.thick * 1.28, 0.14, 20), o.cuff, { line: "thin" });
     parent.add(this.a, this.b, this.hand, this.cuff);
@@ -344,7 +346,7 @@ export class Person {
     const out = (eased - 0.45) / 1.1;
     this.puff.visible = !still && !ending && out > 0 && out < 1;
     if (this.puff.visible) { this.puff.position.set(0.12 + out * 0.35, -0.45 + out * 0.12, 0.95 + out * 0.5); this.puff.scale.setScalar(0.4 + out * 1.5); (this.puff.material as T.MeshBasicMaterial).opacity = 0.92 * (1 - out); }
-    if (s.closed) { wear(look, LOOKS.warm); if (still) place(want, l.rest.lx, l.rest.ly, l.rest.lz, 0.42, 2.35, 1); }
+    if (s.closed) { wear(look, LOOKS.warm); if (still) place(want, l.rest.lx, l.rest.ly, l.rest.lz, 1.0, 1.5, 0.9); }
 
     // Whatever they're up to goes on top.
     if (!still && !ending) {
@@ -401,7 +403,8 @@ export class Person {
     const up = this.lift, tuck = TUCK[this.id], hand = l.arms[1].hand;
     this.paper.position.fromArray(tuck.at).lerp(this.a.copy(hand.position).add(UP_FRONT), up); this.paper.position.z += Math.sin(up * Math.PI) * 0.35;
     this.paper.quaternion.setFromEuler(this.e.set(tuck.turn[0], tuck.turn[1], tuck.turn[2])).slerp(this.q.setFromEuler(READ), up); this.paper.scale.setScalar(tuck.size + (1 - tuck.size) * up);
-    for (let i = 1; i < hand.children.length; i++) hand.children[i]!.visible = up < 0.6;
+    for (let i = 1; i < hand.children.length; i++) hand.children[i]!.visible = up < 0.6 && m.fist < 0.3; // no knocking with a mug
+    hand.scale.setScalar(1 + m.fist * 1.05);
     l.face.update(dt, look, talk, gx, gy, still, !frozen && ending !== "caught");
   }
 }
