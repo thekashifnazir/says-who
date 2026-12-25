@@ -1,5 +1,5 @@
 /** Sound to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
-import { assemblyai, elevenlabs, type Ear } from "./ears";
+import { assemblyai, elevenlabs, floor, type Ear } from "./ears";
 
 export type Pass = { via: "assemblyai" | "elevenlabs"; token: string };
 
@@ -32,7 +32,7 @@ export function wake() {
 }
 
 export type Clip = { url: string; quiet: () => boolean; watch: (changed: () => void) => () => void; over: () => void };
-export type Listening = { stop: () => Promise<string> };
+export type Listening = { stop: () => Promise<string>; /** Who did most of the talking. */ floor: () => [number, number] | null };
 
 /** Opens one service. It only counts once it says it has started: a service that's out of credit can still pick up. */
 async function connect(pass: Pass, onText: (text: string) => void): Promise<{ line: WebSocket; ear: Ear; finished: Promise<void> }> {
@@ -131,6 +131,7 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
     tape?.start(audio.currentTime + 0.25); // nothing to miss, so it waits until somebody is listening
 
     return {
+      floor: () => floor(ear.words()),
       stop: async () => {
         // A short tail so the last word isn't clipped.
         await new Promise((r) => setTimeout(r, 350));

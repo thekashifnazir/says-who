@@ -9,7 +9,7 @@ import type { Moment } from "../shared/lines";
 import { Bar, Search } from "./Crowd";
 import { Cloud, Internet, Sound } from "./Internet";
 import { dropLive, isLive, keepLive, playerKey } from "./keys";
-import { HONEST, LiveCheck, LiveRun, type Line } from "./Live";
+import { Hogged, HONEST, LiveCheck, LiveRun, type Floor, type Line } from "./Live";
 import { wake, bubbles, listen, type Listening } from "./listen";
 import { Reveal } from "./Reveal";
 import { Show, useCutaway } from "./studio/Show";
@@ -28,6 +28,8 @@ const SMALL = "(max-width: 48rem)";
 export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const [error, setError] = useState("");
   const [heard, setHeard] = useState<{ round: string; text: string } | null>(null); // stays in this browser, never saved
+  const [floor, setFloor] = useState<{ round: string; share: Floor } | null>(null);
+  const hogged = floor?.round === room.roundId ? floor.share : null;
   const remove = useMutation(api.presence.remove);
   const here = usePresence(api.presence, room.code, `host|${ownerKey}`);
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() }); // the host can play on this screen too
@@ -79,9 +81,9 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
         <div className="corner">{!room.quiz && !room.demo && !cut && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && !live && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
       </header>
-      {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : live ? <LiveRun key={room.roundId} {...step} flat={flat} onLine={setLine} onAside={setAside} /> : room.demo ? <DemoTalk key={room.roundId} {...step} flat={flat} onLine={setLine} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text) => setHeard({ round: room.roundId, text })} />)}
-      {room.phase === "check" && live && <LiveCheck key={room.roundId} {...step} />}
-      {room.phase === "check" && !live && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} />}
+      {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : live ? <LiveRun key={room.roundId} {...step} flat={flat} onLine={setLine} onAside={setAside} onFloor={(share) => setFloor({ round: room.roundId, share })} /> : room.demo ? <DemoTalk key={room.roundId} {...step} flat={flat} onLine={setLine} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text, share) => { setHeard({ round: room.roundId, text }); setFloor({ round: room.roundId, share }); }} />)}
+      {room.phase === "check" && live && <LiveCheck key={room.roundId} {...step} floor={hogged} />}
+      {room.phase === "check" && !live && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} floor={hogged} />}
       {room.phase === "vote" && <Voting key={room.roundId} {...step} studio={studio} live={live} />}
       {room.phase === "proof" && <After {...step} studio={studio} cut={cut} live={live} setLive={setLive} />}
       {room.phase === "will" && <ByWill {...step} />}
@@ -196,7 +198,7 @@ function DemoTalk({ me, run, bar, flat, onLine }: Step & { flat: boolean; onLine
   );
 }
 
-function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string) => void; onListening: (on: boolean) => void }) {
+function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string, floor: Floor) => void; onListening: (on: boolean) => void }) {
   const { me, run, bar } = step;
   const giveUsOne = useMutation(api.argue.giveUsOne);
   const pass = useAction(api.voice.listenPass);
@@ -247,7 +249,7 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
     const m = mic.current;
     mic.current = null;
     const heard = (m ? await m.stop() : "") || text;
-    onHeard(heard);
+    onHeard(heard, m?.floor() ?? null);
     try {
       await wrapUp({ ...me, transcript: heard });
     } catch (e) {
@@ -306,7 +308,7 @@ function Talk({ onHeard, onListening, ...step }: Step & { onHeard: (text: string
 }
 
 /** The question and the two sides: checked after listening, or typed from scratch. */
-function Check({ room, me, run, bar, said, trouble, onBack }: Step & { said?: string; trouble?: string; onBack?: () => void }) {
+function Check({ room, me, run, bar, said, trouble, onBack, floor }: Step & { floor?: Floor; said?: string; trouble?: string; onBack?: () => void }) {
   const open = useMutation(api.argue.openVote);
   const again = useMutation(api.argue.again);
   const [f, setF] = useState({ question: room.question, a: room.a, b: room.b, aName: "", bName: "" });
@@ -324,6 +326,7 @@ function Check({ room, me, run, bar, said, trouble, onBack }: Step & { said?: st
         {trouble && <p className="error" role="alert">{trouble}</p>}
         {!typing && <p>{room.question ? "Fix anything we misheard. This is what we’ll look up." : said === "" ? "Check the microphone and argue again, or type it here." : "Have another go, with each of you taking a side. Or type it here."}</p>}
         {!room.question && back}
+        {!typing && room.question && <Hogged floor={floor} a={f.aName || "First voice"} b={f.bName || "Second voice"} />}
         {box("question", "The question", 200, "Is Big Ben the bell or the tower?", true)}
         <div className="two">
           <fieldset className="a"><legend>One side</legend>{box("aName", "Name", 24, "Sam")}{box("a", "Says", 120, "The tower")}</fieldset>

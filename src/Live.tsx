@@ -9,6 +9,19 @@ import { hush, isMuted, watch } from "./voice";
 
 export type Line = { side: Side; text: string; done: boolean; names: Record<Side, string> };
 type Step = { room: Room; me: { code: string; ownerKey: string }; bar: (buttons: ReactNode) => ReactNode };
+export type Floor = [number, number] | null;
+/** Timed from every word, so there's no arguing with it. */
+export function Hogged({ floor, a, b }: { floor?: Floor; a: string; b: string }) {
+  if (!floor) return null;
+  const [x, y] = floor;
+  return (
+    <figure className="hogged">
+      <figcaption>{Math.abs(x - y) < 6 ? "You both hogged the floor" : `${x > y ? a : b} hogged the floor`}</figcaption>
+      <div><span className="a" style={{ flexGrow: x }}>{a} {x}%</span><span className="b" style={{ flexGrow: y }}>{b} {y}%</span></div>
+    </figure>
+  );
+}
+
 export const HONEST = "Two AI voices, so you don’t need a microphone. Everything else is live, right now.";
 
 let last = -1;
@@ -16,7 +29,7 @@ const nextClip = (): Clip => CLIPS[(last = last < 0 ? Math.floor(Math.random() *
 const tail = (text: string) => (text.length > 110 ? `…${text.slice(text.indexOf(" ", text.length - 105) + 1)}` : text);
 
 /** A recorded argument goes through the same ears, the same search and the same checks as a real one. */
-export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boolean; onLine: (line: Line | null) => void; onAside: (words: string) => void }) {
+export function LiveRun({ me, bar, flat, onLine, onAside, onFloor }: Step & { onFloor: (floor: Floor) => void; flat: boolean; onLine: (line: Line | null) => void; onAside: (words: string) => void }) {
   const pass = useAction(api.voice.listenPass);
   const wrapUp = useAction(api.voice.wrapUp);
   const [clip] = useState(nextClip);
@@ -37,6 +50,7 @@ export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boole
       setState("thinking");
       const words = (line ? await line.stop() : "") || heard.current;
       if (left.signal.aborted) return;
+      onFloor(line?.floor() ?? null);
       await wrapUp({ ...me, transcript: words }).catch((e: unknown) => { setError(sayError(e)); setState("waiting"); });
     };
     const begin = async () => {
@@ -76,7 +90,7 @@ export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boole
 }
 
 /** What it made of them. It carries on by itself, because nobody here can correct it. */
-export function LiveCheck({ room, me, bar, run }: Step & { run: (job: Promise<unknown>) => void }) {
+export function LiveCheck({ room, me, bar, run, floor }: Step & { floor?: Floor; run: (job: Promise<unknown>) => void }) {
   const open = useMutation(api.argue.openVote);
   const again = useMutation(api.argue.again);
   const { question, a, b } = room, clear = Boolean(question && a && b), { a: aName, b: bName } = CLIPS[0].names;
@@ -90,7 +104,7 @@ export function LiveCheck({ room, me, bar, run }: Step & { run: (job: Promise<un
   return (
     <>
       <section className="body check livecheck">
-        {clear ? <><p className="small">Worked out from what it just heard</p><h1>{question}</h1><div className="two"><p className="tag a"><b>{aName}</b> {a}</p><p className="tag b"><b>{bName}</b> {b}</p></div></> : <h1>It couldn’t make that one out. It happens to people too.</h1>}
+        {clear ? <><p className="small">Worked out from what it just heard</p><h1>{question}</h1><div className="two"><p className="tag a"><b>{aName}</b> {a}</p><p className="tag b"><b>{bName}</b> {b}</p></div><Hogged floor={floor} a={aName} b={bName} /></> : <h1>It couldn’t make that one out. It happens to people too.</h1>}
       </section>
       {bar(clear ? <><button className="btn ghost" onClick={() => run(again(me))}>Play it again</button><button className="btn big" onClick={lookUp}>Look it up</button></> : <button className="btn big" onClick={() => run(again(me))}>Play it again</button>)}
     </>

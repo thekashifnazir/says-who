@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { elevenlabs, whoSaid } from "../src/ears";
+import { assemblyai, elevenlabs, floor, whoSaid } from "../src/ears";
 import { bubbles } from "../src/listen";
 const w = (text: string, speaker?: string) => ({ text, speaker });
 
@@ -41,4 +41,16 @@ it("voices are named in the order they spoke, whatever the service calls them", 
   const { inOrder } = await import("../convex/voice");
   expect(inOrder("Speaker B: Never.\nSpeaker A: It does.\nSpeaker B: Doesn’t.")).toBe("First person: Never.\nSecond person: It does.\nFirst person: Doesn’t.");
   expect(inOrder("no names here")).toBe("no names here");
+});
+
+it("times who hogged the floor, and says nothing when it can't tell", () => {
+  const t = (speaker: string, start: number, end: number) => ({ text: "x", speaker, start, end });
+  expect(floor([t("B", 0, 3000), t("A", 3000, 4000)])).toEqual([75, 25]); // B spoke first, so B is the first voice
+  expect(floor([t("A", 0, 3000)])).toBeNull();
+  expect(floor([t("A", 0, 1000), t("B", 1000, 2000), t("C", 2000, 3000)])).toBeNull();
+  expect(floor([w("It's", "A"), w("No", "B")])).toBeNull(); // no times
+  const ear = assemblyai("t");
+  ear.hear({ type: "Turn", turn_order: 0, transcript: "Never.", end_of_turn: true, words: [t("B", 0, 900)] });
+  ear.hear({ type: "Turn", turn_order: 1, transcript: "Always.", end_of_turn: true, words: [t("A", 1000, 1900)] });
+  expect(floor(ear.words())).toEqual([50, 50]);
 });

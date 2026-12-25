@@ -6,10 +6,25 @@ export type Ear = {
   goodbye: () => string;
   hear: (message: unknown) => Heard;
   text: () => string;
+  /** Every word that has a speaker and a time, in milliseconds. */
+  words: () => Word[];
 };
 
-type Word = { text: string; speaker?: string | null };
+export type Word = { text: string; speaker?: string | null; start?: number; end?: number };
 const named = (label?: string | null) => (label && label !== "PENDING" && label !== "UNKNOWN" ? label : null);
+
+/** Whose voice filled the air, as two shares of 100, in the order they first spoke. Null if we can't be sure who's who. */
+export function floor(words: Word[]): [number, number] | null {
+  const spoke = new Map<string, number>();
+  for (const w of words) {
+    const who = named(w.speaker);
+    if (who && w.start !== undefined && w.end !== undefined && w.end > w.start) spoke.set(who, (spoke.get(who) ?? 0) + w.end - w.start);
+  }
+  const [a = 0, b = 0, ...others] = spoke.values();
+  if (a < 400 || b < 400 || others.reduce((x, y) => x + y, 0) > (a + b) * 0.1) return null;
+  const share = Math.round((a / (a + b)) * 100);
+  return [share, 100 - share];
+}
 
 /** People interrupt. Every word carries its own speaker, so give each person their own words. */
 export function linesBySpeaker(words: Word[]): string {
@@ -32,7 +47,7 @@ export function whoSaid(m: Turn): string {
 
 /** On their European servers, where they say they don't train on it. */
 export function assemblyai(token: string): Ear {
-  const turns = new Map<number, string>();
+  const turns = new Map<number, string>(), timed = new Map<number, Word[]>();
   const query = new URLSearchParams({
     sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime", speaker_labels: "true", max_speakers: "3",
     language_codes: JSON.stringify(["en"]),
@@ -49,15 +64,17 @@ export function assemblyai(token: string): Ear {
       if (m.type === "Termination") return "ended";
       if (m.type !== "Turn" || typeof m.turn_order !== "number" || !m.transcript) return null;
       turns.set(m.turn_order, whoSaid(m));
+      if (m.end_of_turn && m.words) timed.set(m.turn_order, m.words);
       return "text";
     },
     text: () => [...turns.entries()].sort((x, y) => x[0] - y[0]).map(([, t]) => t).join("\n"),
+    words: () => [...timed.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, w]) => w),
   };
 }
 
 type Scribe = {
   message_type?: string; segment_index?: number; text?: string; from_speaker_id?: string; to_speaker_id?: string;
-  words?: { text: string; type?: string; speaker_id?: string | null }[];
+  words?: { text: string; type?: string; speaker_id?: string | null; start?: number; end?: number }[];
 };
 const LETTERS = "ABCDEFGH";
 
@@ -74,7 +91,7 @@ export function elevenlabs(token: string): Ear {
     while (at && merged.has(at)) at = merged.get(at)!;
     return at && (LETTERS[Number(at.replace("speaker_", ""))] ?? null);
   };
-  const words = (m: Scribe): Word[] => (m.words ?? []).filter((w) => w.type !== "spacing" && w.text.trim()).map((w) => ({ text: w.text.trim(), speaker: w.speaker_id }));
+  const words = (m: Scribe): Word[] => (m.words ?? []).filter((w) => w.type !== "spacing" && w.text.trim()).map((w) => ({ text: w.text.trim(), speaker: w.speaker_id, ...(w.start !== undefined && w.end !== undefined ? { start: w.start * 1000, end: w.end * 1000 } : {}) }));
   const show = (list: Word[]) => linesBySpeaker(list.map((w) => ({ text: w.text, speaker: who(w.speaker) })));
   const query = new URLSearchParams({
     model_id: "scribe_v3_live", audio_format: "pcm_16000", diarize: "true", language_code: "en", commit_strategy: "vad", token,
@@ -109,6 +126,7 @@ export function elevenlabs(token: string): Ear {
       }
     },
     text: () => [...[...done.entries()].sort((x, y) => x[0] - y[0]).map(([, d]) => show(d.words) || d.text), show(now)].filter(Boolean).join("\n"),
+    words: () => [...done.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, d]) => d.words.map((w) => ({ ...w, speaker: who(w.speaker) }))),
   };
 }
 
