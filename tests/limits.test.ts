@@ -70,9 +70,9 @@ it("moves on to Firecrawl when Tavily's share of the day is gone, and stops when
     const code = await from.mutation(api.rooms.create, { ownerKey, demo: false });
     return await from.mutation(api.argue.openVote, { code, ownerKey, ...typed });
   };
-  for (let n = 0; n < 100; n++) expect(await check(n)).toBeNull();
-  expect(await check(101)).toContain("had enough");
+  for (let n = 0; n < 200; n++) expect(await check(n)).toBeNull();
+  expect(await check(201)).toContain("had enough");
   vi.stubEnv("FIRECRAWL_API_KEY", "x");
-  for (let n = 0; n < 8; n++) expect(await check(110 + n)).toBeNull();
-  expect(await check(120)).toContain("had enough");
+  for (let n = 0; n < 8; n++) expect(await check(210 + n)).toBeNull();
+  expect(await check(220)).toContain("had enough");
 });
