@@ -36,11 +36,14 @@ export const Privacy = () => (
       <li><strong>No sign-up.</strong> A random number in your browser remembers which cards are yours.</li>
       <li><strong>Your voice.</strong> AssemblyAI turns it into words on its European servers. If it’s down, ElevenLabs does it instead, and not on European servers. We don’t keep the sound.</li>
       <li><strong>Your words.</strong> They go to Claude, an AI, which plays the person at the door. Please don’t tell them anything private.</li>
-      <li><strong>Playing a friend?</strong> Your friend sees what you say, and so does anybody else with the link.</li>
-      <li><strong>Your cards.</strong> Anyone you send a link to can see how that game went.</li>
-      <li><strong>It’s all gone in about a week,</strong> chats and cards both.</li>
-      <li><strong>They gossip about you.</strong> We and Supermemory keep a few short notes on how each game went, in our words, for a week. Supermemory has them under a scrambled ID, and from your second game what you say is sent to it to find the note that fits.</li>
+      <li><strong>Sharing a card?</strong> Anybody with the link sees the card, and the line where the name slipped.</li>
+      <li><strong>Playing a friend?</strong> Anybody with that link sees the whole chat.</li>
+      <li><strong>They gossip about you.</strong> We keep a few short notes on how each game went, in our words, and so does Supermemory. It has them under a scrambled ID, and from your second game what you say is sent to it to find the note that fits.</li>
+      <li><strong>Got the name wrong?</strong> If you said an ordinary first name, it’s counted on the street’s board, and nobody can see it was you.</li>
+      <li><strong>Our copies go in about a week:</strong> chats, cards and notes. Claude (Anthropic), AssemblyAI, ElevenLabs and Supermemory keep theirs for as long as their own rules say.</li>
+      <li><strong>Your internet connection.</strong> We keep a scrambled number for it, so nobody can use up everybody’s turns.</li>
       <li><strong>If something breaks,</strong> Sentry gets a report, with what you said left out.</li>
+      <li><strong>The news photos</strong> belong to the sites they came from, and link back to them.</li>
     </ul>
     <p>Rather not talk out loud? Tap “Type instead”. It’s the same game.</p>
   </Page>
@@ -50,6 +53,7 @@ export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
     <p>Everybody at the door is made up. Their lines are written by Claude, an AI, and their mumbling is made in your browser.</p>
+    <p>The news photos belong to the sites they came from, and link back to them. If one’s yours and you’d like it taken down, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
     <p>Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>
 );

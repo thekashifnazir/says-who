@@ -12,20 +12,20 @@ type Doc = { id: string; content: string; metadata: { fact: string; from: string
 
 /** A stand-in for Supermemory, from the shapes in their v5 docs. It knows a few words that mean much the same. */
 const MEANS = [/parcel|label|locker|written|sticker/i, /barbara|wrong name|mistook|mixed up/i, /shed|decking|garden/i, /lovely|news|story/i];
-let calls: { path: string; method: string; body: Record<string, unknown> | null; auth: string }[], docs: Map<string, Doc[]>, sentry: string[], broken: number, stuck: boolean;
+let calls: { path: string; method: string; body: Record<string, unknown> | null; auth: string }[], docs: Map<string, Doc[]>, sentry: string[], broken: number, stuck: boolean, refuses: string;
 const searches = () => calls.filter((c) => c.path.endsWith("/search"));
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("SUPERMEMORY_API_KEY", "secret-key");
   vi.stubEnv("SENTRY_DSN", "https://abc@sentry.test/1");
   vi.spyOn(Math, "random").mockImplementation(() => dice());
-  calls = []; docs = new Map(); sentry = []; broken = 0; stuck = false;
+  calls = []; docs = new Map(); sentry = []; broken = 0; stuck = false; refuses = "";
   vi.stubGlobal("fetch", async (url: string, init: { method: string; body?: string; headers: Record<string, string>; signal: AbortSignal }) => {
     if (url.includes("sentry.test")) { sentry.push(init.body!); return new Response(""); }
     const path = url.replace("https://api.supermemory.ai/ns/", ""), space = path.split("/")[0]!, body = init.body ? JSON.parse(init.body) : null;
     calls.push({ path, method: init.method, body, auth: init.headers.Authorization! });
     if (broken === -1) return await new Promise((_, no) => init.signal.addEventListener("abort", () => no(init.signal.reason)));
-    if (broken) return Response.json({ error: "no" }, { status: broken });
+    if (broken || space === refuses) return Response.json({ error: "no" }, { status: broken || 500 });
     const mine = docs.get(space) ?? [];
     if (path.endsWith("/batch")) { docs.set(space, [...mine, ...body.documents]); return Response.json({ results: [] }); }
     if (init.method === "DELETE") {
@@ -193,6 +193,7 @@ it("remembers the wrong name itself, if it's the same person again", async () =>
   expect(firsts.filter((f) => f.includes("introduced me as Barbara last time")).length).toBeGreaterThan(2);
 });
 
+const owed = (t: T) => t.run((ctx) => ctx.db.query("owed").collect());
 it("deletes facts after a week, then the whole space, and tries again if it couldn't", async () => {
   const t = start(), space = await spaceFor(sam);
   await roundOne(t);
@@ -204,22 +205,38 @@ it("deletes facts after a week, then the whole space, and tries again if it coul
   vi.setSystemTime(Date.now() + WEEK / 2 + 1000);
   stuck = true;
   await t.action(internal.memory.forget, {});
-  expect(await rows(t)).toHaveLength(6);
+  expect(await rows(t)).toHaveLength(3); // ours go on time all the same
+  expect(await owed(t)).toHaveLength(3);
+  expect(JSON.stringify(await owed(t))).not.toMatch(new RegExp(`${sam}|Barbara`));
   stuck = false; calls = [];
   await t.mutation(internal.games.tidy, {}); // the hourly clean-up sets it going
   await soon(t);
   expect(calls.map((c) => [c.method, c.path])).toEqual([["DELETE", `${space}/document`]]);
-  expect(await rows(t)).toHaveLength(3);
+  expect(await owed(t)).toEqual([]);
   vi.setSystemTime(Date.now() + WEEK / 2);
   calls = [];
   await t.action(internal.memory.forget, {});
   expect(calls.map((c) => [c.method, c.path])).toEqual([["DELETE", `${space}/document`], ["DELETE", space]]);
-  expect(await rows(t)).toEqual([]);
+  expect([await rows(t), await owed(t)]).toEqual([[], []]);
+});
+
+it("still clears ours if the key's gone, and one that won't go doesn't hold up the rest", async () => {
+  const t = start();
+  await roundOne(t);
   vi.stubEnv("SUPERMEMORY_API_KEY", "");
   await roundOne(t);
   vi.setSystemTime(Date.now() + WEEK + 1000);
   await t.action(internal.memory.forget, {});
-  expect(await rows(t)).toEqual([]); // with no key there's only our copy
+  expect(await rows(t)).toEqual([]);
+  expect(await owed(t)).toHaveLength(3); // only the ones Supermemory has
+  vi.stubEnv("SUPERMEMORY_API_KEY", "secret-key");
+  await t.run(async (ctx) => { for (let i = 0; i < 60; i++) await ctx.db.insert("owed", { space: `player_${i % 2 ? "bad" : `ok${i}`}`, note: `n${i}`, last: false }); });
+  refuses = "player_bad";
+  for (let i = 0; i < 4; i++) await t.action(internal.memory.forget, {});
+  expect(new Set((await owed(t)).map((o) => o.space))).toEqual(new Set(["player_bad"]));
+  refuses = "";
+  await t.action(internal.memory.forget, {});
+  expect(await owed(t)).toEqual([]);
 });
 
 it("one player can't use up the day, and the day can't use up the month", async () => {

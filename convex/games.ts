@@ -12,6 +12,7 @@ import { presence } from "./lib/here.ts";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
+import { politely } from "./lib/polite.ts";
 import { allowed } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
@@ -73,9 +74,9 @@ async function move(ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "intro
 /** However it went, there's a card. */
 async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null) {
   const name = door.name ?? "", { cards } = PEOPLE[door.person];
-  const message = pick(cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => called ?? name);
+  const shown = politely(called), message = pick(cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, thinking: undefined, ending: { how, called } });
-  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called, how, message, goes: door.goes, at: Date.now() });
+  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now() });
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
   await keep(ctx, door, how, called);
@@ -136,17 +137,20 @@ export const view = query({
   handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null }) | null> => {
     const door = await doorByCode(ctx, code);
     if (!door) return null;
-    const { mode, phase, person, suspicion, lines, goes } = door, role = roleOf(door, key);
+    const { mode, phase, person, suspicion, goes, name = "" } = door, role = roleOf(door, key), mine = role === "you";
+    // A card gets passed around, so whoever opens it sees where the name slipped out, and none of what you said.
+    const slip = door.lines.find((l) => l.who === "them" && says(name, l.text));
+    const lines = role === "watcher" && mode === "solo" && phase === "over" ? (slip ? [slip] : []) : door.lines;
     const photo = door.paper?.picture ? await ctx.storage.getUrl(door.paper.picture) : null;
     return {
       code: door.code, mode, role, phase, person, suspicion, lines, goes,
       endsAt: door.endsAt ?? null,
       thinking: door.thinking !== undefined,
       name: role === "them" || phase === "over" ? (door.name ?? null) : null,
-      ending: door.ending ?? null,
+      ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called) } : null,
       joined: door.them !== undefined,
       clues: role === "them" ? [] : (door.clues ?? []),
-      tells: door.ending ? (door.tells ?? []) : [],
+      tells: door.ending && mine ? (door.tells ?? []) : [],
       paper: door.paper ? { text: door.paper.text, site: door.paper.site, url: door.paper.url, ...(photo ? { picture: photo } : {}) } : null,
     };
   },
@@ -327,7 +331,7 @@ export const preview = internalQuery({
   handler: async (ctx, { code }) => {
     const door = await doorByCode(ctx, code);
     if (door?.ending) {
-      const { how, called } = door.ending;
+      const { how } = door.ending, called = politely(door.ending.called);
       if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: "They got the name right. It was close." };
       if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}.` };
       return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: how === "caught" ? "They noticed." : "There was a very long silence." };
@@ -357,6 +361,7 @@ export const tidy = internalMutation({
     if ([doors, cards, news, street].some((list) => list.length === SOME)) await ctx.scheduler.runAfter(0, internal.games.tidy, {});
     else {
       await ctx.scheduler.runAfter(0, internal.memory.forget, {});
+      await ctx.scheduler.runAfter(0, internal.legacy.tidy, {});
       await ctx.scheduler.runAfter(0, internal.alerts.tidied, {});
     }
     return null;

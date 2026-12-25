@@ -107,48 +107,70 @@ export function grudge(last: Doc<"doors"> | undefined, name: string): string[] {
   return wrong && !says(name, wrong) ? [`They introduced you as ${wrong} last time`] : [];
 }
 
-export const old = internalQuery({
-  args: { before: v.number() },
-  returns: v.array(v.object({ id: v.id("gossip"), key: v.string(), sent: v.boolean() })),
-  handler: async (ctx, { before }) =>
-    (await ctx.db.query("gossip").withIndex("by_creation_time", (q) => q.lt("_creationTime", before)).take(50)).map(({ _id, key, sent }) => ({ id: _id, key, sent })),
+const vOwed = v.object({ id: v.id("owed"), space: v.string(), note: v.string(), last: v.boolean() });
+const SOME = 50;
+
+/** Our copy goes on time, whatever Supermemory's up to. What it still has to delete is written down first. True if there's more. */
+export const drop = internalMutation({
+  args: {},
+  returns: v.boolean(),
+  handler: async (ctx) => {
+    const facts = await ctx.db.query("gossip").withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - WEEK)).take(SOME);
+    for (const { _id, key, sent } of facts) {
+      await ctx.db.delete("gossip", _id);
+      if (!sent) continue;
+      const last = (await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", key)).first()) === null;
+      await ctx.db.insert("owed", { space: await spaceFor(key), note: _id, last });
+    }
+    return facts.length === SOME;
+  },
 });
 
-/** Every hour. A fact's deleted after a week, here and there. If that fails, our copy stays to remind us, and it's tried again next hour. */
-export const forget = internalAction({
+export const owing = internalQuery({
   args: {},
+  returns: v.array(vOwed),
+  handler: async (ctx) => (await ctx.db.query("owed").take(SOME)).map(({ _id, space, note, last }) => ({ id: _id, space, note, last })),
+});
+
+/** Done, or back to the end of the queue so it can't hold up the others. */
+export const settle = internalMutation({
+  args: { owed: v.array(vOwed), done: v.boolean() },
   returns: v.null(),
-  handler: async (ctx) => {
-    const facts = await ctx.runQuery(internal.memory.old, { before: Date.now() - WEEK });
-    const here = facts.filter((f) => !f.sent).map((f) => f.id);
-    if (here.length) await ctx.runMutation(internal.memory.forgotten, { ids: here });
-    const there = Map.groupBy(facts.filter((f) => f.sent), (f) => f.key);
-    try {
-      for (const [key, some] of there) {
-        const space = await spaceFor(key), ids = some.map((f) => f.id);
-        const got = (await supermemory(`${space}/document`, "DELETE", { ids }, 10_000)) as { errors?: { error?: string }[] } | null;
-        if (got?.errors?.some((e) => !/not found/i.test(e.error ?? ""))) throw new Error("Supermemory kept some");
-        // The last of them takes the whole space with it. That's done first, so if it fails we'll be back.
-        if (await ctx.runQuery(internal.memory.areLast, { key, ids })) await supermemory(space, "DELETE", null, 10_000);
-        await ctx.runMutation(internal.memory.forgotten, { ids });
-      }
-    } catch (error) {
-      await trouble(ctx, error);
-      return null;
+  handler: async (ctx, { owed, done }) => {
+    for (const { id, ...rest } of owed) {
+      if (!(await ctx.db.get("owed", id))) continue;
+      await ctx.db.delete("owed", id);
+      if (!done) await ctx.db.insert("owed", rest);
     }
-    if (facts.length === 50) await ctx.scheduler.runAfter(0, internal.memory.forget, {});
     return null;
   },
 });
 
-export const areLast = internalQuery({
-  args: { key: v.string(), ids: v.array(v.id("gossip")) },
-  returns: v.boolean(),
-  handler: async (ctx, { key, ids }) => (await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", key)).take(ids.length + 1)).every((r) => ids.includes(r._id)),
-});
-
-export const forgotten = internalMutation({
-  args: { ids: v.array(v.id("gossip")) },
+/** Every hour. A fact's deleted after a week: here straight away, then at Supermemory. Whatever it won't delete is tried again next hour. */
+export const forget = internalAction({
+  args: {},
   returns: v.null(),
-  handler: async (ctx, { ids }) => { for (const id of ids) if (await ctx.db.get("gossip", id)) await ctx.db.delete("gossip", id); return null; },
+  handler: async (ctx) => {
+    let more: boolean = await ctx.runMutation(internal.memory.drop, {});
+    const owed = await ctx.runQuery(internal.memory.owing, {});
+    if (owed.length && !env.SUPERMEMORY_API_KEY) await trouble(ctx, "No key to delete with");
+    else {
+      let failed = false;
+      for (const [space, some] of Map.groupBy(owed, (o) => o.space)) {
+        try {
+          const got = (await supermemory(`${space}/document`, "DELETE", { ids: some.map((o) => o.note) }, 5000)) as { errors?: { error?: string }[] } | null;
+          if (got?.errors?.some((e) => !/not found/i.test(e.error ?? ""))) throw new Error("Supermemory kept some");
+          if (some.some((o) => o.last)) await supermemory(space, "DELETE", null, 5000); // nothing left in it, so the space goes too
+          await ctx.runMutation(internal.memory.settle, { owed: some, done: true });
+        } catch (error) {
+          failed = true;
+          await trouble(ctx, error);
+          await ctx.runMutation(internal.memory.settle, { owed: some, done: false });
+        }
+      }
+      more ||= owed.length === SOME && !failed;
+    }
+    if (more) await ctx.scheduler.runAfter(0, internal.memory.forget, {});
+    return null;
+  },
 });

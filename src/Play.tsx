@@ -84,11 +84,11 @@ export function useTheirVoice({ person, lines }: GameView) {
 function Doorstep({ game, go }: { game: GameView; go: Go }) {
   const { code, person, role } = game, key = playerKey();
   const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce);
-  const { busy, run, error } = useJob();
+  const chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
   const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS;
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
-  const thinking = !here && (game.thinking || busy), clues = game.clues ?? [], guesses = game.mode === "solo" ? namesHeard(game.lines) : [], tip = useTip(game);
+  const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], guesses = game.mode === "solo" ? namesHeard(game.lines) : [], tip = useTip(game);
   // They pick the paper up when you do, and whenever it's what you're both on about.
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
@@ -103,17 +103,17 @@ function Doorstep({ game, go }: { game: GameView; go: Go }) {
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
-        {error}
+        {here ? naming.error : chat.error || naming.error}
         {here && clues.length + guesses.length > 0 && <Notepad clues={clues} guesses={guesses} big />}
         {here && <h1 className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
         {!here && yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>}
         {!here && !yours && role === "you" && game.mode === "solo" && <Nudge person={person} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
-          : here ? <TalkBox key="name" both hurry={left} label={`Hold and say ${WHO[person].his} name`} placeholder={WHO[person].his === "his" ? "His name" : "Her name"} send="Say it" wait={busy ? "Here goes…" : undefined} onListening={setListening} onSay={(words) => run(() => introduce({ code, key, words }))} />
+          : here ? <TalkBox key="name" both hurry={left} label={`Hold and say ${WHO[person].his} name`} placeholder={WHO[person].his === "his" ? "His name" : "Her name"} send="Say it" wait={naming.busy ? "Here goes…" : undefined} onListening={setListening} onSay={(words) => naming.run(() => introduce({ code, key, words }))} />
           : (
-            <TalkBox key="talk" label="Hold to talk" placeholder="Say something" send="Say it" wait={thinking ? "Listen…" : undefined} onListening={setListening} onSay={(words) => run(() => say({ code, key, words }))}>
+            <TalkBox key="talk" label="Hold to talk" placeholder="Say something" send="Say it" wait={thinking ? "Listen…" : undefined} onListening={setListening} onSay={(words) => chat.run(() => say({ code, key, words }))}>
               <Before lines={game.lines} title={`What ${WHO[person].he}’s said`} />
-              <button type="button" className="link" disabled={busy} onClick={() => void run(() => ready({ code, key }))}>I’ve got it</button>
+              <button type="button" className="link" disabled={naming.busy} onClick={() => void naming.run(() => ready({ code, key }))}>I’ve got it</button>
             </TalkBox>
           )}
       </div>

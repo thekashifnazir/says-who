@@ -8,14 +8,14 @@ import type { ActionCtx, MutationCtx } from "./_generated/server";
  * can be said in one game is capped by the game itself (MAX_GOES).
  */
 export const limits = new RateLimiter(components.rateLimiter, {
-  dayStart: { kind: "fixed window", rate: 2000, period: DAY },
+  dayStart: { kind: "token bucket", rate: 150, period: HOUR, capacity: 1000 }, // it fills back up, so nobody can shut the door for a whole day
   homeStart: { kind: "fixed window", rate: 200, period: DAY },
   dayReply: { kind: "fixed window", rate: 1500, period: DAY },
   homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
-  // A microphone pass lasts 75 seconds, so a game takes two or three, and twice that if the backup's needed.
-  dayListen: { kind: "fixed window", rate: 1000, period: DAY },
-  homeListen: { kind: "fixed window", rate: 250, period: DAY },
-  browserListen: { kind: "token bucket", rate: 120, period: HOUR, capacity: 40 }, // five games in a row, with room to spare
+  // A microphone pass lasts a minute, so a game takes three or so, and twice that if the backup's needed. See voice.ts for what this doesn't stop.
+  dayListen: { kind: "fixed window", rate: 400, period: DAY },
+  homeListen: { kind: "fixed window", rate: 100, period: DAY },
+  browserListen: { kind: "token bucket", rate: 40, period: HOUR, capacity: 30 }, // five games in a row, even on the backup
   // Supermemory's $5 a month: a search is a two-thousandth of a cent and a game's notes are under a hundredth, so a full month is about 50 cents.
   dayMemory: { kind: "fixed window", rate: 60, period: DAY },
   playerMemory: { kind: "fixed window", rate: 10, period: DAY },
@@ -37,17 +37,18 @@ export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Rep
 async function connection(ctx: MutationCtx | ActionCtx): Promise<string | null> {
   const { ip } = await ctx.meta.getRequestMetadata();
   if (!ip) return null;
-  const home = ip.includes(":") ? firstHalf(ip) : ip;
+  const home = ip.includes(":") ? household(ip) : ip;
   let n = 0xcbf29ce484222325n;
   for (const c of `${home}|whats-his-name`) n = BigInt.asUintN(64, (n ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
   return n.toString(36);
 }
 
-/** One household gets billions of the newer addresses. They all share the first half. */
-export function firstHalf(ip: string): string {
+/** One household gets billions of the newer addresses. They all share the first 56 bits. */
+export function household(ip: string): string {
   const [before, after] = ip.toLowerCase().split("::");
   const left = before ? before.split(":") : [];
   const right = after ? after.split(":") : [];
   const full = after === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
-  return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+  const [a, b, c, d = "0"] = full.map((g) => g.replace(/^0+(?=.)/, ""));
+  return [a, b, c, d.padStart(4, "0").slice(0, 2)].join(":");
 }

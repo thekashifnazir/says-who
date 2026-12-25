@@ -4,7 +4,15 @@ import { action, env, type ActionCtx } from "./_generated/server";
 import { checkKey } from "./lib/host.ts";
 import { allowed, limits } from "./limits";
 
-const LISTEN_SECONDS = 60;
+/**
+ * What the caps in limits.ts do and don't stop. They count passes, not talking. An AssemblyAI pass
+ * works for a few seconds and isn't single-use, so in that time a script could open several lines
+ * with one, and each can last a minute, or two if it never stops talking. ElevenLabs' work once.
+ * So a cap keeps a bad day small, but it isn't a hard limit on the bill: that's the prepaid
+ * balance at each service, with automatic top-up left off.
+ */
+const PASS_SECONDS = 5; // from asking for it to opening the line, on a slow phone
+const LISTEN_SECONDS = 60; // the least AssemblyAI allows. The screen starts no turn after 35, and a turn's 25 at most
 
 /** AssemblyAI's own short pass. The real key never leaves the server. */
 async function assemblyaiPass(key: string): Promise<Response> {
@@ -15,8 +23,8 @@ async function assemblyaiPass(key: string): Promise<Response> {
     signal: AbortSignal.timeout(6000),
     body: JSON.stringify({
       product: "streaming",
-      expires_in_seconds: 10,
-      max_session_duration_seconds: LISTEN_SECONDS + 15,
+      expires_in_seconds: PASS_SECONDS,
+      max_session_duration_seconds: LISTEN_SECONDS,
       // Live speech to text only. Anything not switched off here would be open.
       access: {
         sync: { enabled: false },
@@ -31,7 +39,7 @@ async function assemblyaiPass(key: string): Promise<Response> {
 
 /** The backup's pass. It works once, for live speech only. */
 async function elevenlabsPass(key: string): Promise<Response> {
-  return await fetch(`https://api.elevenlabs.io/v1/single-use-token/realtime_scribe?max_session_duration_seconds=${LISTEN_SECONDS + 15}`, {
+  return await fetch(`https://api.elevenlabs.io/v1/single-use-token/realtime_scribe?max_session_duration_seconds=${LISTEN_SECONDS}`, {
     method: "POST",
     headers: { "xi-api-key": key },
     signal: AbortSignal.timeout(6000),

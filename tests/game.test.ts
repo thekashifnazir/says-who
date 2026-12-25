@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { MAX_GOES } from "../convex/games";
-import { firstHalf } from "../convex/limits";
+import { household } from "../convex/limits";
+import { politely } from "../convex/lib/polite";
 import { answer } from "../shared/brain";
 import { CAUGHT, NAME_SECONDS, SECONDS, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
@@ -281,9 +282,10 @@ it("one connection can't open doors all day", async () => {
 });
 
 it("counts a whole household as one, however many addresses it has", () => {
-  expect(firstHalf("2001:db8:1:2::1")).toBe(firstHalf("2001:0db8:0001:0002:ffff:1:2:3"));
-  expect(firstHalf("2001:db8::1")).toBe("2001:db8:0:0");
-  expect(firstHalf("2001:db8:1:3::1")).not.toBe(firstHalf("2001:db8:1:2::1"));
+  expect(household("2001:db8:1:1200::1")).toBe(household("2001:0db8:0001:12ff:ffff:1:2:3"));
+  expect(household("2001:db8::1")).toBe("2001:db8:0:00");
+  expect(household("2001:db8:1:12::1")).toBe(household("2001:db8:1:34::1")); // the same 56 bits
+  expect(household("2001:db8:1:1200::1")).not.toBe(household("2001:db8:1:1300::1"));
 });
 
 it("a friend plays them, and the clock waits till they're here", async () => {
@@ -491,9 +493,89 @@ it("the microphone lasts for game after game, but not for a script", async () =>
     return got;
   };
   expect(await passes("203.0.113.1", sam, 5 * 6)).toBe(30); // five games one after the other, on the backup every time
-  expect(await passes("203.0.113.1", sam, 100)).toBeLessThan(15);
+  expect(await passes("203.0.113.1", sam, 100)).toBeLessThan(5);
   let all = 0;
   for (let i = 0; i < 20; i++) all += await passes("203.0.113.9", String(i).padStart(32, "x"), 100); // a new browser every time
-  expect(all).toBe(250);
+  expect(all).toBe(100);
   expect(await passes("203.0.113.2", jo, 30)).toBe(30);
+});
+
+it("a busy hour can't shut the game for the day", async () => {
+  const t = start(), open = (n: number) => t.withRequestMetadata({ ip: `198.51.100.${Math.floor(n / 200)}` }).mutation(api.games.start, { key: String(n).padStart(32, "x"), person: "gym" });
+  for (let n = 0; n < 1000; n++) await open(n);
+  await expect(open(1000)).rejects.toThrow("Try again");
+  vi.setSystemTime(Date.now() + 3600 * 1000);
+  await open(1001);
+});
+
+it("asks for the shortest microphone pass that works", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "x");
+  const paid = vi.fn((_url: string, _init: { body: string }) => Promise.resolve(Response.json({ token: "pass" })));
+  vi.stubGlobal("fetch", paid);
+  await start().action(api.voice.hear, { key: sam });
+  expect(JSON.parse(paid.mock.calls[0]![1].body)).toMatchObject({ product: "streaming", expires_in_seconds: 5, max_session_duration_seconds: 60 });
+});
+
+it("somebody opening your card sees where the name slipped, and nothing you said", async () => {
+  const { t, code, view, say, introduce } = await solo(), name = await secret(t, code);
+  brain.mockResolvedValueOnce(answered("Hm.", { suspicion: 1 }));
+  await say("My phone number's 07700 900123");
+  brain.mockResolvedValueOnce(answered(`It just says ${name}.`, { slipped: true }));
+  await say("What's on the mug?");
+  expect((await view(kim)).lines).toHaveLength(5); // still playing, so they're watching
+  await introduce("This is Zebedee");
+  expect((await view(kim)).lines).toEqual([{ who: "them", text: `It just says ${name}.`, mood: "chatty" }]);
+  expect(JSON.stringify(await view(kim))).not.toMatch(/07700|mug\?/);
+  expect(await view()).toMatchObject({ tells: ["My phone number's 07700 900123"] });
+  expect((await view()).lines).toHaveLength(5);
+  const clean = await solo();
+  await clean.introduce("This is Zebedee");
+  expect((await clean.view(kim)).lines).toEqual([]);
+});
+
+it("a card never says anything rude, though you can see what you said", async () => {
+  const { t, code, view, card, introduce } = await solo();
+  await introduce("This is Wankface");
+  expect((await view()).ending!.called).toBe("Wankface");
+  for (const shown of [await view(kim), await card(), await t.query(api.games.cards, { key: sam }), await (await t.fetch(`/d/${code}`)).text()]) {
+    expect(JSON.stringify(shown)).toContain("something else");
+    expect(JSON.stringify(shown)).not.toMatch(/wank/i);
+  }
+  for (const fine of ["Kevin", "Siobhán", "Shital", "Harshit", "Dick", "Mary Jane", "Zebedee", null]) expect(politely(fine)).toBe(fine === "Dick" ? "something else" : fine);
+  for (const not of ["Shit", "dick head", "F4ce", "www.site", "One two three", "Arsehole", "Fück", "X"]) expect(politely(not), not).toBe("something else");
+});
+
+it("clears out the old game's things after a week, photos and all, and nothing younger", async () => {
+  const t = start();
+  const put = (what: string, shared?: string) => t.run(async (ctx) => {
+    const picture = await ctx.storage.store(new Blob([what]));
+    const roomId = await ctx.db.insert("rooms", { code: what, players: 1, ownerKey: "x" });
+    const playerId = await ctx.db.insert("players", { roomId, key: sam, name: "Sam", face: 3 });
+    const roundId = await ctx.db.insert("rounds", { roomId, number: 1, phase: "proof", question: "Bell or tower?", a: "Bell", b: "Tower", aName: "Sam", bName: "Jo", votes: { a: 1, b: 0 }, picture });
+    await ctx.db.patch("rooms", roomId, { roundId });
+    if (shared) await ctx.db.insert("rounds", { roomId, number: 2, phase: "proof", picture: shared, checkedAt: 1 });
+    await ctx.db.insert("votes", { roundId, playerId, side: "a" });
+    await ctx.db.insert("pages", { roundId, url: "https://example.org", title: "x", text: "y" });
+    await ctx.db.insert("checked", { question: what, a: "a", b: "b", verdict: {}, at: 1, picture });
+    return picture;
+  });
+  const files = () => t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).map((f) => f._id as string));
+  const left = () => t.run(async (ctx) => Object.fromEntries(await Promise.all((["rooms", "players", "rounds", "votes", "pages", "checked"] as const).map(async (n) => [n, (await ctx.db.query(n).collect()).length]))));
+  const old = await put("OLDROOMA");
+  for (let i = 0; i < 30; i++) await put(`MANY${i}`);
+  const shared = await put("OLDROOMB");
+  vi.setSystemTime(Date.now() + 4 * 24 * 3600 * 1000);
+  const young = await put("NEWROOMA", shared);
+  await t.mutation(internal.games.tidy, {});
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(1));
+  expect(await files()).toHaveLength(33);
+  vi.setSystemTime(Date.now() + 3.5 * 24 * 3600 * 1000);
+  await t.mutation(internal.games.tidy, {});
+  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(1));
+  expect(await left()).toEqual({ rooms: 1, players: 1, rounds: 2, votes: 1, pages: 1, checked: 1 });
+  expect((await files()).sort()).toEqual([shared, young].sort()); // one's still on a newer page
+  expect(await files()).not.toContain(old);
+  vi.setSystemTime(Date.now() + 4 * 24 * 3600 * 1000);
+  await t.mutation(internal.legacy.tidy, {});
+  expect([await files(), Object.values(await left())]).toEqual([[], [0, 0, 0, 0, 0, 0]]);
 });
