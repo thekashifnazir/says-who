@@ -1,8 +1,8 @@
 import { useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
-import after from "../docs/media/iphone-after.webp";
-import before from "../docs/media/iphone-before.webp";
+import after from "../docs/media/results-after.webp";
+import before from "../docs/media/results-before.webp";
 import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
 import { leaks, replies } from "../eval/results/play.json";
@@ -91,11 +91,11 @@ heard:
         <div className="bt-revyl">
           <div>
             <h3>Revyl plays it too</h3>
-            <p>On a simulated iPhone 18 Pro Max and a simulated Pixel 7. It caught results scrolling over his face, and a simulated iPhone leaving him in the dark. Both fixed that evening.</p>
+            <p>On a simulated iPhone 18 Pro Max and a simulated Pixel 7. It caught the results sliding over his face, and shadows that made the whole picture too dark on an iPhone. Both were fixed that evening.</p>
           </div>
           <div className="bt-pair">
-            <figure><img src={before} width="440" height="600" loading="lazy" alt="Before, on a simulated iPhone: he, his coat, his parcel and his mug are all in deep shadow." /><figcaption>Before</figcaption></figure>
-            <figure><img src={after} width="440" height="600" loading="lazy" alt="After, on a simulated iPhone: the same doorstep, properly lit." /><figcaption>After</figcaption></figure>
+            <figure><img src={before} width="720" height="349" loading="lazy" alt="Before, on a simulated iPhone: the wrong names, Kevin, Barbara and Susan, are printed right across his gunged face." /><figcaption>Before</figcaption></figure>
+            <figure><img src={after} width="720" height="349" loading="lazy" alt="After, on a simulated iPhone: the same names on a board of their own, easy to read." /><figcaption>After</figcaption></figure>
           </div>
         </div>
         <p className="bt-honest">It hasn’t been tested by many real people yet.</p>
