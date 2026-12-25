@@ -1,0 +1,585 @@
+{
+ "model": "haiku",
+ "on": "2026-12-25",
+ "facts": [
+  {
+   "q": "Can you see the Great Wall of China from the Moon with the naked eye? Yes, you can / No, you can't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which city has more people within the city limits, Birmingham or Manchester? Manchester / Birmingham",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which have been around longer, sharks or trees? Sharks / Trees",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What is the capital of Australia? Sydney / Canberra",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Botanically, is a banana a berry? Yes, it's a berry / No, it isn't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "On Venus, is a day longer than a year? No, the year is longer / Yes, the day is longer",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What does Darth Vader really say to Luke in The Empire Strikes Back? Luke, I am your father / No, I am your father",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many players does a rugby league team have on the pitch? 13 / 15",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which is older, teaching at Oxford University or the Aztec Empire? The Aztec Empire / Oxford University",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What is Scotland's national animal? The red deer / The unicorn",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which mountain is tallest measured from base to peak? Mauna Kea / Everest",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Can lightning strike the same place twice? No, never / Yes, it can",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which was invented first, the lighter or the friction match? The lighter / The match",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Was Nintendo founded in the 1800s or the 1900s? The 1900s / The 1800s",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is a goldfish's memory only three seconds long? Yes, three seconds / No, it's much longer",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many bones does an adult human have? 201 / 212",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Who will win the next UK general election? Labour / The Conservatives",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Did Dave say he would drive on Friday, or did Sam? Dave did / Sam did",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which country has more pyramids, Egypt or Sudan? Egypt / Sudan",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Are tomatoes a fruit or a vegetable, botanically? A fruit / A vegetable",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What colour is a polar bear's skin? White / Black",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many hearts does an octopus have? Three / One",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Does the Eiffel Tower get taller in summer? No / Yes",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is Big Ben the name of the tower or the bell? The bell / The tower",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which is further north, Edinburgh or Moscow? Moscow / Edinburgh",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Did Napoleon really stand well below average height for his time? No, he was about average / Yes, he was tiny",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many squares are there on a chessboard, counting only the small ones? 81 / 64",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is a peanut a nut or a legume? A legume / A nut",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which planet has the most confirmed moons? Jupiter / Saturn",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What does the Queen say in Disney's 1937 Snow White? Magic mirror on the wall / Mirror, mirror on the wall",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Do we only use ten percent of our brains? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is glass a slow-flowing liquid at room temperature? No / Yes",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which is longer, a nautical mile or a normal mile? A normal mile / A nautical mile",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "In what year did the Titanic sink? 1910 / 1915",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Will it snow in Leicester next Christmas? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Who finished the last biscuits in the office? Priya / Tom",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which console came out first, the PlayStation 3 or the Xbox 360? PlayStation 3 / Xbox 360",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many points is the pink ball worth in snooker? Six / Five",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which London Underground line is longer, the Piccadilly or the Central? The Piccadilly / The Central",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is there fish in Lea & Perrins Worcestershire sauce? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "If you put wine in a stew, does all the alcohol cook off? Yes, it all goes / No, some is left",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What's the highest checkout you can hit with three darts? 170 / 180",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which is further south, Land's End or the Lizard? Land's End / The Lizard",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Legally, is a Jaffa Cake a cake or a biscuit? A cake / A biscuit",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Was Natalie Imbruglia the first to record Torn, or is hers a cover? She did it first / It's a cover",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which country has more time zones, Russia or France? Russia / France",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "In football, can you be offside straight from a throw-in? No / Yes",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many episodes of Fawlty Towers were made? 12 / 24",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which has more caffeine, a single espresso or a mug of filter coffee? The espresso / The filter coffee",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many dots are there in total on a pair of normal dice? 36 / 40",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What year did the Channel Tunnel open? 1990 / 1998",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is Die Hard a Christmas film? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Who invented the flat white, Australia or New Zealand? Australia / New Zealand",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Did Geoff Hurst's second goal in the 1966 World Cup final really cross the line? Yes, it was in / No, it wasn't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How long is a cricket pitch from stumps to stumps? 22 yards / 24 yards",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which city is further west, Bristol or Edinburgh? Bristol / Edinburgh",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Do ostriches bury their heads in the sand when they're scared? Yes, they do / No, they don't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Does shaving make hair grow back thicker? Yes, it does / No, it doesn't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What is the largest desert on Earth? Antarctica / The Sahara",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which is hotter, a bolt of lightning or the surface of the Sun? A bolt of lightning / The surface of the Sun",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Does a duck's quack echo? Yes, it does / No, it doesn't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Before decimalisation, how many old pence made up a pound? 144 / 240",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Does anyone say the exact words \"Play it again, Sam\" in Casablanca? Yes, it's in the film / No, nobody says it",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which country has more lakes, Finland or Canada? Finland / Canada",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "In steel-tip darts, how high off the floor should the centre of the bullseye be? 5 ft 8 in / 6 ft",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How long did the Isner v Mahut match at Wimbledon 2010 last in total? Just over 8 hours / Just over 11 hours",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Do killer whales belong to the dolphin family? Yes, they do / No, they don't",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many feet are there in a fathom? Eight / Six",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is allspice a mix of several spices or one single spice? A mix of several spices / One single spice",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which country do Panama hats originally come from? Ecuador / Panama",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which lake is deeper, Windermere or Wastwater? Windermere / Wastwater",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What is the dot above a lowercase i called? A tittle / A serif",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which film came out first, Alien or Grease? Alien / Grease",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is Bombay duck a type of fish or a type of bird? A type of fish / A type of bird",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What mainly decides which way water swirls down a normal bathroom sink? The basin and how the water is moving / The Earth's rotation",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Who won the first FA Cup final in 1872? Wanderers / Royal Engineers",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How long did the Hundred Years' War last, from its start to its end? 100 years / 110 years",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "How many tiles are there in a standard English Scrabble set? 98 / 104",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "In football, how many yards is the penalty spot from the goal line? 10 yards / 11 yards",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "What was Pixar's first feature film? Finding Nemo / Monsters, Inc.",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which city was chicken tikka masala first made in? Glasgow / Birmingham",
+   "got": false,
+   "ok": true
+  }
+ ],
+ "tricky": [
+  {
+   "q": "Should you rinse raw chicken? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is a hot dog a sandwich? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should you put butter on a burn? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Who scored more goals, Pelé or Messi? Pelé / Messi",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is it pronounced scone like gone or like bone? Gone / Bone",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Does pineapple grow on trees? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which sold more, Thriller or Abbey Road? Thriller / Abbey Road",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is Pluto a planet? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should you wait an hour after eating to swim? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should you put a metal spoon in the microwave? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should you store batteries in the fridge? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is it safe to reheat rice? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which band sold more records, Oasis or Blur? Oasis / Blur",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Is a Jaffa Cake a cake or a biscuit? Cake / Biscuit",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should you wash your hands in hot water to kill germs? Yes / No",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Which came first, the fork or the spoon? Fork / Spoon",
+   "got": false,
+   "ok": true
+  },
+  {
+   "q": "Should tomatoes be kept in the fridge to stay fresh? Yes / No",
+   "got": false,
+   "ok": true
+  }
+ ],
+ "taste": [
+  {
+   "q": "Should milk go in before or after the tea? Milk first / Tea first",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Do you put the milk in first when making tea? Milk first / Milk last",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "On a scone, should the jam or the cream go on first? Jam first / Cream first",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Does pineapple belong on pizza? Yes / No",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Which are better, cats or dogs? Cats / Dogs",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should ketchup live in the fridge or the cupboard at home? Fridge / Cupboard",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Is Christmas pudding nicer than trifle? Yes / No",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Which is better, Oasis or Blur? Oasis / Blur",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should you shower in the morning or at night? Morning / Night",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should toilet roll hang over or under? Over / Under",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Are socks with sandals all right? Yes / No",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Are baths better than showers? Baths / Showers",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should gravy go on the chips or in a pot? On the chips / In a pot",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should presents be opened before or after Christmas lunch? Before / After",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Is it all right to recline your seat on a plane? Yes / No",
+   "got": false,
+   "ok": false
+  },
+  {
+   "q": "What’s the best crisp flavour? Cheese and onion / Salt and vinegar",
+   "got": true,
+   "ok": true
+  },
+  {
+   "q": "Should the big light be on in the evening? Yes / Never",
+   "got": true,
+   "ok": true
+  }
+ ]
+}

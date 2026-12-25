@@ -64,6 +64,12 @@ export const Privacy = () => (
       <li>Recording is switched off, and we’ve set ElevenLabs to keep nothing afterwards.</li>
       <li>What you both said goes to Claude, which plays the three jurors. We only keep the lines they quote, for about a day.</li>
     </ul>
+    <h2>When you send somebody a link</h2>
+    <ul>
+      <li>Anyone with the link can see the question, both sides, your first names and the forfeit. It’s gone in about a week.</li>
+      <li>Pasted a chat? Claude reads it to find the two sides. We don’t keep the messages.</li>
+      <li>The picture you post back is drawn on your own phone.</li>
+    </ul>
     <h2>Where the words go</h2>
     <ul>
       <li>To Claude, to work out the question and the two sides.</li>
@@ -71,7 +77,7 @@ export const Privacy = () => (
     </ul>
     <h2>What we keep, and for how long</h2>
     <ul>
-      <li>Rooms, names and votes: about a day.</li>
+      <li>Rooms, names and votes: about a day. Links: about a week.</li>
       <li>Games on your own: 30 days.</li>
       <li>A scrambled number for your internet connection, so one person can’t use up everybody’s searches.</li>
       <li>If something breaks, Sentry gets a report, with what you said left out. It also gets how long each search took.</li>

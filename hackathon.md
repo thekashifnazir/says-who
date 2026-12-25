@@ -2,28 +2,27 @@
 
 - **Project:** Says Who?
 - **Event:** Build Break
-- **What it does:** Settles arguments in a room: two people argue out loud, everyone votes on their phones, and the big screen shows the word-for-word line, on a real web page, that proves who's right.
+- **What it does:** Settles arguments with somebody who isn't in the room. You send a link, they lock in their side, and the word-for-word line that proves who's right, from a real web page, opens on both phones at once.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
-- **Film (76 seconds):** https://youtu.be/9UCa_B9zcVY
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/workflow, @convex-dev/presence, @convex-dev/rate-limiter
 - **Partner stack:** convex, firecrawl, assemblyai, sentry
-- **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, crons, realtime queries, file storage, workflows, registered components
+- **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
   Roxy, the AI you argue with on your own: an ElevenLabs voice agent, with Gemini 3.5 Flash writing her lines. Claude Haiku 5.5 plays the jury.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T09:55:00Z
+- **Last updated:** 2026-12-25T12:15:00Z
 
 ## See it work, with no microphone
 
-**Argue with an AI:** press "Play a game", then "Argue with an AI". Roxy takes the other side out loud, or you can type. The search runs while you argue, so the proof is ready when you finish (`src/Rival.tsx`, `convex/rival.ts`).
+**Settle it by link:** press "Settle an argument" and type both sides, or paste a chat. Agree a forfeit and seal it. The search runs while the link's on its way, and the server keeps the answer from both phones until the other person locks in (`convex/dare.ts`, `src/Dare.tsx`). On your own? Press "Let an AI take their side" and it opens straight away.
 
-**Settle your own:** press "Settle your own" on the front page and type both sides of any argument. It's a real search, usually done within 20 seconds (`src/Own.tsx`).
+**Argue with an AI:** it's under "Play a game". Roxy takes the other side out loud, or you can type. The search runs while you argue, so the proof is ready when you finish (`src/Rival.tsx`, `convex/rival.ts`).
 
-**Watch one:** open `/live` and press one button. Two AI voices argue. AssemblyAI hears them and names each speaker, Claude works out the question, Tavily searches, code checks the line, Firecrawl opens the page and photographs it. It takes about 40 seconds to a verdict, and the last screen shows how long each step took. Only the voices are recorded (`src/Live.tsx`).
+**Watch one:** "Watch two AIs argue", also under "Play a game". Two AI voices argue. AssemblyAI hears them and names each speaker, Claude works out the question, Tavily searches, code checks the line, Firecrawl opens the page and photographs it. It takes about 40 seconds to a verdict, and the last screen shows how long each step took. Only the voices are recorded (`src/Live.tsx`).
 
 ## How well it works
 
@@ -35,8 +34,9 @@
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
 | The same 30 with the second search and polls, final code | 27 right, 1 refused, 0 wrong. Two matters of taste now get a poll | `eval/results/live-audit-30-second-search.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
-| 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| Automatic tests, run on every push | 112 pass | `.github/workflows/test.yml` |
+| 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
+| 12 pasted chats, twice each: who said what | 24 of 24 | `eval/results/chat.json` |
+| Automatic tests, run on every push | 123 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -76,11 +76,9 @@ Four AI auditors went through it. It never named a wrong side, but refused four 
 have settled, so it now searches for both answers and lets three sites outvote one.
 
 ### 2026-12-24 - 06b58e9 to 477e1b2
-A cold visitor took it for a trivia quiz, so the first screen was rebuilt around one line
-beside a real result. Added a quick quiz that runs itself (`convex/quiz.ts`), and a reason
-to argue: 100 points for every mind you change, right or wrong, voted before and after the
-pitches (`convex/will.ts`). Transcribing all 153 voice lines found 11 that began with the
-word "undefined", so those were recorded again.
+A cold visitor took it for a trivia quiz, so the first screen was rebuilt around one real
+result. Added a reason to argue: 100 points for every mind you change, right or wrong, voted
+before and after the pitches (`convex/will.ts`).
 
 ### 2026-12-25 - 2c7e790 to 6ae8564
 The whole game moved into a 3D quiz studio, drawn live in the browser, where whoever's
@@ -94,16 +92,12 @@ first voice "B", Claude gave each person the other's side, six times out of six 
 argument. Voices are now named in the order they speak, and 35 out of 35 came out right
 (`convex/voice.ts`, `tests/listen.test.ts`). The demo now plays itself, the turn clock
 survives a refresh, and nobody can pretend to be the host (`convex/presence.ts`).
-An accessibility check then found that the phone home page hid both answers behind a
-button. That's fixed and checked on five phone sizes (`src/studio/Opening.tsx`). Last, an AI
-auditor wrote 30 new arguments, and all 30 came out right (`eval/claims-audit-30.json`).
-Their pages showed that cookie boxes were spoiling the photos. Tried on this computer, 18 of
-the 26 with proof could be photographed before the fix, and 23 after (`convex/lib/outside.ts`).
+Last, an AI auditor wrote 30 new arguments, and all 30 came out right
+(`eval/claims-audit-30.json`).
 
 ### 2026-12-25 - after 4ced24c
 A cold AI judge scored this below two other entries and said why: somebody on their own
-couldn't settle their own argument. Now they can, by typing both sides (`src/Own.tsx`). It
-also caught a button that ignored your pick, and a slow quiz, both fixed. A code review
+couldn't settle their own argument. Now they can, by typing both sides. A code review
 found that the page photo was lost if the room moved on to the pitches early, and that every
 heckle was sent to every phone. The photo now waits, and heckles have their own table that
 only the big screen reads (`convex/progress.ts`, `convex/presence.ts`). When good pages
@@ -111,12 +105,6 @@ disagree, both lines now go up side by side (`src/Reveal.tsx`).
 Running the 30 audit arguments again showed the perfect score had been partly luck. It took
 "Most accounts credit Glasgow" as proof, twice. Hearsay is now thrown out by code
 (`hearsay` in `shared/proof.ts`), and all 60 saved arguments still have none wrong.
-
-### 2026-12-25 - after 6f45ea4
-Two more cold AI judges played it. Now the demo tells you when it's your turn, a slow page
-photo stops keeping you waiting, and when nothing can settle an argument you see which pages
-it read and can put it to your friends (`src/Stage.tsx`, `src/Reveal.tsx`). Still to do: a
-real group, on real phones.
 
 ### 2026-12-25 - after f8b4e9b
 A judge on their own could settle an argument but not have one. Now they can argue out loud
@@ -135,3 +123,12 @@ page has two buttons, the photo is whole, and Roxy's jury is on screen while you
 pages disagree it asks better ones, once (`convex/find.ts`). Kashif pointed out that "no
 answer" is no use for a matter of taste, so it now finds a poll and the most popular answer
 wins, marked as taste (`popular` in `shared/settle.ts`). Milk goes in last, says YouGov.
+
+### 2026-12-25 - after ccedc37
+Three cold judges, asked separately, all said the same thing: the argument worth settling is
+with somebody who isn't here. Other apps already do links, but their AI rules on who argued
+better. So the link came with two changes: the proof is found first and sealed until the other
+side locks in, and anyone else in the chat can back somebody (`convex/dare.ts`,
+`tests/dare.test.ts`). The quick quiz and scripted demo came off the menu. Trying it on milk in
+tea found a tea shop's opinion passing as proof, so taste now gets its own check, tested on 98
+facts so none go to a poll by mistake (`onlyTaste` in `shared/settle.ts`, `eval/taste.ts`).

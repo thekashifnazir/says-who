@@ -4,11 +4,11 @@ import { signed } from "./Solo";
 import { DEMO } from "../shared/demo";
 import { isRight, loud, quoted, type Mine, type Room } from "./types";
 
-function site(url: string) {
+export function site(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }
 }
 
-function outcomeOf(room: Room) {
+export function outcomeOf(room: Room) {
   const v = room.reveal?.verdict ?? null;
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;

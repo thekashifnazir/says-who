@@ -2,7 +2,7 @@
 
 # ☁️ Says Who?
 
-**Win the argument. With proof.<br>The party game that finds the exact line that proves who’s right.**
+**Win the argument. With proof.<br>Send them a link. The exact line that proves who’s right opens on both your phones.**
 
 _Built for Build Break, December 2026_
 
@@ -13,21 +13,21 @@ _Built for Build Break, December 2026_
 [![Tests](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml/badge.svg)](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
-[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**Watch it**](https://youtu.be/9UCa_B9zcVY) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
+[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
 
 </div>
 
 <p align="center">
-  <a href="https://youtu.be/9UCa_B9zcVY"><img src="docs/media/party.gif" width="760" alt="From the film: a TV and five phones. Two players switch sides, the wrong answer gets gunged on the TV, and it spills onto the loser's phone"></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site/d"><img src="public/shots/dare.webp" width="560" alt="The same result on two phones: a highlighted line from a web page, Jo, you’re right, and Sam’s side covered in green gunge"></a>
   <br>
-  <sub>▶ <a href="https://youtu.be/9UCa_B9zcVY"><b>Watch the film</b></a>, 76 seconds. The game screens are real, played by a script with the waits shortened. The room is animated and the voices are AI. Or <a href="https://enchanted-avocet-117.eu-west-1.convex.site/live"><b>watch it settle a real one, live</b></a>, no microphone needed.</sub>
+  <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site/d"><b>Settle one now</b></a>. Nobody to send it to? An AI takes the other side, so you can see it through on your own.</sub>
 </p>
 
-> **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
+> **In 30 seconds.** You’re arguing in the group chat. Type both sides or paste the messages, agree what the loser has to do, and send a link. The proof is found while it’s on its way, and **stays sealed until they lock in**. Then **the exact line that settles it** opens on both phones. An AI finds the line, but **code checks it’s really there**, word for word.
 
 | **0** wrong sides | **27** of 30 right | **7** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>41 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -37,10 +37,9 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
-| [Settle your own](https://enchanted-avocet-117.eu-west-1.convex.site), on the front page | Type both sides of any argument. It searches the web and shows the line that proves who’s right, usually within 20 seconds |
+| [Settle an argument](https://enchanted-avocet-117.eu-west-1.convex.site/d) | Type both sides, seal it, then send the link or let an AI take their side. Usually found within 20 seconds |
 | [Argue with an AI](https://enchanted-avocet-117.eu-west-1.convex.site), under Play a game | Roxy takes the other side, out loud. Talk or type for a minute, and see if you can win over her jury |
-| [Try the one-minute demo](https://enchanted-avocet-117.eu-west-1.convex.site) | What a round feels like. It plays itself, with a saved proof |
-| [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live) | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
+| [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live), under Play a game | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
 | [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
 
 ### Contents
@@ -56,19 +55,19 @@ _Built for Build Break, December 2026_
 
 ## <a name="games"></a>1. 🎮 The games
 
-**Quiz your friends, argue it out, argue with an AI out loud, or try the demo.**
+**Settle it by link when they’re somewhere else, or argue it out when they’re in the room.**
 
 | | You need | What happens |
 |---|---|---|
-| **Quick quiz** | 2 or more, a big screen, your phones, 6 minutes | Ten questions people get wrong, no arguing. It runs itself, then shows how eight AIs did on the same ten |
+| **Settle it by link** | Two people, any two phones | You send your side, they lock in theirs, and the proof opens for both. Anyone else with the link can back a side first. The loser owes the forfeit you agreed, and there’s a picture to post back in the chat |
 | **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes before and after, then the proof settles it. First to 1,000 points |
 | **Argue with an AI** | Just you, 2 minutes, a microphone or a keyboard | Roxy takes the other side and argues back, out loud. Win over three AI jurors, then the proof settles it |
-| **Solo quiz** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
-| **The demo** | 1 minute, no microphone | Pick a side, then see the proof, with two pretend players. It skips the pitches and the second vote |
-| **Settle your own** | Just you, about 20 seconds | Type what you say and what they say. The same search, checks and proof as the full game |
 | **A real one, live** | 1 minute, no microphone | Two AI voices argue and it settles it on the spot |
+| **Solo quiz** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
 
-**Why argue?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
+**Why not just ask a chatbot?** They tend to side with whoever’s asking. [One study](https://arxiv.org/abs/2505.13995) of 11 AI models gave them both sides of the same moral row, and 48% of the time they told both people they weren’t in the wrong. Here there’s one question, one page, and you both see it at once.
+
+**Why argue out loud?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
 
 **No right answer?** Then it finds a real poll and the most popular answer wins, clearly marked as taste and not fact. Or skip that, and changing minds is all there is.
 
@@ -94,8 +93,7 @@ We also asked Gemma 3 12B (21), Qwen 3.5 9B (22), Qwen 4 35B (23), GPT-6.1 Sol (
 
 The open ones ran on a laptop. Claude and GPT were asked through their makers' own command-line tools, with GPT on low effort. It's one go each on 29 questions, so it's a game and not a ranking.
 
-Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
-
+Every hand of five has at least one your opponent missed, if it missed any. 
 After each question you see how many people got it wrong when a published survey or study asked them. Your speed bonus drains at the speed of our first search, about 22 seconds: we timed 16 of the 29, and the rest use the middle time. The search is about three times quicker now, so you’ve got the easier clock.
 
 </details>
@@ -124,6 +122,8 @@ After each question you see how many people got it wrong when a published survey
 4. A second AI call sees the line, and the text around it, and says who it proves right.
 5. Code rules. If sources disagree, nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites.
 
+A matter of taste skips all that and gets a poll. It’s asked "is this only taste?" on its own, and leans towards fact: none of the 98 facts we tried went to a poll by mistake, and it spotted 16 of 17 matters of taste. [Every answer](eval/results/taste.json).
+
 The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](shared/proof.ts).
 
 </details>
@@ -141,7 +141,7 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 | [Firecrawl](https://firecrawl.dev) | Opens the winning page to check the line is really there, lights it up and photographs it. If it can’t, the screen says so | The line shows as text | `convex/lib/outside.ts` |
 | [Sentry](https://sentry.io) | Tells us when something breaks, and which step of a search was slow. Never what people said | The game carries on | `convex/alerts.ts` |
 | Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
-| Claude | Turns the argument into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/settle.ts` |
+| Claude | Turns the argument, or a pasted chat, into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/chat.ts`, `shared/settle.ts` |
 | ElevenLabs | Roxy, who argues back when you’re on your own. Google’s Gemini writes her lines | You skip to the proof | `agent/roxy.mjs`, `convex/rival.ts` |
 
 The cloud’s voice is an ElevenLabs one too, recorded once and played from files.
@@ -155,6 +155,18 @@ The cloud’s voice is an ElevenLabs one too, recorded once and played from file
 - **A juror can only switch by quoting the side that won them over.** Code checks somebody really said it. If not, they stay put.
 - **The jury isn’t told which of you is the AI.** In 36 hearings, the better lines won whoever said them, silence lost, and giving the jury orders got nowhere. [The results](eval/results/jury.json).
 - **She was given eight rules and tested on each one ten times:** no invented evidence, says she’s an AI, no cruelty, drops the act if you’re upset. 80 out of 80 passed. Claude Haiku kept drifting on to the player’s side, so Gemini plays her.
+
+</details>
+
+<details>
+<summary><b>How the link stays sealed</b></summary>
+
+<br>
+
+- **The server never sends the answer early.** Until the other person locks in, neither phone has it, and nor does the preview your chat app shows.
+- **You can fix your own side, not theirs.** Say “that’s not what I said” and it’s sealed again with the new wording. After you both lock in, nobody can change a word.
+- **A pasted chat has to be quoted.** Code checks both lines really are in the messages. In 24 tries on 12 chats, it got who said what the right way round every time, and turned down the private and the cruel ones. [Every answer](eval/results/chat.json).
+- **Links last about a week.** Then the names, the sides and the forfeit are deleted.
 
 </details>
 
@@ -203,7 +215,7 @@ npm run dev        # second terminal
 npm test
 ```
 
-The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
+The solo quiz needs no keys. The rest are listed in [`.env.example`](.env.example).
 
 ---
 
@@ -211,7 +223,7 @@ The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
 
 - **It can be wrong, and so can the web.** Every proof has a link, so follow it.
 - **Two real people haven’t tried it yet.** AI voices have, with room noise added: [three whole parties](eval/results/ai-parties.json), each with three more phones voting, and [six rounds against Roxy](eval/results/roxy-rounds.json). They speak more clearly than people do.
-- **Live look-ups are limited each day,** because it runs on free plans and credits. The demo, the quiz and the solo game don’t need them.
+- **Live look-ups are limited each day,** because it runs on free plans and credits. The solo quiz doesn’t need them.
 - **English only.**
 
 ---

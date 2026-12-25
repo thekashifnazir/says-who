@@ -74,6 +74,14 @@ export const rival = v.object({
   heard: v.array(heard), // empty until they've decided
 });
 
+/** An argument sent by link: who sent it, who took it on, and what the loser agreed to. */
+export const dare = v.object({
+  from: v.id("players"), to: v.optional(v.id("players")),
+  toName: v.string(), forfeit: v.string(),
+  opened: v.boolean(), // somebody else has seen it
+  paid: v.array(v.id("players")), // who's done their forfeit
+});
+
 export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });
 
 export default defineSchema({
@@ -84,7 +92,9 @@ export default defineSchema({
     players: v.number(),
     versus: v.optional(v.object({ room: v.number(), internet: v.number() })), // the running score between them
     quiz: v.optional(v.number()), // set for a quick quiz: how many questions
-  }).index("by_code", ["code"]),
+    dare: v.optional(dare),
+    keep: v.optional(v.literal(true)), // sent by link, so it lasts a week and not a day
+  }).index("by_code", ["code"]).index("by_keep", ["keep"]),
 
   players: defineTable({
     roomId: v.id("rooms"),

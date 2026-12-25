@@ -441,3 +441,26 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 @media (max-width: 48rem) { .stage.studioed.vote:has(.rivalround.on) > .bar .actions { background: var(--ground-2); border-top: var(--line); margin: 0 -1rem; padding: 0.7rem 1rem; z-index: 6; } }
 @media (min-width: 48.01rem) { .stage.vote:has(.rivalround.on) > .bar { display: block; } .stage.vote:has(.rivalround.on) > .bar .actions { display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-end; gap: 0.7rem 1rem; max-width: none; width: 100%; } .stage.vote:has(.rivalround.on) .actions .sofa { flex: 1 1 26rem; max-width: 40rem; margin-right: auto; } .stage.vote:has(.rivalround.on) .actions .typed { flex: 1 1 20rem; } .stage.vote:has(.rivalround.on) .actions .talkclock { flex: 0 0 auto; } }
 @media (max-width: 48rem) { .stage.studioed.vote:has(.rivalround.on) > .bar .actions { width: calc(100% + 2rem); } }
+
+/* Settle it by link. One column, thumb first, and the envelope is the star. */
+.dare { max-width: 35rem; padding: 1rem 1.15rem 3rem; } .dare > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.dare h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); margin-bottom: 0.8rem; } .dare h1:focus { outline: none; } .dare .lede { margin-bottom: 0.9rem; }
+.dare .btn.big { width: 100%; margin-bottom: 0.9rem; } .dare .field { display: block; font-weight: 700; margin-bottom: 0.9rem; } .dare .field input, .dare .field textarea { margin-top: 0.3rem; font-weight: 500; font-size: 1.15rem; resize: vertical; }
+.dare .field.a textarea, .dare .field.a input { border-left-width: 14px; border-left-color: var(--a); } .dare .field.b textarea, .dare .field.b input { border-left-width: 14px; border-left-color: var(--b); }
+.dare .tricks { margin-bottom: 1.3rem; } .dare .plainlink { min-height: 44px; } .fixes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.4rem; } .names { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; }
+.said1 { position: relative; overflow: hidden; margin: 0; font: inherit; text-align: left; color: var(--ink); border: var(--line); border-radius: 1.1rem; padding: 0.8rem 0.9rem 0.9rem; display: flex; flex-direction: column; gap: 0.2rem; overflow-wrap: anywhere; } .said1.a { background: var(--a); border-bottom-left-radius: 0.2rem; } .said1.b { background: var(--b); border-bottom-right-radius: 0.2rem; }
+.said1 span { font-weight: 700; font-size: 0.95rem; } .said1 strong { font-size: clamp(1.2rem, 5.4vw, 1.7rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; } .said1 em { font-style: normal; font-weight: 700; margin-top: auto; padding-top: 0.6rem; }
+button.said1 { cursor: pointer; min-height: 8rem; box-shadow: 0 5px 0 var(--ink); } button.said1[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink), 0 0 0 5px var(--paper); }
+.said1.gunged { padding-top: 3.6rem; } .said1 svg { position: absolute; inset: 0 0 auto; width: 100%; height: 3.4rem; transform-origin: top; animation: slop 0.7s cubic-bezier(0.3, 1.5, 0.6, 1); } .said1 path { fill: #58c322; stroke: var(--ink); stroke-width: 4px; vector-effect: non-scaling-stroke; }
+@keyframes slop { from { transform: scaleY(0); } }
+.forfeits { margin-bottom: 1.2rem; border-top-width: 4px; } .forfeits > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 0.9rem; } .forfeits .btn { padding: 0.5rem 0.6rem; line-height: 1.2; font-size: 1rem; } .forfeits .btn[aria-pressed="true"] { background: var(--mark); transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); } .forfeits .field { margin: 0; }
+.stakes { font-size: 1.2rem; } .stakes .done { display: block; color: var(--mark); font-weight: 700; }
+.envelope { width: min(17rem, 72%); margin: 0.6rem auto 1.2rem; } .envelope svg { display: block; width: 100%; overflow: visible; } .envelope path, .envelope rect, .envelope circle { stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.envelope .page { fill: var(--paper); } .envelope .back { fill: #d9b91f; } .envelope .front, .envelope .flap { fill: var(--mark); } .envelope .seal circle { fill: var(--a); } .envelope text { font: 400 46px var(--display); text-anchor: middle; fill: var(--ink); }
+.envelope.looking { animation: rattle 1.5s ease-in-out infinite; } @keyframes rattle { 0%, 55%, 100% { transform: rotate(0); } 62%, 78% { transform: rotate(-3deg); } 70%, 86% { transform: rotate(3deg); } }
+.envelope.opening .flap { transform-origin: 0 40px; animation: lift 0.45s 0.1s ease-in forwards; } .envelope.opening .seal { transform-origin: 150px 124px; animation: burst 0.25s forwards; } .envelope.opening .page { animation: rise 0.7s 0.5s ease-out forwards; }
+@keyframes lift { to { transform: scaleY(-0.55); } } @keyframes burst { to { transform: scale(1.7); opacity: 0; } } @keyframes rise { to { transform: translateY(-95px); } }
+.dare .clipping .page { object-fit: contain; margin-top: 0.8rem; } .dare .ruling { font-size: clamp(1.8rem, 7.5vw, 2.7rem); } .dare .search ol { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .envelope *, .envelope, .said1 svg { animation: none !important; } }
+.dare .checks { margin-bottom: 1rem; }

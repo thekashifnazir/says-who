@@ -37,6 +37,7 @@ export const cast = mutation({
     const { room, round } = now;
     const me = await asPlayer(ctx, room._id, key);
     if (!me) throw new ConvexError("Join the room first.");
+    if (room.dare && (me._id === room.dare.from || me._id === room.dare.to)) throw new ConvexError("You’ve picked your side already.");
     const before = await ctx.db
       .query("votes")
       .withIndex("by_round_and_player", (q) => q.eq("roundId", round._id).eq("playerId", me._id))

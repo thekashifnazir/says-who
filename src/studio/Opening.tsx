@@ -62,7 +62,7 @@ export function Opening({ top, ways }: { top: ReactNode; ways: ReactNode }) {
       {top}
       <div className="sign" ref={(el) => { slots.current.headline = el; }}>
         <h1>Win the argument. <span>With proof.</span></h1>
-        <p>The party game that finds the exact line that proves who’s right.</p>
+        <p>Send them a link. The exact line that proves who’s right opens on both your phones.</p>
       </div>
       <p className="yell a" aria-hidden="true" data-on="false" ref={(el) => { slots.current.sayA = el; }}>Sharks! Obviously.</p>
       <p className="yell b" aria-hidden="true" data-on="false" ref={(el) => { slots.current.sayB = el; }}>Trees! Everyone knows that.</p>

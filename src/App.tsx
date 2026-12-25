@@ -1,6 +1,7 @@
 import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { DareRoom, NewDare } from "./Dare";
 import { Home } from "./Home";
 import { besideDemo, hostKey } from "./keys";
 import { Credits, How, Privacy } from "./Pages";
@@ -22,6 +23,9 @@ export function App() {
     return () => removeEventListener("popstate", on);
   }, []);
   const code = /^\/r\/([a-z]{4})\/?$/i.exec(path)?.[1]?.toUpperCase();
+  const dare = /^\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
+  if (dare) return <DareRoom key={dare} code={dare} go={go} />;
+  if (/^\/d\/?$/.test(path)) return <NewDare go={go} />;
   if (path === "/solo") return <Solo against={new URLSearchParams(location.search).get("vs")} onHome={() => go("/")} />;
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
   if (Page) return <Page />;

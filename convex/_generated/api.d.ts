@@ -11,7 +11,9 @@
 import type * as alerts from "../alerts.js";
 import type * as argue from "../argue.js";
 import type * as crons from "../crons.js";
+import type * as dare from "../dare.js";
 import type * as find from "../find.js";
+import type * as http from "../http.js";
 import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_lineup from "../lib/lineup.js";
@@ -38,7 +40,9 @@ declare const fullApi: ApiFromModules<{
   alerts: typeof alerts;
   argue: typeof argue;
   crons: typeof crons;
+  dare: typeof dare;
   find: typeof find;
+  http: typeof http;
   "lib/here": typeof lib_here;
   "lib/host": typeof lib_host;
   "lib/lineup": typeof lib_lineup;

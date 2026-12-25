@@ -7,7 +7,7 @@ import { modelFromSettings, pictureOf } from "./lib/outside.ts";
 import { askPeople, askTrusted, findPages, searchReady } from "./lib/search.ts";
 import { spare } from "./limits";
 import { canBeProof, ownerOf, standing } from "../shared/proof.ts";
-import { pickLines, popular, secondLook, TASTE, type Lines, type Source, type Verdict } from "../shared/settle.ts";
+import { onlyTaste, pickLines, popular, secondLook, TASTE, type Lines, type Source, type Verdict } from "../shared/settle.ts";
 import { proof } from "./schema";
 
 /**
@@ -128,7 +128,12 @@ export const pick = internalAction({
   args: argument,
   returns: vLines,
   handler: async (ctx, { roundId, via: _via, ...arg }): Promise<Lines> => {
-    const picked = await pickLines(arg, await ctx.runQuery(internal.progress.pagesFor, { roundId }), model());
+    const [lines, taste] = await Promise.all([
+      pickLines(arg, await ctx.runQuery(internal.progress.pagesFor, { roundId }), model()),
+      onlyTaste(arg, model()).catch(() => false),
+    ]);
+    // Somebody's opinion on a tea shop's blog isn't proof. Ask what most people say instead.
+    const picked = taste ? { ...lines, lines: [], pairs: [], stop: TASTE } : lines;
     await ctx.runMutation(internal.progress.show, {
       roundId, step: "checking", lines: picked.lines.length, thrownOut: picked.rejected.length,
     });

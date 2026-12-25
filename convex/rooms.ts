@@ -11,9 +11,9 @@ import { presence } from "./lib/here.ts";
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
-import { aiPick, live, phase, result, rival, search, survey, took, verdict, will } from "./schema";
+import { aiPick, dare, live, phase, result, rival, search, survey, took, verdict, will } from "./schema";
 
-const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
+export const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
 
 export const create = mutation({
@@ -76,6 +76,7 @@ export const view = query({
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       rival: v.union(rival, v.null()),
+      dare: v.union(dare, v.null()),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
@@ -101,6 +102,7 @@ export const view = query({
       lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
       rival: round.rival ?? null,
+      dare: room.dare ?? null,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.
       will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 }, proofNext: proofToCome(round) } : null,
       votesIn: round.votes.a + round.votes.b,
@@ -124,15 +126,15 @@ async function askedIn(ctx: QueryCtx, roomId: Id<"rooms">, quiz: number) {
   return rounds.flatMap((r) => r.card ?? []);
 }
 
-/** Rooms are thrown away after a day, and solo games after 30, a few at a time. */
+/** Rooms are thrown away after a day, links after a week, and solo games after 30 days, a few at a time. */
 export const tidy = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const old = await ctx.db
-      .query("rooms")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - 24 * 60 * 60 * 1000))
-      .take(10);
+    const before = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
+    const rooms = await ctx.db.query("rooms").withIndex("by_keep", (q) => q.eq("keep", undefined).lt("_creationTime", before(1))).take(10);
+    const links = await ctx.db.query("rooms").withIndex("by_keep", (q) => q.eq("keep", true).lt("_creationTime", before(7))).take(10);
+    const old = [...rooms, ...links].slice(0, 10);
     for (const room of old) {
       const rounds = await ctx.db.query("rounds").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(10);
       for (const round of rounds) {
@@ -150,7 +152,7 @@ export const tidy = internalMutation({
     }
     const games = await ctx.db
       .query("games")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - 30 * 24 * 60 * 60 * 1000))
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before(30)))
       .take(100);
     for (const game of games) await ctx.db.delete("games", game._id);
     if (old.length === 10 || games.length === 100) await ctx.scheduler.runAfter(0, internal.rooms.tidy, {});

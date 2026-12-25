@@ -17,23 +17,21 @@ export function Home({ go }: { go: (path: string) => void }) {
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
 
-  async function open(kind: "demo" | "quiz" | "argue" | "live" | "own" | "rival") {
-    const demo = kind === "demo";
+  async function open(kind: "argue" | "live" | "rival") {
     setBusy(true);
     setError("");
     try {
       const ownerKey = newHostKey();
-      const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}), ...(kind === "quiz" ? { quiz: true } : {}) });
+      const made = await create({ ownerKey, demo: false });
       keepHostKey(made, ownerKey);
-      if (kind === "live" || kind === "own" || kind === "rival") keepLive(made, kind === "live" ? "clip" : kind);
+      if (kind !== "argue") keepLive(made, kind === "live" ? "clip" : kind);
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
       setError(sayError(e));
       setBusy(false);
     }
   }
-  const solo = () => go("/solo");
-  const demo = () => void open("demo");
+  const dare = () => go("/d");
 
   const top = (
     <header className="top">
@@ -48,25 +46,17 @@ export function Home({ go }: { go: (path: string) => void }) {
   );
   const modes = (
     <div className="modes">
-      <button className="mode b" onClick={solo}>
-        <span className="pic"><img src="/shots/solo.webp" alt="" /></span>
-        <strong>Play on your own</strong><span>Five questions people get wrong. Beat the internet, and an AI.</span><small>1 player, 2 minutes</small>
-      </button>
-      <button className="mode q" disabled={busy} onClick={() => void open("quiz")}>
-        <span className="pic"><img src="/shots/quiz.webp" alt="" /></span>
-        <strong>Quick quiz with friends</strong><span>Ten questions, no arguing. Everyone answers on their phone.</span><small>2 or more, about 6 minutes</small>
+      <button className="mode w" onClick={dare}>
+        <span className="pic"><img src="/shots/dare.webp" alt="" /></span>
+        <strong>Settle it by link</strong><span>They’re not in the room? Send them a link. The proof opens for both of you at once.</span><small>2 people, any two phones</small>
       </button>
       <button className="mode a" disabled={busy} onClick={() => void open("argue")}>
         <span className="pic"><img src="/shots/argue.webp" alt="" /></span>
-        <strong>Argue it out</strong><span>Two argue, and score for every mind they change. Then the proof.</span><small>3 or more, with a microphone</small>
+        <strong>Argue it out</strong><span>All in one room? Two argue out loud, everyone votes, then the proof.</span><small>3 or more, with a microphone</small>
       </button>
       <button className="mode r" disabled={busy} onClick={() => void open("rival")}>
         <span className="pic"><img src="/shots/rival.webp" alt="" /></span>
         <strong>Argue with an AI</strong><span>Nobody about? Roxy argues back, out loud. Win over the jury, then see who’s right.</span><small>1 player, 2 minutes, mic or keyboard</small>
-      </button>
-      <button className="mode w" disabled={busy} onClick={() => void open("own")}>
-        <span className="pic"><img src="/shots/gunge.webp" alt="" /></span>
-        <strong>Settle your own</strong><span>Type both sides of an argument. It finds the proof while you wait.</span><small>1 person, about 20 seconds</small>
       </button>
     </div>
   );
@@ -74,15 +64,15 @@ export function Home({ go }: { go: (path: string) => void }) {
     <section className="band steps">
       <h2>How it works</h2>
       <ol>
-        <li><div className="row-talk"><p className="said a"><b>Mo</b> He doesn’t.</p><p className="said b"><b>Ellie</b> He does! Everyone knows that.</p><p className="said a"><b>Mo</b> Says who?</p></div><h3>Argue</h3><p>Two of you, out loud.</p></li>
-        <li><img src="/shots/vote.webp" alt="A phone asking you to pick a side" /><h3>Vote</h3><p>Everyone picks a side on their phone.</p></li>
-        <li><div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><p className="from">{EXAMPLE.site}</p></div><h3>Prove it</h3><p>The exact line that settles it goes on screen.</p></li>
+        <li><div className="row-talk"><p className="said a"><b>Mo</b> He doesn’t wear a monocle.</p><p className="said b"><b>Ellie</b> He does! Everyone knows that.</p><p className="said a"><b>Mo</b> Says who?</p></div><h3>Send your side</h3><p>Type it, or paste the chat. Agree what the loser has to do.</p></li>
+        <li><img src="/shots/sealed.webp" alt="A phone showing a sealed yellow envelope" /><h3>They lock in</h3><p>The proof’s already found, and sealed. Nobody can peek.</p></li>
+        <li><div className="clipping"><blockquote><mark>{EXAMPLE.quote}</mark></blockquote><p className="from">{EXAMPLE.site}</p></div><h3>It opens for you both</h3><p>The exact line from a real page. Word for word.</p></li>
       </ol>
-      <p className="nora"><strong>Why argue?</strong> 100 points for every mind you change, even if you’re wrong.</p>
+      <p className="nora"><strong>Why not ask a chatbot?</strong> They tend to side with whoever’s asking. In <a href="https://arxiv.org/abs/2505.13995">one study</a> of people’s rows, they told both sides they weren’t in the wrong 48% of the time.</p>
     </section>
   );
   const rest = (
-      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="https://youtu.be/9UCa_B9zcVY">Watch the film</a><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
+      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="/solo">Solo quiz</a><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
   );
   const err = error && <p className="error" role="alert">{error}</p>;
 
@@ -92,17 +82,14 @@ export function Home({ go }: { go: (path: string) => void }) {
       {friends ? (
         <>
           <span className="picking" hidden />
-          <button className="btn a" autoFocus disabled={busy} onClick={() => void open("rival")}>Argue with an AI</button>
-          <button className="btn a" disabled={busy} onClick={() => void open("own")}>Settle your own</button>
-          <button className="btn a" onClick={solo}>Solo quiz</button>
-          <button className="btn q" disabled={busy} onClick={() => void open("argue")}>Argue with friends</button>
-          <button className="btn q" disabled={busy} onClick={() => void open("quiz")}>Quiz with friends</button>
-          <button className="btn q" disabled={busy} onClick={demo}>1-minute demo</button>
+          <button className="btn q" autoFocus disabled={busy} onClick={() => void open("argue")}>Argue with friends here</button>
+          <button className="btn a" disabled={busy} onClick={() => void open("rival")}>Argue with an AI</button>
+          <button className="btn a" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch two AIs argue</button>
           <button className="btn" onClick={() => setFriends(false)}>Back</button>
         </>
       ) : (
         <>
-          <button className="btn big main" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch it settle one, live</button>
+          <button className="btn big main" onClick={dare}>Settle an argument</button>
           <button className="btn big" onClick={() => setFriends(true)}>Play a game</button>
         </>
       )}

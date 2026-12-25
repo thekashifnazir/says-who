@@ -98,7 +98,7 @@ export function LiveCheck({ room, me, bar, run, floor, own }: Step & { own: { yo
   const lookUp = () => { if (!sent.current) { sent.current = true; run(open({ ...me, question, a, b, aName, bName }).then((said) => { if (said) sent.current = false; return said; }).catch((e: unknown) => { sent.current = false; throw e; })); } };
   useEffect(() => {
     if (!clear) return;
-    const t = setTimeout(lookUp, own ? 3500 : 3000);
+    const t = setTimeout(lookUp, own ? 3500 : 1800);
     return () => clearTimeout(t);
   }, [clear]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
