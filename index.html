@@ -12,6 +12,28 @@
     <!--SITE-->
     <meta name="theme-color" content="#2742a6" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!--FONTS-->
+    <style>
+      html, body { margin: 0; background: #2742a6; }
+      #shell { position: relative; height: 100vh; height: 100dvh; min-height: 578px; overflow: hidden; text-align: center; color: #fff; font: 600 17.85px/1.3 "Bricolage Grotesque Variable", system-ui, sans-serif; }
+      #shell svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #shell div { position: relative; top: 53px; margin: 0 auto; padding: 12px 17px 15px; box-sizing: border-box; width: calc(100% - 25px); max-width: 680px; background: #2742a6; border: 4px solid #14213d; border-radius: 24px; box-shadow: 0 5px 0 #14213d; }
+      #shell h1 { margin: 0 0 8px; font: 400 clamp(42px, 11vw, 75px)/1.05 "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif; text-wrap: balance; }
+      #shell p { margin: 0; text-wrap: balance; }
+    </style>
+    <script>
+      // The front door's own picture, asked for early. Other pages don't start at the door.
+      (function () {
+        if (location.pathname !== "/") return document.documentElement.classList.add("elsewhere");
+        var shape = innerWidth / innerHeight, link = document.createElement("link");
+        link.rel = "preload"; link.as = "image"; link.href = "/studio/neighbour-shut-" + (shape < 0.515 ? "phone" : shape < 1 ? "short" : "laptop") + ".webp";
+        document.head.appendChild(link);
+      })();
+    </script>
+    <style>.elsewhere #shell { display: none; }</style>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body><div id="root"><main id="shell">
+    <svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#14213d" stroke-width="4"><path d="M8 0H382V700H8Z" fill="#f0e9f0" /><path d="M52 44H338V704H52Z" fill="#ff6f57" /><path d="M78 78H312V440H78Z" fill="#fff" /><path d="M92 92H298V426H92Z" fill="#7d86d6" /><path d="M124 92V426M92 150H298" stroke="#fff" stroke-width="8" /><path d="M146 466H246V500H146Z" fill="#f0b429" /><circle cx="312" cy="484" r="19" fill="#f0b429" /><path d="M82 548H184V680H82ZM206 548H308V680H206Z" fill="#d14835" /></svg>
+    <div><h1>%TITLE%</h1><p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p></div>
+  </main></div><noscript>You’ll need JavaScript on to answer the door.</noscript><script type="module" src="/src/main.tsx"></script></body>
 </html>

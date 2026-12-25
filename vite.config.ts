@@ -17,4 +17,18 @@ function site(): Plugin {
   };
 }
 
-export default defineConfig({ plugins: [react(), site()] });
+/** The two fonts the front page is set in, asked for straight away. The styles go after the door that's drawn in the page, so it shows without waiting for them. */
+function firstPaint(): Plugin {
+  let styles = "";
+  return {
+    name: "first-paint",
+    enforce: "post",
+    transformIndexHtml: { order: "post", handler: (html, { bundle }) => html.replace("<!--FONTS-->", Object.keys(bundle ?? {})
+      .filter((f) => /(bagel-fat-one-latin-400|bricolage-grotesque-latin-wght)-normal.*\.woff2$/.test(f))
+      .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${f}" />`).join(""))
+      .replace(/\s*<link rel="stylesheet"[^>]*>/, (link) => { styles = link.trim(); return ""; })
+      .replace("<noscript>", () => `${styles}<noscript>`) },
+  };
+}
+
+export default defineConfig({ plugins: [react(), site(), firstPaint()] });

@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
-import { PickFriend } from "./Friend";
-import { Home } from "./Home";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { Home, loadPlay } from "./Home";
 import { SetScene } from "./bits";
-import { Credits, How, Privacy } from "./Pages";
-import { PlayGame } from "./Play";
+import "./mumble"; // it needs to hear the first tap, or phones keep it quiet
 import { Door } from "./studio/Door";
 import { CLOSED, type Scene } from "./types";
 
@@ -13,6 +11,11 @@ function go(path: string) {
   scrollTo(0, 0);
 }
 const nothing = () => {};
+const PlayGame = lazy(async () => ({ default: (await loadPlay()).PlayGame }));
+const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickFriend }));
+const How = lazy(async () => ({ default: (await import("./Pages")).How }));
+const Privacy = lazy(async () => ({ default: (await import("./Pages")).Privacy }));
+const Credits = lazy(async () => ({ default: (await import("./Pages")).Credits }));
 
 export function App() {
   const [path, setPath] = useState(location.pathname);
@@ -24,7 +27,7 @@ export function App() {
     return () => removeEventListener("popstate", on);
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
-  if (Page) return <Page />;
+  if (Page) return <Suspense><Page /></Suspense>;
   const code = /^\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
   const { look, ...door } = scene;
   // One doorstep behind every screen, so the door you knock on is the door that opens.
@@ -32,7 +35,7 @@ export function App() {
     <SetScene value={change}>
       <main className={`house on-${look}`}>
         {look !== "none" && <div className="stage"><Door {...door} onNo3D={nothing}>{null}</Door></div>}
-        {code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : <Home go={go} />}
+        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : <Home go={go} />}</Suspense>
       </main>
     </SetScene>
   );

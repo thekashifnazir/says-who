@@ -4,7 +4,7 @@ body { margin: 0; overflow-wrap: break-word; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
 h2 { font-size: 1.5rem; }
-h1:focus { outline: none; }
+h1:focus, .bubble:focus, .ask:focus { outline: none; }
 p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
@@ -23,7 +23,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* One doorstep, with each screen laid over it. */
 .house { display: grid; grid-template: "door" auto / minmax(0, 1fr); }
-.stage { grid-area: door; height: var(--tall, 100dvh); overflow: hidden; background: var(--dark); }
+.stage { grid-area: door; position: sticky; top: 0; height: var(--tall, 100dvh); overflow: hidden; background: var(--dark); }
 .stage > .doorstep { width: 100%; height: 100%; }
 .on-home > .stage, .front { height: max(100dvh, 34rem); }
 .front, .play { grid-area: door; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
@@ -77,9 +77,9 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .notepad { width: calc(100% - 3rem); max-width: 37rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 1.75rem; padding: 0.1rem 0.7rem; background: #fff6c9 linear-gradient(90deg, #ff6f5700 0 1.9rem, #ff6f5799 1.9rem calc(1.9rem + 2px), #ff6f5700 calc(1.9rem + 2px)); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.2rem 0.2rem 0.7rem 0.7rem; font: italic 700 0.95rem/1.15 "Source Serif 4 Variable", Georgia, serif; }
 .play > .notepad { margin-top: calc(-0.5rem - 3px); }
 .notepad > svg { width: 1.05rem; flex: none; margin-right: auto; margin-left: -0.15rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
-.notepad ul { list-style: none; margin: 0 auto 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
-.notepad li { white-space: nowrap; animation: land 0.55s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
-.notepad li:not(:last-child)::after { content: "·"; margin: 0 -0.6rem 0 0.4rem; }
+.notepad ul { list-style: none; margin: 0 auto 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4rem; min-width: 0; }
+.notepad li { max-width: 100%; animation: land 0.55s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.notepad li:not(:last-child)::after { content: "\00a0·"; }
 .notepad span { margin-right: auto; }
 .notepad .none { opacity: 0.75; font-weight: 500; }
 .notepad .tip { font: 700 0.78rem/1.15 "Bricolage Grotesque Variable", system-ui, sans-serif; }
@@ -125,8 +125,8 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 @keyframes slam { from { opacity: 0; transform: scale(3.2) rotate(10deg); } }
 @keyframes jolt { 20% { transform: translate(-8px, 6px); } 50% { transform: translate(7px, -4px); } 80% { transform: translate(-4px, 2px); } }
 .result.caught h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); background: var(--coral); border: var(--line); border-radius: 1rem; padding: 0 0.35em 0.1em; box-shadow: 0 5px 0 var(--ink); rotate: -2deg; margin: 0.4rem 0 0.1rem; }
-.bubble { position: relative; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.3rem; padding: 0.55rem 1rem 0.65rem; margin: 0 0.75rem; max-width: 34rem; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.bubble::after { content: ""; position: absolute; left: calc(50% - 0.6rem); bottom: -0.8rem; width: 1.1rem; height: 1.1rem; background: inherit; border: var(--line); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.bubble { position: relative; isolation: isolate; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.3rem; padding: 0.55rem 1rem 0.65rem; margin: 0 0.75rem; max-width: 34rem; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.bubble::after { content: ""; position: absolute; z-index: -1; left: calc(50% - 0.6rem); bottom: -0.8rem; width: 1.1rem; height: 1.1rem; background: inherit; border: var(--line); border-width: 0 4px 4px 0; transform: rotate(45deg); }
 .bubble.long { font-size: 1.02rem; }
 .bubble.vast { font-size: 0.9rem; line-height: 1.2; padding: 0.4rem 0.8rem 0.5rem; margin: 0 0.5rem; }
 .bubble.epic { font-size: 0.82rem; line-height: 1.15; padding: 0.35rem 0.6rem 0.45rem; margin: 0 0.35rem; }
@@ -263,9 +263,14 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 :is([data-room="low"], [data-room="tiny"]) :is(.play .top, .path svg, .worry span, .play .quiet, .dodges, .secret span, .when .there, .nudge) { display: none; }
 :is([data-room="low"], [data-room="tiny"]) .play { gap: 0.3rem; }
 :is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .bubble { font-size: 1rem; padding: 0.3rem 0.8rem; }
-[data-room="tiny"] :is(.yours, .notepad) { display: none; }
+[data-room="tiny"] :is(.yours, .notepad, .both .talk) { display: none; }
+[data-room="tiny"] .play .this { font-size: 1rem; padding: 0.05rem 0.7rem 0.1rem; }
+[data-room="tiny"] :is(.controls, .talkbox) { gap: 0.25rem; }
+/* Zoomed right in, or a very small window: nothing goes, it scrolls. */
+:is([data-room="wide"], [data-room="small"]) .play { height: auto; min-height: var(--tall, 100dvh); }
+[data-room="small"] .gap { flex: none; height: 9rem; }
 [data-room="tiny"] .bubble { font-size: 0.9rem; }
-[data-room] .play .this { font-size: 1.4rem; }
+[data-room]:not([data-room=""], [data-room="tiny"]) .play .this { font-size: 1.4rem; }
 /* A phone on its side: what they say on the left, what you say on the right, and their face in between. */
 [data-room="wide"] .play:not(.ended) { display: grid; grid-template: auto auto auto auto 1fr / minmax(0, 17rem) minmax(8rem, 1fr) minmax(0, 17rem); gap: 0.35rem 0.5rem; justify-items: stretch; align-items: start; padding: 0 0.5rem 0.4rem; }
 [data-room="wide"] .play:not(.ended) > * { margin: 0; width: auto; grid-column: 1; }
@@ -279,7 +284,7 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 [data-room="wide"] .play .worry { width: 5.6rem; font-size: 0.78rem; }
 [data-room="wide"] .play .worry svg { width: 1.4rem; }
 [data-room="wide"] .talk { min-height: 60px; font-size: 1.15rem; }
-[data-room="wide"] .quiet { padding: 0 0.1rem; flex-wrap: nowrap; }
+[data-room="wide"] .quiet { padding: 0 0.1rem; }
 [data-room="wide"] .quiet .link { font-size: 0.78rem; padding: 0 0.3rem; white-space: nowrap; }
 [data-room="wide"] .pitch h1 { font-size: 1.5rem; }
 [data-room="wide"] .secret strong { font-size: 1.6rem; }
@@ -297,5 +302,15 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
   .play > .notepad { position: absolute; left: 1rem; top: 4rem; margin: 0; width: 13.5rem; align-items: flex-start; padding: 0.6rem 0.8rem; border-radius: 0.3rem; font-size: 1.15rem; transform: rotate(-1.5deg); }
   .play > .notepad ul { display: grid; gap: 0.2rem; margin: 0 auto 0 1.2rem; text-align: left; }
   .play > .notepad li::after { content: none !important; }
+  .play > .notepad li { overflow-wrap: anywhere; }
   .play > .notepad :is(.none, .tip) { margin-left: 1.2rem; text-align: left; font-size: 0.95rem; }
+}
+/* The narrowest phones. */
+@media (max-width: 374px) {
+  .folded { padding: 0 0.6rem; }
+  .folded span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .play .knock .huge { white-space: normal; }
+  .secret strong, .secret .long { font-size: 1.5rem; white-space: nowrap; }
+  .worry { width: 6rem; font-size: 0.78rem; }
+  .worry svg { width: 1.5rem; }
 }

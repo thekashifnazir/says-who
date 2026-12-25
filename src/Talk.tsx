@@ -1,0 +1,155 @@
+import { useAction } from "convex/react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { api } from "../convex/_generated/api";
+import { MAX_WORDS } from "../shared/game";
+import { allowedAlready, NO_MIC, NO_SIGNAL } from "./bits";
+import { keepTyping, mic, playerKey, prefersTyping } from "./keys";
+import { listen, type Listening } from "./listen";
+import { hush } from "./mumble";
+import { sayError } from "./types";
+
+/** Saying things: out loud, or typed. */
+
+const tidy = (text: string) => text.replace(/^Speaker \w+: /gm, "").replace(/\s+/g, " ").trim().slice(0, MAX_WORDS);
+type Turn = { gone: AbortController; line: Listening | null; heard: string; done: boolean; sending: boolean };
+
+/** The microphone, one turn at a time. It keeps what you say while it's still connecting. */
+function useEars(said: (words: string) => void, refused: (why: string) => void) {
+  const hear = useAction(api.voice.hear);
+  const [ears, setEars] = useState<"off" | "opening" | "on" | "closing">("off"), [text, setText] = useState("");
+  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused });
+  latest.current = { said, refused };
+  const off = () => { turn.current = null; setEars("off"); setText(""); };
+  const finish = async () => {
+    const t = turn.current;
+    if (!t || t.sending) return;
+    t.done = true; setEars("closing");
+    if (!t.line) return; // still connecting. start() comes back here when it's ready
+    t.sending = true;
+    const words = tidy((await t.line.stop()) || t.heard);
+    if (turn.current !== t) return;
+    off();
+    latest.current.said(words);
+  };
+  const start = async () => {
+    if (turn.current) return;
+    const t: Turn = (turn.current = { gone: new AbortController(), line: null, heard: "", done: false, sending: false });
+    hush(); setText(""); setEars("opening");
+    try {
+      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current === t) setText(tidy(w)); }, () => void finish(), t.gone.signal);
+      if (turn.current !== t) return void line.stop();
+      t.line = line;
+      if (t.done) return void finish();
+      setEars("on");
+      setTimeout(() => { if (turn.current === t) void finish(); }, 25_000);
+    } catch (e) {
+      if (turn.current !== t) return;
+      off();
+      latest.current.refused(e instanceof DOMException || e instanceof TypeError ? NO_MIC : `${sayError(e)} You can type it instead.`);
+    }
+  };
+  const cancel = () => { const t = turn.current; if (!t) return; off(); t.gone.abort(); void t.line?.stop(); };
+  const drop = useRef(cancel); drop.current = cancel;
+  useEffect(() => () => drop.current(), []);
+  return { ears, text, start, finish, cancel };
+}
+
+const BEAT = 900; // milliseconds after the time runs out when keys don't count, because they were meant for the last question
+const HOLD = 350; // milliseconds. Any quicker and it was a tap
+type TalkProps = {
+  onSay: (words: string) => Promise<boolean>;
+  label: string; placeholder: string; send: string;
+  /** Not your turn yet, and why. */
+  wait?: string;
+  /** Show the box and the button together. When this turns on halfway through a chat, the box is emptied for the name. */
+  both?: boolean;
+  /** They chose to move on, so they're ready and every key counts. */
+  chose?: boolean;
+  /** Seconds left. Whatever you've got gets sent just before it runs out. */
+  hurry?: number;
+  /** What they were halfway through typing when the time ran out. */
+  onCut?: (words: string) => void;
+  onListening?: (on: boolean) => void;
+  children?: ReactNode;
+};
+/** Hold to talk, tap to talk, press Space to talk, or type. */
+export function TalkBox({ onSay, label, placeholder, send, wait, both = false, chose = false, hurry, onCut, onListening, children }: TalkProps) {
+  const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
+  useEffect(() => { mic.refused = false; }, []); // said once is enough
+  const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(both);
+  const swap = (to: boolean) => { cancel(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
+  useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
+  const { ears, text, start, finish, cancel } = useEars(
+    (words) => { if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
+    (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true); setNote(why); } },
+  );
+  // Time's up. It's the same box, so whoever's typing keeps their place and their keyboard.
+  useLayoutEffect(() => {
+    if (part.current === both) return;
+    part.current = both;
+    cancel();
+    if (!chose) deaf.current = performance.now() + BEAT;
+    if (draft.trim()) onCut?.(draft.trim());
+    setDraft(""); setNote("");
+  }, [both]); // eslint-disable-line react-hooks/exhaustive-deps
+  const live = ears === "opening" || ears === "on";
+  useEffect(() => { onListening?.(live); }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const down = () => {
+    if (wait || ears === "closing") return;
+    setNote("");
+    if (live) { pressed.current = 0; void finish(); return; }
+    pressed.current = performance.now();
+    const mine = pressed.current;
+    void allowedAlready().then((ok) => { if (!ok && pressed.current === mine) pressed.current = 0; }); // the question gets in the way of holding, so treat it as a tap
+    void start();
+  };
+  const up = () => { if (pressed.current && performance.now() - pressed.current > HOLD) void finish(); pressed.current = 0; };
+  const keys = useRef({ down, up }); keys.current = { down, up };
+  const talks = both || !typing;
+  useEffect(() => {
+    if (!talks || typing) return; // Space only talks for people who talk
+    const elsewhere = (e: KeyboardEvent) => e.target instanceof Element && Boolean(e.target.closest("input, textarea, a, summary, dialog, button:not(.talk)"));
+    const on = (e: KeyboardEvent) => { if (e.code !== "Space" || elsewhere(e)) return; e.preventDefault(); const now = performance.now(); if (!e.repeat && now > deaf.current && now - typed.current > 1500) keys.current.down(); };
+    const off = (e: KeyboardEvent) => { if (e.code !== "Space" || elsewhere(e)) return; e.preventDefault(); keys.current.up(); };
+    addEventListener("keydown", on); addEventListener("keyup", off);
+    return () => { removeEventListener("keydown", on); removeEventListener("keyup", off); };
+  }, [talks, typing]);
+
+  const submit = async () => {
+    const words = draft.trim(), asked = both;
+    if (!words || wait || performance.now() < deaf.current) return;
+    setNote(""); setDraft("");
+    if (!(await onSay(words)) && part.current === asked) setDraft((now) => now || words);
+  };
+  const late = hurry !== undefined && hurry <= 1;
+  useEffect(() => { if (!late) return; if (live) void finish(); else if (draft.trim()) void submit(); }, [late]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className={`talkbox ${both ? "both" : ""}`}>
+      {note && <p className="error" role="alert">{note}</p>}
+      {talks && (
+        <>
+          {(live || ears === "closing") && <p className="heard" aria-live="off">{text || (ears === "opening" ? "Opening the microphone…" : "Listening…")}</p>}
+          <button type="button" className={`btn talk ${live ? "live" : ""}`} aria-disabled={Boolean(wait) || ears === "closing"}
+            onPointerDown={(e) => { if (e.button) return; touched.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* it's already let go */ } down(); }}
+            onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
+            onClick={() => { if (touched.current) { touched.current = false; return; } down(); pressed.current = 0; }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" /><path d="M5 11a7 7 0 0014 0M12 18v4" /></svg>
+            {wait ?? (ears === "closing" ? "Got it…" : live ? "Let go, or tap, to send" : label)}
+          </button>
+        </>
+      )}
+      {!talks || both ? (
+        <form className="typebox" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onKeyDown={() => { typed.current = performance.now(); }} onChange={(e) => { if (performance.now() > deaf.current) setDraft(e.target.value); }} />
+          <button className="btn main" disabled={!draft.trim() || Boolean(wait)}>{wait && !both && wait !== NO_SIGNAL ? "Wait…" : send}</button>
+        </form>
+      ) : null}
+      <div className="quiet">
+        {!both && <button type="button" className="link" onClick={() => swap(!typing)}>{typing ? "Talk instead" : "Type instead"}</button>}
+        {children}
+      </div>
+    </div>
+  );
+}

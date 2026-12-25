@@ -1,11 +1,10 @@
-import { useAction } from "convex/react";
+import { useAction, useConvexConnectionState } from "convex/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
-import { CAUGHT, MAX_WORDS } from "../shared/game";
+import { CAUGHT } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { keepTyping, mic, playerKey, prefersTyping } from "./keys";
-import { listen, warm, type Listening } from "./listen";
-import { hush } from "./mumble";
+import { mic, playerKey, prefersTyping } from "./keys";
+import { warm } from "./listen";
 import { sayError, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
 
@@ -18,6 +17,32 @@ export function useScene(scene: Scene) {
   const set = useContext(SceneContext), now = JSON.stringify(scene);
   useEffect(() => set(JSON.parse(now) as Scene), [set, now]);
 }
+
+/** Moves the reading place to whatever's just turned up, if what you pressed has gone. */
+export function useArrive<T extends HTMLElement>(when: unknown = true) {
+  const ref = useRef<T>(null);
+  useEffect(() => { if (when && (!document.activeElement || document.activeElement === document.body)) ref.current?.focus({ preventScroll: true }); }, [when]);
+  return ref;
+}
+
+/** Have we lost the server? A blip of a second doesn't count. */
+export function useOffline(): boolean {
+  const { hasEverConnected, isWebSocketConnected } = useConvexConnectionState(), [off, setOff] = useState(false), [net, setNet] = useState(navigator.onLine);
+  useEffect(() => {
+    const look = () => setNet(navigator.onLine);
+    addEventListener("online", look); addEventListener("offline", look);
+    return () => { removeEventListener("online", look); removeEventListener("offline", look); };
+  }, []);
+  const lost = !isWebSocketConnected;
+  useEffect(() => {
+    if (!lost) return setOff(false);
+    const t = setTimeout(() => setOff(true), !net ? 300 : hasEverConnected ? 1500 : 8000);
+    return () => clearTimeout(t);
+  }, [lost, net, hasEverConnected]);
+  return off;
+}
+export const NO_SIGNAL = "No signal. Hang on.";
+export const Signal = () => (useOffline() ? <p className="error" role="alert">{NO_SIGNAL}</p> : null);
 
 /** One job at a time, and any trouble gets said out loud. */
 export function useJob() {
@@ -86,56 +111,12 @@ export function Path({ left, partner, here, whose = "your" }: { left: number; pa
   );
 }
 
-const tidy = (text: string) => text.replace(/^Speaker \w+: /gm, "").replace(/\s+/g, " ").trim().slice(0, MAX_WORDS);
-type Turn = { gone: AbortController; line: Listening | null; heard: string; done: boolean; sending: boolean };
-
-/** The microphone, one turn at a time. It keeps what you say while it's still connecting. */
-function useEars(said: (words: string) => void, refused: (why: string) => void) {
-  const hear = useAction(api.voice.hear);
-  const [ears, setEars] = useState<"off" | "opening" | "on" | "closing">("off"), [text, setText] = useState("");
-  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused });
-  latest.current = { said, refused };
-  const off = () => { turn.current = null; setEars("off"); setText(""); };
-  const finish = async () => {
-    const t = turn.current;
-    if (!t || t.sending) return;
-    t.done = true; setEars("closing");
-    if (!t.line) return; // still connecting. start() comes back here when it's ready
-    t.sending = true;
-    const words = tidy((await t.line.stop()) || t.heard);
-    if (turn.current !== t) return;
-    off();
-    latest.current.said(words);
-  };
-  const start = async () => {
-    if (turn.current) return;
-    const t: Turn = (turn.current = { gone: new AbortController(), line: null, heard: "", done: false, sending: false });
-    hush(); setText(""); setEars("opening");
-    try {
-      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current === t) setText(tidy(w)); }, () => void finish(), t.gone.signal);
-      if (turn.current !== t) return void line.stop();
-      t.line = line;
-      if (t.done) return void finish();
-      setEars("on");
-      setTimeout(() => { if (turn.current === t) void finish(); }, 25_000);
-    } catch (e) {
-      if (turn.current !== t) return;
-      off();
-      latest.current.refused(e instanceof DOMException || e instanceof TypeError ? NO_MIC : `${sayError(e)} You can type it instead.`);
-    }
-  };
-  const cancel = () => { const t = turn.current; if (!t) return; off(); t.gone.abort(); void t.line?.stop(); };
-  const drop = useRef(cancel); drop.current = cancel;
-  useEffect(() => () => drop.current(), []);
-  return { ears, text, start, finish, cancel };
-}
-
 /** Has the browser already said yes to the microphone? If it has to ask, holding the button makes no sense. */
-async function allowedAlready() {
+export async function allowedAlready() {
   try { return (await navigator.permissions.query({ name: "microphone" as PermissionName })).state === "granted"; } catch { return false; }
 }
 
-const NO_MIC = "No microphone here, so type it instead. It’s just as good.";
+export const NO_MIC = "No microphone here, so type it instead. It’s just as good.";
 /**
  * Call it from the tap that starts a game. If the browser has to ask about the microphone, it waits for the answer,
  * so nobody loses seconds to a pop-up. It won't wait for ever.
@@ -151,88 +132,3 @@ export function useWarm() {
   };
 }
 
-const HOLD = 350; // milliseconds. Any quicker and it was a tap
-type TalkProps = {
-  onSay: (words: string) => Promise<boolean>;
-  label: string; placeholder: string; send: string;
-  /** Not your turn yet, and why. */
-  wait?: string;
-  /** Show the box and the button together. */
-  both?: boolean;
-  /** Seconds left. Whatever you've got gets sent just before it runs out. */
-  hurry?: number;
-  onListening?: (on: boolean) => void;
-  children?: ReactNode;
-};
-/** Hold to talk, tap to talk, press Space to talk, or type. */
-export function TalkBox({ onSay, label, placeholder, send, wait, both = false, hurry, onListening, children }: TalkProps) {
-  const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
-  useEffect(() => { mic.refused = false; }, []); // said once is enough
-  const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null);
-  const swap = (to: boolean) => { cancel(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
-  useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
-  const { ears, text, start, finish, cancel } = useEars(
-    (words) => { if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
-    (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true); setNote(why); } },
-  );
-  const live = ears === "opening" || ears === "on";
-  useEffect(() => { onListening?.(live); }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const down = () => {
-    if (wait || ears === "closing") return;
-    setNote("");
-    if (live) { pressed.current = 0; void finish(); return; }
-    pressed.current = performance.now();
-    const mine = pressed.current;
-    void allowedAlready().then((ok) => { if (!ok && pressed.current === mine) pressed.current = 0; }); // the question gets in the way of holding, so treat it as a tap
-    void start();
-  };
-  const up = () => { if (pressed.current && performance.now() - pressed.current > HOLD) void finish(); pressed.current = 0; };
-  const keys = useRef({ down, up }); keys.current = { down, up };
-  const talks = both || !typing;
-  useEffect(() => {
-    if (!talks) return;
-    const elsewhere = (e: KeyboardEvent) => e.target instanceof Element && Boolean(e.target.closest("input, textarea, a, summary, dialog, button:not(.talk)"));
-    const on = (e: KeyboardEvent) => { if (e.code !== "Space" || elsewhere(e)) return; e.preventDefault(); if (!e.repeat) keys.current.down(); };
-    const off = (e: KeyboardEvent) => { if (e.code !== "Space" || elsewhere(e)) return; e.preventDefault(); keys.current.up(); };
-    addEventListener("keydown", on); addEventListener("keyup", off);
-    return () => { removeEventListener("keydown", on); removeEventListener("keyup", off); };
-  }, [talks]);
-
-  const submit = async () => {
-    const words = draft.trim();
-    if (!words || wait) return;
-    setNote(""); setDraft("");
-    if (!(await onSay(words))) setDraft((now) => now || words);
-  };
-  const late = hurry !== undefined && hurry <= 1;
-  useEffect(() => { if (!late) return; if (live) void finish(); else if (draft.trim()) void submit(); }, [late]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <div className={`talkbox ${both ? "both" : ""}`}>
-      {note && <p className="error" role="alert">{note}</p>}
-      {talks && (
-        <>
-          {(live || ears === "closing") && <p className="heard" aria-live="off">{text || (ears === "opening" ? "Opening the microphone…" : "Listening…")}</p>}
-          <button type="button" className={`btn talk ${live ? "live" : ""}`} aria-disabled={Boolean(wait) || ears === "closing"}
-            onPointerDown={(e) => { if (e.button) return; touched.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* it's already let go */ } down(); }}
-            onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
-            onClick={() => { if (touched.current) { touched.current = false; return; } down(); pressed.current = 0; }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" /><path d="M5 11a7 7 0 0014 0M12 18v4" /></svg>
-            {wait ?? (ears === "closing" ? "Got it…" : live ? "Let go, or tap, to send" : label)}
-          </button>
-        </>
-      )}
-      {!talks || both ? (
-        <form className="typebox" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onChange={(e) => setDraft(e.target.value)} />
-          <button className="btn main" disabled={!draft.trim() || Boolean(wait)}>{wait && !both ? "Wait…" : send}</button>
-        </form>
-      ) : null}
-      <div className="quiet">
-        {!both && <button type="button" className="link" onClick={() => swap(!typing)}>{typing ? "Talk instead" : "Type instead"}</button>}
-        {children}
-      </div>
-    </div>
-  );
-}

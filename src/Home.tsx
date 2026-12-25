@@ -1,17 +1,21 @@
 import { useMutation, useQuery } from "convex/react";
+import { lazy, Suspense, useEffect } from "react";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { Top, useJob, useScene, useWarm } from "./bits";
+import { Signal, Top, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
-import { Mantelpiece } from "./Mantelpiece";
-import { Street } from "./Notes";
 import { CLOSED, PEOPLE_IDS, WHO, type Go } from "./types";
+
+// Only the front door's needed straight away. The rest comes along behind it.
+export const loadPlay = () => import("./Play");
+const Mantelpiece = lazy(async () => ({ default: (await import("./Mantelpiece")).Mantelpiece }));
+const Street = lazy(async () => ({ default: (await import("./Notes")).Street }));
 
 export function useStart(go: Go) {
   const start = useMutation(api.games.start), job = useJob(), warm = useWarm();
   const answer = (person: PersonId) => void job.run(async () => {
-    await warm();
+    await Promise.all([loadPlay(), warm()]); // the clock starts when they do, so be ready first
     const { code } = await start({ key: playerKey(), person });
     fresh.add(code);
     go(`/d/${code}`);
@@ -23,6 +27,7 @@ export function Home({ go }: { go: Go }) {
   const { answer, busy, error } = useStart(go);
   const cards = useQuery(api.games.cards, { key: playerKey() });
   useScene(CLOSED);
+  useEffect(() => { void loadPlay().catch(() => {}); }, []);
   return (
     <>
       <section className="front">
@@ -32,7 +37,7 @@ export function Home({ go }: { go: Go }) {
           <p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p>
         </div>
         <div className="knock">
-          {error}
+          <Signal />{error}
           <button className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button>
           <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
         </div>
@@ -41,12 +46,12 @@ export function Home({ go }: { go: Go }) {
         {cards && cards.length > 0 && (
           <section>
             <h2>On your mantelpiece</h2>
-            <Mantelpiece cards={cards} />
+            <Suspense><Mantelpiece cards={cards} /></Suspense>
             <h2>Who’s at the door?</h2>
             <div className="people">{PEOPLE_IDS.map((id) => <button key={id} className="btn person" disabled={busy} onClick={() => answer(id)}><b>{WHO[id].title}</b><span>{WHO[id].about}</span></button>)}</div>
           </section>
         )}
-        <Street person="neighbour" small />
+        <Suspense><Street person="neighbour" small /></Suspense>
         <section>
           <h2>How it works</h2>
           <ol className="steps">
