@@ -10,8 +10,10 @@ Reply with JSON only: {"found": true or false, "aSaid": "...", "bSaid": "...", "
 - question: short, neutral and complete on its own, the way a friend would ask it. Never hint at who is right, and never add a word that favours one side.
 - a: the answer to your question that fits aSaid. b: the answer that fits bSaid. One to five words each, both in the same form, starting with a capital letter. No reasons.
 - If the two sides name two different things, use those as the answers, such as "Edinburgh" and "Bristol". Only use "Yes" and "No" when there is nothing to name.
-- A matter of taste or habit counts, because a poll can settle it. So does an argument with only two messages in it.
-- found is false if they don't clearly disagree, if it's about somebody's private life or feelings, or if either side is cruel about a person or a group of people.`;
+- A matter of taste or habit always counts, such as milk first or tea first, because a poll of the public can settle it. So does an argument with only two messages in it.
+- found is false if it's an event or a fact about their own lives, such as who left the oven on, who said what last night, or how tall somebody's brother is. No web page has that.
+- Never call the two of them "asker", "friend" or "speaker" in the question or the answers.
+- found is false if they don't clearly disagree, if it's about somebody's private life or feelings, or if either side is cruel about somebody else or a group of people. The two of them teasing each other is fine.`;
 
 export type Row = { question: string; a: string; b: string; aName: string; bName: string };
 

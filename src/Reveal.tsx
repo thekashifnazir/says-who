@@ -14,7 +14,7 @@ export function outcomeOf(room: Room) {
   const settled = v && v.outcome !== "cant_settle" ? v : null;
   const who = side === "a" ? room.aName : side === "b" ? room.bName : "";
   const heading = !v ? "Our search fell over."
-    : side && v.poll ? (who ? `Most people are with ${who === "You" ? "you" : who === "Them" ? "them" : who}.` : `Most people say ${quoted(side === "a" ? room.a : room.b)}.`)
+    : side && v.poll ? (who ? `More people are with ${who === "You" ? "you" : who === "Them" ? "them" : who}.` : `More people say ${quoted(side === "a" ? room.a : room.b)}.`)
     : side ? ((side === "a" ? room.aName : room.bName) ? isRight(side === "a" ? room.aName : room.bName) : `${quoted(side === "a" ? room.a : room.b)} is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";

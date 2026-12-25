@@ -130,7 +130,7 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 - **The server decides whose go it is.** You can’t raise twice, or out of turn, and nobody can change the wording once you’re both in.
 - **The line can’t change mid-game,** even if a better photo turns up.
 - **Roxy goes from memory.** She’s asked how sure she is before the game, and isn’t told what the search found. Sure of herself, she raises. If not, she might bluff.
-- **A pasted chat has to be quoted.** Code checks both lines really are in the messages. In 24 tries on 12 chats, it got who said what the right way round every time, and turned down the private and the cruel ones. [Every answer](eval/results/chat.json).
+- **A pasted chat has to be quoted.** Code checks both lines really are in the messages. In 51 tries on 17 chats, it got who said what the right way round every time, and turned down the private, the cruel and the ones only you could know. [Every answer](eval/results/chat.json).
 - **The ready-made questions are looked up once a week** and then start straight away, so trying it out can’t run out. The result says which day it was checked. Your own argument is always looked up fresh, and never kept for anyone else.
 - **Links last about a week.** Then the names, the sides and the dare are deleted.
 

@@ -34,7 +34,7 @@
 | The same 30 on the final code, with polls and big-name backup | 27 right, 1 refused, 0 wrong, 2 polls, 11 seconds usual wait | `eval/results/live-audit-30-big-names.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
 | 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| 12 pasted chats, twice each: who said what | 24 of 24 | `eval/results/chat.json` |
+| 17 pasted chats, three times each: who said what | 51 of 51 | `eval/results/chat.json` |
 | Matters of taste told from facts | 98 facts, none sent to a poll. 16 of 17 matters of taste spotted | `eval/results/taste.json` |
 | Automatic tests, run on every push | 132 pass | `.github/workflows/test.yml` |
 

@@ -66,7 +66,7 @@ export function NewDare({ go }: { go: (path: string) => void }) {
 
   const understand = (from: { mine: string; theirs: string } | { chat: string }) => run(async () => {
     const found = ("mine" in from && readyMade(from.mine, from.theirs)) || (await read({ key: playerKey(), from }));
-    if (!found) return setError("chat" in from ? "Couldn’t spot two sides in that. Try “I say this, but Jo says that”, or type it." : "Those don’t sound like two sides of the same thing. Try putting it another way.");
+    if (!found) return setError("chat" in from ? "Couldn’t find two sides of something you could look up in that. Try “I say this, but Jo says that”." : "That’s not one the web would know. It needs two sides of something you could look up, or run a poll on.");
     setRow(found);
     if (found.aName) setName(found.aName);
     if (found.bName) setToName(found.bName);
@@ -121,7 +121,7 @@ export function NewDare({ go }: { go: (path: string) => void }) {
   if (how === "say") return (
     <Frame>
       <h1>{busy ? "Working out the question…" : ears === "on" ? "Go on, then." : "Opening the mic…"}</h1>
-      <Host mood="looking">{text ? "Mm-hm. And what do they say?" : "Say both sides. “I say this, but Jo says that.”"}</Host>
+      <Host mood="looking">{text ? "Mm-hm. Got both sides in? Tap “That’s it”." : "Say both sides. “I say this, but Jo says that.”"}</Host>
       <p className="hearing" aria-live="off">{text.replace(/^Speaker \w+: /gm, "") || "Listening…"}</p>
       {error}
       <button className="btn big main" disabled={ears !== "on" || busy} onClick={() => void done()}>That’s it</button>
@@ -321,7 +321,7 @@ function Sealed({ room, dare, code }: Props) {
   const step = room.search?.step, looking = step !== "done" && step !== "failed", empty = dare.noWinner;
   const url = shareUrl(code);
   async function share() {
-    const text = `I say “${room.a}”. You say “${room.b}”. They’ve found the proof and blacked it out. Let’s see who backs down first.`;
+    const text = `I say “${room.a}”. You say “${room.b}”. There’s a line on a real web page that settles it, and it’s blacked out. Let’s see who backs down first.`;
     if (navigator.share) return void navigator.share({ text, url }).catch(() => {}); // they changed their mind
     try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied("yes"); } catch { setCopied("no"); }
   }
@@ -462,7 +462,7 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
           <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
           {v?.outcome === "cant_settle" && <><p>{v.proofs.length > 1 ? "Real pages say both, so nobody owes anybody anything." : `${v.reason} So nobody owes anybody anything.`}</p>{v.proofs.slice(0, 2).map((p) => <figure key={p.url} className="clipping more"><blockquote cite={p.url}><mark>{p.quote}</mark></blockquote><figcaption><a href={p.url} target="_blank" rel="noreferrer">{site(p.url)}</a></figcaption></figure>)}</>}
           {twist && <p className="twist">{twist}</p>}
-          {settled?.poll && <p>It’s a matter of taste, so this is what most people said when somebody asked them.</p>}
+          {settled?.poll && <p>It’s a matter of taste, so it goes to whichever more people picked when somebody asked them.</p>}
           {settled && <div className="pair"><Said side="a" who={room.aName} what={room.a} gunged={wrong.includes("a")} /><Said side="b" who={room.bName} what={room.b} gunged={wrong.includes("b")} /></div>}
           {settled && <p className="checks"><span>✓ Word for word on the page</span><span>✓ A second look agreed</span>{room.reveal?.checkedAt && <span>✓ Looked up on {new Date(room.reveal.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>}</p>}
         </>}
@@ -472,7 +472,7 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
           {bluff && <p>{bluff}</p>}
         </>}</div>
       {beat >= 3 && <div className="after">
-        <button className="btn big main" onClick={() => void post()}>{won ? "Rub it in" : lost ? "Own up in the chat" : "Post the proof"}</button>
+        {settled && <button className="btn big main" onClick={() => void post()}>{won ? "Rub it in" : lost ? "Own up in the chat" : "Post the proof"}</button>}
         {lost && !dare.paid.some((id) => id === me) && <button className="btn big" onClick={() => void payUp({ code, key: playerKey() }).catch(() => {})}>I’ve done it</button>}
         <button className="btn big" onClick={() => go(room.bName === RIVAL.name && room.aName === "You" ? "/play" : "/d")}>{room.bName === RIVAL.name ? "Another round" : "Start another one"}</button>
         <p role="status">{told}</p>
