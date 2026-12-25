@@ -7,8 +7,10 @@ export type Go = (path: string) => void;
 export type Scene = {
   look: "home" | "game" | "result" | "none";
   person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null;
+  /** They've got today's paper up in front of them. */
+  reading: boolean;
 };
-export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null };
+export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null, reading: false };
 
 /** How the screens talk about each person. The names they could have stay on the server. */
 export const WHO: Record<PersonId, { title: string; the: string; about: string; he: "he" | "she"; his: "his" | "her" }> = {
@@ -27,6 +29,13 @@ export function sayError(error: unknown): string {
 /** Chat apps get a preview from our own server first, then people land on the game. */
 export const shareUrl = (code: string) => `${location.origin}${location.hostname.endsWith(".convex.site") ? "/api" : ""}/d/${code}`;
 
+const DULL = new Set("about after again their there these thing think would could should where which while being other today really never under still first people".split(" "));
+/** Are they chatting about today's story? It only needs one of its longer words, or the paper itself. */
+export function aboutPaper(said: string, story: string): boolean {
+  const words = (s: string) => s.toLowerCase().match(/\p{L}{5,}/gu) ?? [], theirs = new Set(words(story).filter((w) => !DULL.has(w)));
+  return /\b(news|newspaper|the paper|headline)\b/i.test(said) || words(said).some((w) => theirs.has(w));
+}
+
 /** Has this line got the name in it, said or spelt out? Only used once it's over, to point at the slip. */
 export function hasName(text: string, name: string): boolean {
   const flat = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -36,8 +45,10 @@ export function hasName(text: string, name: string): boolean {
 }
 
 /** The line that gave the name away, or the question that gave you away. */
-export function tellingLine(game: GameView): { title: string; text: string } | null {
+export function tellingLine(game: GameView & { /** Your questions that raised an eyebrow. */ tells?: string[] }): { title: string; text: string; more?: string[] } | null {
   if (game.ending?.how === "caught") {
+    const asked = game.tells ?? [];
+    if (asked.length) return { title: "What gave you away", text: asked[0]!, more: asked.slice(1) };
     const yours = game.lines.findLast((l) => l.who === "you");
     return yours ? { title: "What gave you away", text: yours.text } : null;
   }

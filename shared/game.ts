@@ -36,6 +36,10 @@ export type GameView = {
   /** Only sent to a friend playing the neighbour, and to everybody once it's over. */
   name: string | null;
   ending: { how: Ending; called: string | null } | null;
+  /** What you've worked out so far, for the notepad: "Starts with M", "6 letters". Only sent to you and to watchers. */
+  clues?: string[];
+  /** A true story from today's news. Chatting about it brings an eyebrow back down. */
+  paper?: { text: string; site: string; /** The real page. */ url?: string; /** A photo of it, if there is one. */ picture?: string } | null;
   /** The friend's here. */
   joined: boolean;
 };

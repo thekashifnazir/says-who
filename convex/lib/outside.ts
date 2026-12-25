@@ -1,6 +1,6 @@
 import { env } from "../_generated/server";
 import type { AskModel } from "../../shared/ai.ts";
-import type { Page } from "../../shared/smalltalk.ts";
+import { grim, type Page } from "../../shared/smalltalk.ts";
 
 const HAIKU = "claude-haiku-5-5";
 
@@ -77,4 +77,76 @@ export async function searchNews(query: string, site: string, limit: number): Pr
     scrapeOptions: { formats: ["markdown"], onlyMainContent: true, maxAge: HOUR },
   })) as { web?: unknown } | undefined;
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
+}
+
+/**
+ * Opens a story's page, tidies it, lights up the headline and takes its picture. One credit.
+ * Null if the headline can't be seen, or there's anything on show we wouldn't let a neighbour say.
+ */
+export async function pictureOf(url: string, title: string): Promise<Blob | null> {
+  const run = (script: string) => ({ type: "executeJavascript", script });
+  const data = (await firecrawl("scrape", {
+    url,
+    formats: ["markdown"],
+    location: { country: "GB", languages: ["en-GB"] },
+    viewport: { width: 680, height: 480 }, // too narrow for a column of other stories down the side
+    actions: [
+      run(showHeadline(title)),
+      { type: "wait", milliseconds: 1500 },
+      run(showHeadline(title)), // late pictures push it off the screen, so find it again just before the photo
+      { type: "wait", milliseconds: 400 },
+      { type: "screenshot" },
+      run("(() => window.onShow?.() ?? '')()"), // and it has to be there still
+    ],
+  })) as { actions?: { screenshots?: string[]; javascriptReturns?: { value?: unknown }[] } } | undefined;
+  const shot = data?.actions?.screenshots?.[0], words = data?.actions?.javascriptReturns?.at(-1)?.value;
+  if (!shot || typeof words !== "string" || !words || grim(words)) return null;
+  const image = await fetch(shot, { signal: AbortSignal.timeout(10_000) });
+  const blob = await image.blob();
+  return image.ok && blob.type.startsWith("image/") && blob.size < 3_000_000 ? blob : null;
+}
+
+/**
+ * Runs inside the page. Puts the headline at the top with a highlighter over it, and
+ * gives back every word on show, or nothing if the headline's hidden behind something.
+ */
+export function showHeadline(title: string): string {
+  return `(() => {
+  const flat = (s) => s.toLowerCase().replace(/[^\\p{L}\\p{N}]/gu, "");
+  const want = flat(${JSON.stringify(title)});
+  const heads = [...document.querySelectorAll("h1,h2,h3")].filter((h) => flat(h.textContent) && h.getClientRects().length);
+  const head = heads.find((h) => { const t = flat(h.textContent); return want && (t.includes(want) || (t.length > 15 && want.includes(t))); }) ?? heads.find((h) => h.tagName === "H1");
+  if (!head) return "";
+  // Cookie boxes and sticky menus only get in the way, and some lock the page till you've dealt with them.
+  for (const el of document.querySelectorAll("body *")) {
+    const p = getComputedStyle(el).position;
+    if ((p === "fixed" || p === "sticky") && !el.contains(head)) el.style.setProperty("display", "none", "important");
+  }
+  for (const el of [document.documentElement, document.body]) for (const [k, v] of [["overflow", "visible"], ["position", "static"], ["height", "auto"], ["max-height", "none"]]) el.style.setProperty(k, v, "important");
+  const range = document.createRange();
+  range.selectNodeContents(head);
+  CSS.highlights.set("headline", new Highlight(range));
+  if (!document.getElementById("lit")) {
+    const css = document.createElement("style");
+    css.id = "lit";
+    css.textContent = "::highlight(headline){background:#ffe04a;color:#14213d}";
+    document.head.append(css);
+  }
+  window.scrollBy({ top: head.getBoundingClientRect().top - 28, behavior: "instant" });
+  window.onShow = () => {
+    const box = range.getClientRects()[0];
+    if (!box || box.top < 0 || box.top > 120 || box.left < 0) return "";
+    const top = document.elementFromPoint(box.left + Math.min(box.width / 2, 40), box.top + box.height / 2);
+    if (!top || !(head.contains(top) || top.contains(head))) return "";
+    let words = "";
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode()); ) {
+      if (!n.data.trim() || n.parentElement.closest("script,style,noscript")) continue;
+      const r = n.parentElement.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) words += n.data + " ";
+    }
+    return words;
+  };
+  return window.onShow();
+})()`;
 }

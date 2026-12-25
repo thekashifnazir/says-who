@@ -103,7 +103,7 @@ export function street(p: Plan) {
   const flakes = new T.InstancedMesh(ball(0.045, 6), flat(0xffffff), 70), fall = Array.from({ length: 70 }, (_, i) => { const z = 1 - rand(i) * 26; return { x: (rand(i + 20) - 0.5) * (EYE - z) * (p.tall ? 0.5 : 1.15), z, seed: rand(i + 40) * 9, s: 0.7 + rand(i + 80) * 0.9 }; });
   flakes.frustumCulled = false; set.add(flakes);
   return {
-    set, lights,
+    set, lights, sky: sky.material,
     update(t: number, partner: number) {
       gate.rotation.y = -1.9 * T.MathUtils.smoothstep(partner, -23.6 - 9.4, -29);
       fall.forEach((q, i) => { o.position.set(q.x + Math.sin(t * 0.8 + q.seed) * 0.3, 8 - ((t * (0.75 + q.s * 0.3) + q.seed * 2.4) % 9.5), q.z); o.scale.setScalar(q.s * (1 - q.z * 0.02)); o.updateMatrix(); flakes.setMatrixAt(i, o.matrix); });

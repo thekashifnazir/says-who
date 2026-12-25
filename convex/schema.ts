@@ -24,6 +24,9 @@ export default defineSchema({
     goes: v.number(),
     thinking: v.optional(v.number()), // which go they're answering, so an old answer can't land on a newer one
     tricks: v.array(v.string()), // what got something out of them. The next person's heard about it
+    clues: v.optional(v.array(v.string())), // for the notepad: "Starts with M"
+    tells: v.optional(v.array(v.string())), // what you said each time an eyebrow went up
+    paper: v.optional(v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.id("_storage")) })), // today's story, in solo games
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
@@ -45,5 +48,15 @@ export default defineSchema({
     .index("by_code", ["code"]),
 
   /** A few light things from today's news, for people to chat about on the doorstep. */
-  news: defineTable({ day: v.string(), lines: v.array(v.string()), sources: v.array(v.string()), at: v.number() }).index("by_day", ["day"]),
+  news: defineTable({
+    day: v.string(),
+    lines: v.array(v.string()),
+    sources: v.array(v.string()), // one for each line
+    pictures: v.optional(v.array(v.union(v.id("_storage"), v.null()))), // and so are these
+    at: v.number(),
+  }).index("by_day", ["day"]),
+
+  /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
+  street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })
+    .index("by_person_day_part", ["person", "day", "part"]),
 });

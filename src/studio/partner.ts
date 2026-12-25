@@ -42,9 +42,9 @@ export class Partner {
   get z() { return this.group.position.z; }
   /** Back to the far end, without walking there. */
   reset() { this.at = -1; }
-  update(t: number, dt: number, p: Plan, s: { partner: number; ending: Ending | null; since: number; open: boolean; still: boolean }) {
+  update(t: number, dt: number, p: Plan, s: { /** They've heard shouting: hurry. */ rush?: boolean; partner: number; ending: Ending | null; since: number; open: boolean; still: boolean }) {
     const jump = s.still || this.at < 0; // starts where they should be, then walks
-    this.at = jump ? s.partner : ease(this.at, s.partner, 1.6, dt);
+    this.at = jump ? s.partner : ease(this.at, s.partner, s.rush ? 4.5 : 1.6, dt);
     const z = partnerZ(this.at), here = this.at > 0.985, x = pathAt(p, z) - (p.tall ? 0.28 : 0) * Math.max(0, this.at - 0.8) * 5; // on a phone they squeeze in to be seen
     this.group.position.set(x, 0, z);
     this.group.rotation.y = Math.atan2(-x * 0.6, 8 - z);
@@ -62,6 +62,8 @@ export class Partner {
     const idle = s.still || frozen ? 0 : 1;
     this.body.position.y = (going ? Math.abs(Math.cos(this.beat)) * 0.1 : 0) + this.peek * (0.1 + Math.max(0, Math.sin(t * 2.2)) * 0.12 * idle) + (glad && idle ? Math.abs(Math.sin(t * 6)) * 0.25 : 0);
     this.body.rotation.z = (going ? swing * 0.075 : 0) - this.peek * (0.1 + Math.sin(t * 1.1) * 0.05 * idle);
+    // Caught: they look at one of you, then the other, then the first one again.
+    const caught = s.ending === "caught"; this.head.rotation.y = ease(this.head.rotation.y, caught ? (s.still ? -0.5 : [0.35, -0.85, 0.35, -0.85][Math.min(3, Math.floor(Math.max(0, s.since - 0.7) / 0.45))]!) : 0, s.still ? 1e4 : 14, dt);
     this.head.rotation.z = (going ? -swing * 0.05 : 0) + this.peek * 0.16;
     this.wave.rotation.z = 0.24 + this.up * (2.35 + Math.sin(t * 11) * 0.28 * idle);
     this.bag.rotation.z = going ? Math.sin(this.beat - 0.8) * 0.16 : 0;

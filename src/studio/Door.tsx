@@ -8,7 +8,7 @@ type Props = {
   person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number;
   /** 0 at the gate to 1 on the step behind them. */
   partner: number;
-  ending: Ending | null; onNo3D: () => void; children?: ReactNode;
+  ending: Ending | null; /** They've lifted the paper and they're looking at it. */ reading?: boolean; onNo3D: () => void; children?: ReactNode;
 };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,12 +17,20 @@ const flatHere = () => { try { return sessionStorage.getItem("flat") === "yes"; 
 const keepFlat = () => { try { sessionStorage.setItem("flat", "yes"); } catch { /* it'll just find out again */ } };
 
 /** The front door and whoever's behind it. The words and buttons are ordinary page elements laid over the top; --face-x and --face-y say where the mouth is. */
-export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, onNo3D, children }: Props) {
+export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, reading = false, onNo3D, children }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), live = useRef<Doorstep | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "flat">("waiting");
-  const [shape, setShape] = useState<"phone" | "laptop">(() => stillFor(innerWidth, innerHeight));
-  const cue: Cue = { person, open, mood, talking, listening, suspicion, partner, ending }, latest = useRef(cue);
+  const [shape, setShape] = useState<ReturnType<typeof stillFor>>(() => stillFor(innerWidth, innerHeight));
+  const cue: Cue = { person, open, mood, talking, listening, suspicion, partner, ending, reading }, latest = useRef(cue);
   latest.current = cue;
+  // Without 3D, being caught is two pictures: their face, then your own front door.
+  const [slammed, setSlammed] = useState(false);
+  useEffect(() => { setSlammed(false); if (ending !== "caught") return; const id = setTimeout(() => setSlammed(true), 2300); return () => clearTimeout(id); }, [ending, person]);
+  const scene = slammed && ending === "caught" ? "slam" : ending ?? (open ? "open" : "shut"), src = `/studio/${person}-${scene}-${shape}.webp`;
+  // The old picture stays underneath until the new one's in, and the last one stays until the 3D has faded up over it.
+  const [under, setUnder] = useState(src), [covered, setCovered] = useState(false);
+  useEffect(() => { if (state !== "live") return; const id = setTimeout(() => setCovered(true), 450); return () => clearTimeout(id); }, [state]);
+  useEffect(() => { if (state === "waiting" || state === "flat") for (const next of open ? (ending === "caught" ? ["slam"] : []) : ["open"]) new Image().src = `/studio/${person}-${next}-${shape}.webp`; }, [state, person, open, ending, shape]);
   const point = (x: number, y: number) => { const s = box.current?.style; s?.setProperty("--face-x", `${Math.round(x)}px`); s?.setProperty("--face-y", `${Math.round(y)}px`); };
 
   // Until the 3D is ready, or if it never is, there's a still picture taken on this same doorstep.
@@ -65,11 +73,12 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
     // One doorstep for the life of the page. Everything after that goes through cue().
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { live.current?.cue(latest.current); }, [person, open, mood, talking, listening, suspicion, partner, ending, state]);
+  useEffect(() => { live.current?.cue(latest.current); }, [person, open, mood, talking, listening, suspicion, partner, ending, reading, state]);
 
   return (
     <div ref={box} className={`doorstep ${state} ${open ? "open" : "shut"} ${ending ?? ""}`}>
-      {state !== "live" && <img key={`${shape}${open}${ending}`} className="still" src={`/studio/${person}-${ending ?? (open ? "open" : "shut")}-${shape}.webp`} alt="" />}
+      {!covered && <img className="still" src={under} alt="" />}
+      {!covered && src !== under && <img key={src} className="still next" src={src} alt="" onLoad={() => { if (state !== "live") setTimeout(() => setUnder(src), 320); }} />}
       <canvas ref={canvas} aria-hidden="true" />
       {children}
     </div>

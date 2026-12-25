@@ -50,10 +50,12 @@ export function seen(shot: Shot, W: number, H: number, p: V3): [x: number, y: nu
 }
 
 /** The still pictures, and where a face in one lands when it's stretched to cover the page. */
-export const STILLS = { phone: [780, 1696], laptop: [1600, 900] } as const;
-export const stillFor = (W: number, H: number): keyof typeof STILLS => (W / H < 1 ? "phone" : "laptop");
+export const STILLS = { phone: [780, 1696], /** A phone with the browser's bars showing. */ short: [780, 1356], laptop: [1600, 900] } as const;
+export const stillFor = (W: number, H: number): keyof typeof STILLS => (W / H < 0.515 ? "phone" : W / H < 1 ? "short" : "laptop");
+/** Where their mouth settles. */
+export const faceAt = (p: Plan, W: number, H: number, open: boolean) => seen(open ? p.open : p.shut, W, H, [p.stand, MOUTH, open ? 0.75 : p.door.z]);
 export function stillFace(W: number, H: number, open: boolean): [x: number, y: number] {
   const [w, h] = STILLS[stillFor(W, H)], p = plan(w, h), k = Math.max(W / w, H / h);
-  const [x, y] = seen(open ? p.open : p.shut, w, h, [p.stand, MOUTH, 0.75]);
+  const [x, y] = faceAt(p, w, h, open);
   return [(W - w * k) / 2 + x * k, (H - h * k) / 2 + y * k];
 }

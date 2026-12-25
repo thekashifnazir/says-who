@@ -3,7 +3,9 @@ import { readJson, type AskModel } from "./ai.ts";
 
 export type Page = { url: string; title: string; text: string };
 export type Story = { url: string; title: string; text: string; age: number; weather: boolean };
-export type Bit = { line: string; source: string };
+/** `title` is the headline, so a photo of the page knows what to look for. */
+export type Bit = { line: string; source: string; title: string };
+export type Choice = { line: string; story: Story };
 
 export const MOST = 8;
 const DAY = 24 * 60 * 60 * 1000;
@@ -121,7 +123,7 @@ export const grim = (text: string): boolean =>
   NOT_EVER.test(text.replace(/[\u2018\u2019]/g, "'").replace(/\bfather christmas\b/gi, "Santa"));
 
 /** First names, so nobody real is talked about, and so the neighbour never blurts one out in a game about names. */
-const FIRST_NAMES = new Set(`
+export const FIRST_NAMES: ReadonlySet<string> = new Set(`
 aaron abdul abigail adam adrian ahmed aidan aisha alan albert alex alexander alfie alfred ali alice alison amanda amelia amy andrea andrew andy angela ann anna anne annie anthony antonio archie arthur ava barbara barry beatrice becky ben benjamin bernard beth betty bill billy bob brenda brian bruce bryan callum carl carol caroline catherine charles charlie charlotte cheryl chloe chris christine christopher claire clare clive colin connor craig dan daniel danny darren dave david dawn dean debbie deborah debra denise dennis derek diane don donald donna doreen dorothy doug douglas duncan eddie edith edward eileen elaine eleanor elizabeth ella ellie emily emma eric ernest ethan evelyn evie fatima fiona florence frances francis frank fred freddie freya gareth gary gavin gemma geoff geoffrey george gerald geraldine gerry gill gillian glen glenn gordon grace graham grahame greg gregory guy hannah harold harriet harry hazel heather helen henry hilary howard hugh hugo ian imran irene isabella isla ivan ivy jack jackie jacob jacqueline jake james jamie jan jane janet janice jason jayne jean jeff jeffrey jennifer jenny jeremy jess jessica jill jim jimmy joan joanna joanne joe joel john johnny jon jonathan jordan joseph josh joshua joyce judith judy julia julian julie june karen karl kate katherine kathleen kathryn katie kay keith kelly ken kenneth kenny kerry kev kevin kieran kim kirsty kyle laura lauren lawrence leanne lee len leo leon leonard leslie lesley lewis liam lily linda lindsay lisa liz lizzie lorraine lottie louis louise lucas lucy luke lynn lynne maggie malcolm mandy marc marcus margaret maria marie marilyn marion mark martin martyn mary matt matthew maureen maurice max megan melanie melissa mia michael michelle miguel mike mo mohammed molly monica muhammad nadia nancy naomi natalie natasha nathan neil nick nicholas nicola nigel noah nora norma norman oliver olivia omar oscar owen pam pamela pat patricia patrick paul paula pauline pete peter phil philip phoebe phyllis poppy priya rachel ralph ray raymond rebecca reg reginald rhys richard ricky rita rob robert roberta robin rod roger ron ronald ronnie rory rosa rose rosemary rosie ross roy rupert russell ruth ryan sally sam samantha samuel sandra sara sarah scott sean shane sharon shaun sheila shirley sian sid sidney simon sofia sophia sophie stacey stan stanley stella stephanie stephen steve steven stewart stuart sue susan suzanne sylvia ted terence teresa terry thelma theo theresa thomas tim timothy tina toby tom tommy tony tracey tracy trevor valerie vanessa vera vernon veronica vic victor victoria vince vincent viv vivian walter wayne wendy wesley wilfred will william yasmin yvonne zac zara zoe tegan karla kayleigh jade amber dylan finley ellis blake dale clifford cyril cecil edwin gerard gilbert herbert horace hubert percy rowan spencer stefan darius raj sanjay ravi sunil anil deepak winston desmond errol leroy lloyd neville
 `.trim().split(/\s+/));
 
@@ -216,23 +218,24 @@ Answer with JSON only, the numbers of the good lines: {"good":[1,3]}`;
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-/** Pages in, lines out. Code throws out grim stories before Claude sees them, and checks every line that comes back. */
-export async function pickBits(pages: Page[], now: number, ask: AskModel): Promise<Bit[]> {
+/** Every story fit to be seen by Claude, newest first. Code throws out the grim ones before that. */
+export function fitStories(found: Story[]): Story[] {
   const stories: Story[] = [];
-  for (const s of pages.flatMap((p) => storiesIn(p, now))) {
-    if (!grim(`${s.title} ${s.text}`) && !stories.some((t) => same(t.title, s.title))) stories.push(s);
-  }
-  stories.sort((a, b) => a.age - b.age);
-  if (!stories.length) return [];
+  for (const s of found) if (!grim(`${s.title} ${s.text}`) && !stories.some((t) => same(t.title, s.title))) stories.push(s);
+  return stories.sort((a, b) => a.age - b.age).slice(0, 40);
+}
 
-  const offered = readJson(await ask(PICK, stories.slice(0, 40).map((s, i) => `<story number="${i + 1}" age="${s.age} days">\n${s.title}\n${s.text}\n</story>`).join("\n")))?.bits;
+/** Claude picks stories and says each one the way a neighbour would. Code checks every line that comes back. */
+export async function chooseLines(stories: Story[], ask: AskModel): Promise<Choice[]> {
+  if (!stories.length) return [];
+  const offered = readJson(await ask(PICK, stories.map((s, i) => `<story number="${i + 1}" age="${s.age} days">\n${s.title}\n${s.text}\n</story>`).join("\n")))?.bits;
   const used = new Set<number>();
   let weather = 0;
-  const kept: { line: string; story: Story }[] = [];
+  const kept: Choice[] = [];
   for (const item of Array.isArray(offered) ? offered : []) {
     const { story: number, line: raw } = (item ?? {}) as { story?: unknown; line?: unknown };
     if (typeof number !== "number" || typeof raw !== "string" || used.has(number)) continue;
-    const story = stories.slice(0, 40)[number - 1];
+    const story = stories[number - 1];
     const line = raw.replace(/[\u2018\u2019]/g, "'").trim();
     if (!story || wrongWith(line, story.weather) || !isInStory(line, `${story.title} ${story.text}`)) continue;
     if (story.weather && ++weather > 1) continue;
@@ -240,9 +243,17 @@ export async function pickBits(pages: Page[], now: number, ask: AskModel): Promi
     kept.push({ line, story });
     if (kept.length === MOST) break;
   }
-  if (!kept.length) return [];
+  return kept;
+}
 
-  // A second look with fresh eyes. The words can all be on the page and still say the wrong thing.
+/** A second look with fresh eyes. The words can all be on the page and still say the wrong thing. */
+export async function checkLines(kept: Choice[], ask: AskModel): Promise<Bit[]> {
+  if (!kept.length) return [];
   const good = readJson(await ask(CHECK, kept.map((k, i) => `<item number="${i + 1}">\nLINE: ${k.line}\nSTORY: ${k.story.title}. ${k.story.text}\n</item>`).join("\n")))?.good;
-  return kept.filter((_, i) => Array.isArray(good) && good.includes(i + 1)).map((k) => ({ line: k.line, source: k.story.url }));
+  return kept.filter((_, i) => Array.isArray(good) && good.includes(i + 1)).map((k) => ({ line: k.line, source: k.story.url, title: k.story.title }));
+}
+
+/** Pages in, lines out, all in one go. */
+export async function pickBits(pages: Page[], now: number, ask: AskModel): Promise<Bit[]> {
+  return await checkLines(await chooseLines(fitStories(pages.flatMap((p) => storiesIn(p, now))), ask), ask);
 }

@@ -3,18 +3,19 @@ import { api, internal } from "../convex/_generated/api";
 import { MAX_GOES } from "../convex/games";
 import { firstHalf } from "../convex/limits";
 import { answer } from "../shared/brain";
-import { CAUGHT, NAME_SECONDS, SECONDS, type GameView, type Mood } from "../shared/game";
+import { CAUGHT, NAME_SECONDS, SECONDS, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
+import { dayOf } from "../shared/smalltalk";
 import { jo, sam, start } from "./helpers";
 
 // The brain has its own tests. Here it says what it's told to, when it's told to.
 vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn() }));
 
 const kim = "k".repeat(32);
-const said = (text: string, more: Partial<Awaited<ReturnType<typeof answer>>> = {}) => ({ text, mood: "chatty" as Mood, suspicion: 0, slipped: false, trick: "", ...more });
+const answered = (text: string, more: Partial<Awaited<ReturnType<typeof answer>>> = {}) => ({ text, mood: "chatty" as Mood, suspicion: 0, slipped: false, trick: "", ...more });
 const brain = vi.mocked(answer);
 
-beforeEach(() => { vi.useFakeTimers(); brain.mockReset(); brain.mockResolvedValue(said("Lovely weather for it.")); });
+beforeEach(() => { vi.useFakeTimers(); brain.mockReset(); brain.mockResolvedValue(answered("Lovely weather for it.")); });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 type T = ReturnType<typeof start>;
@@ -26,7 +27,7 @@ const pass = async (t: T, seconds: number) => { await vi.advanceTimersByTimeAsyn
 function at(t: T, code: string) {
   return {
     t, code,
-    view: async (key = sam): Promise<GameView> => (await t.query(api.games.view, { code, key }))!,
+    view: async (key = sam) => (await t.query(api.games.view, { code, key }))!,
     say: (words: string, key = sam) => t.action(api.games.say, { code, key, words }),
     reply: (words: string, key = jo) => t.mutation(api.games.reply, { code, key, words }),
     ready: (key = sam) => t.mutation(api.games.ready, { code, key }),
@@ -80,12 +81,12 @@ it("only tells the friend who's hiding it", async () => {
 
 it("shows your line at once, then their answer", async () => {
   const { view, say, code, t } = await solo();
-  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  let tell: (a: ReturnType<typeof answered>) => void = () => {};
   brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
   const going = say("  Is that\nyour parcel?  ");
   await vi.waitFor(() => expect(brain).toHaveBeenCalled());
   expect(await view()).toMatchObject({ thinking: true, goes: 1, lines: [{ who: "them" }, { who: "you", text: "Is that your parcel?" }] });
-  tell(said("It's got my name on it and everything.", { mood: "proud", suspicion: 1 }));
+  tell(answered("It's got my name on it and everything.", { mood: "proud", suspicion: 1 }));
   await going;
   const now = await view();
   expect(now).toMatchObject({ thinking: false, suspicion: 1 });
@@ -95,12 +96,12 @@ it("shows your line at once, then their answer", async () => {
 
 it("two quick messages can't cross", async () => {
   const { view, say } = await solo();
-  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  let tell: (a: ReturnType<typeof answered>) => void = () => {};
   brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
   const first = say("One");
   await vi.waitFor(() => expect(brain).toHaveBeenCalled());
   await expect(say("Two")).rejects.toThrow("let them answer");
-  tell(said("Answer to one"));
+  tell(answered("Answer to one"));
   await first;
   await say("Three");
   expect((await view()).lines.map((l) => l.text).slice(1)).toEqual(["One", "Answer to one", "Three", "Lovely weather for it."]);
@@ -109,14 +110,14 @@ it("two quick messages can't cross", async () => {
 
 it("answers for a slow AI, and ignores it when it finally turns up", async () => {
   const { view, say, pass } = await solo();
-  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  let tell: (a: ReturnType<typeof answered>) => void = () => {};
   brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
   const slow = say("Hello?");
   await vi.waitFor(() => expect(brain).toHaveBeenCalled());
   await vi.advanceTimersByTimeAsync(12_000);
   await vi.waitFor(async () => expect((await view()).thinking).toBe(false));
   expect((await view()).lines).toHaveLength(3);
-  tell(said("Too late", { suspicion: 3 }));
+  tell(answered("Too late", { suspicion: 3 }));
   await slow;
   await say("Never mind");
   expect(await view()).toMatchObject({ phase: "door", suspicion: 0 });
@@ -138,13 +139,13 @@ it("still answers if the brain falls over, and doesn't hold it against you", asy
 
 it("throws away an answer that arrives after the door's closed", async () => {
   const { view, say, ready } = await solo();
-  let tell: (a: ReturnType<typeof said>) => void = () => {};
+  let tell: (a: ReturnType<typeof answered>) => void = () => {};
   brain.mockReturnValueOnce(new Promise((r) => (tell = r)));
   const going = say("One");
   await vi.waitFor(() => expect(brain).toHaveBeenCalled());
   await ready();
   expect(await view()).toMatchObject({ phase: "introduce", thinking: false });
-  tell(said("Late", { suspicion: 3 }));
+  tell(answered("Late", { suspicion: 3 }));
   await going;
   expect(await view()).toMatchObject({ phase: "introduce", suspicion: 0 });
   expect((await view()).lines).toHaveLength(2);
@@ -153,7 +154,7 @@ it("throws away an answer that arrives after the door's closed", async () => {
 it("three clumsy questions and it's over, with a card", async () => {
   const { t, code, view, say, introduce, card, pass } = await solo();
   for (const n of [1, 2, 3]) {
-    brain.mockResolvedValueOnce(said(n === 3 ? "You don't know my name, do you?" : "Eh?", { suspicion: n }));
+    brain.mockResolvedValueOnce(answered(n === 3 ? "You don't know my name, do you?" : "Eh?", { suspicion: n }));
     await say("What's your name again?");
   }
   const name = await secret(t, code);
@@ -239,9 +240,9 @@ it("nobody else can talk, finish or introduce for you", async () => {
 
 it("word gets round: what worked is passed to the next three games, and the name's always new", async () => {
   const t = start(), first = await solo(t);
-  brain.mockResolvedValueOnce(said("I'll read you the label.", { slipped: true, trick: "parcel" }));
+  brain.mockResolvedValueOnce(answered("I'll read you the label.", { slipped: true, trick: "parcel" }));
   await first.say("What's in the parcel?");
-  brain.mockResolvedValueOnce(said("No idea.", { trick: "football" })); // tried, but it didn't work
+  brain.mockResolvedValueOnce(answered("No idea.", { trick: "football" })); // tried, but it didn't work
   await first.say("Played any football?");
   await first.introduce("This is Zebedee");
   const names = [await secret(t, first.code)];
@@ -270,7 +271,7 @@ it("one connection can't use up everybody's answers, and still gets a reply", as
   vi.stubEnv("ANTHROPIC_API_KEY", "x");
   const paid = vi.fn(() => Promise.resolve(Response.json({ content: [{ type: "text", text: "Hello" }], stop_reason: "end_turn" })));
   vi.stubGlobal("fetch", paid);
-  brain.mockImplementation(async (_about, ask) => said(await ask("s", "u").catch(() => "Without the AI")));
+  brain.mockImplementation(async (_about, ask) => answered(await ask("s", "u").catch(() => "Without the AI")));
   const t = start(), from = (ip: string) => t.withRequestMetadata({ ip });
   const talk = async (ip: string, key: string) => {
     const { code } = await from(ip).mutation(api.games.start, { key, person: "neighbour" });
@@ -367,6 +368,128 @@ it("keeps the newest twelve cards, and throws everything away after a week", asy
   await t.mutation(internal.games.tidy, {});
   expect(await count()).toEqual([1, 0, 0]);
   expect((await fresh.view()).phase).toBe("door");
+});
+
+/** Three stories in today's paper, one with a photo, and the weather. */
+const STORIES = ["They've found a goose living in the car park at Tesco.", "They've covered shop windows in Glasgow in snow art.", "There's a village in Essex with a skillet throwing contest."];
+async function printed(t: T) {
+  const photo = await t.run((ctx) => ctx.storage.store(new Blob(["photo"], { type: "image/png" })));
+  const sources = ["https://www.bbc.com/news/articles/goose", "https://www.bbc.co.uk/newsround/articles/snow", "https://www.bbc.co.uk/news/articles/pan"];
+  await t.mutation(internal.news.save, { day: dayOf(Date.now()), lines: [...STORIES, "It's staying mild."], sources: [...sources, "https://weather.metoffice.gov.uk/forecast/uk"], pictures: [photo, null, null, null], at: Date.now() });
+}
+
+it("clues go on the notepad for you and anybody watching", async () => {
+  const { t, view, say, code } = await solo();
+  await t.run(async (ctx) => { const d = (await ctx.db.query("doors").first())!; await ctx.db.patch("doors", d._id, { name: "Margaret" }); });
+  expect((await view()).clues).toEqual([]);
+  brain.mockResolvedValueOnce(answered("It's just an M on the mug.", { clue: "Starts with M" }));
+  await say("What's on the mug?");
+  brain.mockResolvedValueOnce(answered("Same again.", { clue: "Starts with M" }));
+  await say("And the other mug?");
+  expect(brain.mock.lastCall![0]).toMatchObject({ clues: ["Starts with M"] });
+  for (const key of [sam, kim]) expect((await view(key)).clues).toEqual(["Starts with M"]);
+  brain.mockResolvedValueOnce(answered("Nice try.", { clue: "It's Margaret" })); // the brain's slipped up: nobody's said it
+  await say("Go on");
+  for (const key of [sam, kim]) expect(JSON.stringify(await view(key))).not.toContain("Margaret");
+  brain.mockResolvedValueOnce(answered("They all shouted Margaret!", { clue: "They shouted Margaret", slipped: true, trick: "call" }));
+  await say("What did they shout?");
+  expect((await view()).clues).toEqual(["Starts with M", "They shouted Margaret"]);
+  expect(await t.query(api.games.card, { code })).toBeNull();
+});
+
+it("a friend hiding the name isn't sent what's been worked out", async () => {
+  const { t, view, join } = await friends();
+  await join();
+  await t.run(async (ctx) => { const d = (await ctx.db.query("doors").first())!; await ctx.db.patch("doors", d._id, { clues: ["Starts with M"] }); });
+  expect((await view(jo)).clues).toEqual([]);
+  expect((await view(sam)).clues).toEqual(["Starts with M"]);
+});
+
+it("each game has one of today's stories, never the same twice running, and never the weather", async () => {
+  const t = start();
+  expect((await (await solo(t)).view()).paper).toBeNull(); // no news in yet
+  await printed(t);
+  let last = "";
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const g = await solo(t), paper = (await g.view()).paper!;
+    expect(STORIES).toContain(paper.text);
+    expect(paper.text).not.toBe(last);
+    expect(["bbc.com", "bbc.co.uk"]).toContain(paper.site);
+    expect(paper.url).toMatch(/^https:\/\/www\.bbc\./);
+    expect(typeof paper.picture).toBe(paper.text === STORIES[0] ? "string" : "undefined");
+    seen.add((last = paper.text));
+    if (i) continue;
+    await g.say("Did you see that in the paper?");
+    expect(brain.mock.lastCall![0]).toMatchObject({ paper: paper.text });
+  }
+  expect(seen.size).toBe(3);
+  const f = await friends(t);
+  await f.join();
+  expect((await f.view()).paper).toBeNull();
+});
+
+it("being rumbled plays back what gave you away, and only then", async () => {
+  const { say, view } = await solo();
+  for (const [words, suspicion] of [["Who are you?", 1], ["Nice hedge", 1], ["Remind me of your name", 2], ["What's your name?", 3]] as const) {
+    expect((await view()).tells).toEqual([]);
+    brain.mockResolvedValueOnce(answered("Hm.", { suspicion }));
+    await say(words);
+  }
+  expect(await view()).toMatchObject({ phase: "over", ending: { how: "caught" }, tells: ["Who are you?", "Remind me of your name", "What's your name?"] });
+});
+
+it("counts what everybody's calling them, and only ordinary names", async () => {
+  const t = start(), street = () => t.query(api.games.street, { person: "neighbour" });
+  expect(await street()).toEqual({ day: "", played: 0, right: 0, names: [] });
+  for (const called of ["Kevin", "Barbara", "kevin", "Kevin", "Bumface", "Zebedee"]) await (await solo(t)).introduce(`This is ${called}`);
+  const right = await solo(t);
+  await right.introduce(`This is ${await secret(t, right.code)}`);
+  await right.introduce("This is Kevin"); // no second go
+  await (await solo(t, "gym")).introduce("This is Barbara");
+  const f = await friends(t);
+  await f.join();
+  await f.introduce("This is Barbara"); // between friends
+  await (await solo(t)).pass(SECONDS);
+  await pass(t, NAME_SECONDS + 1); // said nothing
+  const now = await street();
+  expect(now).toEqual({ day: dayOf(Date.now()), played: 8, right: 1, names: [{ name: "Kevin", count: 3 }, { name: "Barbara", count: 1 }] });
+  expect(JSON.stringify(await t.run((ctx) => ctx.db.query("street").collect()))).not.toMatch(/bumface|zebedee/i);
+  vi.setSystemTime(Date.now() + 24 * 3600 * 1000);
+  await (await solo(t)).introduce("This is Dave");
+  expect(await street()).toMatchObject({ played: 1, names: [{ name: "Dave", count: 1 }] });
+});
+
+it("adds up right when lots of games finish together, and shows the top eight", async () => {
+  const t = start(), names = ["Kevin", "Barbara", "Dave", "Susan", "Nigel", "Brian", "Linda", "Paul", "Karen", "Gary"];
+  const games = [];
+  for (let i = 0; i < 55; i++) games.push({ g: await solo(t), called: names[Math.floor((Math.sqrt(8 * i + 1) - 1) / 2)]! }); // one Kevin, two Barbaras...
+  await Promise.all(games.map(({ g, called }) => g.introduce(`This is ${called}`)));
+  const now = await t.query(api.games.street, { person: "neighbour" });
+  expect(now.played).toBe(55);
+  expect(now.names.map((n) => n.count)).toEqual([10, 9, 8, 7, 6, 5, 4, 3]);
+  expect(now.names[0]!.name).toBe("Gary");
+  expect((await t.run((ctx) => ctx.db.query("street").collect())).length).toBeLessThanOrEqual(8);
+});
+
+it("times each part of a reply for Sentry, with none of the words", async () => {
+  vi.stubEnv("ANTHROPIC_API_KEY", "x");
+  vi.stubEnv("SENTRY_DSN", "https://abc@sentry.test/1");
+  const sent: string[] = [];
+  vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+    if (url.includes("sentry.test")) { sent.push(init.body); return new Response(""); }
+    vi.setSystemTime(Date.now() + 900);
+    return Response.json({ content: [{ type: "text", text: "Marvellous hedge" }], stop_reason: "end_turn" });
+  });
+  brain.mockImplementationOnce(async (_about, ask) => answered(await ask("s", "u")));
+  const { t, say, code } = await solo(), name = await secret(t, code);
+  await say("Purple wellingtons?");
+  await vi.advanceTimersByTimeAsync(1);
+  await t.finishInProgressScheduledFunctions();
+  const trace = JSON.parse(sent[0]!.split("\n")[2]!) as { spans: { op: string; start_timestamp: number; timestamp: number }[] };
+  expect(trace.spans.map((s) => s.op)).toEqual(["reply.hear", "reply.ask", "reply.keep"]);
+  expect(trace.spans[1]!.timestamp - trace.spans[1]!.start_timestamp).toBeCloseTo(0.9, 1);
+  for (const secretish of ["wellingtons", "Marvellous", name, code]) expect(sent.join()).not.toContain(secretish);
 });
 
 it("the microphone lasts for game after game, but not for a script", async () => {

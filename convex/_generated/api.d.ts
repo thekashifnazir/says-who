@@ -15,6 +15,7 @@ import type * as http from "../http.js";
 import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
+import type * as lib_street from "../lib/street.js";
 import type * as limits from "../limits.js";
 import type * as news from "../news.js";
 import type * as presence from "../presence.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   "lib/here": typeof lib_here;
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;
+  "lib/street": typeof lib_street;
   limits: typeof limits;
   news: typeof news;
   presence: typeof presence;
@@ -68,6 +70,7 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+  workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
   presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

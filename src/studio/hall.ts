@@ -61,7 +61,7 @@ export function hall(p: Plan, behind: T.Texture) {
     const frame = new T.Group(); frame.add(part(box(1.35, 1.6, 0.14, 0.05), YELLOW));
     // The two of you, on a good day. Heads turned away.
     const photo = print(270, 330, (c) => { c.fillStyle = "#83cdff"; c.fillRect(0, 0, 270, 330); c.fillStyle = "#4fae6e"; c.fillRect(0, 230, 270, 100); c.strokeStyle = "#14213d"; c.lineWidth = 7; for (const [x, a, b] of [[92, "#ff6f57", "#2a2140"], [176, "#ffe04a", "#c98a3c"]] as const) { c.fillStyle = a; c.beginPath(); c.roundRect(x - 44, 190, 88, 160, 34); c.fill(); c.stroke(); c.fillStyle = b; c.beginPath(); c.arc(x, 150, 42, 0, 7); c.fill(); c.stroke(); } words(c, "♥", 134, 70, 62, "#ff6f57"); });
-    frame.add(put(new T.Mesh(new T.PlaneGeometry(1.1, 1.35), new T.MeshBasicMaterial({ map: photo })), 0, 0, 0.075)); frame.rotation.z = -0.05; set.add(put(frame, half + 1.75, 4.55, z + 0.1));
+    frame.add(put(new T.Mesh(new T.PlaneGeometry(1.1, 1.35), new T.MeshBasicMaterial({ map: photo })), 0, 0, 0.075)); frame.rotation.z = -0.05; frame.name = "photo"; set.add(put(frame, half + 1.75, 4.55, z + 0.1));
     set.add(put(part(box(1.5, 0.14, 0.5, 0.05), WHITE, { line: "thin" }), half + 1.7, 2.1, z + 0.28), put(part(new T.CylinderGeometry(0.2, 0.15, 0.26, 20), CORAL, { line: "thin" }), half + 1.45, 2.31, z + 0.32));
     // A very small tree, doing its best.
     for (const [r, y, l] of [[0.42, 2.7, 0.6], [0.33, 2.98, 0.52], [0.22, 3.22, 0.42]] as const) set.add(put(part(new T.ConeGeometry(r, l, 22), 0x2f9a62, { line: "thin" }), half + 1.45, y, z + 0.34));
@@ -91,7 +91,7 @@ export function hall(p: Plan, behind: T.Texture) {
   leaf.position.x = half; door.add(leaf); set.add(put(door, -half, 0, z));
   set.traverse((m) => { m.castShadow = false; });
   return {
-    set, lights, glass: frost,
+    set, lights, glass: frost, frame: set.getObjectByName("photo"),
     /** `open` is 0 shut to 1 right back against the wall. `rattle` is somebody knocking. */
     swing(open: number, rattle: number) { door.rotation.y = -open * 1.92; leaf.rotation.y = rattle * 0.006; leaf.position.z = rattle * 0.035; door.visible = open < 0.995 || !p.tall; },
   };

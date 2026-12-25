@@ -10,8 +10,9 @@ export const How = () => (
   <Page title="How it works">
     <ul>
       <li><strong>You’ve got 90 seconds.</strong> Then your partner’s here and you have to say, “This is…”</li>
-      <li><strong>They won’t just tell you.</strong> A clever question makes them slip. Listen to what they say.</li>
-      <li><strong>Three clumsy ones and you’re rumbled.</strong> “What’s your name again?” is clumsy.</li>
+      <li><strong>They won’t just tell you.</strong> A clever question lets a clue slip, and it goes on your notepad.</li>
+      <li><strong>Clumsy ones raise an eyebrow.</strong> Three up and you’re rumbled. “What’s your name again?” is clumsy.</li>
+      <li><strong>Read today’s paper.</strong> It’s a real story. Chat about it and an eyebrow comes back down.</li>
       <li><strong>Word gets round.</strong> A trick that worked on one person won’t work on the next.</li>
       <li><strong>You get a Christmas card either way,</strong> signed with whatever you called them.</li>
     </ul>

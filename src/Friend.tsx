@@ -81,7 +81,7 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
   const words = here ? "“Er… this is…”" : asked ? asked.text : "Say hello. You’ve known them for six years.";
   useTheirVoice(game);
   useRoomAboveKeyboard();
-  useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null });
+  useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null, reading: false });
   return (
     <section className="play hider">
       <Top go={go} />

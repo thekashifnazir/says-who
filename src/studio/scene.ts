@@ -4,16 +4,19 @@ import type { Ending, Mood, PersonId } from "../../shared/game";
 import { Person } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
 import { hall } from "./hall";
-import { MOUTH, plan, type Plan } from "./layout";
+import { faceAt, MOUTH, plan, type Plan } from "./layout";
 import { Partner } from "./partner";
 import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
 import { box, CORAL, ease, pixel, SKY, toy, WHITE, YELLOW } from "./toys";
 
-export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null };
+export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
+/** And how long after you're caught before the door meets its frame. */
+export const SLAM = 2.45;
+const PUSH = 0.24; // how long the door takes to get there
 
 /** No graphics chip: the processor would have to draw every dot, at about eight pictures a second. */
 function byHand() {
@@ -32,12 +35,12 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   scene.background = new T.Color(0x2742a6);
 
   // Warm light from your hall on the front of them, blue dusk on everything else.
-  const key = new T.DirectionalLight(0xffeed2, 2.1);
+  const sky = new T.HemisphereLight(0xcdd8ff, 0x5a5fc0, 1.75), key = new T.DirectionalLight(0xffeed2, 2.1);
   key.position.set(-5, 11, 13); key.target.position.set(0, 1.5, 0); key.castShadow = true;
   const shade = matchMedia("(pointer: coarse)").matches ? 1024 : 2048;
   key.shadow.mapSize.set(shade, shade); key.shadow.radius = 5; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.035;
   Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 4, far: 30 });
-  scene.add(new T.HemisphereLight(0xcdd8ff, 0x5a5fc0, 1.75), key, key.target);
+  scene.add(sky, key, key.target);
 
   let W = 1, H = 1, ratio = Math.min(devicePixelRatio || 1, 1.75), p: Plan = plan(390, 844), shape = "";
   // What the frosted glass sees: the same view, very small.
@@ -78,41 +81,49 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   }
 
   /* running order */
-  let cue = first, t = 0, since = 99, opened = first.open ? 99 : 0, hinge = first.open ? 1 : 0, spin = 0, wait = 0.9, raps = 0, rap = 0, told = 0, landed = false, squeaked = first.partner > 0.05;
+  let cue = first, t = 0, since = 99, opened = first.open ? 99 : 0, hinge = first.open ? 1 : 0, spin = 0, wait = 0.9, raps = 0, rap = 0, told = 0, landed = false, relief = 99, slammed = false, cut = 0, gloom = 0, foot = 0, squeaked = first.partner > 0.05;
   const pointer = { x: 0, y: 0, at: -9 }, cam = { pos: new T.Vector3(), look: new T.Vector3(), tan: 0.3, set: false }, at = new T.Vector3();
   let faceX = -1, faceY = -1;
   const glow = new T.Color();
 
   function step(dt: number) {
-    t += dt; since += dt; opened += dt;
-    const { ending } = cue, shut = !cue.open, s = shut ? p.shut : p.open;
+    t += dt; since += dt; opened += dt; relief += dt;
+    const { ending } = cue, caught = ending === "caught", placed = cam.set, gone = caught ? since - SLAM : -1, bang = gone >= 0;
+    const closed = !cue.open, shut = closed || bang, s = shut ? p.shut : p.open;
+    if (bang && !slammed) { slammed = true; if (!still) sfx.slam(); }
     // Knock knock knock, a wait, and again. Only the first couple of goes make a noise.
-    if (shut && !still) {
+    if (closed && !still) {
       wait -= dt;
       if (wait < 0) { rap = 1; if (told < 2) sfx.knock(); raps++; if (raps % 3 === 0) { wait = 3.6; told++; } else wait = 0.21; }
     }
     rap = Math.max(0, rap - dt * 8);
     // The door swings back and bounces off the wall.
     if (still) hinge = shut ? 0 : 1;
+    else if (caught && !closed && since > SLAM - PUSH) { hinge = bang ? 0 : 1 - ((since - SLAM + PUSH) / PUSH) ** 2; spin = 0; }
     else if (shut) { hinge = ease(hinge, 0, 7, dt); spin = 0; }
     else if (hinge < 1 || Math.abs(spin) > 0.01) { spin += (1 - hinge) * 13 * dt - spin * 2.6 * dt; hinge += spin * dt; if (hinge > 1) { hinge = 1; spin *= -0.28; } }
-    inside!.swing(hinge, still ? 0 : rap * Math.sin(t * 70));
+    inside!.swing(hinge, still ? 0 : bang ? Math.exp(-gone * 6) * Math.sin(gone * 60) * 2.5 : rap * Math.sin(t * 70));
+    if (inside!.frame) inside!.frame.rotation.z = -0.05 - (bang ? 0.2 + (still ? 0 : Math.exp(-gone * 2.2) * Math.sin(gone * 13) * 0.3) : 0); // knocked skew-whiff
+    // The light goes out of the evening.
+    gloom = ease(gloom, caught && !bang ? 1 : 0, still ? 1e4 : bang ? 9 : 3.2, dt); key.intensity = 2.1 - gloom * 1.35; sky.intensity = 1.75 - gloom * 0.85; out!.sky.color.setScalar(1 - gloom * 0.62);
 
     // The camera comes to a full stop, so the words and buttons hold still to be read and pressed.
     const hard = still || !cam.set, px = still || t - pointer.at > 6 ? 0 : pointer.x, py = still || t - pointer.at > 6 ? 0 : pointer.y;
-    const near = ending === "wrong" ? (still ? 0.13 : 0.13 * Math.min(1, since / STARE)) : ending === "caught" ? 0.05 : ending === "right" ? -0.03 : 0;
-    const glide = (from: number, to: number, rate: number) => (hard || Math.abs(to - from) < 0.0008 ? to : ease(from, to, rate, dt)), rate = opened < 2 && !shut ? 3.4 : 4;
+    const near = ending === "wrong" ? (still ? 0.13 : 0.13 * Math.min(1, since / STARE)) : caught && !shut ? 0.12 * Math.min(1, since / 1.2) : ending === "right" ? -0.03 : 0;
+    const glide = (from: number, to: number, rate: number) => (hard || Math.abs(to - from) < 0.0008 ? to : ease(from, to, rate, dt)), rate = bang ? 16 : opened < 2 && !shut ? 3.4 : 4;
     const want = [s.pos[0] + px * (shut ? 0.3 : 0.16), s.pos[1] + py * 0.08, s.pos[2]] as const;
     (["x", "y", "z"] as const).forEach((k, i) => { cam.pos[k] = glide(cam.pos[k], want[i]!, rate); cam.look[k] = glide(cam.look[k], s.look[i]!, rate); });
     cam.tan = glide(cam.tan, s.tan * (1 - near), 5); cam.set = true;
-    camera.position.copy(cam.pos); camera.lookAt(cam.look); camera.fov = T.MathUtils.radToDeg(Math.atan(cam.tan)) * 2; camera.updateProjectionMatrix();
+    camera.position.copy(cam.pos); camera.lookAt(cam.look);
+    if (bang && !still && gone < 0.9) { const k = Math.exp(-gone * 5.5); camera.position.x += Math.sin(gone * 83) * 0.16 * k; camera.position.y += Math.cos(gone * 71) * 0.2 * k; camera.rotation.z += Math.sin(gone * 57) * 0.028 * k; } camera.fov = T.MathUtils.radToDeg(Math.atan(cam.tan)) * 2; camera.updateProjectionMatrix();
     pixel.value = (2 * cam.tan) / H;
 
     // Behind the glass they're right up against it. When it opens they step back.
-    const toGlass = shut || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
-    who.group.position.set(p.stand, 0, still || !cam.set ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
-    who.update(t, dt, { ...cue, talking: cue.talking && !shut, listening: cue.listening && !shut, since, closed: shut, knock: rap, still, pointer: [px, py] });
-    partner.update(t, dt, p, { partner: cue.partner, ending, since, open: !shut, still });
+    const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
+    who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
+    who.update(t, dt, { ...cue, talking: cue.talking && !shut, listening: cue.listening && !shut, since, closed, reading: Boolean(cue.reading) && !shut, relief, gone: bang ? gone : -1, knock: rap, still, pointer: [px, py] });
+    partner.update(t, dt, p, { partner: caught ? 1 : cue.partner, rush: caught, ending, since, open: !shut, still });
+    if (bang && !still && gone < 1.7 && Math.floor((gone * 10) / Math.PI) > foot) { foot++; sfx.stomp(Math.min(0.8, gone * 0.45)); }
     if (!squeaked && partner.z > -30 && !shut) { squeaked = true; sfx.gate(); }
     out!.update(still ? 3 : t, partner.z);
     lights.forEach(({ mesh, base }, n) => { base.forEach((c, i) => mesh.setColorAt(i, glow.copy(c).multiplyScalar(still || (Math.floor(t * 1.6) + i + n) % 3 ? 1 : 0.42))); mesh.instanceColor!.needsUpdate = true; });
@@ -122,7 +133,9 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     if (shut) at.set(p.stand, MOUTH, p.door.z); else who.mouth.getWorldPosition(at);
     at.project(camera);
     const x = ((at.x + 1) / 2) * W, y = ((1 - at.y) / 2) * H;
-    if (Math.abs(x - faceX) + Math.abs(y - faceY) > 1.5) { faceX = x; faceY = y; onFace(x, y); }
+    // The page is told where the mouth comes to rest, not where it is this instant, or the bubble would bob about with it.
+    const [fx, fy] = faceAt(p, W, H, !shut);
+    if (Math.abs(fx - faceX) + Math.abs(fy - faceY) > 1) { faceX = fx; faceY = fy; onFace(fx, fy); }
 
     const goo = ending === "wrong" ? since - STARE : -1;
     if (goo > 0.12 && !landed) { landed = true; if (!still) sfx.splat(); }
@@ -173,6 +186,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   };
   resize();
   // With motion off nothing's redrawn by itself, so do it once the lettering on the props has arrived.
+  const sigh = () => { relief = 0; if (still) { clearTimeout(cut); cut = window.setTimeout(() => { if (!gone) { relief = 99; draw(0.016); } }, 1600); } else sfx.phew(); };
   const settle = () => { if (still) void document.fonts.load('40px "Bagel Fat One"').finally(() => setTimeout(() => { if (!gone) draw(0.016); }, 30)); };
   settle();
   return {
@@ -180,8 +194,12 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
       const was = cue; cue = c;
       if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); scene.add(who.group); settle(); }
       if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { wait = 0.9; raps = told = 0; partner.reset(); squeaked = false; } }
+      if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();
       if (c.ending !== was.ending) {
-        since = still ? 99 : 0; landed = false; bits.visible = false;
+        clearTimeout(cut); relief = 99; slammed = false; foot = 0;
+        since = still ? (c.ending === "caught" ? SLAM - PUSH - 0.1 : 99) : 0;
+        // With motion off there's no swing and no shake: you see their face, and then you see the door.
+        if (still && c.ending === "caught") cut = window.setTimeout(() => { if (!gone) { since = SLAM + 0.55; draw(0); draw(0.001); sfx.slam(); } }, 2300); landed = false; bits.visible = false;
         if (c.ending === "right") pop();
         if (!still && c.ending && c.ending !== "silent") sfx[c.ending]();
       }
@@ -192,6 +210,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     resize,
     run(want) { if (still || want === on) return; on = want; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     stats: () => ({ fps, ratio, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),
-    dispose() { gone = true; cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); gl.dispose(); },
+    dispose() { gone = true; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); gl.dispose(); },
   };
 }

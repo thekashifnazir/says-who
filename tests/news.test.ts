@@ -3,6 +3,9 @@ import { internal } from "../convex/_generated/api";
 import { ageOf, dayOf, isInStory, namesSomebody, pickBits, SPARE_BITS, storiesIn, wrongWith, type Page } from "../shared/smalltalk";
 import { start } from "./helpers";
 
+/** Lets the workflow run all its steps, and waits out the gaps between goes. */
+const morning = async (t: ReturnType<typeof start>) => { await t.mutation(internal.news.refresh, {}); await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(500), 3000); };
+
 const NOW = Date.UTC(2026, 11, 25, 9);
 const card = (when: string, title: string, words: string, id: string) =>
   `[${when}\\\n\\\n![A photo of a sad funeral](https://pics.test/${id}.jpg)\\\n\\\n**${title}**\\\n\\\n${words}\\\n\\\n${when}](https://www.bbc.com/news/articles/${id})\n\n`;
@@ -131,8 +134,8 @@ describe("picking", () => {
       .mockResolvedValueOnce(bits([1, GOOSE], [2, "They've covered shop windows in Leeds in snow art."], [3, "A cat's had nine kittens and they've all found homes."], [99, GOOSE], [1, GOOSE]))
       .mockResolvedValueOnce('{"good":[1,2]}');
     expect(await pickBits([uplifting], NOW, ask)).toEqual([
-      { line: GOOSE, source: "https://www.bbc.com/news/articles/goose" },
-      { line: "A cat's had nine kittens and they've all found homes.", source: "https://www.bbc.com/news/articles/cat" },
+      { line: GOOSE, source: "https://www.bbc.com/news/articles/goose", title: "Goose moves into Tesco car park" },
+      { line: "A cat's had nine kittens and they've all found homes.", source: "https://www.bbc.com/news/articles/cat", title: "Rescue cat has nine kittens" },
     ]);
     expect(ask.mock.calls[0][1]).not.toMatch(/polar|funeral|pumpkin/);
   });
@@ -146,21 +149,26 @@ describe("picking", () => {
 
 describe("on the server", () => {
   const LINES = ["They've found a goose living in the car park at Tesco.", "They've covered shop windows in Glasgow in snow art.", "A rescue cat's nine kittens have all found homes."];
-  let claude: string[], calls: { url: string; body: Record<string, unknown> }[], down: boolean;
+  let claude: string[], calls: { url: string; body: Record<string, unknown> }[], down: boolean, blip: number, onShow: string;
   const paid = () => calls.filter((c) => c.url.includes("firecrawl")).length;
+  const photos = () => calls.filter((c) => c.body.actions).map((c) => String(c.body.url).split("/").at(-1));
+  const pictures = (t: ReturnType<typeof start>) => t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);
 
   beforeEach(() => {
-    vi.useFakeTimers({ now: NOW, toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ now: NOW });
     vi.stubEnv("FIRECRAWL_API_KEY", "test");
     vi.stubEnv("ANTHROPIC_API_KEY", "test");
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    calls = []; down = false;
+    calls = []; down = false; blip = 0; onShow = "Goose moves into Tesco car park. Shoppers in Hull";
     claude = [JSON.stringify({ bits: LINES.map((line, i) => ({ story: i + 1, line })) }), '{"good":[1,2,3]}'];
     vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      if (url.startsWith("https://shots.test/")) return new Response(new Blob(["photo"], { type: "image/png" }));
       const body = JSON.parse(init.body);
       calls.push({ url, body });
       if (url.includes("anthropic")) return Response.json({ stop_reason: "end_turn", content: [{ type: "text", text: claude.shift() ?? "{}" }] });
       if (down) return new Response("", { status: 402 });
+      if (blip-- > 0) return new Response("", { status: 500 });
+      if (body.actions) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: onShow }, { value: onShow }, { value: onShow }] } } });
       if (url.endsWith("/search")) return Response.json({ data: { web: [] } });
       return Response.json({ data: { markdown: body.url.endsWith("cx2pk70323et") ? uplifting.text : "nothing here", metadata: { statusCode: 200 } } });
     });
@@ -169,11 +177,11 @@ describe("on the server", () => {
 
   test("saves today's once, however often it's run", async () => {
     const t = start();
-    await t.action(internal.news.refresh, {});
+    await morning(t);
     expect(await t.query(internal.news.today, {})).toEqual(LINES);
     const before = paid();
-    expect(before).toBe(5);
-    await t.action(internal.news.refresh, {});
+    expect(before).toBe(5 + LINES.length); // five to read, and a photo of each
+    await morning(t);
     expect(paid()).toBe(before);
     await t.mutation(internal.news.save, { day: "2026-12-25", lines: ["x"], sources: ["y"], at: NOW });
     expect(await t.query(internal.news.today, {})).toEqual(LINES);
@@ -183,17 +191,51 @@ describe("on the server", () => {
     const t = start();
     await t.mutation(internal.news.save, { day: "2026-12-24", lines: ["It's mild.", "A goose."], sources: ["https://weather.metoffice.gov.uk/forecast/uk", "https://www.bbc.com/g"], at: NOW - 86_400_000 });
     down = true;
-    await t.action(internal.news.refresh, {});
+    await morning(t);
     expect(await t.query(internal.news.today, {})).toEqual(["A goose."]);
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
-    expect(jobs.map((j) => j.args[0])).toEqual([{ code: "news-failed", status: 402 }]);
+    expect(jobs.filter((j) => j.name.startsWith("alerts")).map((j) => j.args[0])).toEqual([{ code: "news-failed", status: 402 }]);
   });
 
   test("too few good lines counts as a bad day", async () => {
     const t = start();
     claude[1] = '{"good":[1]}';
-    await t.action(internal.news.refresh, {});
+    await morning(t);
     expect(await t.query(internal.news.today, {})).toEqual(SPARE_BITS);
+  });
+
+  test("a hiccup repeats one step, not the whole morning", async () => {
+    const t = start();
+    blip = 1;
+    await morning(t);
+    expect(await t.query(internal.news.today, {})).toEqual(LINES);
+    expect(paid()).toBe(5 + LINES.length + 1);
+    expect(calls.filter((c) => c.url.includes("anthropic"))).toHaveLength(2);
+  });
+
+  test("keeps a photo of each story, and bins it with the story", async () => {
+    const t = start();
+    await morning(t);
+    expect(photos().sort()).toEqual(["cat", "goose", "snow"]);
+    expect(await pictures(t)).toBe(3);
+    const [news] = await t.run((ctx) => ctx.db.query("news").collect());
+    expect(news!.pictures!.every(Boolean)).toBe(true);
+    await t.mutation(internal.news.save, { day: news!.day, lines: ["x"], sources: ["y"], pictures: [await t.run((ctx) => ctx.storage.store(new Blob(["spare"])))], at: NOW });
+    expect(await pictures(t)).toBe(3); // a second lot isn't wanted, and nor are its photos
+    vi.setSystemTime(NOW + 8 * 86_400_000);
+    await t.mutation(internal.games.tidy, {});
+    expect(await pictures(t)).toBe(0);
+  });
+
+  test("no photo if the headline can't be seen, or there's something sad on show", async () => {
+    for (const words of ["", "Goose moves in. Most read: man killed in crash"]) {
+      const t = start();
+      claude = [JSON.stringify({ bits: LINES.map((line, i) => ({ story: i + 1, line })) }), '{"good":[1,2,3]}'];
+      onShow = words;
+      await morning(t);
+      expect(await pictures(t)).toBe(0);
+      expect(await t.query(internal.news.today, {})).toEqual(LINES);
+    }
   });
 
   test("news more than a week old isn't news", async () => {
@@ -205,7 +247,7 @@ describe("on the server", () => {
   test("a practice copy spends nothing", async () => {
     vi.stubEnv("SPARE_FIRECRAWL", "1");
     const t = start();
-    await t.action(internal.news.refresh, {});
+    await morning(t);
     expect(calls).toEqual([]);
     expect(await t.query(internal.news.today, {})).toEqual(SPARE_BITS);
   });

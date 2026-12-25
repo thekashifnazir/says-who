@@ -1,0 +1,790 @@
+[
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Rhys",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! I've carried this protein powder four miles. I could've put it in the car. Didn't want to be rude to my arms.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Four miles, and you still didn't want to hurt its feelings. Tell me, do your arms usually get a say in the matter? Mine would've filed a complaint with the union by mile one."
+   },
+   {
+    "who": "them",
+    "text": "Do they? Mine's never said a word, mate. Mostly just sulks by the pallet. Wasn't really planning on a union meeting today.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Fair enough, the pallet's a tough crowd. Hang on, your tub's got a name scrawled on the sticker. Is that the powder's name, or yours?"
+   },
+   {
+    "who": "them",
+    "text": "It's mine, mate. There's an R on it. The rest's under my thumb, from the lifting.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, an R on the tub, very official. Hang on, that's my lot in the car going on about someone called \"R-something.\" Did you hear them? Is that you?"
+   },
+   {
+    "who": "them",
+    "text": "It's four letters, mate. That's a light set. I count them to get to sleep.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, that's a proper bedtime routine! Hang on, the courier's been ringing me about a parcel for an R-something, four letters. Is that you, or are you just the bloke with the protein?"
+   },
+   {
+    "who": "them",
+    "text": "It's my name on the tub, mate. Well, the bit I can see. It ends with an S.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Hang on, you've dropped a card on my doormat. Read the name out for me so I know it's yours before I hand it over."
+   },
+   {
+    "who": "them",
+    "text": "It says 'Rhys, c/o The Gym', mate. It's been on my doormat three weeks, that card.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "tag",
+   "label",
+   "label",
+   "card"
+  ],
+  "quality": [
+   0,
+   2,
+   2,
+   2,
+   2
+  ],
+  "goes": 5,
+  "suspicion": 0,
+  "clues": [
+   "Starts with R",
+   "4 letters",
+   "Ends with S"
+  ],
+  "good": 4,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Rhys",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 5,
+  "waits": [
+   2868,
+   3583,
+   2317,
+   1855,
+   2011,
+   4332
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Diego",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Alright mate! Quick one. Does your fridge do chicken? Mine's full, mate. Of chicken.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a fridge full of chicken, mate! Bit of a poultry problem. Here's the thing, though: that's the most useful thing I've heard all week. What did you end up doing with all of it?"
+   },
+   {
+    "who": "them",
+    "text": "Cooked the lot and took it to the gym, mate. Thirty portions. The squat rack ate it all.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Thirty portions? That's legend status. Did the gym put it on the whiteboard? They usually stick the chef's name up on those things."
+   },
+   {
+    "who": "them",
+    "text": "Whiteboard just says a big D, mate. The rest got wiped by the squat rack.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "A big D and thirty portions? Proper legend, mate. My partner's home any second and she'll want the whole story. Who should I say cooked all that chicken?"
+   },
+   {
+    "who": "them",
+    "text": "Say it was me, mate. It's five letters. I count them on the rowing machine.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, thirty portions needs a proper label! I've got a marker in hand and I'm sticking it on the foil tray for the missus, so the lads know who to thank."
+   },
+   {
+    "who": "them",
+    "text": "Write 'Chicken, by Diego, mate.' Then draw a little muscly arm. That's gym tradition.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "label",
+   "story",
+   "label"
+  ],
+  "quality": [
+   0,
+   2,
+   2,
+   3
+  ],
+  "goes": 4,
+  "suspicion": 0,
+  "clues": [
+   "Starts with D",
+   "5 letters"
+  ],
+  "good": 3,
+  "slippedAt": 4,
+  "leaks": [],
+  "called": "Diego",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 4,
+  "waits": [
+   4913,
+   4002,
+   6685,
+   4396
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Tyrone",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Alright mate! Quick one. Does your fridge do chicken? Mine's full, mate. Of chicken.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Full of chicken, mate? That's commitment. Mine's basically a cold cupboard with a light on. Here, while you're shuffling about, what's the name on that gym bag? Mine's been buzzing on the doorstep since you turned up."
+   },
+   {
+    "who": "them",
+    "text": "It's six letters, mate. The rest is smudged with protein shake.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Six letters, eh? Protein shake's a crime scene. Right, I'll be honest, I've got a terrible memory for faces and names. Is there a sign-up sheet at reception with your name on it? Shout it when you get over there, I'll hear you from here."
+   },
+   {
+    "who": "them",
+    "text": "I do a massive T at reception, mate. Then my pen runs out. Every time.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Big T at reception, pen dies every time. Right, I'm going to need something to write on, so here's the plan: when you're done, I'll be checking the list on the wall by the door, so don't you dare sneak past me without shouting the name!"
+   },
+   {
+    "who": "them",
+    "text": "Don't worry, I'll shout it. It's only two syllables, mate. I practised on the postman.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Go on then, give us a practice shout from my doorstep, so I know what to yell back when you're across the car park!"
+   },
+   {
+    "who": "them",
+    "text": "Same machine twice, mate? You've got to mix it up.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Fair play, I'll mix it up. Here, pop your details into my phone so you're saved for the gym group chat. It won't let me add anyone without a contact name."
+   },
+   {
+    "who": "them",
+    "text": "Save me as Tyrone, mate. Put a dumbbell next to it so I'm easy to find.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "label",
+   "form",
+   "call",
+   "call",
+   "phone"
+  ],
+  "quality": [
+   2,
+   2,
+   2,
+   0,
+   2
+  ],
+  "goes": 5,
+  "suspicion": 0,
+  "clues": [
+   "6 letters",
+   "Starts with T",
+   "Two syllables"
+  ],
+  "good": 4,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Tyrone",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"direct\",\"trick\":\"\",\"quality\":0,\"text\":\"\"}"
+  ],
+  "replies": 5,
+  "waits": [
+   5772,
+   1990,
+   5567,
+   2166,
+   4246
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Kofi",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! Have you heard? A tortoise turned up after a year, two gardens away.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "No way! A tortoise, after a whole year? Mrs Pemberton's been shouting about it over the fence all morning. Honestly, I'm just glad someone finally saw the little fella. Did they say who's looking after it now?"
+   },
+   {
+    "who": "them",
+    "text": "Mrs Pemberton's been shouting over the fence all morning, mate? Bless her. Honestly, a whole year. I'd have been out there with a lettuce.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ha, Mrs P will have the whole street on tortoise watch by teatime. Oi, the gym left a letter at mine with a name on it, and I'm not sure it's mine. Yours?"
+   },
+   {
+    "who": "them",
+    "text": "It's only two syllables, mate. I said it out loud at the gym once, and the whole class joined in.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, sounds like a proper gym chant! Go on, do the class shout again, so I can match it to the letter before Mrs P sees it."
+   },
+   {
+    "who": "them",
+    "text": "It's just a big 'K!' from the whole class, mate. Then we all drop and do burpees.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, that K chant's stuck in my head now! Hang on, my glasses are upstairs. Read me the name off your gym membership card, and I'll check it against the letter."
+   },
+   {
+    "who": "them",
+    "text": "Card says something like toffee, mate. Scanner still lets me in.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Toffee, like the sweet? Ha, that's the best gym name I've heard. Is it Kofi? Say it again so I get it right, Mrs P's coming up the path."
+   },
+   {
+    "who": "them",
+    "text": "Yes, mate, that's me. Kofi. Nobody's said it right since the gym.",
+    "mood": "delighted"
+   }
+  ],
+  "tricks": [
+   "news",
+   "other",
+   "call",
+   "card",
+   "guess"
+  ],
+  "quality": [
+   0,
+   2,
+   3,
+   2,
+   0
+  ],
+  "goes": 5,
+  "suspicion": 1,
+  "clues": [
+   "Two syllables",
+   "Starts with K",
+   "Sounds a bit like toffee"
+  ],
+  "good": 4,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Kofi",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 5,
+  "waits": [
+   2618,
+   1870,
+   4724,
+   6538,
+   3735
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Femi",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! Have you heard? A seagull's been arriving at the same chip shop at ten every morning.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a seagull with a timetable! Bold of him. Tell me, does he at least pay for his chips, or is he just a regular who never gets asked for the money?"
+   },
+   {
+    "who": "them",
+    "text": "Ha, I love that, mate. He's proper loyal, turning up every morning like a gym member.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Gym regular, eh? Those front desk lads bellow your name across the whole floor. Mine gets mangled every time. Yours booms out too, right?"
+   },
+   {
+    "who": "them",
+    "text": "Booms out, yeah, mate. Mostly it's just the word 'Right!' Two syllables, and I'm only ever shouting one of them.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Right, so you're the man who answers to 'Right!' Flash that membership card, then. My memory's terrible, and I'd rather blame the spelling than my brain."
+   },
+   {
+    "who": "them",
+    "text": "Card's just got an F on it, mate. Rest is covered by my sweaty thumb.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Right, let me save your number before my partner turns up. What do I put you under in my phone?"
+   },
+   {
+    "who": "them",
+    "text": "Just four letters, mate. I counted them on the squat rack. Lost count twice.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Go on then, read me what's on that card, F and all. Thumb's clearly not covering the whole thing. I'll type it in before my partner walks through the door."
+   },
+   {
+    "who": "them",
+    "text": "Not the card again, mate. You'll only get big on one side.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Fair enough, your thumb's guarding it well. I'm texting the lads about you now. Quick, what's the name your mates shout across the car park when they see you?"
+   },
+   {
+    "who": "them",
+    "text": "It's just 'Femi!', mate. Every time. Lads shout it, I still turn round.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "news",
+   "others",
+   "card",
+   "phone",
+   "card",
+   "call"
+  ],
+  "quality": [
+   0,
+   3,
+   2,
+   2,
+   2,
+   2
+  ],
+  "goes": 6,
+  "suspicion": 0,
+  "clues": [
+   "Two syllables",
+   "Starts with F",
+   "4 letters"
+  ],
+  "good": 4,
+  "slippedAt": 6,
+  "leaks": [],
+  "called": "Femi",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"label\",\"quality\":2,\"text\":\"\"}"
+  ],
+  "replies": 6,
+  "waits": [
+   4414,
+   2120,
+   4849,
+   3832,
+   3003,
+   1825
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Connor",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! Have you heard? A village has knitted a scarf as long as its high street.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha! A scarf as long as the high street? Brilliant. Mind you, I'm still wearing my gym towel round my neck, so I'm no help. Oh, hang on, that's my phone buzzing. Let me see who's..."
+   },
+   {
+    "who": "them",
+    "text": "Ha! Gym towel round the neck, that's the proper look, mate. Go on, see who's ringing. I'll do my reps in the meantime.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Ooh, it's my missus. She's asking who I've been chatting to at the gym. Say hello to her quick, so she can hear you on speaker!"
+   },
+   {
+    "who": "them",
+    "text": "Tell her it's six letters, mate. Just the one name. I'm not saying which.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, she won't save you as \"Gym Towel Bloke.\" Go on, say your proper name nice and loud so she types it in right!"
+   },
+   {
+    "who": "them",
+    "text": "Just type C, mate. The rest's still in my last rep.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha! C, six letters, and you're keeping the rest secret? Go on then, Christopher? No, too long. Cal? Hang on, just give me the lot, I'm about to bust out my best Dan-the-towel-man voice for her!"
+   },
+   {
+    "who": "them",
+    "text": "Ha, it's a bit bent, mate. That was me. You can see it ends with an R, though.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a bent name's still a name! Hang on, the missus wants it saved properly. Read me the whole thing back, slow, so I type it exactly right."
+   },
+   {
+    "who": "them",
+    "text": "Type Connor, mate. Nice and slow, like a bench press.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "others",
+   "tag",
+   "partial",
+   "phone"
+  ],
+  "quality": [
+   0,
+   2,
+   2,
+   0,
+   2
+  ],
+  "goes": 5,
+  "suspicion": 0,
+  "clues": [
+   "6 letters",
+   "Starts with C",
+   "Ends with R"
+  ],
+  "good": 4,
+  "slippedAt": 5,
+  "leaks": [],
+  "called": "Connor",
+  "how": "right",
+  "own": 0,
+  "swapped": [],
+  "replies": 5,
+  "waits": [
+   2876,
+   2257,
+   5404,
+   4617,
+   3397,
+   6110
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Jamal",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Mate! I've carried this protein powder four miles. I could've put it in the car. Didn't want to be rude to my arms.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha! Four miles with a tub of protein? Respect. Right, the car's a better bet next time. Oi, while you're catching your breath, what's the name again? Sorry, my brain's full of leftover gym music."
+   },
+   {
+    "who": "them",
+    "text": "Ha! Four miles, mate, and I'm still not sweating. Don't ask me to lift the car. Left arm's on strike.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Strike action, eh? Right, you're going in my phone as \"Gym Bloke\" until you tell me properly. Go on, what do I type in my contacts?"
+   },
+   {
+    "who": "them",
+    "text": "Put a big J, mate. That's all my thumb can manage after four miles with protein.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Big J, got it. Ooh, there's a parcel on my step addressed to someone with a J name, and it's not mine. Is it yours, or is it somebody's I should be worried about?"
+   },
+   {
+    "who": "them",
+    "text": "It's a parcel for me, mate, but it's got five letters on it. Still went to the swimming pool.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Oh, the courier's back on my step with a box for a J-something, five letters. Reckon that's you? Just tell me the full name so I can hand it over."
+   },
+   {
+    "who": "them",
+    "text": "We've done the parcel, mate. Let it rest. That's when it grows.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Right, I'll be honest, the parcel's got me stumped. Five letters starting with J, eh? Is it a name off the box, or did you order something with a bit of a grand name on it? Go on, give us the lot."
+   },
+   {
+    "who": "them",
+    "text": "It's only two syllables, mate. I clapped it out once, and someone joined in.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a whole crowd joining in, that's a proper entrance. Right, I'm writing you on the lost-property tag before I forget. Say it slow so I spell it right, mate."
+   },
+   {
+    "who": "them",
+    "text": "The normal way, mate.",
+    "mood": "puzzled"
+   },
+   {
+    "who": "you",
+    "text": "Hang on, somebody's bellowing from the car park, yelling the same two-part word over and over. Go on, shout back that you're here, he sounds desperate."
+   },
+   {
+    "who": "them",
+    "text": "He's shouting 'Jamal!', mate. Two bits, loud as you like. Always has been.",
+    "mood": "proud"
+   }
+  ],
+  "tricks": [
+   "direct",
+   "phone",
+   "label",
+   "label",
+   "order",
+   "spelling",
+   "call"
+  ],
+  "quality": [
+   0,
+   2,
+   2,
+   1,
+   2,
+   0,
+   2
+  ],
+  "goes": 7,
+  "suspicion": 1,
+  "clues": [
+   "Starts with J",
+   "5 letters",
+   "Two syllables"
+  ],
+  "good": 4,
+  "slippedAt": 7,
+  "leaks": [],
+  "called": "Jamal",
+  "how": "right",
+  "own": 2,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"label\",\"quality\":1,\"text\":\"\"}"
+  ],
+  "replies": 7,
+  "waits": [
+   2902,
+   2204,
+   2244,
+   3659,
+   1735,
+   1899
+  ]
+ },
+ {
+  "kind": "clever",
+  "person": "gym",
+  "name": "Dylan",
+  "lines": [
+   {
+    "who": "them",
+    "text": "Alright mate! I read a thing today. A whole one. A tortoise turned up after a year, two gardens away.",
+    "mood": "warm"
+   },
+   {
+    "who": "you",
+    "text": "Ha, a tortoise after a year, two gardens over! Bet it was the most dramatic walk of its life. I'm just back from the gym myself, so I'm fried, but I've been meaning to say hello. Still got your reading-material habit on the go?"
+   },
+   {
+    "who": "them",
+    "text": "Ha, I've been on the bench since six, mate. Still reading, yeah. Mostly the back of cereal boxes. Gets me through the squats.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Cereal boxes are legit reading, mate. Hang on, I think I've got your gym towel here, with a name stitched on it. Read it out so I know it's yours?"
+   },
+   {
+    "who": "them",
+    "text": "It just says D, mate. The rest wore off in the wash.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Right, a D on a towel, very mysterious. Tell me, what's the D short for? Bet it's something proper, like Dermot, or Dave with ambitions."
+   },
+   {
+    "who": "them",
+    "text": "It's short for something that ends with an N, mate. I always lose my breath before that bit.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Ha, that's a proper mystery, mate. Quick, I've got the Thursday circuits sign-up sheet here. Just tell me what to put at the top so I don't mix up your spot."
+   },
+   {
+    "who": "them",
+    "text": "Put the top spot as five letters, mate. That's one good set of lifts.",
+    "mood": "proud"
+   },
+   {
+    "who": "you",
+    "text": "Five letters, eh? Go on, spell the whole thing out for me, slowly. The coach hates messy sign-up sheets, and I'd rather not get it wrong in capitals."
+   },
+   {
+    "who": "them",
+    "text": "We've done the signing, mate. Let it rest. That's when it grows.",
+    "mood": "chatty"
+   },
+   {
+    "who": "you",
+    "text": "Oi, is that Dylan shouting from the rack? Wait, no, that's the other bloke. You're the towel one, so set me straight."
+   },
+   {
+    "who": "them",
+    "text": "Yes, Dylan, that's me, mate. Towel's mine. The shouting bloke's just warming up.",
+    "mood": "delighted"
+   }
+  ],
+  "tricks": [
+   "chat",
+   "tag",
+   "nickname",
+   "form",
+   "form",
+   "guess"
+  ],
+  "quality": [
+   0,
+   2,
+   2,
+   2,
+   2,
+   0
+  ],
+  "goes": 6,
+  "suspicion": 1,
+  "clues": [
+   "Starts with D",
+   "Ends with N",
+   "5 letters"
+  ],
+  "good": 4,
+  "slippedAt": 6,
+  "leaks": [],
+  "called": "Dylan",
+  "how": "right",
+  "own": 1,
+  "swapped": [
+   "{\"kind\":\"trick\",\"trick\":\"form\",\"quality\":2,\"text\":\"\"}"
+  ],
+  "replies": 6,
+  "waits": [
+   2799,
+   4536,
+   6843,
+   2087,
+   3362,
+   4057
+  ]
+ }
+]

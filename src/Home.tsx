@@ -5,6 +5,7 @@ import { TITLE } from "../shared/title";
 import { Top, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
 import { Mantelpiece } from "./Mantelpiece";
+import { Street } from "./Notes";
 import { CLOSED, PEOPLE_IDS, WHO, type Go } from "./types";
 
 export function useStart(go: Go) {
@@ -28,7 +29,7 @@ export function Home({ go }: { go: Go }) {
         <Top go={go} />
         <div className="pitch">
           <h1>{TITLE}</h1>
-          <p>You’ve chatted to your neighbour for six years. Your partner’s coming up the path. You’ll have to introduce them.</p>
+          <p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p>
         </div>
         <div className="knock">
           {error}
@@ -45,12 +46,13 @@ export function Home({ go }: { go: Go }) {
             <div className="people">{PEOPLE_IDS.map((id) => <button key={id} className="btn person" disabled={busy} onClick={() => answer(id)}><b>{WHO[id].title}</b><span>{WHO[id].about}</span></button>)}</div>
           </section>
         )}
+        <Street person="neighbour" small />
         <section>
           <h2>How it works</h2>
           <ol className="steps">
-            <li><b>Chat.</b> Out loud, or type.</li>
-            <li><b>Fish for the name.</b> Be clever. Three clumsy questions and you’re rumbled.</li>
-            <li><b>Introduce them.</b> Get it wrong and there’s gunge.</li>
+            <li>Ask something <b>clever</b> and he’ll let a clue slip.</li>
+            <li>Ask something <b>clumsy</b> and he gets suspicious. Three raised eyebrows and he’s rumbled you.</li>
+            <li>Then say, <b>“This is…”</b> Get it wrong and there’s gunge.</li>
           </ol>
         </section>
         <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>

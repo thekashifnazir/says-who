@@ -45,18 +45,29 @@ export function Sound() {
   );
 }
 
-export const Top = ({ go }: { go: Go }) => (
-  <header className="top"><a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a><Sound /></header>
+export const Top = ({ go, children }: { go: Go; children?: ReactNode }) => (
+  <header className="top"><a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>{children}<Sound /></header>
 );
 
 const WORRY = ["Suspects nothing", "One eyebrow up", "Both eyebrows up", "You’re rumbled"];
 /** Three marks, and the same thing in words. */
-export const Suspicion = ({ level }: { level: number }) => (
-  <p className={`worry w${Math.min(level, CAUGHT)}`} aria-live="polite">
-    <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
-    {WORRY[Math.min(level, CAUGHT)]}
-  </p>
-);
+export function Suspicion({ level }: { level: number }) {
+  const was = useRef(level), [fell, setFell] = useState<number | null>(null); // the eyebrow that's just come down
+  useEffect(() => {
+    const before = was.current;
+    was.current = level;
+    if (level >= before) return setFell(null);
+    setFell(level);
+    const t = setTimeout(() => setFell(null), 2600);
+    return () => clearTimeout(t);
+  }, [level]);
+  return (
+    <p className="worry" aria-live="polite">
+      <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
+      {fell !== null ? <em>Calming down</em> : WORRY[Math.min(level, CAUGHT)]}
+    </p>
+  );
+}
 
 /** Your partner, coming up the path. One pair of feet at a time. */
 export function Path({ left, partner, here, whose = "your" }: { left: number; partner: number; here: boolean; whose?: "your" | "their" }) {

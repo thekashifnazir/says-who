@@ -21,6 +21,10 @@ export const LOOKS = {
   stare: { ...REST, open: 1.3, brow: 0.25, smile: 0, width: 0.6, pupil: 0.42 },
   /** It's dawning on them. */
   dawning: { ...REST, open: 1.15, brow: 0.6, tilt: -0.5, smile: 0, mouth: 0.3, width: 0.4, pupil: 0.7 },
+  /** Oh good, false alarm. */
+  relief: { ...REST, happy: 0.9, brow: 0.35, tilt: -0.35, smile: 1, width: 1.05 },
+  /** Eyes down the page. */
+  reading: { ...REST, lid: 0.18, brow: 0.45, smile: 0.35, width: 0.7, cock: 0.25 },
   awkward: { ...REST, open: 1.02, tilt: -0.9, brow: 0.5, smile: 0.12, width: 0.75, skew: 0.8, pupil: 0.85 },
 } satisfies Record<string, Look>;
 export type LookName = keyof typeof LOOKS;

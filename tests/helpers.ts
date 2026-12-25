@@ -1,5 +1,6 @@
 import presence from "@convex-dev/presence/test";
 import rateLimiter from "@convex-dev/rate-limiter/test";
+import workflow from "@convex-dev/workflow/test";
 import { convexTest } from "convex-test";
 import schema from "../convex/schema";
 
@@ -11,5 +12,6 @@ export function start() {
   const t = convexTest(schema, modules);
   rateLimiter.register(t);
   presence.register(t);
+  workflow.register(t);
   return t;
 }

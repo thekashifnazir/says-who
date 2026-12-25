@@ -76,7 +76,8 @@ type Looks = {
   chat: Pose; clutch: Pose; headY: number;
   extra?: (t: number, dt: number, s: Now) => void;
 };
-export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; knock: number; still: boolean; pointer: [number, number]; partner: number };
+export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; knock: number; still: boolean; pointer: [number, number]; partner: number;
+  reading: boolean; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
 
 /** Holding something: it sits in the hand and can be tipped. */
 function hold(limb: Limb, thing: T.Group, x = 0, y = 0, z = 0) { limb.hand.add(put(thing, x, y, z)); return thing; }
@@ -240,7 +241,27 @@ function boss(): Looks {
     extra: (t, dt, s) => { swing.rotation.z = s.still ? 0.06 : 0.05 + Math.sin(t * 1.9) * 0.045 + (s.talking ? Math.sin(t * 5) * 0.03 : 0); bag.rotation.z = ease(bag.rotation.z, s.ending === "wrong" ? 0.12 : s.ending === "right" ? -0.12 : 0.03, 5, dt); } };
 }
 
+/* ---------------- today's paper ---------------- */
+function newspaper() {
+  const g = new T.Group(), page = printed(print(400, 500, (c) => {
+    c.fillStyle = "#fffaf0"; c.fillRect(0, 0, 400, 500); words(c, "TODAY", 200, 58, 92); c.fillRect(22, 108, 356, 8);
+    c.fillStyle = "#83cdff"; c.fillRect(24, 134, 200, 150); c.fillStyle = "#4fae6e"; c.fillRect(24, 236, 200, 48); c.fillStyle = "#ffe04a"; c.beginPath(); c.arc(174, 178, 25, 0, 7); c.fill();
+    c.strokeStyle = "#14213d"; c.lineWidth = 6; c.strokeRect(24, 134, 200, 150); c.fillStyle = "#14213d";
+    for (let i = 0; i < 6; i++) c.fillRect(244, 138 + i * 26, i === 5 ? 80 : 132, 11);
+    for (const x of [24, 212]) for (let i = 0; i < 7; i++) c.fillRect(x, 312 + i * 25, i === 6 ? 90 : 164, 10);
+  }));
+  g.add(part(box(0.86, 1.08, 0.09, 0.03), 0xfffaf0), put(new T.Mesh(new T.PlaneGeometry(0.82, 1.03), page), 0, 0, 0.048), put(part(box(0.87, 0.035, 0.1, 0.01), 0xcfc8ba, { line: "none" }), 0, -0.5, 0));
+  return g;
+}
+/** Where it lives when nobody's reading it: under an arm, or sticking out of a pocket. */
+const TUCK: Record<PersonId, { at: [number, number, number]; turn: [number, number, number]; size: number }> = {
+  neighbour: { at: [0.72, 0.72, 0.5], turn: [-0.1, 0.45, -0.2], size: 0.66 },
+  gym: { at: [0.9, 1.28, 0.36], turn: [0.1, 0.5, -1.15], size: 0.72 },
+  boss: { at: [0.62, 0.62, 0.56], turn: [-0.1, 0.35, -0.16], size: 0.66 },
+};
+
 const MAKERS: Record<PersonId, () => Looks> = { neighbour, gym, boss };
+const UP_FRONT = new T.Vector3(-0.45, 0.36, 0.06), READ = new T.Euler(-0.32, -0.12, 0.05);
 const between = (a: Look, b: Look, k: number): Look => { const r = { ...a }; for (const q of Object.keys(r) as (keyof Look)[]) r[q] = a[q] + (b[q] - a[q]) * k; return r; };
 
 export class Person {
@@ -252,6 +273,8 @@ export class Person {
   private pose: Pose;
   private body = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, pitch: 0, hy: 0, hx: 0, hz: 0 };
   private flecks: T.Mesh[] = [];
+  private paper = newspaper(); private lift = 0; private puff: T.Mesh;
+  private a = new T.Vector3(); private q = new T.Quaternion(); private e = new T.Euler();
   private glance = { x: 0, until: 0, next: 3 };
   constructor(readonly id: PersonId) {
     const l = (this.l = MAKERS[id]());
@@ -260,6 +283,8 @@ export class Person {
     l.head.position.y = l.headY; l.torso.add(l.head);
     this.lean.add(l.torso); this.group.add(this.lean);
     l.head.add(put(this.mouth, 0, -0.42, 0.75));
+    l.torso.add(this.paper);
+    this.puff = new T.Mesh(ball(0.2, 16), Object.assign(flat(0xf2f6ff), { transparent: true, opacity: 0, depthWrite: false })); this.puff.visible = false; l.head.add(this.puff);
     // A bit of what lands on you gets them too.
     const goo = toy(GUNGE, { rim: 0.9, glow: 0.12 });
     for (const [x, y, w, h] of [[-0.5, -0.24, 0.15, 0.12], [-0.53, -0.38, 0.055, 0.13], [0.55, -0.32, 0.08, 0.07]] as const) { const m = part(squircle(w, h, 0.06, 2.1), goo, { line: "thin", cast: false }); m.visible = false; l.head.add(put(m, x, y, 0.66 * Math.sqrt(Math.max(0.1, 1 - x * x)))); this.flecks.push(m); }
@@ -280,6 +305,8 @@ export class Person {
     if (s.mood === "puzzled") b.hz += 0.13;
     if (s.mood === "hurt") { gy -= 0.5; b.hx += 0.1; }
     if (s.mood === "delighted") b.y += Math.abs(w(6)) * 0.07;
+    const page = s.reading && !ending && !s.closed;
+    if (page) { look = LOOKS.reading; gx = still ? 0.1 : Math.sin(t * 2.6) * 0.3 + 0.1; gy = -0.95; b.hx += 0.16; b.hz -= 0.04; b.z += 0.05; }
     if (s.talking) {
       talk = still ? 0.6 : babble(t, 1);
       const k = 0.6 + w(3.2) * 0.4, q = (n: keyof Pose) => l.rest[n] + (l.chat[n] - l.rest[n]) * k;
@@ -292,6 +319,17 @@ export class Person {
       if (g.next < 0) { g.x = Math.random() > 0.5 ? 1 : -1; g.until = t + 0.9 + doubt * 0.5; g.next = 5.5 - doubt * 3 + Math.random() * 3; }
       if (t < g.until) { gx = g.x * 0.95; gy = 0.1; b.hy += g.x * (0.12 + doubt * 0.28); }
     }
+    if (page) want = { ...want, rx: 0.62, ry: 0.98 + w(1.9) * 0.02, rz: 1.2 };
+    // Relief: shoulders up, a breath out you can see in the cold, and a smile.
+    const eased = s.relief;
+    if (eased < 1.7 && !ending && !s.closed && !page) {
+      const breath = still ? 0 : eased < 0.45 ? Math.sin((eased / 0.45) * Math.PI / 2) : Math.max(-0.35, 1 - (eased - 0.45) * 3.2);
+      look = eased < 0.3 && !still ? { ...LOOKS.warm, open: 1.15, brow: 0.6, smile: 0.1, width: 0.6 } : LOOKS.relief; gx = gy = 0;
+      b.y += breath * 0.09; b.hx -= breath * 0.07; b.z -= 0.1; if (!s.talking) talk = eased > 0.45 && eased < 0.8 ? 0.28 : 0;
+    }
+    const out = (eased - 0.45) / 1.1;
+    this.puff.visible = !still && !ending && out > 0 && out < 1;
+    if (this.puff.visible) { this.puff.position.set(0.12 + out * 0.35, -0.45 + out * 0.12, 0.95 + out * 0.5); this.puff.scale.setScalar(0.4 + out * 1.5); (this.puff.material as T.MeshBasicMaterial).opacity = 0.92 * (1 - out); }
     if (s.closed) { want = { ...l.rest, rx: 0.42, ry: 2.35 - s.knock * 0.08, rz: 1.0 + s.knock * 0.22 }; b.z += s.knock * 0.03; look = LOOKS.warm; }
 
     if (ending === "right") {
@@ -305,9 +343,16 @@ export class Person {
       look = LOOKS.stare; gx = gy = 0; quick = 20; Object.assign(b, { x: 0, y: 0, z: 0.1, yaw: 0, roll: 0, pitch: 0.02, hy: 0, hx: 0.03, hz: 0 });
       if (!still && since > 4.6 && since < 4.95) look = { ...look, lid: 1 };
     } else if (ending === "caught") {
-      const know = still || since > 1.9;
-      if (!know) { look = since < 0.25 ? LOOKS.puzzled : LOOKS.dawning; gx = since < 1 ? 0.5 : 0; gy = since < 1 ? 0.9 : 0; b.hz = 0.1; b.hx = since < 1 ? -0.08 : 0; }
-      else { look = LOOKS.hurt; const away = still || since > 2.7 ? 1 : 0; gx = away * -0.35; gy = -0.35; b.yaw = away * 0.5; b.hy = away * -0.12; b.hx = 0.13; b.hz = -0.09; b.x = away * 0.12; b.z = -0.1; b.pitch = 0; want = l.clutch; quick = 5; }
+      // A slow turn of the head till they're looking right at you. Then hurt. Then they want their things back.
+      if (!still && since < 1.15) {
+        const k = Math.min(1, since / 0.95); look = since < 0.75 ? LOOKS.dawning : LOOKS.stare; quick = 9;
+        b.yaw = 0.42 * (1 - k); b.hy = 0.62 * (1 - k * k); gx = 0.75 * (1 - k); gy = 0.15 * (1 - k); b.hx = 0.05; b.z = 0.12 * k;
+      } else if (s.gone < 0) {
+        const snatch = still || since > 1.5; look = LOOKS.hurt; gx = 0; gy = snatch ? -0.1 : 0; b.hx = 0.12; b.hz = -0.09; quick = 15;
+        if (snatch) { b.yaw = 0.42; b.hy = -0.3; b.x = 0.06; b.z = -0.25; want = l.clutch; }
+      } else { // off down the path, in a stamping sort of way
+        look = LOOKS.hurt; want = l.clutch; quick = 9; b.yaw = Math.PI * 0.94; b.z = -Math.min(34, 0.4 + s.gone * 3 + s.gone ** 2 * 4); b.y = Math.abs(Math.sin(s.gone * 10)) * 0.2; b.roll = Math.sin(s.gone * 10) * 0.12; b.hx = 0.12;
+      }
     } else if (ending === "silent") {
       const turn = still ? 2 : since < 1.5 ? 0 : since < 3.1 ? 1 : 2; quick = 7;
       look = turn === 1 ? LOOKS.dawning : LOOKS.awkward;
@@ -321,6 +366,12 @@ export class Person {
     l.head.rotation.set(a.hx - gy * 0.1, a.hy + gx * 0.22, a.hz); l.head.position.y = l.headY + w(1.9, -0.6) * 0.012;
     l.arms[0].reach(p.lx + w(1.9) * 0.01, p.ly + w(1.9, 0.4) * 0.02, p.lz); l.arms[1].reach(p.rx, p.ry + w(1.9, 0.9) * 0.02, p.rz);
     l.extra?.(t, dt, s);
-    l.face.update(dt, look, talk, gx, gy, still, !frozen);
+    // The paper: out of the pocket and up in front. The mug or the shaker's behind it for now.
+    this.lift = still ? (page ? 1 : 0) : ease(this.lift, page ? 1 : 0, 7, dt);
+    const up = this.lift, tuck = TUCK[this.id], hand = l.arms[1].hand;
+    this.paper.position.set(...tuck.at).lerp(this.a.copy(hand.position).add(UP_FRONT), up); this.paper.position.z += Math.sin(up * Math.PI) * 0.35;
+    this.paper.quaternion.setFromEuler(this.e.set(...tuck.turn)).slerp(this.q.setFromEuler(READ), up); this.paper.scale.setScalar(tuck.size + (1 - tuck.size) * up);
+    for (const thing of hand.children.slice(1)) thing.visible = up < 0.6;
+    l.face.update(dt, look, talk, gx, gy, still, !frozen && ending !== "caught");
   }
 }

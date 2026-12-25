@@ -1,6 +1,7 @@
 import presence from "@convex-dev/presence/convex.config";
 import rateLimiter from "@convex-dev/rate-limiter/convex.config";
 import staticHosting from "@convex-dev/static-hosting/convex.config";
+import workflow from "@convex-dev/workflow/convex.config";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
 
@@ -20,6 +21,7 @@ const app = defineApp({
 });
 
 app.use(staticHosting, { httpPrefix: "/" }); // serves the site itself
+app.use(workflow); // finds the day's news, step by step, with retries
 app.use(presence); // is your friend still there?
 app.use(rateLimiter); // stops a public link running up a bill
 
