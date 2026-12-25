@@ -9,8 +9,8 @@ export const How = () => (
   <Page title="How it decides">
     <picture>
       <source media="(max-width: 600px)" srcSet="/diagram/how-it-works-tall.svg" />
-      <img src="/diagram/how-it-works-wide.svg" width={1200} height={1166} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 2rem" }}
-        alt="How an argument gets settled: two people argue, Claude works out the question, everyone votes while the search runs and our code checks the line, then the proof goes up on the big screen. The steps are written out below." />
+      <img src="/diagram/how-it-works-wide.svg" width={1252} height={1226} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 2rem" }}
+        alt="How an argument gets settled: two people argue, Claude works out the question, everyone votes while the search runs and our code checks the line, then the proof goes up on the big screen. A frame marked Convex goes round all four steps: Convex runs every step and keeps all the phones in sync. The steps are written out below." />
     </picture>
     <ol className="rules3">
       <li><strong>It searches.</strong> Sites anyone can post to, like Reddit, are left out.</li>

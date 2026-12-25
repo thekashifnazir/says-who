@@ -56,7 +56,9 @@ class Face:
 
 
 class Diagram:
-    def __init__(self, width, height, faces, ink):
+    def __init__(self, width, height, faces, ink, side=0):
+        """`side` is extra room left and right, so a frame can go round everything without moving it."""
+        self.side = side
         self.w, self.h, self.faces, self.ink = width, height, faces, ink
         self.out, self.defs, self.boxes, self.arrows, self.words, self.problems = [], {}, [], [], [], []
 
@@ -176,9 +178,9 @@ class Diagram:
         if self.check():
             raise SystemExit("\n".join(["Not saved:", *self.problems]))
         glyphs = "".join(f'<path id="{i}" d="{d}"/>' for i, d in self.defs.values() if d)
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">'
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-self.side} 0 {self.w + 2 * self.side} {self.h}" width="{self.w + 2 * self.side}" height="{self.h}" role="img" aria-labelledby="t d">'
                f'<title id="t">{escape(title)}</title><desc id="d">{escape(desc)}</desc><defs>{glyphs}</defs>' + "\n".join(self.out) + "</svg>\n")
         for p in paths:
             Path(p).parent.mkdir(parents=True, exist_ok=True)
             Path(p).write_text(svg)
-            print(f"{Path(p).name}: {self.w}x{self.h}, {len(svg) // 1024} KB")
+            print(f"{Path(p).name}: {self.w + 2 * self.side}x{self.h}, {len(svg) // 1024} KB")

@@ -96,7 +96,7 @@ After each question you see how many people got it wrong when a published survey
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
-    <img src="docs/media/how-it-works-wide.svg" width="100%" alt="How an argument gets settled. Two people argue and AssemblyAI turns it into words. Claude works out the question and two sides. Then everyone votes on their phones while Tavily searches, Claude offers a line, our code checks it is on the page word for word, Claude takes a second look, our code rules and Firecrawl photographs the page. The proof goes up on the big screen and the scores move. Convex runs all of it.">
+    <img src="docs/media/how-it-works-wide.svg" width="100%" alt="How an argument gets settled. Two people argue and AssemblyAI turns it into words. Claude works out the question and two sides. Then everyone votes on their phones while Tavily searches, Claude offers a line, our code checks it is on the page word for word, Claude takes a second look, our code rules and Firecrawl photographs the page. The proof goes up on the big screen and the scores move. A frame marked Convex goes round all of it: Convex runs every step and keeps all the phones in sync.">
   </picture>
 </p>
 
