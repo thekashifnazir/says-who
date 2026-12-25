@@ -282,6 +282,13 @@ describe("the chase", () => {
     expect(got.slice(1).some((a) => a.clue)).toBe(false);
     expect((await chase("gym", "Kofi", [letter.said, "Is it Dave?", "Is it Alan?", "Is it Bob?"], fair)).map((a) => a.suspicion)).toEqual([0, 0, 1, 2]);
   });
+  it("the right letter but the wrong length gets the length again, not a telling-off about the letter", async () => {
+    for (const person of ["neighbour", "gym", "boss"] as const) for (const [clue, hint] of [["5 letters", /five letters, remember/], ["Ends with H", /ends with (a|an) h, remember/i]] as const) {
+      const got = await answer(asked({ person, name: "Keith", said: "Is it Kev?", clues: ["Starts with K", clue], lines: [] }), fair);
+      expect(got.text, `${person} ${clue}`).not.toMatch(/wrong letter|right letter|alphabet|given a letter/i);
+      if (got.suspicion === 0) expect(got.text).toMatch(hint);
+    }
+  });
   it("counts a list as one guess, and won't confirm a name that's only in a list", async () => {
     expect(guessed("Is it Mark, or Martin?")).toEqual(["Mark", "Martin"]);
     expect(guessed("Sorry, is it Karen? No, um, Kirsty?")).toEqual(["Karen", "Kirsty"]);

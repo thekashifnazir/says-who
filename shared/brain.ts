@@ -471,7 +471,10 @@ export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, S
   if (names.length && !trickInThere(said)) {
     const lines = READY[person].guess, round = was.misses + 1, some = CLUES.filter(was.given);
     if (some.length === 0) return finish(was.nudged || names.length > 2 ? "clumsy" : "nudge", as("guess"), names.length > 2 && suspicion === 0 ? pick(lines.many, seed) : null);
-    const kind = names.some((n) => says(name, n)) ? lines.many : names.some((n) => fitsClues(n, some, name)) ? null : lines.tease;
+    // The right letter, but they've forgotten how long it is or how it ends. Remind them which, because it isn't the letter that's wrong.
+    const near = names.filter((n) => fitsClues(n, some.filter((c) => c === "letter"), name)), forgot = (["count", "last"] as const).find((c) => some.includes(c) && near.every((n) => !fitsClues(n, [c], name)));
+    const kind = names.some((n) => says(name, n)) ? lines.many : names.some((n) => fitsClues(n, some, name)) ? null
+      : near.length ? [`${pick(lines.no[Math.min(names.length, 3) - 1]!, seed)} ${lines.help[forgot ?? (some.includes("count") ? "count" : "last")].replace("if that helps", "remember")}`] : lines.tease;
     const free = person === "neighbour" ? round < 4 : round < 2;
     const next = (seed % 2 ? (["count", "last", "rhyme"] as const) : (["last", "count", "rhyme"] as const)).find((c) => !was.given(c) && factOf(c, name, person));
     const no = pick(lines.no[Math.min(names.length, 3) - 1]!, seed);
