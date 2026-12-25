@@ -39,7 +39,7 @@
 | 17 pasted chats, three times each: who said what | 51 of 51 | `eval/results/chat.json` |
 | Does a raise change how things look? 16 games, judged by an AI | 14 with clues, 10 without | `eval/results/clues-claims.json`, `clues-claims-holdout.json` |
 | Matters of taste told from facts | 98 facts, none sent to a poll. 16 of 17 matters of taste spotted | `eval/results/taste.json` |
-| Automatic tests, run on every push | 85 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 87 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have played it yet, and it hasn't been tried on a real phone.
 

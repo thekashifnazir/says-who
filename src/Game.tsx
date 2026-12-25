@@ -91,7 +91,7 @@ function Sealed({ game, dare, code }: Props) {
   const [copied, setCopied] = useState<"yes" | "no" | null>(null), [fixing, setFixing] = useState(false);
   const step = game.search?.step, looking = step !== "done" && step !== "failed", url = shareUrl(code);
   async function share() {
-    const text = `${game.question} I say “${game.a}”, you say “${game.b}”. There’s a line on a real web page that settles it, and it’s blacked out. How sure are you?`;
+    const text = `${game.question} I say “${game.a}”, you say “${game.b}”. ${step === "done" ? "There’s a line on a real web page that settles it, and it’s blacked out." : "It’s finding the line on a real web page that settles it."} How sure are you?`;
     if (navigator.share) return void navigator.share({ text, url }).catch(() => {}); // they changed their mind
     try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied("yes"); } catch { setCopied("no"); }
   }

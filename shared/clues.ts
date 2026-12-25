@@ -51,10 +51,16 @@ export async function findClues(arg: Argument, found: Source[], ask: AskModel, c
   }))).flat();
   // First one way, then the other, getting stronger. A coin decides who goes first, so there's no pattern to learn.
   const ways = [weighed.filter((c) => c.pull > 0), weighed.filter((c) => c.pull < 0)].map((w) => w
-    .sort((x, y) => Number(y.known) - Number(x.known) || Math.abs(y.pull) - Math.abs(x.pull)).slice(0, 2) // sites people have heard of come first
+    .sort((x, y) => Number(y.known) - Number(x.known) || Math.abs(y.pull) - Math.abs(x.pull)).slice(0, 3) // sites people have heard of come first
     .sort((x, y) => Math.abs(x.pull) - Math.abs(y.pull)));
   if (coin < 0.5) ways.reverse();
   const out: Clue[] = [];
-  for (let n = 0; out.length < 4 && (ways[0]!.length || ways[1]!.length); n++) { const c = ways[n % 2]!.shift(); if (c) out.push({ text: c.text, site: c.site }); }
+  let sums = false; // one number is a clue. Two are an answer, for anybody who can compare them
+  for (let n = 0; out.length < 4 && (ways[0]!.length || ways[1]!.length); n++) {
+    const c = ways[n % 2]!.shift(), number = c ? /\d/.test(c.text) : false;
+    if (!c || (number && sums)) continue;
+    sums ||= number;
+    out.push({ text: c.text, site: c.site });
+  }
   return out;
 }
