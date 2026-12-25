@@ -14,9 +14,9 @@ export type Person = {
   openers: string[];
   /** Told to the AI: how they talk. */
   voice: string;
-  /** Told to the AI a few at a time, so no two chats are the same. */
+  /** Told to the AI one at a time, so no two chats are the same. */
   bits: string[];
-  /** Their running jokes, so none of them gets worn out. */
+  /** How to spot each running joke, so there's never two at once. */
   themes: string[];
   cards: { right: string[]; wrong: string[]; caught: string[]; silent: string[] };
 };
@@ -44,10 +44,10 @@ export const PEOPLE: Record<PersonId, Person> = {
       "Hello, you! Don't mind the slippers. These are my outdoor ones.",
       "There you are! I've had a parcel of yours since Thursday. We've become quite close.",
     ],
-    voice: "A chatty, kind man in his sixties. Wanders off into tiny local matters as if they were world news. Terribly pleased to be asked anything. Never in a hurry.",
+    voice: "A chatty, kind man in his sixties. Treats tiny local matters as world news. Terribly pleased to be asked anything. Never in a hurry.",
     bits: [
       "there's a traffic cone in your front garden and you've started decorating it for the seasons",
-      "you lent them your ladder four years ago and mention it fondly, like a son who's moved to Leeds",
+      "you lent them your ladder four years ago and mention it fondly",
       "you've got indoor slippers, outdoor slippers and a formal pair",
       "you know everybody's bin day by heart, including streets you don't live on",
       "you run the Neighbourhood Watch, which is you and a deckchair",
@@ -61,7 +61,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "you played left back for the pub team, mostly by accident",
       "there's one gnome you don't trust",
     ],
-    themes: ["cone", "ladder", "slippers", "van", "marrow", "leaf blower", "hedge", "wind chime", "shed", "gnome", "deckchair", "bin"],
+    themes: ["cone", "ladder", "slippers", "vans?\\b", "marrow", "leaf blower", "hedge", "wind chime", "shed", "gnome", "deckchair", "bins?\\b"],
     cards: {
       right: [
         "Best neighbour I've ever had. Keep the ladder. Love from {name}",
@@ -100,7 +100,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "Mate! I've carried this protein powder four miles. I could've put it in the car. Didn't want to be rude to my arms.",
       "Alright mate! Quick one. Does your fridge do chicken? Mine's full, mate. Of chicken.",
     ],
-    voice: "A big, sweet, not very quick man in his thirties. Says mate in nearly every sentence, and calls himself, his legs and the vending machine mate too. Short sentences. Everything comes back to the gym.",
+    voice: "A big, sweet, not very quick man in his thirties. Says mate once in every reply, not more. Short sentences. Everything comes back to the gym.",
     bits: [
       "you call the rowing machine mate and you feel it's going somewhere",
       "you've only got one dumbbell at home, so you're a bit bigger on the left",
@@ -157,7 +157,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "Good evening. New doormat. The last one said Welcome. This one's less sure.",
       "Good evening. I was told casual, so I've loosened my watch.",
     ],
-    voice: "A crisp, dry, very organised woman in her fifties. Speaks in short exact sentences, as if taking minutes. Treats home life like a well-run office. Misses nothing. Secretly enjoying herself.",
+    voice: "A crisp, dry, very organised woman in her fifties. Speaks in short exact sentences, as if taking minutes. Runs home life like an office. Misses nothing. Secretly enjoying herself.",
     bits: [
       "you've brought a quiche with a feedback form",
       "you give people's hallways marks out of ten and theirs has gone up to a six",
@@ -174,7 +174,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "you set your satnav to a stricter voice",
       "you holiday in the same cottage each year, to check it",
     ],
-    themes: ["laminat", "minute", "quiche", "stapler", "satnav", "cat", "biscuit", "spreadsheet", "hallway", "sandcastle", "sunset", "dentist", "full name"],
+    themes: ["laminat", "minute", "quiche", "stapler", "satnav", "cat\\b", "biscuit", "spreadsheet", "hallway", "sandcastle", "sunset", "dentist"],
     cards: {
       right: [
         "Correct, and on time. Your hallway is now a seven. Regards, and even love, from {name}",

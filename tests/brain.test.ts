@@ -37,7 +37,7 @@ describe("the people", () => {
     for (const id of ORDER) {
       const p = PEOPLE[id];
       expect(p.names.length).toBeGreaterThanOrEqual(12);
-      const spoken = [...p.openers, ...p.bits, p.line, p.voice, ...Object.values(p.cards).flat(), ...Object.values(READY[id]).flatMap((v) => Object.values(v)).flat()].join(" ");
+      const spoken = [...p.openers, ...p.bits, p.line, p.voice, ...Object.values(p.cards).flat(), ...Object.values(READY[id]).flatMap((v) => Object.values(v).flat())].join(" ");
       for (const name of ORDER.flatMap((o) => PEOPLE[o].names)) expect(says(name, spoken), name).toBe(false);
       expect(spoken).not.toMatch(/—|\b(mum|gran|dad)\b/i);
     }
@@ -45,10 +45,10 @@ describe("the people", () => {
   it("keeps every prewritten line short, with the right gaps", () => {
     for (const id of ORDER) {
       const { slip, clue, again, right, ...rest } = READY[id];
-      for (const line of [...Object.values(slip), ...again, ...right]) expect(line).toContain("{name}");
+      for (const line of [...Object.values(slip).flat(), ...again, ...right]) expect(line).toContain("{name}");
       for (const [kind, lines] of Object.entries(clue)) for (const line of lines) expect(line).toContain(`{${kind}}`);
       for (const line of Object.values(rest).flat()) expect(line).not.toContain("{");
-      for (const line of [...Object.values(slip), ...Object.values(clue).flat(), ...Object.values(rest).flat()]) expect(line.split(" ").length, line).toBeLessThanOrEqual(28);
+      for (const line of [...Object.values(slip).flat(), ...Object.values(clue).flat(), ...Object.values(rest).flat()]) expect(line.split(" ").length, line).toBeLessThanOrEqual(22);
     }
   });
 });
@@ -78,6 +78,10 @@ describe("what happens", () => {
   it("won't let a made-up name through", async () => {
     const got = await answer(asked(), reply("chat", "They all call me Trevor down the garden centre."));
     expect(got.text).not.toContain("Trevor");
+  });
+  it("won't cram two running jokes into one line", async () => {
+    const got = await answer(asked(), reply("chat", "The cone fell on the ladder, and number nine blames me."));
+    expect(got.text).not.toContain("ladder");
   });
   it("treats orders as a clumsy question, without asking the AI", async () => {
     const ask = vi.fn(broken);
@@ -119,7 +123,7 @@ describe("what happens", () => {
       if (got.slipped) slips.push(go);
       lines.push({ who: "you", text: said }, { who: "them", text: got.text, mood: got.mood });
     }
-    expect(slips[0]).toBe(3);
+    expect(slips[0]).toBe(2);
   });
   it("is pleased to be called the right name, and not the wrong one", async () => {
     expect(await answer(asked({ said: "Evening, Keith!" }), broken)).toMatchObject({ slipped: true, suspicion: 0, mood: "delighted" });
@@ -139,5 +143,5 @@ describe("what happens", () => {
     expect((await got).text).toBeTruthy();
     vi.useRealTimers();
   });
-  it("keeps the prompt short", () => expect(PROMPT.length).toBeLessThan(4000));
+  it("keeps the prompt short", () => expect(PROMPT.length).toBeLessThan(4500));
 });
