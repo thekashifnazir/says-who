@@ -123,4 +123,5 @@ with Roxy, an AI voice, and try to win over three AI jurors before the real page
 can only switch by quoting words the other side really said, and code checks (`shared/jury.ts`).
 Testing her rules found that Claude Haiku, given the false side, kept arguing for the true one.
 Gemini held its side in 80 checks out of 80 (`agent/roxy.mjs`). AI voices then stood in for the
-player for six whole rounds, some with room noise (`eval/results/roxy-rounds.json`).
+player for six whole rounds, some with room noise (`eval/results/roxy-rounds.json`), and for
+three whole parties of "Argue it out" (`eval/results/ai-parties.json`).

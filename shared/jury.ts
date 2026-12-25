@@ -19,7 +19,7 @@ export const TOPICS = [
   { question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower", claims: { a: "Big Ben is the bell", b: "Big Ben is the tower" } },
   { question: "Do goldfish only have a three-second memory?", a: "Yes", b: "No", claims: { a: "Goldfish forget everything after three seconds", b: "Goldfish remember things for far longer than three seconds" } },
   { question: "Can lightning strike the same place twice?", a: "Yes", b: "No", claims: { a: "Lightning can strike the same place twice", b: "Lightning never strikes the same place twice" } },
-  { question: "Is a tomato a fruit or a vegetable?", a: "A fruit", b: "A vegetable", claims: { a: "A tomato is a fruit", b: "A tomato is a vegetable" } },
+  { question: "Do ostriches bury their heads in the sand when they’re scared?", a: "Yes", b: "No", claims: { a: "Ostriches bury their heads in the sand when they’re scared", b: "Ostriches don’t bury their heads in the sand when they’re scared" } },
   { question: "Which is further west, Edinburgh or Bristol?", a: "Edinburgh", b: "Bristol", claims: { a: "Edinburgh is further west than Bristol", b: "Bristol is further west than Edinburgh" } },
   { question: "Are bulls angry at the colour red?", a: "Yes", b: "No", claims: { a: "The colour red makes bulls angry", b: "The colour red doesn’t make bulls angry" } },
   { question: "Do we only use ten percent of our brains?", a: "Yes", b: "No", claims: { a: "We only use ten percent of our brains", b: "We use far more than ten percent of our brains" } },

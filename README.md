@@ -208,7 +208,7 @@ The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
 ## <a name="limits"></a>6. 🚧 Known limits
 
 - **It can be wrong, and so can the web.** Every proof has a link, so follow it.
-- **Two real people haven’t tried it yet.** Two AI voices arguing into the microphone were heard and settled correctly, and AI voices played [six whole rounds against Roxy](eval/results/roxy-rounds.json).
+- **Two real people haven’t tried it yet.** AI voices have, with room noise added: [three whole parties](eval/results/ai-parties.json), each with three more phones voting, and [six rounds against Roxy](eval/results/roxy-rounds.json). They speak more clearly than people do.
 - **Live look-ups are limited each day,** because it runs on free plans and credits. The demo, the quiz and the solo game don’t need them.
 - **English only.**
 
