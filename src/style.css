@@ -440,3 +440,5 @@ button.said1[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1p
   .dare:has(.clues) .telly { aspect-ratio: 16 / 5; }
   .dare .clues p { font-size: 0.92rem; padding: 0.45rem 0.7rem; }
 }
+.proofpage img { display: block; width: 100%; max-height: 82cqh; object-fit: contain; object-position: left; border: 2px solid #d5d9e6; } .proofpage img + figcaption { margin-top: 2cqh; }
+.proofpage:has(img) { padding: 0 3.5cqw; align-items: stretch; } .proofpage img { max-height: none; }

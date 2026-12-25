@@ -1,4 +1,4 @@
-import { canBeProof, domainOf, findOnPage, relevantParts } from "./proof.ts";
+import { canBeProof, domainOf, findOnPage, relevantParts, standing } from "./proof.ts";
 import { CHECKER, readJson, type Argument, type AskModel, type Source } from "./settle.ts";
 
 /**
@@ -39,7 +39,7 @@ export async function findClues(arg: Argument, found: Source[], ask: AskModel, c
     const hit = findOnPage(c.quote, source.text); // the whole sentence, as it's really written, or nothing
     if (!hit.ok || GIVEAWAY.test(hit.quote) || seen.has(hit.quote) || hit.quote.split(/\s+/).length > 32 || hit.quote.split(/\s+/).length < 6) return [];
     seen.add(hit.quote);
-    return [{ text: hit.quote, site: domainOf(source.url) }];
+    return [{ text: hit.quote, site: domainOf(source.url), known: standing(source.url) > 1 }];
   });
   // Weighed one at a time by somebody who hasn't seen the rest, and put through the proof check. If both say so, it gives the game away.
   // One that says nothing is out too.
@@ -50,7 +50,9 @@ export async function findClues(arg: Argument, found: Source[], ask: AskModel, c
     return w?.about_it === true && first >= 12 && first <= 88 && Math.abs(first - 50) >= 8 ? [{ ...c, pull: first - 50 }] : [];
   }))).flat();
   // First one way, then the other, getting stronger. A coin decides who goes first, so there's no pattern to learn.
-  const ways = [weighed.filter((c) => c.pull > 0), weighed.filter((c) => c.pull < 0)].map((w) => w.sort((x, y) => Math.abs(x.pull) - Math.abs(y.pull)).slice(-3));
+  const ways = [weighed.filter((c) => c.pull > 0), weighed.filter((c) => c.pull < 0)].map((w) => w
+    .sort((x, y) => Number(y.known) - Number(x.known) || Math.abs(y.pull) - Math.abs(x.pull)).slice(0, 2) // sites people have heard of come first
+    .sort((x, y) => Math.abs(x.pull) - Math.abs(y.pull)));
   if (coin < 0.5) ways.reverse();
   const out: Clue[] = [];
   for (let n = 0; out.length < 4 && (ways[0]!.length || ways[1]!.length); n++) { const c = ways[n % 2]!.shift(); if (c) out.push({ text: c.text, site: c.site }); }

@@ -68,8 +68,8 @@ export function Opening({ top, ways, onOwn }: { top: ReactNode; ways: ReactNode;
       <figure className="proofpage" tabIndex={-1} ref={(el) => { page.current = el; slots.current.page = el; }} aria-label="The proof">
         {beat === "proof" && <>
           <p className="stamp">{owes}.</p>
-          <blockquote cite={OPENER.proof.url}><mark>{OPENER.proof.quote}</mark></blockquote>
-          <figcaption><a href={OPENER.proof.url} target="_blank" rel="noreferrer">{OPENER.proof.site}</a></figcaption>
+          <img src="/sharks.webp" alt={`The real page, with the line lit up: “${OPENER.proof.quote}”`} />
+          <figcaption><a href={OPENER.proof.url} target="_blank" rel="noreferrer">See it on {OPENER.proof.site}</a></figcaption>
         </>}
       </figure>
       <div className={`ways ${end ? "ended" : "duel"}`}>

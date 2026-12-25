@@ -74,7 +74,7 @@ function model() {
   return ask;
 }
 
-/** Step 1: Tavily finds pages and returns their full text. Firecrawl steps in if it can't. */
+/** Step 1: Tavily finds pages and returns their full text, unless `searchBudget` said it's used up. Then it's Firecrawl. */
 export const readPages = internalAction({
   args: argument,
   returns: v.null(),
