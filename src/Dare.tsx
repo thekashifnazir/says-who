@@ -413,7 +413,7 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
   const { folded } = dare, pays = settled ? losers(settled.outcome, folded) : [], does = dare.forfeit ?? stepOf(dare.ladder, owed(dare.rung, Boolean(folded)));
   const forfeit = pays.length > 1 ? `Neither of you was right, so you both owe one: “${does}”.` : pays[0] ? `${doing(nameOf(pays[0]), does)}.` : "";
   const F = folded ? (isMe(folded) ? "You" : nameOf(folded)) : "", were = F === "You" ? "were" : "was";
-  const twist = !folded || !settled ? "" : side === folded ? `${F} backed down, and ${were} right all along.` : `Good job ${F === "You" ? "you" : F} backed down. ${F === "You" ? "You’d" : `${F} would`} ${wouldDo(stepOf(dare.ladder, dare.rung), F === "You")}, otherwise.`;
+  const twist = !folded || !settled ? "" : side === folded ? `${F} backed down, and ${were} right all along.` : `Good job ${F === "You" ? "you" : F} backed down, or ${F === "You" ? "you’d" : `${F} would`} ${wouldDo(stepOf(dare.ladder, dare.rung), F === "You")}.`;
   const tale = !folded || side !== folded ? "" : `${nameOf(folded)} backed down, and was right all along.`; // for the picture, which anybody might read
   const bluff = dare.gut === undefined || room.bName !== RIVAL.name ? "" : dare.gut < 50 ? (dare.rung > 1 ? `Roxy was bluffing. From memory, she was ${100 - dare.gut}% sure ${room.aName === "You" ? "you" : room.aName} had it right.` : `From memory, Roxy only gave herself ${dare.gut}%.`) : `Roxy was ${dare.gut}% sure of herself, from memory.`;
   const lost = role !== "other" && pays.some(isMe), won = role !== "other" && pays.length === 1 && !lost;
