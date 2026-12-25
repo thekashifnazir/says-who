@@ -6,6 +6,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { DEMO } from "../shared/demo.ts";
 import { domainOf } from "../shared/proof.ts";
+import { remember } from "./checked";
 import { MAX_PLAYERS } from "./rooms";
 import { live, took, verdict } from "./schema";
 
@@ -141,6 +142,7 @@ export const finished = internalMutation({
     const status = result.kind === "failed" ? /answered (\d{3})/.exec(result.error)?.[1] : undefined;
     await fail(ctx, context.roundId, status ? Number(status) : undefined); // does nothing to a round that's already done
     const round = await ctx.db.get("rounds", context.roundId);
+    if (round && result.kind === "success") await remember(ctx, round);
     if (round?.searchedAt && round.took) await ctx.scheduler.runAfter(0, internal.alerts.timing, { began: round.searchedAt, took: round.took, settled: round.verdict ? round.verdict.outcome !== "cant_settle" : false, ok: result.kind === "success" && round.search?.step === "done", ...(round.live ? { live: round.live } : {}) });
     await ctx.scheduler.runAfter(1000, internal.progress.forget, { workflowId });
     return null;

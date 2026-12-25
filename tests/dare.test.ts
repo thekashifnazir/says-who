@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { sidesInChat } from "../shared/chat";
+import { EXAMPLES, sidesInChat } from "../shared/chat";
 import { blackout, gutFeeling, LADDERS, losers, owed, roxyRaises, TOP } from "../shared/nerve";
+import { remember } from "../convex/checked";
 import { jo, sam, start } from "./helpers";
 
 beforeEach(() => { vi.useFakeTimers(); vi.stubEnv("TAVILY_API_KEY", "x"); });
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
+const banana = { question: "Is a banana a berry?", mine: "Yes", theirs: "No" };
 const says = { question: "Which is further west, Edinburgh or Bristol?", mine: "Bristol", theirs: "Edinburgh" };
 const kim = "k".repeat(32);
 const proofs = [{ url: "https://example.org", title: "x", quote: "Edinburgh is further west than Bristol.", supports: "b" as const }];
@@ -38,7 +40,7 @@ it("puts the line up blacked out once they're both in, and never sends what's hi
   await t.mutation(api.dare.take, { code, key: jo, name: "Jo" });
   const up = await view();
   expect(up).toMatchObject({ phase: "vote", reveal: null, dare: { playing: true, rung: 0, clue: { site: "example.org" } } });
-  expect(up.dare!.clue!.words).toEqual(Array(6).fill(null));
+  expect(up.dare!.clue!.words.filter((w) => w !== null)).toHaveLength(1);
   expect(JSON.stringify(up)).not.toMatch(/west than|proofs|outcome|gut/);
 });
 
@@ -122,7 +124,7 @@ it("never uncovers a word that gives it away, or says how long one is", () => {
       expect(words.length).toBe(line.split(" ").length);
       before = shown.length;
     }
-    expect(blackout(line, sides, 0).every((w) => w === null)).toBe(true);
+    expect(blackout(line, sides, 0).filter((w) => w !== null).length).toBeLessThanOrEqual(1);
     expect(blackout(line, sides, 99).some((w) => w === null)).toBe(true);
   }
   const long = `${"padding ".repeat(30)}and Edinburgh is not east of Bristol ${"more ".repeat(20)}`, cut = blackout(long, ["Bristol", "Edinburgh"], 4);
@@ -232,4 +234,22 @@ it("only takes a side out of a chat if somebody really wrote it", async () => {
   expect(asked.match(/<\/chat>/g)).toHaveLength(1);
   expect(await sidesInChat(chat, async () => JSON.stringify({ ...row, bSaid: "Bristol, obviously" }))).toBeNull();
   expect(await sidesInChat(chat, async () => JSON.stringify({ ...row, found: false }))).toBeNull();
+});
+
+it("a ready-made question is looked up once, then starts straight away, either way round", async () => {
+  const t = start(), send = (q: typeof banana, key: string) => t.mutation(api.dare.send, { key, name: "Sam", toName: "", ...q, ladder: 0, roxy: true });
+  const view = async (code: string) => (await t.query(api.rooms.view, { code }))!;
+  const { roundId } = await view(await send(banana, sam)), verdict = { outcome: "a" as const, reason: "", thrownOut: 0, proofs: [{ url: "https://example.org", title: "x", quote: "A banana counts as a berry.", supports: "a" as const }] };
+  await t.mutation(internal.progress.show, { roundId, step: "done", lines: 1, thrownOut: 0, verdict });
+  await t.run(async (ctx) => remember(ctx, (await ctx.db.get("rounds", roundId))!));
+  vi.unstubAllEnvs(); // no search at all from here
+  const again = await send({ ...banana, mine: "No", theirs: "Yes" }, jo);
+  expect((await view(again)).dare!.playing).toBe(true);
+  await t.mutation(api.dare.backDown, { code: again, key: jo });
+  expect((await view(again)).reveal).toBeTruthy();
+  expect((await t.run((ctx) => ctx.db.query("rounds").order("desc").first()))!.verdict!.outcome).toBe("b"); // still yes, but that's their side now
+  await expect(send({ ...says }, kim)).rejects.toThrow("tomorrow"); // somebody's own argument is never kept
+  vi.setSystemTime(Date.now() + 8 * 86400_000);
+  await expect(send(banana, kim)).rejects.toThrow("tomorrow");
+  for (const { row } of EXAMPLES) expect(row.a).not.toBe(row.b);
 });

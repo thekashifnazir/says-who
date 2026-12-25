@@ -80,7 +80,7 @@ export const view = query({
       rival: v.union(rival, v.null()),
       dare: v.union(v.null(), v.object({ ...dare.fields, ladder: v.number(), rung: v.number(), clue: v.union(v.null(), v.object({ words: v.array(v.union(v.string(), v.null())), site: v.string() })) })),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
-      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), checkedAt: v.union(v.number(), v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -117,7 +117,7 @@ export const view = query({
         voted: p.votedRound === round._id,
         scripted: p.scripted ?? false,
       })),
-      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, live: beat >= 2 ? (round.live ?? null) : null, took: beat >= 2 ? (round.took ?? null) : null, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, live: beat >= 2 ? (round.live ?? null) : null, took: beat >= 2 ? (round.took ?? null) : null, checkedAt: round.checkedAt && !round.searchedAt ? round.checkedAt : null, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
     };
   },
 });
@@ -149,7 +149,7 @@ export const tidy = internalMutation({
       for (const round of rounds) {
         const votes = await ctx.db.query("votes").withIndex("by_round", (q) => q.eq("roundId", round._id)).take(MAX_PLAYERS);
         for (const vote of votes) await ctx.db.delete("votes", vote._id);
-        if (round.picture) await ctx.storage.delete(round.picture);
+        if (round.picture && !round.checkedAt) await ctx.storage.delete(round.picture);
         await ctx.db.delete("rounds", round._id);
       }
       if (rounds.length === 10) continue; // the rest next time round

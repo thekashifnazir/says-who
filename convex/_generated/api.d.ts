@@ -10,6 +10,7 @@
 
 import type * as alerts from "../alerts.js";
 import type * as argue from "../argue.js";
+import type * as checked from "../checked.js";
 import type * as crons from "../crons.js";
 import type * as dare from "../dare.js";
 import type * as find from "../find.js";
@@ -39,6 +40,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   alerts: typeof alerts;
   argue: typeof argue;
+  checked: typeof checked;
   crons: typeof crons;
   dare: typeof dare;
   find: typeof find;

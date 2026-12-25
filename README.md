@@ -27,7 +27,7 @@ _Built for Build Break, December 2026_
 
 | **0** wrong sides | **27** of 30 right | **11** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>41 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -58,7 +58,7 @@ _Built for Build Break, December 2026_
 
 | Go | What’s happening |
 |---|---|
-| **Start** | You’re both in. The line’s on screen and every word is hidden. All you get is which site it’s from |
+| **Start** | You’re both in. The line’s on screen with one word showing, and you can see which site it’s from |
 | **Raise** | The dare goes up a step, from “makes the tea once” towards “makes the tea for ever”, and more words come off. Then it’s their go |
 | **Back down** | You owe what you’d already agreed to. The line opens anyway, so you find out if you were right all along |
 | **Four raises** | That’s the top. Open it, or back down. Whoever’s wrong owes the lot |
@@ -126,11 +126,12 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 <br>
 
 - **A hidden word is never sent.** Each phone gets a gap, not the word and not how long it is. "Edinburgh" and "Bristol" would give themselves away.
-- **Words that would settle it stay hidden till it opens:** anything in either answer, numbers, and words like "not", "never" and "myth". The dullest words come off first.
+- **Words that would settle it stay hidden till it opens:** anything in either answer, numbers, and words like "not", "never" and "myth". You get one word to start with, or the first go would be a guess.
 - **The server decides whose go it is.** You can’t raise twice, or out of turn, and nobody can change the wording once you’re both in.
 - **The line can’t change mid-game,** even if a better photo turns up.
 - **Roxy goes from memory.** She’s asked how sure she is before the game, and isn’t told what the search found. Sure of herself, she raises. If not, she might bluff.
 - **A pasted chat has to be quoted.** Code checks both lines really are in the messages. In 24 tries on 12 chats, it got who said what the right way round every time, and turned down the private and the cruel ones. [Every answer](eval/results/chat.json).
+- **The ready-made questions are looked up once a week** and then start straight away, so trying it out can’t run out. The result says which day it was checked. Your own argument is always looked up fresh, and never kept for anyone else.
 - **Links last about a week.** Then the names, the sides and the dare are deleted.
 
 The rules are in [`shared/nerve.ts`](shared/nerve.ts) and [`convex/dare.ts`](convex/dare.ts), and the attempts to cheat are in [`tests/dare.test.ts`](tests/dare.test.ts).

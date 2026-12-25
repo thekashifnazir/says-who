@@ -90,3 +90,5 @@ Tavily now does the searching and Firecrawl photographs the winning page. 26 arg
 **25 December, with the taste check added beside it:** the finder and the second look weren't touched. All 60 saved arguments: 41 of 43 settled, **none wrong** (`results/link-claims.json`, `link-claims-holdout.json`, `link-claims-fresh.json`). The taste check on its own: 98 facts, none sent to a poll, and 16 of 17 matters of taste spotted (`results/taste.json`).
 
 **25 December, personal pages no longer count as their university:** all 60 saved arguments again: 40 of 43 settled, **none wrong** (`results/strong-claims.json`, `strong-claims-holdout.json`, `strong-claims-fresh.json`).
+
+**25 December, a bold word no longer sticks to the next one:** all 60 again: 41 of 43 settled, **none wrong** (`results/bold-claims.json`, `bold-claims-holdout.json`, `bold-claims-fresh.json`).

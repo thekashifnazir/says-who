@@ -5,10 +5,12 @@ import { gutFeeling, LADDERS, losers, roxyRaises, step, TAUNTS, TOP, turnAt, typ
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { action, internalAction, internalMutation, internalQuery, mutation, type MutationCtx } from "./_generated/server";
+import { domainOf } from "../shared/proof.ts";
+import { earlier } from "./checked";
 import { startSearch } from "./find";
 import { asPlayer, checkKey, currentRound, newRound, roomByCode, trimTo } from "./lib/host.ts";
 import { modelFromSettings } from "./lib/outside.ts";
-import { allowed, homeAllowed, limits, searchBudget, TOO_BUSY } from "./limits";
+import { allowed, homeAllowed, limits, searchBudget } from "./limits";
 import { LETTERS } from "./rooms";
 import { settle } from "./votes";
 
@@ -30,7 +32,7 @@ export const read = action({
     checkKey(key);
     const ask = modelFromSettings();
     if (!ask) throw new ConvexError("It can’t think straight today. Try again later.");
-    if (!(await allowed(ctx, "understand", key))) throw new ConvexError(TOO_BUSY);
+    if (!(await allowed(ctx, "understand", key))) throw new ConvexError("It’s read enough arguments from here today. Play Roxy instead, or try one of the examples.");
     if ("chat" in from) return await sidesInChat(from.chat.trim().slice(-MAX_CHAT), ask); // the end of it is where they're still going
     const [me, other] = ["Asker", "Friend"], row = await sidesInChat(`${me}: ${trimTo(from.mine, 160)}\n${other}: ${trimTo(from.theirs, 160)}`, ask);
     if (!row) return null;
@@ -44,10 +46,19 @@ async function seal(ctx: MutationCtx, room: Pick<Doc<"rooms">, "_id" | "code">, 
   const question = trimTo(says.question, 200), a = trimTo(says.a, 80), b = trimTo(says.b, 80);
   if (!question || !a || !b) throw new ConvexError("Fill in the question and both sides first.");
   if (a.toLowerCase() === b.toLowerCase()) throw new ConvexError("You’re both saying the same thing.");
-  const via = await searchBudget(ctx, room.code);
-  if (!via) throw new ConvexError("The internet’s had enough for today. Try again tomorrow.");
+  const known = await earlier(ctx, question, a, b), via = known ? null : await searchBudget(ctx, room.code);
+  if (!known && !via) throw new ConvexError("The internet’s had enough for today. Try again tomorrow.");
   await newRound(ctx, room._id, number, false);
   const { round } = (await currentRound(ctx, room.code))!;
+  if (known) {
+    const sites = [...new Set(known.verdict.proofs.map((p) => domainOf(p.url)))];
+    await ctx.db.patch("rounds", round._id, {
+      phase: "vote", question, a, b, aName: says.aName, bName: says.bName, verdict: known.verdict, checkedAt: known.at, ...(known.picture ? { picture: known.picture } : {}),
+      search: { step: "done", sites, lines: known.verdict.proofs.length, thrownOut: known.verdict.thrownOut },
+    });
+    return;
+  }
+  if (!via) return;
   await ctx.db.patch("rounds", round._id, {
     phase: "vote", question, a, b, aName: says.aName, bName: says.bName,
     search: { step: "searching", sites: [], lines: 0, thrownOut: 0 }, searchedAt: Date.now(),

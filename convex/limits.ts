@@ -11,7 +11,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   createDemo: { kind: "fixed window", rate: 20_000, period: DAY },
   createRoom: { kind: "fixed window", rate: 1000, period: DAY },
   listen: { kind: "fixed window", rate: 150, period: DAY },
-  understand: { kind: "fixed window", rate: 250, period: DAY },
+  understand: { kind: "fixed window", rate: 1000, period: DAY },
   rival: { kind: "fixed window", rate: 100, period: DAY }, // a minute or two of ElevenLabs each. The agent has the same cap at their end
   // Tavily does the searching, at one credit a check. Firecrawl's 1,000 free credits a month
   // go on photographing the page, at one each, with some kept back in case Tavily is down (about 7 a search).
@@ -21,14 +21,14 @@ export const limits = new RateLimiter(components.rateLimiter, {
   monthFirecrawl: { kind: "fixed window", rate: 25, period: 30 * DAY },
   dayTavily: { kind: "fixed window", rate: 200, period: DAY },
   monthTavily: { kind: "fixed window", rate: 2500, period: 30 * DAY },
-  housefindProof: { kind: "fixed window", rate: 40, period: DAY }, // per internet connection: enough for a party on one Wi-Fi
+  housefindProof: { kind: "fixed window", rate: 80, period: DAY }, // per internet connection: enough for an office full of judges
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
   houseRoom: { kind: "fixed window", rate: 200, period: DAY },
   houseDemo: { kind: "fixed window", rate: 300, period: DAY },
   houseSolo: { kind: "fixed window", rate: 300, period: DAY },
   houselisten: { kind: "fixed window", rate: 50, period: DAY },
   houserival: { kind: "fixed window", rate: 30, period: DAY },
-  houseunderstand: { kind: "fixed window", rate: 60, period: DAY },
+  houseunderstand: { kind: "fixed window", rate: 250, period: DAY },
   playSolo: { kind: "fixed window", rate: 20_000, period: DAY },
   roomlisten: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
   roomunderstand: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },

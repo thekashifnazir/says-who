@@ -97,3 +97,8 @@ it("a page that says it isn't sure can't prove anything", () => {
   expect(hearsay("The exact date remains disputed, but not the place.")).toBe(true);
   expect(hearsay("Surprisingly, from a botanical point of view, bananas are considered berries.")).toBe(false);
 });
+
+it("keeps a bold word apart from the one stuck to it, but leaves a fancy first letter alone", () => {
+  expect(plainText("Bulls are **not**triggered by red.")).toBe("Bulls are not triggered by red.");
+  expect(plainText("**S**harks are older.")).toBe("Sharks are older.");
+});

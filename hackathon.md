@@ -17,11 +17,11 @@
 
 ## See it work
 
-**On your own:** press "Play an AI" (`/play`) and pick a side. Roxy takes the other. The search is live, usually under 30 seconds, then it's two buttons: raise or back down (`src/Dare.tsx`, `convex/dare.ts`).
+**On your own:** press "Play an AI" (`/play`) and pick a side. Roxy takes the other. It's two buttons: raise or back down. The ready-made questions are looked up once a week and start straight away (`convex/checked.ts`). Your own is always searched live, usually in under 30 seconds (`src/Dare.tsx`, `convex/dare.ts`).
 
 **With somebody:** press "Start an argument" (`/d`). Say it, type it or paste a chat, then send the link. Two browsers will do. If you say it, AssemblyAI hears both sides and tells the voices apart.
 
-**What to look for:** the hidden words never reach either phone, not even how long they are. Look at the network traffic. `blackout` in `shared/nerve.ts` decides what comes off, dullest first, and `tests/dare.test.ts` tries to cheat.
+**What to look for:** the hidden words never reach either phone, not even how long they are. Look at the network traffic. `blackout` in `shared/nerve.ts` decides what comes off, and `tests/dare.test.ts` tries to cheat.
 
 ## How well it works
 
@@ -33,10 +33,10 @@
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
 | The same 30 on the final code, with polls and big-name backup | 27 right, 1 refused, 0 wrong, 2 polls, 11 seconds usual wait | `eval/results/live-audit-30-big-names.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
-| 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
+| 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
 | 12 pasted chats, twice each: who said what | 24 of 24 | `eval/results/chat.json` |
 | Matters of taste told from facts | 98 facts, none sent to a poll. 16 of 17 matters of taste spotted | `eval/results/taste.json` |
-| Automatic tests, run on every push | 130 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 132 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have played it yet, and it hasn't been tried on a real phone.
 
@@ -108,3 +108,10 @@ waiting, and it was being shown straight away. So now it's the hidden card in a 
 and the quizzes, the big-screen party, the jury and the demo are off the site (`shared/nerve.ts`,
 `docs/prior-art.md`). The first version of the hidden words gave the length of each one, which
 told "Edinburgh" from "Bristol" at a glance. Now it's only a gap.
+
+### 2026-12-25 - after dec6bb0
+Two AI judges found the main button dead: testing had used up the day's readings for this
+connection. An office full of judges could have hit the same wall. Limits per connection are
+higher, the examples no longer need an AI to read them, and ready-made questions reuse a real
+check from the last week. The first go also gives you a word, because betting on nothing was
+only a guess, and anyone without 3D now sees stills from the same studio.

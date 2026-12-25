@@ -15,6 +15,14 @@ Reply with JSON only: {"found": true or false, "aSaid": "...", "bSaid": "...", "
 
 export type Row = { question: string; a: string; b: string; aName: string; bName: string };
 
+/** For anybody who's only trying it. No AI's needed to read these, so they can't run out. */
+export const EXAMPLES = [
+  { says: ["Bristol’s further west than Edinburgh", "No way, Edinburgh is"], row: { question: "Which is further west, Bristol or Edinburgh?", a: "Bristol", b: "Edinburgh", aName: "", bName: "" } },
+  { says: ["A tomato’s a vegetable", "It’s a fruit, look it up"], row: { question: "Is a tomato a fruit or a vegetable?", a: "Vegetable", b: "Fruit", aName: "", bName: "" } },
+  { says: ["Milk goes in first", "Tea first, always"], row: { question: "Should milk go in before or after the tea?", a: "Milk first", b: "Tea first", aName: "", bName: "" } },
+] as const;
+export const ready = (mine: string, theirs: string): Row | null => EXAMPLES.find(({ says }) => says[0] === mine.trim() && says[1] === theirs.trim())?.row ?? null;
+
 const flat = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** Two sides out of a pasted chat. If a line or a name isn't really in there, it doesn't count. */

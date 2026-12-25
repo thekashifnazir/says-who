@@ -23,13 +23,13 @@ export const losers = (outcome: string | undefined, folded?: Side): Side[] => (f
 
 const LONGEST = 18;
 /** Words that would settle it on their own, or tell you which way the sentence is going. */
-const TELLS = /^(not?|never|none|nothing|nobody|neither|nor|cannot|false|true|truth|myths?|mythical|wrong|right|correct|incorrect|incorrectly|actually|really|but|however|although|though|yes|contrary|despite|misconceptions?|beliefs?|believed?|facts?|fiction|untrue|instead|rather|only|just|even|also|indeed|unlike|same|different|can|could|does|do|did|is|are|was|were|will|would|has|have|had|be|been|being|most|more|less|fewer|once|often|frequently|always|sometimes|rarely|majority|half|third|quarter|twice|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion)$|n['’]t$|\d/i;
+const TELLS = /^(not?|never|none|nothing|nobody|neither|nor|cannot|false|true|truth|myths?|mythical|wrong|right|correct|incorrect|incorrectly|actually|really|but|however|although|though|yes|contrary|despite|misconceptions?|beliefs?|believed?|facts?|fiction|untrue|instead|rather|only|just|even|also|indeed|unlike|same|different|can|could|does|do|did|is|are|was|were|will|would|has|have|had|be|been|being|most|more|less|fewer|once|often|frequently|always|sometimes|rarely|majority|half|third|quarter|twice|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|botanically|scientifically|technically|contrary|surprisingly|certainly)$|n['’]t$|\d/i;
 const plain = (w: string) => w.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "");
 const like = (x: string, y: string) => x === y || (x.length >= 4 && y.length >= 4 && (x.startsWith(y.slice(0, 5)) || y.startsWith(x.slice(0, 5))));
 
 /**
  * The line with its words blacked out. `null` is a hidden word: not how long it is, just that there's one there.
- * Each raise uncovers more, dullest first. What would give it away never comes off until it opens.
+ * Each raise uncovers more. What would give it away never comes off until it opens.
  */
 export function blackout(line: string, sides: [string, string], rung: number): (string | null)[] {
   const all = line.split(/\s+/).filter((w) => plain(w)); // a stray bullet or dash isn't a word
@@ -39,9 +39,12 @@ export function blackout(line: string, sides: [string, string], rung: number): (
   let from = 0;
   if (all.length > LONGEST) for (let i = 1, best = -1, n = 0; i <= all.length - LONGEST + 1; i++) { n = all.slice(i - 1, i - 1 + LONGEST).filter(tells).length; if (n > best) { best = n; from = i - 1; } }
   const words = all.slice(from, from + LONGEST);
-  const safe = words.map((w, i) => ({ i, size: plain(w).length })).filter(({ i }) => !tells(words[i]!)).sort((x, y) => x.size - y.size || x.i - y.i);
+  const safe = words.map((w, i) => ({ i, size: plain(w).length })).filter(({ i }) => !tells(words[i]!)).sort((x, y) => y.size - x.size || x.i - y.i);
+  // A long word, then a short one, and so on, so every raise is worth having.
+  const order = safe.map((_, n) => (n % 2 === 0 ? safe[n / 2]! : safe[safe.length - (n + 1) / 2]!));
   const most = Math.min(safe.length, Math.floor(words.length * 0.65)); // always enough left to argue about
-  const shown = new Set(safe.slice(0, Math.ceil((most * Math.max(0, Math.min(TOP, rung))) / TOP)).map(({ i }) => i));
+  // One word to start you off, or the first go's only a guess.
+  const shown = new Set(order.slice(0, Math.ceil((most * (Math.max(0, Math.min(TOP, rung)) + 0.5)) / (TOP + 0.5))).map(({ i }) => i));
   return [...(from > 0 ? ["…"] : []), ...words.map((w, i) => (shown.has(i) ? w : null)), ...(from + LONGEST < all.length ? ["…"] : [])];
 }
 

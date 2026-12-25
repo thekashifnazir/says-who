@@ -1,7 +1,7 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
-import { MAX_CHAT, type Row } from "../shared/chat";
+import { EXAMPLES, MAX_CHAT, ready as readyMade, type Row } from "../shared/chat";
 import { RIVAL, TOPICS } from "../shared/jury";
 import { LADDERS, losers, owed, step as stepOf, TAUNTS, TOP, turnAt, type Side, type Taunt } from "../shared/nerve";
 import { drawCard } from "./card";
@@ -15,11 +15,7 @@ import { Show } from "./studio/Show";
 import { quoted, sayError, unmarked, type Room } from "./types";
 import { hush, useClip } from "./voice";
 
-const TRY = [
-  ["Bristol’s further west than Edinburgh", "No way, Edinburgh is"],
-  ["A tomato’s a vegetable", "It’s a fruit, look it up"],
-  ["Milk goes in first", "Tea first, always"],
-] as const;
+const TRY = EXAMPLES.map((e) => e.says);
 
 const Frame = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
   <main className={`dare ${className}`}><header><p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a></p><Sound /></header>{children}</main>
@@ -68,7 +64,7 @@ export function NewDare({ go }: { go: (path: string) => void }) {
   useEffect(() => { if (row) { title.current?.focus(); scrollTo(0, 0); } }, [row !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const understand = (from: { mine: string; theirs: string } | { chat: string }) => run(async () => {
-    const found = await read({ key: playerKey(), from });
+    const found = ("mine" in from && readyMade(from.mine, from.theirs)) || (await read({ key: playerKey(), from }));
     if (!found) return setError("chat" in from ? "Couldn’t spot two sides in that. Try “I say this, but Jo says that”, or type it." : "Those don’t sound like two sides of the same thing. Try putting it another way.");
     setRow(found);
     if (found.aName) setName(found.aName);
@@ -116,7 +112,7 @@ export function NewDare({ go }: { go: (path: string) => void }) {
         </div>
         <Ladders pick={ladder} onPick={setLadder} />
         {error}
-        <button className="btn big main" disabled={busy || !name.trim()}>{busy ? "One second…" : `Take on ${toName.trim() || "them"}`}</button>
+        <button className="btn big main" disabled={busy || !name.trim()}>{busy ? "One second…" : toName.trim() ? `Take on ${toName.trim()}` : "Send the challenge"}</button>
         <button type="button" className="btn big" disabled={busy} onClick={() => start(true)}>Nobody about? Play {RIVAL.name}, an AI</button>
       </form>
     </Frame>
@@ -142,8 +138,8 @@ export function NewDare({ go }: { go: (path: string) => void }) {
         ) : (
           <>
             <button type="button" className="btn big say" onClick={() => void talk()}><span aria-hidden="true">🎙️</span> Say it out loud</button>
-            <label className="field a">You say<textarea rows={2} maxLength={160} value={mine} placeholder={TRY[0][0]} onChange={(e) => setMine(e.target.value)} /></label>
-            <label className="field b">They say<textarea rows={2} maxLength={160} value={theirs} placeholder={TRY[0][1]} onChange={(e) => setTheirs(e.target.value)} /></label>
+            <label className="field a">You say<textarea rows={2} maxLength={160} value={mine} placeholder={TRY[0]![0]} onChange={(e) => setMine(e.target.value)} /></label>
+            <label className="field b">They say<textarea rows={2} maxLength={160} value={theirs} placeholder={TRY[0]![1]} onChange={(e) => setTheirs(e.target.value)} /></label>
             {!mine && !theirs && <div className="tricks"><span>Just trying it?</span>{TRY.map(([you, them]) => <button key={you} type="button" className="btn" onClick={() => { setMine(you); setTheirs(them); }}>{you}</button>)}</div>}
           </>
         )}
@@ -222,7 +218,7 @@ export function DareRoom({ code, go }: { code: string; go: (path: string) => voi
   if (!room || !dare || !role) return <Frame><h1>That link’s run out.</h1><p>They last a week. You can always start the argument again.</p><button className="btn big main" onClick={() => go("/d")}>Start a new one</button></Frame>;
   const props = { room, dare, role, code, go };
   return (
-    <Frame className={`${room.phase === "proof" ? "open" : ""} ${flat ? "" : "onset"}`}>
+    <Frame className={`${room.phase === "proof" ? "open" : ""} onset`}>
       <Telly room={room} flat={flat} onNo3D={() => setFlat(true)} />
       {room.phase === "proof" ? <Opened {...props} me={me} flat={flat} />
         : dare.playing ? <Nerve {...props} />
@@ -243,8 +239,17 @@ function Telly({ room, flat, onNo3D }: { room: Room; flat: boolean; onNo3D: () =
   const clip = beat < 0 && dare.playing ? (dare.said ?? "") : last, [kind, n] = clip.split("-"), said = clip ? TAUNTS[kind as Taunt]?.[Number(n) - 1] : "";
   useClip(said ? `/roxy/${clip}.mp3` : null, `${room.roundId}${dare.rung}${clip}`);
   const words = beat >= 2 ? (side ? "Told you I knew." : settled ? "Ha! Both of you." : "Don’t look at me.") : beat >= 0 ? "Here it comes…" : dare.playing ? ["Somebody blink.", "Ooh. It’s on.", "One of you’s bluffing.", "I can’t look.", "Nowhere left to go."][dare.rung]! : dare.to ? "Bear with me…" : step === "failed" ? "I dropped it. Sorry." : looking ? "Let me look…" : "I know who’s right. I’m not telling.";
-  const mood = beat >= 2 ? (side ? "smug" : settled ? "pleased" : "cross") : looking ? "looking" : "smug";
-  if (flat) return <div className="desk">{said ? <p className="taunt">{said}</p> : <Envelope state={envelope} />}<Host mood={mood}>{words}</Host></div>;
+  // No 3D on this machine? A still from the same studio, with the same names on the podiums.
+  if (flat) {
+    const gunged = beat >= 2 && settled ? (side ? (side === "a" ? "b" : "a") : "ab") : "";
+    return (
+      <div className="telly stills">
+        <div className={`set ${beat >= 2 && settled ? "won" : ""}`}><img src={`/studio/tv${gunged && `-${gunged}`}.webp`} alt="" /><b className="plate1 a">{room.aName}</b><b className="plate1 b">{room.bName || "?"}</b></div>
+        {said ? <p className="taunt" key={dare.rung}>{said}</p> : <p className="aside">{words}</p>}
+        {beat < 1 && !dare.playing && <Envelope state={envelope} />}
+      </div>
+    );
+  }
   return (
     <div className="telly">
       <Show room={room} line={null} cut={beat >= 2} moment={null} away={false} shown aside={said ? "" : words} players={EMPTY} onNo3D={onNo3D} />
@@ -264,7 +269,7 @@ function Blackout({ clue }: { clue: NonNullable<Props["dare"]["clue"]> }) {
   const hidden = clue.words.filter((w) => w === null).length;
   return (
     <figure className="clipping blackout">
-      <blockquote aria-label={`${clue.words.map((w) => w ?? "blank").join(" ")}`}>{clue.words.map((w, i) => <span key={i} aria-hidden="true">{w === null ? <i style={{ width: `${2.2 + ((i * 7) % 5) * 0.35}em` }} /> : <mark>{w}</mark>} </span>)}</blockquote>
+      <blockquote aria-label={`${clue.words.map((w) => w ?? "blank").join(" ")}`}>{clue.words.map((w, i) => <span key={i} aria-hidden="true">{w === null ? <i style={{ width: `${2.2 + ((i * 7) % 5) * 0.35}em` }} /> : w === "…" ? w : <mark>{w}</mark>} </span>)}</blockquote>
       <figcaption><span>From <b>{clue.site}</b></span><span>{hidden} still hidden</span></figcaption>
     </figure>
   );
@@ -413,7 +418,7 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
   const { folded } = dare, pays = settled ? losers(settled.outcome, folded) : [], does = dare.forfeit ?? stepOf(dare.ladder, owed(dare.rung, Boolean(folded)));
   const forfeit = pays.length > 1 ? `Neither of you was right, so you both owe one: “${does}”.` : pays[0] ? `${doing(nameOf(pays[0]), does)}.` : "";
   const F = folded ? (isMe(folded) ? "You" : nameOf(folded)) : "", were = F === "You" ? "were" : "was";
-  const twist = !folded || !settled ? "" : side === folded ? `${F} backed down, and ${were} right all along.` : `Good job ${F === "You" ? "you" : F} backed down, or ${F === "You" ? "you’d" : `${F} would`} ${wouldDo(stepOf(dare.ladder, dare.rung), F === "You")}.`;
+  const twist = !folded || !settled ? "" : dare.rung === 0 && side !== folded ? `${F} didn’t even put up a fight. Probably wise.` : side === folded ? `${F} backed down, and ${were} right all along.` : `Good job ${F === "You" ? "you" : F} backed down, or ${F === "You" ? "you’d" : `${F} would`} ${wouldDo(stepOf(dare.ladder, dare.rung), F === "You")}.`;
   const tale = !folded || side !== folded ? "" : `${nameOf(folded)} backed down, and was right all along.`; // for the picture, which anybody might read
   const bluff = dare.gut === undefined || room.bName !== RIVAL.name ? "" : dare.gut < 50 ? (dare.rung > 1 ? `Roxy was bluffing. From memory, she was ${100 - dare.gut}% sure ${room.aName === "You" ? "you" : room.aName} had it right.` : `From memory, Roxy only gave herself ${dare.gut}%.`) : `Roxy was ${dare.gut}% sure of herself, from memory.`;
   const lost = role !== "other" && pays.some(isMe), won = role !== "other" && pays.length === 1 && !lost;
@@ -451,7 +456,7 @@ function Opened({ room, dare, role, me, code, go, flat }: Props & { me: string |
           {twist && <p className="twist">{twist}</p>}
           {settled?.poll && <p>It’s a matter of taste, so this is what most people said when somebody asked them.</p>}
           {settled && <div className="pair"><Said side="a" who={room.aName} what={room.a} gunged={wrong.includes("a")} /><Said side="b" who={room.bName} what={room.b} gunged={wrong.includes("b")} /></div>}
-          {settled && <p className="checks"><span>✓ Word for word on the page</span><span>✓ A second look agreed</span></p>}
+          {settled && <p className="checks"><span>✓ Word for word on the page</span><span>✓ A second look agreed</span>{room.reveal?.checkedAt && <span>✓ Looked up on {new Date(room.reveal.checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>}</p>}
         </>}
         {beat >= 3 && settled && <>
           {crowd > 1 && side && <p>{backed} of {crowd} backed {nameOf(side)}.</p>}

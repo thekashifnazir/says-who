@@ -141,6 +141,7 @@ export default defineSchema({
     until: v.optional(v.number()), // when this turn or question runs out
     verdict: v.optional(verdict),
     picture: v.optional(v.id("_storage")), // the real page with the line lit up
+    checkedAt: v.optional(v.number()), // the line came from an earlier check, and so did its picture
     live: v.optional(live),
     results: v.optional(v.array(result)),
     versusBefore: v.optional(v.object({ room: v.number(), internet: v.number() })),
@@ -174,6 +175,9 @@ export default defineSchema({
 
   /** How everybody has done on each saved question. No names, just counts. */
   tallies: defineTable({ card: v.string(), right: v.number(), wrong: v.number() }).index("by_card", ["card"]),
+
+  /** The last real check of each ready-made question, so trying it out is quick and never used up. Looked up again after a week. */
+  checked: defineTable({ question: v.string(), a: v.string(), b: v.string(), verdict, picture: v.optional(v.id("_storage")), at: v.number() }).index("by_question", ["question"]),
 
   /** Page text, kept only while a search is running. */
   pages: defineTable({

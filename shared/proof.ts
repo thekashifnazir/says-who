@@ -15,6 +15,7 @@ export function plainText(markdown: string): string {
     .replace(/<\/?(?:a|b|i|em|strong|sup|sub|span|br|p|div|img|u|code|small|mark|t[drh]|table|tbody|thead|li|ul|ol|h[1-6])(?:\s[^<>]*)?\/?>/gi, " ")
     .replace(/\\?\[\\?\[?\d{1,3}\\?\]\\?\]?/g, "")
     .replace(/\\([[\]()*_.#+!|-])/g, "$1")
+    .replace(/(\*\*|__)([^*_\n]{3,}?)\1(?=[\p{L}\p{N}])/gu, "$2 ") // "**not**triggered" is two words
     .replace(/\*\*|__|`/g, "")
     .replace(/(^|[^\w*])[*_](?=\S)([^*_\n]*[^*_\s])[*_](?=[^\w*]|$)/gm, "$1$2")
     .replace(/^[ \t]*(?:#{1,6}|[-*+>]|\d{1,3}\.)[ \t]+/gm, "")
