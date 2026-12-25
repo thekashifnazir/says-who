@@ -25,6 +25,7 @@ export function App() {
   if (path === "/solo") return <Solo against={new URLSearchParams(location.search).get("vs")} onHome={() => go("/")} />;
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
   if (Page) return <Page />;
+  if (/^\/live\/?$/.test(path)) return <Home go={go} live />;
   return code ? <Room key={code} code={code} /> : <Home go={go} />;
 }
 

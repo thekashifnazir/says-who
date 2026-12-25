@@ -1,13 +1,13 @@
 import { cancel, cleanup, vWorkflowId } from "@convex-dev/workflow";
 import { vResultValidator } from "@convex-dev/workpool";
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { DEMO } from "../shared/demo.ts";
 import { domainOf } from "../shared/proof.ts";
 import { MAX_PLAYERS } from "./rooms";
-import { verdict } from "./schema";
+import { took, verdict } from "./schema";
 
 /** What the search writes down as it goes. Every screen in the room is watching this. */
 
@@ -18,6 +18,9 @@ async function searching(ctx: MutationCtx, roundId: Id<"rounds">) {
   const round = await ctx.db.get("rounds", roundId);
   return round?.search && round.search.step !== "done" && round.search.step !== "failed" ? { round, search: round.search } : null;
 }
+
+/** The time since the search began, filed under the step that just ended. */
+const timed = (round: Doc<"rounds">, step: keyof Infer<typeof took>) => (round.searchedAt ? { took: { ...round.took, [step]: Date.now() - round.searchedAt } } : {});
 
 async function dropPages(ctx: MutationCtx, roundId: Id<"rounds">) {
   for (const old of await ctx.db.query("pages").withIndex("by_round", (q) => q.eq("roundId", roundId)).take(10)) {
@@ -34,7 +37,7 @@ export const keepPages = internalMutation({
     await dropPages(ctx, roundId); // a repeated step starts clean
     for (const p of pages.slice(0, 5)) await ctx.db.insert("pages", { roundId, ...p });
     const sites = [...new Set(pages.map((p) => domainOf(p.url)))].slice(0, 5);
-    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "reading", sites } });
+    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "reading", sites }, ...timed(now.round, "read") });
     return null;
   },
 });
@@ -63,6 +66,7 @@ export const show = internalMutation({
     await ctx.db.patch("rounds", roundId, {
       search: { ...now.search, step, lines, thrownOut },
       ...(ruling ? { verdict: ruling } : {}),
+      ...(step === "reading" ? {} : timed(now.round, step === "done" ? "check" : "pick")),
     });
     return null;
   },
@@ -79,7 +83,7 @@ export const keepPicture = internalMutation({
     // The line on screen and the page in the picture have to match, so the pictured one goes first.
     const fits = shown && (round?.phase === "vote" || (round?.phase === "proof" && proofs[0] === shown));
     if (round?.verdict && fits && !round.picture) {
-      await ctx.db.patch("rounds", roundId, { picture, verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
+      await ctx.db.patch("rounds", roundId, { picture, ...timed(round, "photo"), verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
     } else await ctx.storage.delete(picture);
     return null;
   },
@@ -102,6 +106,8 @@ export const finished = internalMutation({
     if (result.kind === "failed") console.error("Proof search failed:", result.error.slice(0, 300));
     const status = result.kind === "failed" ? /answered (\d{3})/.exec(result.error)?.[1] : undefined;
     await fail(ctx, context.roundId, status ? Number(status) : undefined); // does nothing to a round that's already done
+    const round = await ctx.db.get("rounds", context.roundId);
+    if (round?.searchedAt && round.took) await ctx.scheduler.runAfter(0, internal.alerts.timing, { began: round.searchedAt, took: round.took, settled: round.verdict ? round.verdict.outcome !== "cant_settle" : false });
     await ctx.scheduler.runAfter(1000, internal.progress.forget, { workflowId });
     return null;
   },

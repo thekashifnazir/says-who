@@ -24,6 +24,11 @@ export const newHostKey = () => crypto.randomUUID() + crypto.randomUUID();
 export const keepHostKey = (code: string, key: string) => save(`host:${code}`, key);
 export const hostKey = (code: string) => read(`host:${code}`);
 
+/** This room is for watching a recorded argument go through the real thing. */
+export const keepLive = (code: string) => { try { sessionStorage.setItem(`live:${code}`, "1"); } catch { /* it'll just be an ordinary room */ } };
+export const isLive = (code: string) => { try { return sessionStorage.getItem(`live:${code}`) === "1"; } catch { return false; } };
+export const dropLive = (code: string) => { try { sessionStorage.removeItem(`live:${code}`); } catch { /* fine */ } };
+
 /** Questions this browser has already had, so solo doesn't repeat itself. */
 export function seenCards(): string[] {
   try { const list: unknown = JSON.parse(read("seen") ?? "[]"); return Array.isArray(list) ? list.filter((x) => typeof x === "string") : []; } catch { return []; }

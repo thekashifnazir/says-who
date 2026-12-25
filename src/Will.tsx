@@ -26,9 +26,11 @@ const deadEven = (will: Will) => { const { toA } = willResult(will); return toA 
 /** What each talker earned. Changing your own mind doesn't pay. */
 const earned = (will: Will, s: Side) => 100 * willResult(will)[s === "a" ? "toA" : "toB"];
 
-export const Fuse = ({ seconds }: { seconds: number }) => (
-  <div className="fuse" role="img" aria-label={`${seconds} seconds`}><span style={{ animationDuration: `${seconds}s` }} /></div>
-);
+/** Burns down in step with the server. Open the page half way through a turn and it starts half way down. */
+export function Fuse({ seconds, until }: { seconds: number; until?: number | null }) {
+  const [gone] = useState(() => (until && performance.now() < 15_000 ? Math.min(seconds, Math.max(0, seconds - (until - Date.now()) / 1000)) : 0));
+  return <div className="fuse" role="img" aria-label={`${Math.round(seconds - gone)} seconds`}><span style={{ animationDuration: `${seconds}s`, animationDelay: `${-gone}s` }} /></div>;
+}
 
 /** The big screen: a pitch each, a second vote, then who moved. */
 export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
@@ -41,7 +43,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
         {will.devil && <p className="who">You all agree. How dull.</p>}
         <h2>{face} {name}, you’re up.</h2>
         <p className={`who ${claim(room, will.turn).length > 60 ? "wordy" : ""}`}>{will.devil ? "Argue the other side" : "Your side"}: {quoted(claim(room, will.turn))}. {will.speakers[will.turn] ? "100 points for every mind you change." : "No points, because you’re not playing. Do it for love."}</p>
-        <Fuse key={will.turn} seconds={20} />
+        <Fuse key={will.turn} seconds={20} until={room.until} />
       </section>
     );
   }
@@ -50,7 +52,7 @@ export function WillStage({ room, mine }: { room: Room; mine: Mine }) {
       <section className="body">
         <h2 className="shout">Stay or switch?</h2>
         {mine ? <Again room={room} mine={mine} /> : <div className="sides">{(["a", "b"] as const).map((s) => <div key={s} className={`side ${s}`}><span className={`claim ${loud(room.a, room.b)}`}>{claim(room, s)}</span></div>)}</div>}
-        <Fuse seconds={15} />
+        <Fuse seconds={15} until={room.until} />
       </section>
     );
   }
@@ -102,10 +104,10 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   if (talking) {
     const next = talking === "a" && will.speakers.b === mine.playerId;
     return myTurn
-      ? <div className="up"><h1>You’re up!</h1>{will.devil && <p className="mine">Everyone agrees, so you’re arguing the other side.</p>}<p className={`tag ${talking}`}>{claim(room, talking)}</p><p className="mine">Say it out loud. 100 points for every mind you change.</p><Fuse seconds={20} /></div>
-      : <><Cloud mood="looking" /><h1>{next ? "You’re next." : `Listen to ${speaker(room, talking)}.`}</h1><p>{next ? `You’ve got twenty seconds for ${quoted(claim(room, "b"))}. Think fast.` : "Are they changing your mind? You vote again in a moment."}</p><Fuse key={talking} seconds={20} /></>;
+      ? <div className="up"><h1>You’re up!</h1>{will.devil && <p className="mine">Everyone agrees, so you’re arguing the other side.</p>}<p className={`tag ${talking}`}>{claim(room, talking)}</p><p className="mine">Say it out loud. 100 points for every mind you change.</p><Fuse seconds={20} until={room.until} /></div>
+      : <><Cloud mood="looking" /><h1>{next ? "You’re next." : `Listen to ${speaker(room, talking)}.`}</h1><p>{next ? `You’ve got twenty seconds for ${quoted(claim(room, "b"))}. Think fast.` : "Are they changing your mind? You vote again in a moment."}</p><Fuse key={talking} seconds={20} until={room.until} /></>;
   }
-  if (will.turn === "vote") return <><h1>{mine.vote && !mine.vote.late ? "Stay or switch?" : "Pick a side."}</h1><Again room={room} mine={mine} /><Fuse seconds={15} /></>;
+  if (will.turn === "vote") return <><h1>{mine.vote && !mine.vote.late ? "Stay or switch?" : "Pick a side."}</h1><Again room={room} mine={mine} /><Fuse seconds={15} until={room.until} /></>;
   const { winner } = willResult(will);
   const moved = will.movers.find((m) => m.playerId === mine.playerId);
   const mySide = will.speakers.a === mine.playerId ? "a" : will.speakers.b === mine.playerId ? "b" : null;
@@ -114,7 +116,7 @@ export function WillPhone({ room, mine }: { room: Room; mine: NonNullable<Mine> 
   return (
     <>
       <h1 className={`ruling ${winner ?? ""}`}>{winner ? (will.proofNext ? `${winner === mySide ? "You" : speaker(room, winner) || quoted(claim(room, winner))} changed the most minds.` : winner === mySide ? "You win!" : `${speaker(room, winner) || quoted(claim(room, winner))} wins.`) : will.movers.length ? deadEven(will) : "Nobody budged."}</h1>
-      <p className="mine">{mySide ? (pay ? `You changed ${pay / 100} ${pay === 100 ? "mind" : "minds"}. +${pay}` : "You didn’t change a single mind.") : moved ? "They got you. You switched." : mine.vote ? "You stood your ground." : "You sat this one out."}</p>
+      <p className="mine">{mySide ? (pay ? `You changed ${pay / 100} ${pay === 100 ? "mind" : "minds"}. +${pay}` : moved ? "You changed one mind. Your own." : "You didn’t change a single mind.") : moved ? "They got you. You switched." : mine.vote ? "You stood your ground." : "You sat this one out."}</p>
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
       {will.proofNext && <p>Now for the proof. If you switched, your bet went with you.</p>}
       <Cloud mood={moved ? "pleased" : "smug"} />

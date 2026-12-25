@@ -39,6 +39,7 @@ export async function putUp(ctx: MutationCtx, round: Doc<"rounds">) {
 
 async function ask(ctx: MutationCtx, round: Doc<"rounds">) {
   await putUp(ctx, round);
+  await ctx.db.patch("rounds", round._id, { until: Date.now() + QUIZ.seconds * 1000 });
   await ctx.scheduler.runAfter(QUIZ.seconds * 1000, internal.quiz.timeUp, { roundId: round._id });
 }
 

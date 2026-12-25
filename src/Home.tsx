@@ -2,21 +2,21 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Sound } from "./Internet";
-import { hostKey, keepHostKey, newHostKey } from "./keys";
+import { hostKey, keepHostKey, keepLive, newHostKey } from "./keys";
 import { Opening } from "./studio/Opening";
 import { sayError } from "./types";
 
 const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu" };
 
 /** One look says what it is. Then a go at it, how it works, and which game to pick. */
-export function Home({ go }: { go: (path: string) => void }) {
+export function Home({ go, live = false }: { go: (path: string) => void; live?: boolean }) {
   const create = useMutation(api.rooms.create);
   const [friends, setFriends] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
 
-  async function open(kind: "demo" | "quiz" | "argue") {
+  async function open(kind: "demo" | "quiz" | "argue" | "live") {
     const demo = kind === "demo";
     setBusy(true);
     setError("");
@@ -24,6 +24,7 @@ export function Home({ go }: { go: (path: string) => void }) {
       const ownerKey = newHostKey();
       const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}), ...(kind === "quiz" ? { quiz: true } : {}) });
       keepHostKey(made, ownerKey);
+      if (kind === "live") keepLive(made);
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
       setError(sayError(e));
@@ -104,9 +105,11 @@ export function Home({ go }: { go: (path: string) => void }) {
         </>
       ) : (
         <>
-          <button className="btn big main" disabled={busy} onClick={demo}>Try the 1-minute demo</button>
+          {live && <button className="btn big main" disabled={busy} onClick={() => void open("live")}>Watch it settle one, live</button>}
+          <button className={live ? "btn" : "btn big main"} disabled={busy} onClick={demo}>Try the 1-minute demo</button>
           <button className="btn" onClick={solo}>Play on your own</button>
           <button className="btn" onClick={() => setFriends(true)}>Play with friends</button>
+          {!live && <button className="plainlink really" disabled={busy} onClick={() => void open("live")}>Or watch it settle a real one, live</button>}
         </>
       )}
     </>

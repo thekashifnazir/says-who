@@ -3,14 +3,13 @@ import { MOODS } from "../Internet";
 import { loud, type Player, type Room } from "../types";
 import { useLine, useTalking } from "../voice";
 import { speaker, willResult } from "../Will";
-import { DEMO } from "../../shared/demo";
+import type { Line } from "../Live";
 import type { Moment } from "../../shared/lines";
 import type { Slots } from "./arrange";
 import type { Beat, Side } from "./layout";
 import { sfx } from "./sfx";
 import { calm, Studio } from "./Studio";
 
-type Line = { side: Side; text: string; done: boolean };
 const SIDES = ["a", "b"] as const;
 const LONG_ENOUGH = 3300;
 
@@ -55,13 +54,13 @@ function direct(room: Room, line: Line | null, cut: boolean): { beat: Beat; talk
 }
 
 /** The studio, behind everything on the big screen from the first word to the last score. */
-export function Show({ room, line, cut, moment, away, shown, listening, players, onRemove, onNo3D }: { room: Room; line: Line | null; cut: boolean; moment: Moment | null; /** The cloud is down in the bar, so nobody sees two of it. */ away: boolean; shown: boolean; listening: boolean; /** Who's sitting in the front row. */ players: Player[]; onRemove?: (id: Player["id"]) => void; onNo3D: () => void }) {
+export function Show({ room, line, cut, moment, away, shown, aside, players, onRemove, onNo3D }: { room: Room; line: Line | null; cut: boolean; moment: Moment | null; /** The cloud is down in the bar, so nobody sees two of it. */ away: boolean; shown: boolean; /** Said without a voice, while the sound is being listened to. */ aside: string; /** Who's sitting in the front row. */ players: Player[]; onRemove?: (id: Player["id"]) => void; onNo3D: () => void }) {
   const slots = useRef<Slots>({ names: new Map() });
   const { beat, talker, winner, gunge } = direct(room, line, cut);
   const who = players.map((p) => `${p.id}|${p.face}|${p.name}`).join("\n");
   const guests = useMemo(() => (who ? who.split("\n").map((g) => { const [id = "", face = "", ...name] = g.split("|"); return { id, face, name: name.join("|") }; }) : []), [who]);
   const said = useLine(away ? null : moment, `${room.roundId}${moment}`), talking = useTalking();
-  const words = away ? "" : listening ? "I’m listening. Make it good." : said;
+  const words = away ? "" : aside || said;
   const [asking, setAsking] = useState("");
 
   useEffect(() => { if (beat === "lock") sfx.lock(); else if (beat === "page") sfx.proof(); else if (beat === "verdict" || (beat === "rest" && room.phase === "will")) sfx.right(); }, [beat, room.phase]);
@@ -70,7 +69,7 @@ export function Show({ room, line, cut, moment, away, shown, listening, players,
   const claims = room.phase === "vote" || picks || (room.phase === "will" && room.will?.turn === "vote");
   const claim = (s: Side) => (s === "a" ? room.a : room.b);
   // On the podium: whoever's arguing that side, or the answer itself if it's short.
-  const plate = (s: Side) => (line ? (s === "a" ? DEMO.aName : DEMO.bName) : (room.phase === "will" && speaker(room, s)) || (s === "a" ? room.aName : room.bName) || (claim(s).length <= 18 ? claim(s) : ""));
+  const plate = (s: Side) => (line ? line.names[s] : (room.phase === "will" && speaker(room, s)) || (s === "a" ? room.aName : room.bName) || (claim(s).length <= 18 ? claim(s) : ""));
   const names = { a: plate("a"), b: plate("b") };
   const bubble = (s: Side) => {
     if (line) return line.side === s && <p key={line.text}><b>{names[s]}</b>{line.text}</p>;
@@ -86,7 +85,7 @@ export function Show({ room, line, cut, moment, away, shown, listening, players,
     );
   };
   return (
-    <Studio away={!shown} mode="talk" beat={beat} talker={talker} winner={winner} gunge={gunge} hostTalking={talking} hostAway={away} hostLook={listening || picks || beat === "page" ? "looking" : moment ? MOODS[moment] : line && !line.done ? "looking" : "smug"} guests={guests} done={line?.done} names={names} slots={slots} onNo3D={onNo3D}>
+    <Studio away={!shown} mode="talk" beat={beat} talker={talker} winner={winner} gunge={gunge} hostTalking={talking} hostAway={away} hostLook={aside || picks || beat === "page" ? "looking" : moment ? MOODS[moment] : line && !line.done ? "looking" : "smug"} guests={guests} done={line?.done} names={names} slots={slots} onNo3D={onNo3D}>
       <div aria-live={line ? "polite" : "off"}>
         {SIDES.map((s) => <div key={s} className={`argues ${s}`} ref={(el) => { slots.current[s === "a" ? "sayA" : "sayB"] = el; }}>{bubble(s)}</div>)}
       </div>

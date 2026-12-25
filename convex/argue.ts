@@ -78,7 +78,7 @@ export const openVote = mutation({
     }
     await ctx.db.patch("rounds", round._id, {
       phase: "vote", question, a, b, ...names,
-      search: { step: "searching", sites: [], lines: 0, thrownOut: 0 },
+      search: { step: "searching", sites: [], lines: 0, thrownOut: 0 }, searchedAt: Date.now(),
     });
     await startSearch(ctx, { roundId: round._id, question, a, b, via });
     return null;

@@ -28,6 +28,7 @@ if (audio) {
 export const hush = () => { if (audio && !audio.paused) audio.pause(); };
 
 export const useMuted = () => useSyncExternalStore(watch, () => muted);
+export const isMuted = () => muted;
 export const useTalking = () => useSyncExternalStore(watch, () => talking);
 export function setMuted(off: boolean) {
   muted = off;

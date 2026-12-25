@@ -31,6 +31,20 @@ export function swayedLines(room: Room, side: "a" | "b" | null): string[] {
   });
 }
 
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
+/** What just ran, and how long it took. Only for a real check: a saved one says so instead. */
+function Took({ room }: { room: Room }) {
+  const t = room.reveal?.took, s = room.search;
+  if (!t?.check || !t.pick || !t.read || room.saved) return null;
+  const steps: [string, string, number][] = [
+    ["Tavily", `found ${s?.sites.length ?? 0} sites`, t.read],
+    ["Claude", "offered lines, our code checked they’re there", t.pick - t.read],
+    ["Second look", "then our code ruled", t.check - t.pick],
+    ...(t.photo ? [["Firecrawl", "photographed the page", t.photo - t.check] as [string, string, number]] : []),
+  ];
+  return <div className="took"><p><strong>Settled live in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul></div>;
+}
+
 /** Why the score at the top just moved. */
 export function pointTo(right: number, all: number): string {
   if (all === 1) return right ? "The room wins this round." : "The internet wins this round.";
@@ -89,6 +103,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
             {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
+            {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
             {swayedLines(room, side).map((line) => <p key={line} className="why">{line}</p>)}

@@ -62,6 +62,7 @@ export class Host {
   private body = new T.Group();
   private tie = new T.Group();
   private at = new T.Vector3(0, 8, 0);
+  private here = false;
   private speed = new T.Vector3();
   private size = 1;
   constructor() {
@@ -82,7 +83,7 @@ export class Host {
   }
   update(t: number, dt: number, s: { at: readonly number[]; size: number; look: LookName; talking: boolean; gaze: [number, number]; scan: boolean; still: boolean; laugh: boolean }) {
     const { still } = s;
-    if (still) { this.at.set(s.at[0]!, s.at[1]!, s.at[2]!); this.size = s.size; this.speed.set(0, 0, 0); }
+    if (still || !this.here) { this.here = true; this.at.set(s.at[0]!, s.at[1]!, s.at[2]!); this.size = s.size; this.speed.set(0, 0, 0); }
     else {
       // A soft spring, so it swoops in and settles.
       for (const [k, i] of [["x", 0], ["y", 1], ["z", 2]] as const) { this.speed[k] += ((s.at[i]! - this.at[k]) * 42 - this.speed[k] * 8.4) * dt; this.at[k] += this.speed[k] * dt; }

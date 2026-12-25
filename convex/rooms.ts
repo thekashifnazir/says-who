@@ -10,7 +10,7 @@ import { internalMutation, mutation, query, type QueryCtx } from "./_generated/s
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits, TOO_BUSY } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
-import { aiPick, heckle, phase, result, search, survey, verdict, will } from "./schema";
+import { aiPick, heckle, phase, result, search, survey, took, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -70,12 +70,13 @@ export const view = query({
         heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
+      until: v.union(v.number(), v.null()),
       quiz: v.union(v.number(), v.null()),
       lineup: v.array(standing), // how every AI would have done on the same questions, once it's over
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
-      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -94,6 +95,7 @@ export const view = query({
       number, demo, phase, question, a, b, aName, bName,
       versus: (showing && beat < 3 ? round.versusBefore : undefined) ?? room.versus ?? { room: 0, internet: 0 }, // no spoilers here either
       saved: demo || Boolean(round.card),
+      until: round.until ?? null,
       quiz: room.quiz ?? null,
       lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
@@ -110,7 +112,7 @@ export const view = query({
         scripted: p.scripted ?? false,
         heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, took: beat >= 2 ? (round.took ?? null) : null, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
     };
   },
 });
@@ -149,6 +151,7 @@ export const tidy = internalMutation({
       .take(100);
     for (const game of games) await ctx.db.delete("games", game._id);
     if (old.length === 10 || games.length === 100) await ctx.scheduler.runAfter(0, internal.rooms.tidy, {});
+    else await ctx.scheduler.runAfter(0, internal.alerts.tidied, {});
     return null;
   },
 });

@@ -35,7 +35,9 @@ export function assemblyai(token: string): Ear {
   const turns = new Map<number, string>();
   const query = new URLSearchParams({
     sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime", speaker_labels: "true", max_speakers: "3",
-    language_codes: JSON.stringify(["en"]), token,
+    language_codes: JSON.stringify(["en"]),
+    // People arguing barely pause. A turn ends after a quarter of a second, so each line gets its speaker while they're still at it.
+    min_turn_silence: "160", max_turn_silence: "250", token,
   });
   return {
     url: `wss://streaming.eu.assemblyai.com/v3/ws?${query}`,

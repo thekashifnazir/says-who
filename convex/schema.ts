@@ -56,6 +56,9 @@ export const search = v.object({
   thrownOut: v.number(),
 });
 
+/** How long each step of a live check took, in milliseconds from when it started. Shown with the proof. */
+export const took = v.object({ read: v.optional(v.number()), pick: v.optional(v.number()), check: v.optional(v.number()), photo: v.optional(v.number()) });
+
 export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });
 
 export default defineSchema({
@@ -95,6 +98,9 @@ export default defineSchema({
     bName: v.string(),
     votes: v.object({ a: v.number(), b: v.number() }), // running totals
     search: v.optional(search),
+    searchedAt: v.optional(v.number()),
+    took: v.optional(took),
+    until: v.optional(v.number()), // when this turn or question runs out
     verdict: v.optional(verdict),
     picture: v.optional(v.id("_storage")), // the real page with the line lit up
     results: v.optional(v.array(result)),

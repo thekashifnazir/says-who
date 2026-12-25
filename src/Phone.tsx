@@ -60,7 +60,7 @@ function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
     return (
       <section>
         <h1 className="question">{room.question}</h1>
-        {room.quiz && <Fuse key={room.roundId} seconds={QUIZ.seconds} />}
+        {room.quiz && <Fuse key={room.roundId} seconds={QUIZ.seconds} until={room.until} />}
         <Vote room={room} mine={mine} />
         {mine.vote && !room.quiz && <><Search room={room} /><Heckle code={room.code} /></>}
       </section>

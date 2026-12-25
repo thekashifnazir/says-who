@@ -58,7 +58,7 @@ const votesIn = (ctx: MutationCtx, round: Doc<"rounds">) =>
 const speaks = (round: Doc<"rounds">, will: Will, s: "a" | "b") => Boolean(will.speakers[s] || (s === "a" ? round.aName : round.bName));
 
 async function goTo(ctx: MutationCtx, round: Doc<"rounds">, will: Will, turn: Exclude<Turn, "done">) {
-  await ctx.db.patch("rounds", round._id, { phase: "will", will: { ...will, turn } });
+  await ctx.db.patch("rounds", round._id, { phase: "will", will: { ...will, turn }, until: Date.now() + LASTS[turn] });
   await ctx.scheduler.runAfter(LASTS[turn], internal.will.timeUp, { roundId: round._id, turn });
 }
 

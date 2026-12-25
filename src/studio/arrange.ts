@@ -22,23 +22,25 @@ export function arrange(slots: Slots, n: Now) {
   for (const [el, side] of [[slots.plateA, "a"], [slots.plateB, "b"]] as const) { const c = plate(p, side); carry(el, c, rest(c), true); }
   if (slots.page) carry(slots.page, n.page ?? [], sizeOf(panel(p.page.at, p.page.w, p.page.h).map(lens(p.shots.proof, W, H)) as Quad), n.page !== null);
 
-  const hang = (el: HTMLElement, [x, y]: Pt, side: "below" | "left" | "right" | "above", at = 0.5) => {
+  const hang = (el: HTMLElement, [x, y]: Pt, side: "below" | "left" | "right" | "above", at = 0.5, roof = 8) => {
     const w = el.offsetWidth, h = el.offsetHeight;
     const left = side === "left" ? x - w : side === "right" ? x : x - w * at, top = side === "below" ? y : side === "above" ? y - h : y - h / 2;
     const safe = Math.min(W - w - 14, Math.max(14, left));
     el.dataset.say = side;
     el.style.setProperty("--tail", `${Math.min(w - 36, Math.max(26, x - safe))}px`);
-    el.style.transform = `translate(${safe.toFixed(1)}px,${Math.max(8, top).toFixed(1)}px)`;
+    el.style.transform = `translate(${safe.toFixed(1)}px,${Math.max(roof, top).toFixed(1)}px)`;
   };
   if (slots.bubble) {
     const { at: g, size: k } = n.host, side = p.cloud[beat].say;
     hang(slots.bubble, see(side === "below" ? [g[0], g[1] - 1.2 * k, g[2]] : [g[0] + (side === "left" ? -1.6 : 1.6) * k, g[1], g[2]]), side);
     show(slots.bubble, true);
   }
+  // What people shout stays under the headline on the home page, and under the name of the game everywhere else.
+  const roof = n.mode === "home" ? Math.max(...headline(p).slice(2).map((c) => see(c)[1])) + 4 : 62;
   for (const [el, side] of [[slots.sayA, "a"], [slots.sayB, "b"]] as const) {
     if (!el) continue;
     const { at, size } = p.pods[side];
-    hang(el, see([at[0], (HEAD_TOP[side] + 0.1) * size, 0]), "above", side === "a" ? 0.4 : 0.6);
+    hang(el, see([at[0], (HEAD_TOP[side] + 0.1) * size, 0]), "above", side === "a" ? 0.4 : 0.6, roof);
     const on = String(n.mode === "talk" || (beat === "ask" && n.yap === side));
     if (el.dataset.on !== on) el.dataset.on = on;
   }

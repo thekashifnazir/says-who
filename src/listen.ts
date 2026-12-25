@@ -1,4 +1,4 @@
-/** Microphone to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
+/** Sound to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
 import { assemblyai, elevenlabs, type Ear } from "./ears";
 
 export type Pass = { via: "assemblyai" | "elevenlabs"; token: string };
@@ -51,8 +51,9 @@ async function connect(pass: Pass, onText: (text: string) => void): Promise<{ li
   return { line, ear, finished };
 }
 
-export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {
-  const stream = await navigator.mediaDevices.getUserMedia({
+export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText: (text: string) => void, onLost: () => void, left: AbortSignal, clip?: { url: string; quiet: boolean; over: () => void }): Promise<Listening> {
+  // Real people come in through the microphone. A recorded argument is played out loud and heard the same way.
+  const stream = clip ? null : await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
   const audio = new AudioContext();
@@ -60,7 +61,7 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
   const waiting: ArrayBuffer[] = [];
   const release = () => {
     waiting.length = 0;
-    stream.getTracks().forEach((t) => t.stop());
+    stream?.getTracks().forEach((t) => t.stop());
     if (audio.state !== "closed") void audio.close();
   };
   // They've gone to another page. Let go of the microphone now, whatever we were waiting for.
@@ -77,7 +78,14 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
     mic.port.onmessage = (e: MessageEvent<ArrayBuffer>) => send(e.data);
     const mute = audio.createGain();
     mute.gain.value = 0;
-    audio.createMediaStreamSource(stream).connect(mic).connect(mute).connect(audio.destination);
+    mic.connect(mute).connect(audio.destination);
+    const tape = clip ? new AudioBufferSourceNode(audio, { buffer: await audio.decodeAudioData(await (await fetch(clip.url)).arrayBuffer()) }) : null;
+    if (tape) {
+      tape.connect(mic);
+      const loud = new GainNode(audio, { gain: clip!.quiet ? 0 : 0.9 });
+      tape.connect(loud).connect(audio.destination);
+      tape.onended = clip!.over;
+    } else audio.createMediaStreamSource(stream!).connect(mic);
     await audio.resume();
 
     const open = async (): Promise<Awaited<ReturnType<typeof connect>>> => {
@@ -104,6 +112,7 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
 
     send = (sound) => { if (line.readyState === WebSocket.OPEN && !stopping) line.send(ear.pack(sound)); };
     for (const sound of waiting.splice(0)) send(sound);
+    tape?.start(audio.currentTime + 0.25); // nothing to miss, so it waits until somebody is listening
 
     return {
       stop: async () => {
