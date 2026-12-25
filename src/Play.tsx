@@ -116,7 +116,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
   return (
     <section className="play">
       <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={Boolean(tip)} onRead={setOpen} />}</Top>
-      <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} />}</div>
+      <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} />}</div>
       {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} tip={tip} />}
       <Bubble box={bubble} text={theirs?.text ?? "…"} thinking={thinking} />
       <div className="gap" />

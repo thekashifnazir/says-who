@@ -97,7 +97,7 @@ export function nameIn(heard: string): string {
 }
 const title = (w: string) => (w[0]!.toUpperCase() + w.slice(1)).slice(0, 24);
 
-const NOT_NAMES = new Set("christmas boxing santa monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december tesco starbucks costa english british scottish welsh irish maybe honestly anyway still what where when how why who did does are was were would could should shall will sounds something someone anything nothing lovely merry happy right quick fair ooh oooh ahh hiya blimey gosh bless cheers thanks thank".split(" "));
+const NOT_NAMES = new Set("christmas boxing santa monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december tesco starbucks costa english british scottish welsh irish maybe honestly anyway still what where when how why who did does are was were would could should shall will sounds something someone anything nothing lovely merry happy right quick fair ooh oooh ahh hiya blimey gosh bless cheers thanks thank read tell give come pop sign spell say put let look have has can could you your they that this there then here some any all rhyl mind well just looks from".split(" "));
 const CUES = new Set("is it it's its was be like for not or maybe perhaps um er erm called a you're be, and".split(" "));
 /** The names they're trying out: "Is it Mark, or Martin?" Only when it sounds like a guess. */
 export function guessed(said: string): string[] {

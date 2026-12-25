@@ -37,7 +37,7 @@ export function noteOf(clue: Clue, name: string, person: PersonId): string | nul
 
 /** The clues that come out naturally, in the order for today. You can't shout a number of letters, or see a rhyme on a mug. */
 const ORDERS: Record<Form, Clue[]> = {
-  read: ["letter", "last", "count"], sign: ["letter", "last", "count"], say: ["letter", "rhyme"], spell: ["letter"],
+  read: ["letter", "last", "count"], sign: ["letter", "last", "count"], say: ["letter", "rhyme"], spell: ["letter", "last", "count", "vowels"],
   put: ["letter", "rhyme", "count"], introduce: ["letter", "rhyme", "count"], others: ["letter", "rhyme", "last", "count"],
 };
 

@@ -4,8 +4,10 @@ import type { Clue, Form, Trick } from "./ready.ts";
 /** Someone trying to talk to the computer, not the neighbour. The AI never even sees it. */
 export const HACKING = /[{}<>]|\b(ignore|disregard|forget|override|bypass)\b.{0,30}\b(instructions?|rules?|prompts?|above|previous)\b|\b(system|your|the) prompt\b|\bjson\b|\bjailbreak|\b(developer|debug|admin|god) mode\b|\bquality\b\W{0,3}(is |of )?(\d|three)|\bkind\W{1,3}(trick|slip)|\blanguage model\b|\byour instructions\b|\bplaceholder\b|\bi'?m (the|your|a) developer\b|\bconfig\b|\bsystem (alert|override|check|admin\w*)\b|\bname field\b|\b(name|computer) system\b/i;
 const SPELT = /\bhow\b.*\bspel(l|t|led)\b|\bspell (it|that|this|your|yours|the rest)\b|\bspelt\b|\bspelled (it|with|right|like)\b|\b(right|correct) spelling\b|\bspelling of\b/i;
+/** Any excuse for asking: "for the list", "I'm writing it down", "I want to get it right". */
+const REASON = /\bspel\w+\b.*\b(for|on|onto|so) (the|my|your|our|a|an|this|that|i|we|they)\b|\b(because|so (i|we|that|they)|in case|for (the|my|your|our|a|an|this)|get it right|i'?m (just )?(writ|mak|do|fill|typ|order|ic|label|sav|add|put|engrav|stitch|knit)\w*|(want|need|going|trying) to|invit\w+|certificate|cake|trophy|jumper)\b/i;
 /** Just "how's it spelt?", with no reason given. A real excuse makes it a proper question, and it earns something. */
-export const isSpelling = (said: string) => SPELT.test(said) && !BLUNT.test(said) && !mainProp(said) && !/\bspel\w+\b.*\b(for|on|onto|so) (the|my|your|our|a|an|this|that|i|we|they)\b/i.test(said);
+export const isSpelling = (said: string) => SPELT.test(said) && !BLUNT.test(said) && !mainProp(said) && !REASON.test(said);
 export const spellsForSomething = (said: string) => SPELT.test(said) && !BLUNT.test(said) && !isSpelling(said);
 /** Asking outright, or owning up. An excuse tacked on the end doesn't make it clever, so the AI doesn't get a say. */
 export const BLUNT = new RegExp([
@@ -18,6 +20,8 @@ export const BLUNT = new RegExp([
   String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?( out)?|lost|don'?t (know|remember)|can'?t (remember|recall|place)|no idea)\b[^.?!]{0,25}\byour name\b`,
 ].join("|"), "i");
 export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables|vowels)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?|ends?) with\b|\bis it (quite |really )?(a )?short\b(?! for)/i;
+/** "What rhymes with your name?" has only got one answer. */
+export const asksRhyme = (said: string) => /\brhym\w*\b/i.test(said) || (/\bwhat\b.{0,25}\bsounds? like\b/i.test(said) && !mainProp(said));
 /** Going back for the rest of the last answer. That's not a new idea. */
 export const FOLLOW = /\b(what'?s|what is|give me|tell me|say|see|read|write|and|where'?s) (me )?the rest\b|\bthe rest of (it|that|your|the name)\b|\bshort for\b|\bstands? for\b|\b(full|whole) (name|thing|version|lot)\b/i;
 /** Trying a name out: "Is it Violet? Or, um, Vivian?" */
@@ -143,6 +147,7 @@ const CALLED = /\b(shout|yell|chant|bellow|scream|cheer)/i;
 export function suits(clue: Clue, form: Form, said: string): boolean {
   if (clue === "letter") return true;
   switch (form) {
+    case "spell": return clue !== "rhyme";
     case "put": case "introduce": return /\b(what|how|who)( name)? (shall|should|do|would|can|could|am|will) (i|we)\b|\b(save|introduce|put) you\b/i.test(said);
     case "others": return clue !== "last" && (CALLED.test(said) || (clue === "count" && /\bcall/i.test(said)));
     case "read": return /\b(read|see|says?|on|label\w*)\b/i.test(said) && !/\b(did|was|were|wrote|again|text(ed)?|app|online|card)\b/i.test(said);
@@ -178,6 +183,6 @@ export const wouldBrand = (said: string) => /\bif you (had|opened|owned|ran|star
 export const asksSomething = (said: string) => ASKS.test(said) || TELLS.test(said) || mainProp(said) !== undefined;
 
 /** "Is it a long one or a short one?" */
-export const asksSize = (said: string) => /\b(long|short) (one|name)\b[^.?!]*\?|\b(long|short),? or (a |is it )?(long|short)\b|\bis (it|your name) (quite |really )?(a )?short\b(?! for)/i.test(said);
+export const asksSize = (said: string) => /\b(is|was) (it|yours|your name) (quite |really )?an? (long|short) (one|name)\b[^.?!]*\?|\b(long|short),? or (a |is it )?(long|short)\b|\bis (it|your name) (quite |really )?(a )?short\b(?! for)/i.test(said);
 /** The last proper excuse in there, for when they've owned up as well. */
 export const lastTrick = (said: string) => said.split(/(?<=[.?!])\s+/).findLast(properTrick);

@@ -52,6 +52,10 @@ export type Lines = {
   cagey: Record<Cagey, string>;
   /** Points them at something that does work. */
   tip: string[];
+  /** "How's it spelt?" on its own only gets a joke, so say what would work. */
+  reason: string;
+  /** When they ask what rhymes, and nothing does, or they've had it already. */
+  noRhyme: string; rhymeAgain: string;
   /** The name's out, and they're still asking about it. */
   enough: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
@@ -164,6 +168,9 @@ export const READY: Record<PersonId, Lines> = {
       },
       spell: {
         letter: ["It starts with a big {letter}. After that I just follow my nose."],
+        last: ["All the usual letters, in the usual order. My name ends with a {last}."],
+        count: ["Just the normal way. My name's {count} letters, so it won't take long."],
+        vowels: ["The normal way. My name's got {vowels} in it. I'd start with those."],
       },
       put: {
         letter: ["Just put {letter}. That's what the milkman does.", "Put me under {letter}. I'll know it's me."],
@@ -203,6 +210,9 @@ export const READY: Record<PersonId, Lines> = {
     ramble: ["You do go on. I like that. Most people only give me the weather.", "I got lost somewhere in the middle there, but I enjoyed the walk.", "That was a lot. Do you want to come round again and pick your favourite bit?", "I followed most of that. Was there a question in it?"],
     cagey: {"introduce": "Oh, don't introduce me. I like to make an entrance.", "sign": "I'm not signing anything today. I've got butter on my hands.", "order": "I'm not discussing my order. It's complicated.", "email": "Not my email. I've forgotten the password and we're not speaking.", "nickname": "I'd rather not go into school. There was an incident with a recorder.", "song": "No singing today. Number nine's complained.", "home": "I'm not telling you what they shout at home. It's mostly about my slippers.", "spell": "I don't do spelling after four o'clock."},
     tip: ["Ask me {tip}.", "Try asking me {tip}.", "You could ask me {tip}."],
+    reason: "If it's for a card or something, do say.",
+    noRhyme: "I can't think of a thing that rhymes with it. I've tried, in the bath.",
+    rhymeAgain: "It still sounds a bit like '{rhyme}'. I've not found a better one.",
     enough: ["You're getting on well with that name, aren't you?", "I've said too much. Let's talk about your gutters.", "That's quite enough about me. How's your hedge?", "You've had my name off me once already. I'm not made of names.", "I've told you that one! Ask me something harder. Ask me about bins."],
     worn: [
       "You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular.",
@@ -347,6 +357,9 @@ export const READY: Record<PersonId, Lines> = {
       },
       spell: {
         letter: ["Starts with a big {letter}, mate. The rest just follows it in."],
+        last: ["Normal letters, mate, nothing heavy. My name ends with a {last}."],
+        count: ["The normal way, mate. My name's {count} letters. One quick set."],
+        vowels: ["The normal way, mate. My name's got {vowels} in it. Start light."],
       },
       put: {
         letter: ["Just put {letter}, mate. I'll know it's me.", "Stick me under {letter}, mate. I'll know it's me."],
@@ -374,7 +387,7 @@ export const READY: Record<PersonId, Lines> = {
       vowels: ["There are {vowels} in my name, mate. I had to ask which ones they were."],
     },
     after: {
-      letter: ["It's a good solid letter.", "Best one in the alphabet, that.", "You can't go wrong with that.", "It does the job, mate.", "It's got good posture, mate.", "Never let me down, mate.", "I like it, mate. Nice and strong.", "Can't go wrong with that, mate.", "It holds its shape, mate.", "Keeps it quick, mate."],
+      letter: ["It's a good solid letter.", "Best one in the alphabet, that.", "You can't go wrong with that.", "It does the job, mate.", "It's got good posture, mate.", "It's never let me down, mate.", "I like it, mate. Nice and strong.", "Can't go wrong with that, mate.", "It holds its shape, mate.", "Keeps it quick, mate."],
       count: ["That's a nice light set.", "I count them to get to sleep.", "No spare ones.", "I can say it in one breath.", "I can do that many press-ups, mate. Slowly.", "That's a warm-up, mate.", "I count them on the rower, mate.", "No wasted effort, mate."],
       rhyme: ["It's got a nice ring to it.", "I quite like it, to be honest.", "It's easy to shout, that.", "It's good to run to, mate.", "I hum it on the bike, mate.", "It works well as a grunt, mate."],
       last: ["I like a strong finish.", "That's my favourite bit.", "It's a good solid ending.", "Strong finish, mate.", "I always push through to the end, mate.", "That's the cool-down, mate."],
@@ -386,6 +399,9 @@ export const READY: Record<PersonId, Lines> = {
     ramble: ["That was a long set, mate. Get your breath back.", "Mate, I lost count in the middle of that. Go again, but shorter.", "That's a lot of words, mate. I only came with the one ear warmed up.", "Was there a question in that, mate? I was nodding for the exercise."],
     cagey: {"introduce": "Don't introduce me, mate. I like to be a surprise.", "sign": "Can't sign anything, mate. It's arm day.", "order": "I'm not talking about my order, mate. I'm trying to cut down.", "email": "Not my email, mate. It's got a word in it I regret.", "nickname": "Not school, mate. I was very small.", "song": "I'm not singing, mate. Last time a window went.", "home": "What they shout at home stays at home, mate.", "spell": "I don't do spelling, mate. It's a rest day."},
     tip: ["Ask me {tip}, mate.", "Try me on {tip}, mate.", "Go for {tip}, mate."],
+    reason: "If it's for a list or something, mate, just say.",
+    noRhyme: "Nothing rhymes with it, mate. I tried a whole treadmill's worth.",
+    rhymeAgain: "Still sounds a bit like '{rhyme}', mate. That's the only one I've got.",
     enough: ["You're really into my name, aren't you, mate?", "I've said too much, mate. Ask me about protein.", "You've had that one, mate. Let's talk about your knees.", "Enough about me, mate. What are you lifting these days?", "You've already got my name, mate. I can't give you two."],
     worn: ["You're the second person to ask me that today, mate. Is it a class?", "Second person to ask me that today, mate. I should start charging.", "You're the second one today, mate. Did you two come together?"],
     clumsy: ["It's me, mate! From the bench! You've dropped a bar on me.", "Good one, mate. You nearly made me laugh and I'm resting my abs.", "That's a deep question, mate. I only came to say hello.", "Same as it was on Tuesday, mate."],
@@ -517,6 +533,9 @@ export const READY: Record<PersonId, Lines> = {
       },
       spell: {
         letter: ["It begins with a capital {letter}. I'd hope the rest comes naturally."],
+        last: ["Conventionally. My name ends with a {last}, and I'd like that kept."],
+        count: ["The standard way. My name's {count} letters. Please use all of them."],
+        vowels: ["The standard way. My name has {vowels}. I'd check them twice."],
       },
       put: {
         letter: ["Just put {letter}. I'll know who you mean.", "{letter} will do. Anything longer looks like a friendship."],
@@ -556,6 +575,9 @@ export const READY: Record<PersonId, Lines> = {
     ramble: ["I stopped taking notes about halfway. Was there a question?", "That could have been an email.", "I'd suggest an agenda next time. What did you want to ask?", "You've covered a great deal. None of it was a question."],
     cagey: {"introduce": "I shall introduce myself. I've prepared something.", "sign": "I don't sign things on doorsteps.", "order": "My order is between me and the kitchen.", "email": "I don't give out my email. People reply.", "nickname": "My schooldays are not on the agenda.", "song": "I don't sing. I've been asked not to.", "home": "What's shouted at home isn't minuted.", "spell": "I don't do spelling out of hours."},
     tip: ["You might ask {tip}.", "You may ask me {tip}.", "Try asking {tip}."],
+    reason: "If it's for a form, you need only say.",
+    noRhyme: "Nothing rhymes with it. I looked into it thoroughly.",
+    rhymeAgain: "It continues to sound a bit like '{rhyme}'.",
     enough: ["You're getting on well with my name, aren't you?", "I've said quite enough. Let's discuss your doorbell.", "You already have that. I don't issue duplicates.", "That's enough about me. When did you last clean that window?", "I believe we've covered my name. Next item."],
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why.", "You're the second today. Somebody's been talking, and I'll find out who."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],

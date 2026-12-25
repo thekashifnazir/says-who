@@ -81,7 +81,7 @@ export const Top = ({ go, children }: { go: Go; children?: ReactNode }) => (
 
 const WORRY = ["Suspects nothing", "One eyebrow up", "Both eyebrows up", "You’re rumbled"];
 /** Three marks, and the same thing in words. */
-export function Suspicion({ level }: { level: number }) {
+export function Suspicion({ level, wondering = false }: { level: number; wondering?: boolean }) {
   const was = useRef(level), [fell, setFell] = useState<number | null>(null); // the eyebrow that's just come down
   useEffect(() => {
     const before = was.current;
@@ -94,7 +94,7 @@ export function Suspicion({ level }: { level: number }) {
   return (
     <p className="worry" aria-live="polite">
       <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
-      {fell !== null ? <em>Calming down</em> : WORRY[Math.min(level, CAUGHT)]}
+      {fell !== null ? <em>Calming down</em> : wondering && level < 2 ? "Wondering why you ask" : WORRY[Math.min(level, CAUGHT)]}
     </p>
   );
 }

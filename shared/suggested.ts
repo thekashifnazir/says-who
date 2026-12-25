@@ -16,7 +16,7 @@ export const TIPS: Record<Suggested, string> = {
   label: "what it says on my parcel", phone: "what to save my number under", card: "how I sign my cards", mug: "what it says on my mug", tag: "what it says on my badge", call: "what my coach shouts",
 };
 
-const READS = /\b(says?|said|written|read|whose|addressed)\b|\bon (it|the|that|your|this)\b|\bwho('?s| is| was)\b.*\bfor\b/i;
+const READS = /\b(says?|said|written|read|whose|addressed)\b|\bon (it\b|(the|that|your|this)( \w+){0,2} (parcel|package|label|envelope|mug|cup|badge)|(the|that|your|this) (parcel|package|label|envelope|mug|cup|badge))|\bwho('?s| is| was)\b.*\bfor\b/i;
 /** "Who's it from?" and "is it heavy?" are only about the parcel. */
 const OTHERWISE = /\b(from|sent|heavy|open(ed)?|inside|in it|in the (parcel|mug|cup)|in (your|that) (mug|cup|parcel)|drink(ing)?|where|when|why|how (long|big|heavy|old|many|much)|cost|cold|hot|mine|postmark|coat|jacket|bag|jumper|bottle|my (parcel|mug|badge|card|name))\b/i;
 
@@ -30,7 +30,7 @@ export function suggested(whole: string): Suggested | null {
   const said = mainProp(asks) || !CARRIES_ON.test(asks) ? asks : whole, prop = mainProp(said);
   if (!prop || BLUNT.test(said) || ASTRAY.test(said)) return null;
   switch (prop) {
-    case "label": if (!/\b(parcel|package|label|envelope)/i.test(said)) return null;
+    case "label": if (!/\b(parcel|package|envelope)|\b(the|that|your|this) label\b/i.test(said) || /\b(should|shall|do|can) i\b/i.test(said)) return null;
     // falls through
     case "mug": return READS.test(said) && !OTHERWISE.test(said) ? prop : null;
     case "tag": return /\bbadge/i.test(said) && READS.test(said) && !OTHERWISE.test(said) ? prop : null;
@@ -125,7 +125,9 @@ const HABITS: Told[][] = [
   ["letter", "last", "count", "rhyme", "vowels"], ["count", "letter", "last", "vowels", "rhyme"], ["rhyme", "letter", "count", "last", "vowels"],
   ["last", "letter", "count", "rhyme", "vowels"], ["vowels", "letter", "last", "count", "rhyme"], ["letter", "count", "last", "vowels", "rhyme"],
 ];
-export const habitToday = (game: number): Told[] => HABITS[game % HABITS.length]!;
+/** The boss parts with the least useful ones first, and only gives a rhyme if she's asked for it, or there's nothing else left. */
+const GUARDED: Told[][] = [["count", "last", "letter", "vowels", "rhyme"], ["vowels", "last", "letter", "count", "rhyme"], ["last", "count", "letter", "vowels", "rhyme"], ["count", "vowels", "letter", "last", "rhyme"]];
+export const habitToday = (game: number, person?: PersonId): Told[] => (person === "boss" ? GUARDED[game % GUARDED.length]! : HABITS[game % HABITS.length]!);
 
 /** In half of games he stops himself halfway through his name, and that's the third clue. */
 export const stopsHimself = (game: number): boolean => (game >>> 7) % 2 === 0;

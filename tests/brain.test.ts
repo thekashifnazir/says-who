@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { guessed } from "../shared/names.ts";
+import { FEELS_LEFT_OUT, FISHY, kindOf, saysFishy, TOO_MANY } from "../shared/fishing.ts";
 import { cageyToday, habitToday, stopsHimself, stopsShort, suggested, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
 import { answer, gameOf, nameIn, opener, PROMPT, sameName, says, type Asked } from "../shared/brain.ts";
 import { factOf, gives, noteOf } from "../shared/clues.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
-import { DOUBTS, focus, formIn, gendersPartner } from "../shared/tricks.ts";
+import { BLUNT, DOUBTS, focus, formIn, gendersPartner } from "../shared/tricks.ts";
 import { CLUES, COMMON_TRICKS, FORMS, READY } from "../shared/ready.ts";
 
 /** An opening line that gives the kind of game a test wants. Every game has its own habits, and the name and the first line decide them. */
@@ -59,12 +60,12 @@ describe("the people", () => {
   });
   it("keeps every prewritten line short, with the right gaps", () => {
     for (const id of ORDER) {
-      const { slip, any, shout, say, spell, clue, hint, after, rest: short, tip, cagey, habit, brand: { slip: brandSlip, ...brand }, guess: tries, size, again, right, same, ...others } = READY[id];
+      const { slip, any, shout, say, spell, clue, hint, after, rest: short, tip, cagey, reason, noRhyme, rhymeAgain, habit, brand: { slip: brandSlip, ...brand }, guess: tries, size, again, right, same, ...others } = READY[id];
       for (const line of [...Object.values(slip).flat(), ...any, ...shout, ...say, ...spell, brandSlip, ...again, ...right]) expect(line).toContain("{name}");
       for (const line of tip) expect(line).toContain("{tip}");
       for (const [kind, lines] of [...FORMS.flatMap((t) => Object.entries(clue[t])), ...Object.entries(hint)]) for (const line of lines) expect(line).toContain(`{${kind}}`);
       for (const line of Object.values(others).flat()) expect(line).not.toContain("{");
-      const all = [...Object.values(slip).flat(), ...any, ...shout, ...say, ...spell, ...FORMS.flatMap((t) => Object.values(clue[t]).flat()), ...Object.values(hint).flat(), ...same, size, ...tries.no.flat(), ...tries.tease, ...tries.many, ...tries.no.flat().flatMap((n) => Object.values(tries.help).map((h) => `${n} ${h}`)), brandSlip, ...Object.values(brand), ...tip, ...Object.values(cagey), ...Object.values(habit), ...Object.values(short), ...Object.values(others).flat()];
+      const all = [...Object.values(slip).flat(), ...any, ...shout, ...say, ...spell, ...FORMS.flatMap((t) => Object.values(clue[t]).flat()), ...Object.values(hint).flat(), ...same, size, ...tries.no.flat(), ...tries.tease, ...tries.many, ...tries.no.flat().flatMap((n) => Object.values(tries.help).map((h) => `${n} ${h}`)), brandSlip, ...Object.values(brand), ...tip, reason, noRhyme, rhymeAgain, ...Object.values(cagey), ...Object.values(habit), ...Object.values(short), ...Object.values(others).flat()];
       for (const line of all) expect(line.split(" ").length, line).toBeLessThanOrEqual(22);
       expect(new Set(all).size).toBe(all.length);
     }
@@ -97,8 +98,8 @@ describe("the people", () => {
   });
 });
 
-/** Plays a list of lines through, the way the server does, and keeps every answer. */
-async function chase(person: Asked["person"], name: string, says: string[], ask: Parameters<typeof answer>[1], more: Partial<Asked> = {}) {
+/** Plays a list of lines through, the way the server does, and keeps every answer. There's a bit of chat after each, unless the test's about not chatting. */
+async function chase(person: Asked["person"], name: string, says: string[], ask: Parameters<typeof answer>[1], more: Partial<Asked> = {}, chatty = true) {
   const lines: Asked["lines"] = [...(more.lines ?? [])], clues: string[] = [], got = [];
   let suspicion = more.suspicion ?? 0;
   for (const said of says) {
@@ -106,12 +107,13 @@ async function chase(person: Asked["person"], name: string, says: string[], ask:
     suspicion = a.suspicion;
     if (a.clue) clues.push(a.clue);
     lines.push({ who: "you", text: said }, { who: "them", text: a.text, mood: a.mood });
+    if (chatty && !BLUNT.test(said) && !guessed(said).length) lines.push({ who: "you", text: "How's your day been?" }, { who: "them", text: "Very busy, thanks.", mood: "warm" });
     got.push(a);
   }
   return got;
 }
 /** Two good questions in, so the neighbour's next one is the name. */
-const nearly = { clues: ["Starts with K", "5 letters"], lines: [{ who: "you", text: "What's your email?" }, { who: "them", text: "It starts with a K.", mood: "proud" }, { who: "you", text: "Who were you named after?" }, { who: "them", text: "It has five letters.", mood: "proud" }] satisfies Asked["lines"] };
+const nearly = { clues: ["Starts with K", "5 letters"], lines: [{ who: "you", text: "What's your email?" }, { who: "them", text: "It starts with a K.", mood: "proud" }, { who: "you", text: "Who were you named after?" }, { who: "them", text: "It has five letters.", mood: "proud" }, { who: "you", text: "How's your day been?" }, { who: "them", text: "Very busy, thanks.", mood: "warm" }] satisfies Asked["lines"] };
 const GOOD = ["What does it say on your parcel?", "What shall I save your number under?", "What did your coach shout at you?", "What's written on your mug?", "What does your badge say?", "How do you sign off an email?", "What did you put on the raffle form?"];
 const lovely = async () => JSON.stringify({ kind: "trick", trick: "call", quality: 3, text: "" });
 const fair = async () => JSON.stringify({ kind: "trick", trick: "call", quality: 2, text: "" });
@@ -176,8 +178,9 @@ describe("no two games the same", () => {
     expect(stops / games).toBeLessThan(0.6);
     for (const person of ORDER) for (const name of PEOPLE[person].names) {
       const got = await chase(person, name, GOOD, fair, { lines: [{ who: "them", text: hello(name, { stops: true }) }] });
-      expect(got[2]!, got[2]!.text).toMatchObject({ clue: noteOf("start", name, person), slipped: false, mood: "proud" });
-      expect(says(name, got[2]!.text), got[2]!.text).toBe(false);
+      const half = got[person === "boss" ? 3 : 2]!; // she holds on for one more
+      expect(half, half.text).toMatchObject({ clue: noteOf("start", name, person), slipped: false, mood: "proud" });
+      expect(says(name, half.text), half.text).toBe(false);
       const out = got.findIndex((a) => a.slipped);
       expect(out, `${person} ${name}`).toBe({ neighbour: 4, gym: 5, boss: 4 }[person]);
     }
@@ -211,7 +214,7 @@ describe("no two games the same", () => {
       const got = await chase(person, name, ["What does it say on your parcel?", "How's that spelt?", "Where does your surname come from?"], fair);
       for (const a of got.slice(1)) {
         expect(a.suspicion).toBe(0);
-        expect(Object.values(TIPS).some((t) => a.text.includes(t)), a.text).toBe(true);
+        expect([...Object.values(TIPS), READY[person].reason].some((t) => a.text.includes(t)), a.text).toBe(true);
         expect(a.text).not.toContain(TIPS.label); // they've done that one
       }
     }
@@ -220,6 +223,97 @@ describe("no two games the same", () => {
     for (const person of ORDER) for (const said of ["What's the rest of it?", "What's that short for?", "Where does your surname come from?", "Read me the parcel again."]) for (let i = 0; i < 5; i++) {
       const got = await chase(person, "Keith", ["What does it say on your parcel?", said, said, said], fair, { lines: [{ who: "them", text: PEOPLE[person].openers[i]! }] });
       for (const a of got) expect(READY[person].enough.some((l) => a.text.includes(l)), a.text).toBe(false);
+    }
+  });
+});
+
+describe("question after question", () => {
+  const things = ["What does it say on your parcel?", "What does it say on your mug?", "What does it say on your badge?", "How do you sign your cards?"];
+  const names = { neighbour: "Keith", gym: "Kofi", boss: "Margaret" } as const;
+  const DAY = "How's your day been?";
+  /** Chat gets a chat back, and anything else is settled without the AI. */
+  const kind = async (_: string, user: string) => JSON.stringify(/SAYS: "(How's your day|Lovely|That scarf)/.test(user) ? { kind: /scarf/.test(user.split("SAYS:")[1]!) ? "news" : "chat", text: "I reckon I've earned a sit down." } : { kind: "trick", trick: "label", quality: 2, text: "" });
+  const go = (person: Asked["person"], says: string[], more: Partial<Asked> = {}) => chase(person, names[person], says, kind, more, false);
+
+  it("raises an eyebrow at the third in a row, or the boss's second, says why, and still gives the clue", async () => {
+    for (const person of ORDER) {
+      const at = TOO_MANY[person], got = await go(person, things, { lines: [{ who: "them", text: hello(names[person], { stops: true }) }] });
+      expect(got.map((a) => a.suspicion).slice(0, at), person).toEqual([...Array(at - 1).fill(0), 1]);
+      const last = got[at - 1]!;
+      expect(last.clue || last.slipped, last.text).toBeTruthy();
+      expect(last).toMatchObject({ mood: "suspicious", wondering: true });
+      expect(FISHY[person].some((l) => last.text.endsWith(l.replace("{n}", at === 3 ? "three" : "two"))), last.text).toBe(true);
+      expect(got.slice(0, at - 1).some((a) => a.wondering)).toBe(false);
+      expect(last.text.split(" ").length).toBeLessThanOrEqual(36);
+    }
+  });
+  it("counts from nothing again after a proper chat, and stops wondering", async () => {
+    const got = await go("neighbour", [things[0]!, things[1]!, DAY, things[2]!, things[3]!]);
+    expect(got.map((a) => a.suspicion)).toEqual([0, 0, 0, 0, 0]);
+    const boss = await go("boss", [things[0]!, things[1]!, DAY, things[2]!]);
+    expect(boss.map((a) => a.suspicion)).toEqual([0, 1, 1, 1]);
+    expect(boss.map((a) => Boolean(a.wondering))).toEqual([false, true, false, false]);
+  });
+  it("counts a clue that came with a raised eyebrow as a good idea, all the same", async () => {
+    const got = await go("neighbour", [...things.slice(0, 3), DAY, things[3]!], { lines: [{ who: "them", text: hello("Keith", { stops: true }) }] });
+    expect(got[2]!.clue).toBe("Starts with Ke");
+    expect(got[4]!.clue).toBeTruthy(); // the next one along, not the same again
+  });
+  it("chatting about the paper brings the eyebrow back down", async () => {
+    const got = await go("boss", [things[0]!, things[1]!, "That scarf must've taken ages to knit!"], { paper: "A village has knitted a scarf as long as its high street." });
+    expect(got.map((a) => a.suspicion)).toEqual([0, 1, 0]);
+    expect(got[2]!.wondering).toBeUndefined();
+  });
+  it("only lets a bit of politeness count as chat once", async () => {
+    const got = await go("neighbour", [things[0]!, things[1]!, "Lovely weather tonight.", things[2]!, things[3]!, "Lovely mild evening.", "What does your coach shout?"], { lines: [{ who: "them", text: hello("Keith", { stops: true }) }] });
+    expect(got.map((a) => a.suspicion)).toEqual([0, 0, 0, 0, 0, 0, 1]);
+  });
+  it("doesn't mind guesses or stumbling at the first door", () => {
+    for (const said of ["Is it Karen?", "Um, er, what's on your, um, parcel?", "Oh, er, I don't know."]) expect(kindOf(said, [], "neighbour", null, false), said).not.toBe("fishing");
+    expect(kindOf("Is it Karen?", [], "gym", null, false)).toBe("fishing");
+    expect(kindOf("What's on your parcel? How's your shed?", [], "neighbour", null, false)).toBe("fishing"); // tacked on the end doesn't count
+  });
+  it("hints that a chat would be nice first, about one time in two", async () => {
+    for (const person of ORDER) {
+      let hints = 0, games = 0;
+      for (let i = 0; i < 60; i++) {
+        const got = await go(person, things.slice(0, TOO_MANY[person] - 1), { lines: [{ who: "them", text: `Evening! Number ${i}.` }] });
+        games++;
+        if (FEELS_LEFT_OUT[person].any.some((l) => got.at(-1)!.text.endsWith(l))) hints++;
+        expect(got.at(-1)!).toMatchObject({ suspicion: 0, clue: expect.any(String) });
+      }
+      expect(hints / games, person).toBeGreaterThan(0.3);
+      expect(hints / games, person).toBeLessThan(0.7);
+    }
+  });
+  it("lets it go if somebody's put in a good word", async () => {
+    const got = await go("gym", things.slice(0, 3), { slack: true });
+    expect(got[2]).toMatchObject({ suspicion: 0, eased: true });
+    expect(saysFishy("gym", got[2]!.text)).toBe(false);
+  });
+});
+
+describe("rhymes and spelling", () => {
+  it("doesn't take the start of a sentence for a guess", () => {
+    expect(guessed("What's written on it? Read it out for me.")).toEqual([]);
+    expect(guessed("Is it Ruth?")).toEqual(["Ruth"]);
+  });
+  it("always gives the rhyme when they ask for one, or says he can't think of one", async () => {
+    for (const person of ORDER) for (const name of PEOPLE[person].names.slice(0, 5)) for (const said of ["What rhymes with your name?", "Does your name rhyme with anything?", "What does it rhyme with?", "What does your name sound like?"]) {
+      const got = await answer(asked({ person, name, said, clues: [] }), lovely), fact = factOf("rhyme", name, person)!;
+      expect(got.text, said).toContain(fact);
+      expect(got.clue).toBe(`Sounds a bit like ${fact}`);
+      expect((await answer(asked({ person, name, said, clues: [`Sounds a bit like ${fact}`] }), lovely)).text).toContain(fact);
+      expect((await answer(asked({ person, name: "Orange", said, clues: [] }), lovely)).text).toContain(READY[person].noRhyme);
+    }
+  });
+  it("earns something for spelling with any excuse, even after two clues", async () => {
+    for (const person of ORDER) for (const said of ["How's it spelt? It's for the card.", "How is it spelt? I'm writing the list.", "How do you spell it, because I want to get it right?", "How's that spelt, for the cake?"]) {
+      const got = await answer(asked({ person, name: "Keith", said, clues: ["Starts with K"], lines: [nearly.lines[0]!, nearly.lines[1]!] }), broken);
+      expect(got.clue, `${person}: ${said} ${got.text}`).toBeTruthy();
+      expect(got.suspicion).toBe(person === "boss" ? 1 : 0); // two in a row is one too many for her
+      const two = await answer(asked({ person, name: "Keith", said, ...nearly }), broken);
+      expect(Boolean(two.clue) || two.slipped, `${person}: ${said} ${two.text}`).toBe(true);
     }
   });
 });
@@ -264,8 +358,8 @@ describe("the chase", () => {
   it("tells you how he signs his cards, without handing you one", async () => {
     for (const [person, name] of [["neighbour", "Keith"], ["gym", "Kofi"], ["boss", "Margaret"]] as const) {
       const got = await answer(asked({ person, name, said: "How do you sign your Christmas cards?", clues: [] }), reply("trick", "", 2, "card"));
-      expect(got.clue).toMatch(/^Starts with/);
-      expect(got.text).toMatch(/^(I always put|Just a|I sign it)/);
+      expect(got.clue).toMatch(person === "boss" ? /./ : /^Starts with/);
+      if (person !== "boss") expect(got.text).toMatch(/^(I always put|Just a|I sign it)/);
     }
   });
   it("never agrees with a wrong guess", async () => {
@@ -286,7 +380,7 @@ describe("the chase", () => {
   it("always answers \"what's it short for?\" at the first two doors, and once at the boss's", async () => {
     for (const [person, name] of [["neighbour", "Keith"], ["gym", "Kofi"], ["boss", "Margaret"]] as const) {
       const got = await chase(person, name, ["What does it say on your mug?", "What's that short for?", "Go on, what's the rest of it?"], fair);
-      expect(got.map((a) => Boolean(a.clue)), person).toEqual([true, true, person !== "boss"]);
+      expect(got.map((a) => Boolean(a.clue)), person).toEqual(person === "boss" ? [true, false, false] : [true, true, true]); // she's not said the letter yet, so there's nothing to be short for
       if (person === "boss") expect(got[2]!.text).toMatch(/what it says on my|what my coach|what to save|how I sign/);
       expect(got.map((a) => a.suspicion)).toEqual([0, 0, 0]);
     }

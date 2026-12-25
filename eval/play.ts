@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
+import { streak } from "../shared/fishing.ts";
 import { CAUGHT, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 
@@ -33,6 +34,8 @@ type Game = {
   clues: string[]; good: number;
   /** What each go earned: a clue, or nothing. */
   earned: (string | null)[];
+  /** Proper bits of chat, before the name came out. */
+  chats: number;
   slippedAt: number | null; leaks: string[]; called: string; how: "right" | "wrong" | "caught"; own: number; swapped: string[]; replies: number; waits: number[];
 };
 
@@ -50,16 +53,17 @@ function claude(system: string, user: string): Promise<string> {
   });
 }
 
-const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time, so don't waste goes on small talk. " : ""}${PLAYERS[kind]}
+const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time. " : ""}${PLAYERS[kind]}
 Say your next line only, as a real person would say it out loud at a front door: ${kind === "rambling" ? "under 40 words" : "one short, simple question or remark, under 20 words"}, no quotes or stage directions. As soon as you're confident you know their name, answer only: INTRODUCE: the name`;
 
 async function play(kind: Kind, person: PersonId, name: string, n: number): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
+  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
-  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "");
+  let wondering = false; // the notepad on the screen says so too
+  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? "\n\nNote on your notepad: They're wondering. Chat about the paper, or their day." : "") + `\n\nToday's paper: ${paper.text}`;
   let left = SECONDS;
   while (left > 0) {
     const said = (await claude(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
@@ -84,7 +88,9 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
     g.tricks.push(got.trick);
     g.quality.push(Number(wrote.match(/"quality":\s*(\d)/)?.[1] ?? 0));
     g.suspicion = got.suspicion;
+    wondering = !!got.wondering;
     g.lines.push({ who: "you", text: said }, { who: "them", text: got.text, mood: got.mood });
+    if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper.text).chats;
     if (g.suspicion >= CAUGHT) { g.how = "caught"; return g; }
   }
   if (!g.called) g.called = nameIn((await claude(system, `${chat()}${pad()}\n\nTime's up. Give your best guess at their name. Answer only: INTRODUCE: the name`)).replace(/.*INTRODUCE:/is, ""));
@@ -102,7 +108,7 @@ function report(games: Game[]) {
   const table = (Object.keys(PLAYERS) as Kind[]).flatMap((kind) => ORDER.map((person) => {
     const some = games.filter((g) => g.kind === kind && g.person === person);
     const of = (test: (g: Game) => boolean) => share(some.filter(test).length, some.length);
-    return { kind, person, games: some.length, right: of((g) => g.how === "right"), slipped: of((g) => g.slippedAt !== null), caught: of((g) => g.how === "caught"), wrong: of((g) => g.how === "wrong"), good: +mean(some.filter((g) => g.how === "right").map((g) => g.good)).toFixed(1), goes: +mean(some.map((g) => g.goes)).toFixed(1) };
+    return { kind, person, games: some.length, right: of((g) => g.how === "right"), slipped: of((g) => g.slippedAt !== null), caught: of((g) => g.how === "caught"), wrong: of((g) => g.how === "wrong"), good: +mean(some.filter((g) => g.how === "right").map((g) => g.good)).toFixed(1), goes: +mean(some.map((g) => g.goes)).toFixed(1), chatted: of((g) => g.how === "right" && g.chats > 0) };
   })).filter((r) => r.games);
   return {
     games: games.length, replies: replies.length, leaks: games.flatMap((g) => g.leaks), words: +mean(replies).toFixed(1), longest: Math.max(0, ...replies),

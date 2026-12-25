@@ -25,7 +25,7 @@ export function Notepad({ clues, heard, big = false, tip }: { clues: string[]; h
 }
 
 /** Once a game, the first time an eyebrow goes up. Null the rest of the time. */
-export function useTip({ paper, suspicion, person }: GameView): string | undefined {
+export function useTip({ paper, suspicion, person, wondering = false }: GameView): string | undefined {
   const [on, setOn] = useState(false), told = useRef(false), due = Boolean(paper) && suspicion > 0;
   useEffect(() => {
     if (!due || told.current) return;
@@ -33,7 +33,11 @@ export function useTip({ paper, suspicion, person }: GameView): string | undefin
     setOn(true);
     setTimeout(() => setOn(false), 7000);
   }, [due]);
-  return on ? `Chat about the paper. ${WHO[person].he === "he" ? "He" : "She"}’ll calm down.` : undefined;
+  // And each time they start to wonder why you keep asking.
+  const [odd, setOdd] = useState(false);
+  useEffect(() => { setOdd(wondering); if (!wondering) return; const id = setTimeout(() => setOdd(false), 5000); return () => clearTimeout(id); }, [wondering]);
+  const They = WHO[person].he === "he" ? "He" : "She";
+  return odd ? `${They}’s wondering. Chat about ${paper ? "the paper" : `${WHO[person].his} day`}.` : on ? `Chat about the paper. ${They}’ll calm down.` : undefined;
 }
 
 type Story = NonNullable<GameView["paper"]>;

@@ -371,3 +371,6 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 [data-room="wide"] .play .knock .huge { white-space: normal; font-size: 1.3rem; padding-inline: 0.6rem; }
 [data-room="tiny"] .controls:has(.both) { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
 [data-room="low"] .both .talk { display: none; } /* they're typing, so his face gets the room */
+
+/* Three links on one line, even on a narrow phone. */
+@media (max-width: 385px) { .play .quiet { gap: 0.2rem 0.75rem; padding-inline: 0.5rem; } .play .quiet .link { font-size: 0.93rem; } }

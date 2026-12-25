@@ -126,7 +126,7 @@ const vView = v.object({
   code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
   endsAt: v.union(v.number(), v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
-  clues: v.array(v.string()), tells: v.array(v.string()),
+  clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
   paper: v.union(v.null(), v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.string()) })),
 });
 
@@ -151,6 +151,7 @@ export const view = query({
       ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called) } : null,
       joined: door.them !== undefined,
       clues: role === "them" ? [] : (door.clues ?? []),
+      wondering: !door.ending && Boolean(door.wondering),
       tells: door.ending && mine ? (door.tells ?? []) : [],
       paper: door.paper ? { text: door.paper.text, site: door.paper.site, url: door.paper.url, ...(photo ? { picture: photo } : {}) } : null,
     };
@@ -186,8 +187,8 @@ export const say = action({
       console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });
-    const { text, mood, suspicion, clue, told, spent, eased } = said, from = Date.now();
-    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased });
+    const { text, mood, suspicion, clue, told, spent, eased, wondering } = said, from = Date.now();
+    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering });
     if (asked) {
       await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person: about.person });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
@@ -217,9 +218,9 @@ export const heard = internalMutation({
 
 /** Their answer, if you're both still at the door and it's still the one being waited for. */
 export const answered = internalMutation({
-  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), eased: v.optional(v.boolean()) },
+  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), eased: v.optional(v.boolean()), wondering: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased }) => {
+  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering }) => {
     const door = await ctx.db.get("doors", doorId);
     if (!door || door.phase !== "door" || door.thinking !== go) return null;
     const now = Math.max(0, Math.min(CAUGHT, suspicion)), lines = [...door.lines, { who: "them" as const, text, mood }];
@@ -230,7 +231,7 @@ export const answered = internalMutation({
     if (gossip) await tellOnce(ctx, gossip._id);
     const wary = door.wary?.filter((t) => t !== spent); // one more go, and it works again
     await ctx.db.patch("doors", doorId, {
-      thinking: undefined, suspicion: now, lines,
+      thinking: undefined, suspicion: now, lines, wondering,
       wary,
       ...(eased ? { slack: false } : {}),
       ...(gossip ? after({ ...door, wary }, gossip.fact, spent) : {}),

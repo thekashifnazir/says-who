@@ -38,6 +38,8 @@ export type GameView = {
   ending: { how: Ending; called: string | null } | null;
   /** What you've worked out so far, for the notepad: "Starts with M", "6 letters". Only sent to you and to watchers. */
   clues?: string[];
+  /** They've noticed you only ever ask about their things. A proper chat puts it right. */
+  wondering?: boolean;
   /** What you said each time their eyebrow went up. Only once it's over, for playing back. */
   tells?: string[];
   /** A true story from today's news. Chatting about it brings an eyebrow back down. */

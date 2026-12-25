@@ -36,6 +36,7 @@ export default defineSchema({
     heard: v.optional(v.number()),
     wary: v.optional(v.array(v.string())),
     slack: v.optional(v.boolean()),
+    wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
