@@ -24,10 +24,10 @@ export const newHostKey = () => crypto.randomUUID() + crypto.randomUUID();
 export const keepHostKey = (code: string, key: string) => save(`host:${code}`, key);
 export const hostKey = (code: string) => read(`host:${code}`);
 
-/** One person at the big screen: watching a recorded argument, or settling their own. */
-export type Alone = "clip" | "own";
+/** One person at the big screen: watching a recorded argument, settling their own, or arguing with Roxy. */
+export type Alone = "clip" | "own" | "rival";
 export const keepLive = (code: string, how: Alone) => { try { sessionStorage.setItem(`live:${code}`, how); } catch { /* it'll just be an ordinary room */ } };
-export const isLive = (code: string): Alone | null => { try { const how = sessionStorage.getItem(`live:${code}`); return how === "own" ? "own" : how ? "clip" : null; } catch { return null; } };
+export const isLive = (code: string): Alone | null => { try { const how = sessionStorage.getItem(`live:${code}`); return how === "own" || how === "rival" ? how : how ? "clip" : null; } catch { return null; } };
 export const dropLive = (code: string) => { try { sessionStorage.removeItem(`live:${code}`); } catch { /* fine */ } };
 
 /** Questions this browser has already had, so solo doesn't repeat itself. */

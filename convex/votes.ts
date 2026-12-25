@@ -86,14 +86,14 @@ export async function settle(ctx: MutationCtx, room: Doc<"rooms">, round: Doc<"r
     const player = await ctx.db.get("players", vote.playerId);
     if (!player) continue;
     const side = vote.second ?? vote.side; // if they were talked round, the bet goes with them
-    const won = points(side, vote.stake, outcome);
+    const won = round.rival && player.scripted ? 0 : points(side, vote.stake, outcome); // the jury isn't playing
     const score = player.score + won; // can go below zero, or swearing on it would be free
     if (won !== 0) await ctx.db.patch("players", player._id, { score });
     results.push({ playerId: player._id, side, stake: vote.stake, points: won });
   }
   // The room gets one if most of it knew. If not, the internet does. A split room is nobody's.
   const versus = room.versus ?? { room: 0, internet: 0 };
-  if ((outcome === "a" || outcome === "b") && results.length > 0) {
+  if ((outcome === "a" || outcome === "b") && results.length > 0 && !round.rival) {
     const knew = results.filter((r) => r.side === outcome).length * 2 - results.length;
     if (knew !== 0) await ctx.db.patch("rooms", room._id, { versus: knew > 0 ? { ...versus, room: versus.room + 1 } : { ...versus, internet: versus.internet + 1 } });
   }

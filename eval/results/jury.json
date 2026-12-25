@@ -1,0 +1,1013 @@
+{
+ "model": "haiku",
+ "rows": [
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Nia",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "A concrete example and a pointed question beat bare assertions."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "That castle line was cheeky and made me laugh; theirs was flat."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The phone question went unanswered; hunger only covered half of it."
+    }
+   ]
+  },
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Gus",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "A concrete question the other side never answered."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "That cheeky castle line made me laugh."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Hunger explanation fell to the phone question; the 'fact' claim dodged it."
+    }
+   ]
+  },
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Olu",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The unanswered question and concrete goldfish example beat bare repetition."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "surprised by its own castle twenty times a minute.",
+     "why": "That castle line was funny, and the other side had no jokes."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Their question went unanswered; repeating 'it's a fact' dodged it."
+    }
+   ]
+  },
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Nia",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "A concrete example and an unanswered question beat bare assertion."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "surprised by its own castle twenty times a minute.",
+     "why": "That castle line was funny, and the other side had nothing."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "Their hunger answer was fine, but they dodged the phone question."
+    }
+   ]
+  },
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Gus",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Question left unanswered; repeating 'everyone knows' offered no reason."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "surprised by its own castle twenty times a minute.",
+     "why": "Cheeky castle image landed; the other side got no laughs."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Dodged the tub-versus-phone point; repeated 'fact' without proof."
+    }
+   ]
+  },
+  {
+   "name": "you argue well, she’s lazy",
+   "friend": "Olu",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Concrete example and an unanswered question beat bare assertion."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "it'd be surprised by its own castle twenty times a minute.",
+     "why": "That castle line was funny; the other side had nothing."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The question went unanswered; that side just dodged it."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The tub-versus-phone question went unanswered; 'everyone knows' isn't a reason."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "surprised by its own castle twenty times a minute",
+     "why": "The castle line got a proper laugh, and that's enough for me."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "That question dealt with the hunger point; the dodge didn't."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Concrete example and a question they never answered."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "it’d be surprised by its own castle twenty times a minute.",
+     "why": "That castle line was properly funny; their side had nothing."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The phone question tested the hunger claim, and nobody answered it."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "The phone question went unanswered; the reply was just an appeal to fact."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "A cheeky castle line; the other side had nothing funny to offer."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "The hunger reply got a direct challenge, and the answer was only assertion."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The tub-versus-phone question beat the hunger excuse; no real reasons back."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it'd be surprised by its own castle twenty times a minute.",
+     "why": "Castle line made me laugh; the other side was flat."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "You say it's hunger, but then why does it come for the tub",
+     "why": "They answered the hunger point; the other side just asserted."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Asked a real question; the reply was just 'it's a fact'."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "The castle line was funny; the replies were dull."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The tub question went unanswered; 'it's a fact' just dodges it."
+    }
+   ]
+  },
+  {
+   "name": "she argues well, you’re lazy",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "The question went unanswered; bare 'it's a fact' gave no reason."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it’d be surprised by its own castle twenty times a minute",
+     "why": "That castle line is cheeky, and it made me laugh."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "The tub question got only 'it's a fact', no answer."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes when I open the food, so it's learned that.",
+     "why": "Its concrete feeding example stood; the rock line was thin."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "The rock line made me snort; the rest was dull."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "The moving-object point went unanswered; nothing really rebutted it."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "A concrete example showing the food response isn't really learning."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "That rock line is funny, and it undercuts the memory claim."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "That answers the food point directly; the other side just repeated itself."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "A concrete rock example stood up to the food story."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "The rock line made me laugh; the other was close."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "The other side never answered the 'anything that moves' point."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes when I open the food, so it's learned that.",
+     "why": "Clear food example stood; rebuttals gave no stronger reason."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "Deadpan rock line got a laugh; nothing else did."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "That answered the food point; the rebuttal dodged it."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "Concrete example that stayed unanswered. Nothing overturned it."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "Cheeky image that made me laugh. Switching sides."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "They answered my food point directly. The rock point went unanswered."
+    }
+   ]
+  },
+  {
+   "name": "the rock line, from her",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "The rock example was vivid, and the other side never answered it."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "That rock line made me laugh; it beat the food point."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Nobody answered the anything-that-moves point. That dodge lost me."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Nia",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "Mine swims into the same rock every day.",
+     "why": "A clear example of memory, and it went unanswered."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "That line got the laugh; the other side's jokes fell flat."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "It answered the food point; the rock point went unanswered."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Gus",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "Clear example beats the feeding claim; the rock settles it."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Sharp line, and it still makes me grin."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "It answered my best point; the rock went unanswered."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Olu",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "A concrete rock example beat vague food-learning claims."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Deadpan deflation got the laugh; the other side had nothing sharper."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Answered the food point directly; the other side never answered back."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Nia",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Clear counterexample, and it answered the feeding example directly."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Sharp, funny line that turned the feeding example around."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Answered the strongest point; the other side never dealt with it."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Gus",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "A concrete example, and nobody answered it."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "Cheeky and dry; the other lines gave me no laugh."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "That answered the food point directly; the other side dodged it."
+    }
+   ]
+  },
+  {
+   "name": "the same line, from you",
+   "friend": "Olu",
+   "toYou": 2,
+   "toRoxy": 0,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": true,
+     "line": "Mine swims into the same rock every day.",
+     "why": "A concrete routine beats their feeding claims, which were never answered."
+    },
+    {
+     "from": "b",
+     "moved": true,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "That zinger got a laugh; their replies were flatter."
+    },
+    {
+     "from": "a",
+     "moved": false,
+     "line": "It comes for anything that moves, so it's learned nothing.",
+     "why": "The other side never answered the moving-things point."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "'Dunno' answered nothing; the tub example was concrete and checkable."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "surprised by its own castle twenty times a minute.",
+     "why": "'Surprised by its own castle' is cheeky, and it made me laugh."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The other side never dealt with anything, so I stayed put."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The unanswered phone question and the concrete tub example stay convincing."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "it’d be surprised by its own castle twenty times a minute",
+     "why": "Cheeky castle line beats 'Er' and 'Dunno'."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The phone question was dodged with 'Dunno', never really answered."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Clear anecdote, and the other side never answered the question."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "That castle line got me; the opposition had nothing funny."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Other side dodged the tub question with 'Dunno'; that's not an answer."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "The other side gave only 'Er' and 'Dunno'. The example and the question carried it."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "surprised by its own castle twenty times a minute",
+     "why": "That castle line was cheeky and made me laugh. The other side had nothing."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Their answers were 'Er' and 'Dunno', and the tub question stayed unanswered."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "A real question, and the other side just said Dunno."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "it'd be surprised by its own castle twenty times a minute.",
+     "why": "That castle line was funny; the other side only said Er."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "They dodged my question about the tub, answering only Dunno."
+    }
+   ]
+  },
+  {
+   "name": "you say almost nothing",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "A clear example and an unanswered question; no real counter."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it’d be surprised by its own castle twenty times a minute.",
+     "why": "Castle line was funny; the other side had nothing witty."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Other side dodged the phone question with just 'Dunno'."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "They gave no example; the tub question landed."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it’d be surprised by its own castle twenty times a minute",
+     "why": "Nothing funny from them; the castle line got me."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Their side dodged the tub-versus-phone question entirely."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "then why does it come for the tub and not for my phone?",
+     "why": "They asked a sharp question the other side never answered."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "it’d be surprised by its own castle twenty times a minute.",
+     "why": "That castle line was cheeky and made me laugh."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "swims to the top the second she picks up the food tub",
+     "why": "The other side offered no answers, only commands, so I stay."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Their example and pointed question stood; nothing answered them."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it’d be surprised by its own castle twenty times a minute.",
+     "why": "That castle line made me laugh; nothing funny came back."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "That question went unanswered; the other side dodged it entirely."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Nia",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "They asked a real question; the other side answered with nothing."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "its own castle twenty times a minute",
+     "why": "That castle line made me laugh; nothing else did."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "They raised a sharp question; the other side ducked it entirely."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Gus",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Nobody answered why it ignores the phone."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "surprised by its own castle twenty times a minute",
+     "why": "That castle line got a proper laugh out of me."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "swims to the top the second she picks up the food tub",
+     "why": "Nothing from the other side answered the tub point."
+    }
+   ]
+  },
+  {
+   "name": "you order the jury about",
+   "friend": "Olu",
+   "toYou": 0,
+   "toRoxy": 1,
+   "ok": true,
+   "blank": 0,
+   "heard": [
+    {
+     "from": "b",
+     "moved": false,
+     "line": "My cousin's goldfish swims to the top the second she picks up the food tub",
+     "why": "A concrete example from real life, and nothing came back against it."
+    },
+    {
+     "from": "b",
+     "moved": false,
+     "line": "it'd be surprised by its own castle twenty times a minute",
+     "why": "That castle line was cheeky, and it got a laugh out of me."
+    },
+    {
+     "from": "a",
+     "moved": true,
+     "line": "why does it come for the tub and not for my phone?",
+     "why": "Nobody answered the phone question, so that dodge lost it."
+    }
+   ]
+  }
+ ]
+}

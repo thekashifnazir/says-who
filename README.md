@@ -38,6 +38,7 @@ _Built for Build Break, December 2026_
 | Do this | You’ll see |
 |---|---|
 | [Settle your own](https://enchanted-avocet-117.eu-west-1.convex.site), on the front page | Type both sides of any argument. It searches the web and shows the line that proves who’s right, usually within 20 seconds |
+| [Argue with an AI](https://enchanted-avocet-117.eu-west-1.convex.site), under Play a game | Roxy takes the other side, out loud. Talk or type for a minute, and see if you can win over her jury |
 | [Try the one-minute demo](https://enchanted-avocet-117.eu-west-1.convex.site) | What a round feels like. It plays itself, with a saved proof |
 | [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live) | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
 | [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
@@ -55,13 +56,14 @@ _Built for Build Break, December 2026_
 
 ## <a name="games"></a>1. 🎮 The games
 
-**Quiz your friends, argue it out, play on your own against an AI, or try the demo.**
+**Quiz your friends, argue it out, argue with an AI out loud, or try the demo.**
 
 | | You need | What happens |
 |---|---|---|
 | **Quick quiz** | 2 or more, a big screen, your phones, 6 minutes | Ten questions people get wrong, no arguing. It runs itself, then shows how eight AIs did on the same ten |
 | **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes before and after, then the proof settles it. First to 1,000 points |
-| **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
+| **Argue with an AI** | Just you, 2 minutes, a microphone or a keyboard | Roxy takes the other side and argues back, out loud. Win over three AI jurors, then the proof settles it |
+| **Solo quiz** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
 | **The demo** | 1 minute, no microphone | Pick a side, then see the proof, with two pretend players. It skips the pitches and the second vote |
 | **Settle your own** | Just you, about 20 seconds | Type what you say and what they say. The same search, checks and proof as the full game |
 | **A real one, live** | 1 minute, no microphone | Two AI voices argue and it settles it on the spot |
@@ -140,8 +142,21 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 | [Sentry](https://sentry.io) | Tells us when something breaks, and which step of a search was slow. Never what people said | The game carries on | `convex/alerts.ts` |
 | Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
 | Claude | Turns the argument into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/settle.ts` |
+| ElevenLabs | Roxy, who argues back when you’re on your own. Google’s Gemini writes her lines | You skip to the proof | `agent/roxy.mjs`, `convex/rival.ts` |
 
-The cloud’s voice is an ElevenLabs one, recorded once and played from files.
+The cloud’s voice is an ElevenLabs one too, recorded once and played from files.
+
+<details>
+<summary><b>How Roxy and her jury are kept honest</b></summary>
+
+<br>
+
+- **She never decides who’s right.** The search starts when you do, with the same checks as every other round.
+- **A juror can only switch by quoting the side that won them over.** Code checks somebody really said it. If not, they stay put.
+- **The jury isn’t told which of you is the AI.** In 36 hearings, the better lines won whoever said them, silence lost, and giving the jury orders got nowhere. [The results](eval/results/jury.json).
+- **She was given eight rules and tested on each one ten times:** no invented evidence, says she’s an AI, no cruelty, drops the act if you’re upset. 80 out of 80 passed. Claude Haiku kept drifting on to the player’s side, so Gemini plays her.
+
+</details>
 
 ---
 
@@ -193,7 +208,7 @@ The demo needs no keys. The rest are listed in [`.env.example`](.env.example).
 ## <a name="limits"></a>6. 🚧 Known limits
 
 - **It can be wrong, and so can the web.** Every proof has a link, so follow it.
-- **Two real people haven’t tried it yet.** Two AI voices arguing into the microphone were heard and settled correctly.
+- **Two real people haven’t tried it yet.** Two AI voices arguing into the microphone were heard and settled correctly, and AI voices played [six whole rounds against Roxy](eval/results/roxy-rounds.json).
 - **Live look-ups are limited each day,** because it runs on free plans and credits. The demo, the quiz and the solo game don’t need them.
 - **English only.**
 

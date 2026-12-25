@@ -62,6 +62,15 @@ export const took = v.object({ read: v.optional(v.number()), pick: v.optional(v.
 /** The last check: opening the live page to see the line with our own eyes. It never changes who won. */
 export const live = v.union(v.literal("looking"), v.literal("found"), v.literal("hidden"));
 
+/** Arguing with Roxy: who is who, where each juror began, and what they said about it. */
+export const heard = v.object({ moved: v.boolean(), line: v.string(), why: v.string() });
+export const rival = v.object({
+  you: v.id("players"), roxy: v.id("players"),
+  claim: v.string(), // her side as a whole sentence. "Yes" on its own had her arguing for the wrong one
+  jurors: v.array(v.object({ playerId: v.id("players"), from: side })),
+  heard: v.array(heard), // empty until they've decided
+});
+
 export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });
 
 export default defineSchema({
@@ -117,6 +126,7 @@ export default defineSchema({
     /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */
     beat: v.optional(v.number()),
     will: v.optional(will),
+    rival: v.optional(rival),
   }).index("by_room", ["roomId"]),
 
   votes: defineTable({

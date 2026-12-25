@@ -13,6 +13,7 @@ import { Hogged, HONEST, LiveCheck, LiveRun, type Floor, type Line } from "./Liv
 import { wake, bubbles, listen, type Listening } from "./listen";
 import { OwnTalk, words } from "./Own";
 import { Reveal } from "./Reveal";
+import { Jury, RivalRound, RivalTalk } from "./Rival";
 import { Show, useCutaway } from "./studio/Show";
 import { loud, sayError, says, type Player, type Room } from "./types";
 import { Vote } from "./Vote";
@@ -39,17 +40,17 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const run = (job: Promise<unknown>) => { setError(""); job.then((said) => { if (typeof said === "string") setError(said); }).catch((e: unknown) => setError(sayError(e))); };
   const onRemove = (playerId: Player["id"]) => run(remove({ ...me, playerId }));
   const [alone, setAloneOn] = useState(() => isLive(room.code)); // one person, really settling something
-  const live = alone !== null, own = alone === "own";
+  const live = alone !== null, own = alone === "own", rival = alone === "rival";
   const setAlone = (how: Alone | null) => { if (how) keepLive(room.code, how); else dropLive(room.code); setAloneOn(how); };
   const [aside, setAside] = useState("");
-  const moment = live && (room.phase === "talk" || room.phase === "check") ? null : momentOf(room);
+  const moment = live && (room.phase === "talk" || room.phase === "check" || (rival && room.phase === "vote")) ? null : momentOf(room);
   const [flat, setFlat] = useState(false); // no 3D on this machine
   const [line, setLine] = useState<Line | null>(null); // the argument, as it goes along
   const [small, setSmall] = useState(() => matchMedia(SMALL).matches);
   useEffect(() => { const m = matchMedia(SMALL), see = () => setSmall(m.matches); m.addEventListener("change", see); return () => m.removeEventListener("change", see); }, []);
   const cut = useCutaway(room, !flat);
   // On a phone there's only room for it when it's the whole point of the screen.
-  const arguing = (room.demo || alone === "clip") && room.phase === "talk";
+  const arguing = ((room.demo || alone === "clip") && room.phase === "talk") || (rival && room.phase === "vote");
   const studio = !flat && (!small || arguing || cut || (own && room.phase === "vote"));
   const seated = arguing || (room.quiz !== null && room.phase === "talk" && !small && room.players.length <= 7);
   const [listening, setListening] = useState(false);
@@ -58,7 +59,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const away = small || (room.phase === "talk" && !arguing && !listening) || (room.phase === "proof" && !cut) || room.phase === "final" || room.phase === "check" || room.will?.turn === "done";
   const internet = own && small && studio && room.phase === "vote" ? <Search room={room} /> : studio && !away ? (room.phase === "vote" && !room.quiz ? <Search room={room} /> : null) : listening ? <div className="internet"><Cloud mood="looking" /><p className="bubble">I’m listening. Make it good.</p></div> : moment && <Internet moment={moment} id={`${room.roundId}${moment}`} />;
   const bar = (buttons: ReactNode) => (
-    <Bar crowd={!(studio && seated) && !(live && room.players.length === 0)} internet={internet} room={room} online={online} onRemove={onRemove}>
+    <Bar crowd={!(studio && seated) && !(live && room.players.length === 0) && !(room.rival && room.phase === "vote")} internet={internet} room={room.rival ? { ...room, players: room.players.filter((p) => p.id === room.rival!.you || p.id === room.rival!.roxy) } : room} online={online} onRemove={onRemove}>
       {error && <p className="error" role="alert">{error}</p>}
       {buttons}
     </Bar>
@@ -81,12 +82,13 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
       <header>
         <p className="brand"><a className="plainlink" href="/" aria-label="Says Who? Home">Says Who?</a>{room.quiz && room.phase !== "talk" ? <span className="code">Question {room.number} of {room.quiz}</span> : room.number > 1 ? <span className="code">Round {room.number}</span> : null}</p>
         {["vote", "proof", "will"].includes(room.phase) && <h1 className="question">{room.question}</h1>}
-        <div className="corner">{!room.quiz && !room.demo && !cut && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && (!live || (own && room.phase === "vote" && !small)) && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
+        <div className="corner">{!room.quiz && !room.demo && !cut && room.versus.room + room.versus.internet > 0 && <p className="versus"><small>Rounds won</small><span>The room <strong>{room.versus.room}</strong></span><span>The internet <strong>{room.versus.internet}</strong></span></p>}{!beside && !room.rival && (!live || (own && room.phase === "vote" && !small)) && !(room.quiz && room.phase !== "vote") && <Invite code={room.code} />}<Sound /></div>
       </header>
-      {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : own ? <OwnTalk key={room.roundId} {...step} /> : live ? <LiveRun key={room.roundId} {...step} flat={flat} onLine={setLine} onAside={setAside} onFloor={(share) => setFloor({ round: room.roundId, share })} /> : room.demo ? <DemoTalk key={room.roundId} {...step} flat={flat} onLine={setLine} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text, share) => { setHeard({ round: room.roundId, text }); setFloor({ round: room.roundId, share }); }} />)}
+      {room.phase === "talk" && (room.quiz ? <Lobby {...step} /> : own ? <OwnTalk key={room.roundId} {...step} /> : rival ? <RivalTalk key={room.roundId} {...step} /> : live ? <LiveRun key={room.roundId} {...step} flat={flat} onLine={setLine} onAside={setAside} onFloor={(share) => setFloor({ round: room.roundId, share })} /> : room.demo ? <DemoTalk key={room.roundId} {...step} flat={flat} onLine={setLine} /> : <Talk key={room.roundId} {...step} onListening={setListening} onHeard={(text, share) => { setHeard({ round: room.roundId, text }); setFloor({ round: room.roundId, share }); }} />)}
       {room.phase === "check" && live && <LiveCheck key={room.roundId} {...step} floor={hogged} own={own ? words() : null} />}
       {room.phase === "check" && !live && <Check key={room.roundId} {...step} said={heard?.round === room.roundId ? heard.text : undefined} floor={hogged} />}
-      {room.phase === "vote" && <Voting key={room.roundId} {...step} studio={studio} live={live} own={own} />}
+      {room.phase === "vote" && room.rival && <RivalRound key={room.roundId} {...step} flat={!studio} onLine={setLine} />}
+      {room.phase === "vote" && !room.rival && <Voting key={room.roundId} {...step} studio={studio} live={live} own={own} />}
       {room.phase === "proof" && <After {...step} studio={studio} cut={cut} alone={alone} setAlone={setAlone} />}
       {room.phase === "will" && <ByWill {...step} />}
       {room.phase === "final" && <Final {...step} />}
@@ -107,6 +109,7 @@ function momentOf(room: Room): Moment | null {
   if (room.phase === "proof") {
     const outcome = room.reveal?.verdict?.outcome;
     if ((room.reveal?.beat ?? 0) < 2 || room.search?.step === "failed") return null;
+    if (room.rival && (outcome === "a" || outcome === "b")) return outcome === "a" ? "soloright" : "solowrong";
     if ((outcome === "a" || outcome === "b") && room.reveal!.beat >= 3 && room.reveal!.results.length > 1) {
       const knew = room.reveal!.results.filter((r) => r.side === outcome).length * 2 - room.reveal!.results.length;
       if (knew !== 0) return knew > 0 ? "roomright" : "roomwrong";
@@ -415,7 +418,7 @@ function After({ room, me, run, bar, studio, cut, alone, setAlone }: Step & { st
       <Reveal room={room} me={mine?.playerId} studio={studio} cut={cut} />
       {bar(done && (room.quiz ? <button className="btn big" onClick={() => run(hurry(me))}>{room.number >= room.quiz ? "Who won?" : "Next question"}</button> :
         <>
-          {alone === "own" ? <><button className="btn ghost" onClick={() => { setAlone(null); run(next(me)); }}>Play with friends</button>{outcome === "cant_settle" && <button className="btn" onClick={() => { const { question, a, b } = room; setAlone(null); run(next(me).then(() => open_({ ...me, question, a, b, aName: "", bName: "", opinion: true }))); }}>Let your friends vote on it</button>}<button className="btn big" onClick={() => run(next(me))}>Settle another</button></>
+          {alone === "rival" ? <><button className="btn ghost" onClick={() => { setAlone(null); run(next(me)); }}>Play with friends</button>{won(room) ? <Crown me={me} run={run} /> : <button className="btn big" onClick={() => run(next(me))}>Argue with her again</button>}</> : alone === "own" ? <><button className="btn ghost" onClick={() => { setAlone(null); run(next(me)); }}>Play with friends</button>{outcome === "cant_settle" && <button className="btn" onClick={() => { const { question, a, b } = room; setAlone(null); run(next(me).then(() => open_({ ...me, question, a, b, aName: "", bName: "", opinion: true }))); }}>Let your friends vote on it</button>}<button className="btn big" onClick={() => run(next(me))}>Settle another</button></>
             : room.demo || alone ? <><button className="btn ghost" onClick={() => { setAlone("own"); run(next(me)); }}>Settle your own</button><button className="btn big" onClick={() => { wake(); setAlone("clip"); run(next(me)); }}>{alone ? "Watch another one" : "Now watch a real one, live"}</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}
           {open && !alone && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
         </>
@@ -445,7 +448,7 @@ function ByWill({ room, me, run, bar }: Step) {
   const turn = room.will!.turn;
   return (
     <>
-      <WillStage room={room} mine={mine} />
+      {room.rival ? <Jury room={room} /> : <WillStage room={room} mine={mine} />}
       {bar(turn === "done"
         ? room.will!.proofNext ? <button className="btn big" disabled={!looked} onClick={() => run(reveal(me))}>{looked ? "So who’s right?" : "Still looking…"}</button> : won(room) ? <Crown me={me} run={run} /> : <button className="btn big" onClick={() => run(next(me))}>Next argument</button>
         : <button className="btn ghost" onClick={() => run(skip({ ...me, turn }))}>{turn === "vote" ? "Everyone’s decided" : "They’re done"}</button>)}

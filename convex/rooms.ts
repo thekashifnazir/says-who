@@ -11,7 +11,7 @@ import { presence } from "./lib/here.ts";
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
-import { aiPick, live, phase, result, search, survey, took, verdict, will } from "./schema";
+import { aiPick, live, phase, result, rival, search, survey, took, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -75,6 +75,7 @@ export const view = query({
       lineup: v.array(standing), // how every AI would have done on the same questions, once it's over
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
+      rival: v.union(rival, v.null()),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
       reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
@@ -99,6 +100,7 @@ export const view = query({
       quiz: room.quiz ?? null,
       lineup: room.quiz && phase === "final" ? lineup(await askedIn(ctx, room._id, room.quiz)) : [],
       opinion: round.opinion ?? false,
+      rival: round.rival ?? null,
       // The first count stays hidden until the second one is in, so nobody follows the crowd.
       will: phase === "will" && round.will ? { ...round.will, before: round.will.turn === "done" ? round.votes : { a: 0, b: 0 }, proofNext: proofToCome(round) } : null,
       votesIn: round.votes.a + round.votes.b,

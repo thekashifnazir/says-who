@@ -13,5 +13,7 @@ Searched: web "app settle arguments with friends voice AI verdict sources live v
 | [You're On](https://devpost.com/software/you-re-on) | Friends bet on things you can film | Different job |
 | [Meerkat](https://github.com/vikkash27/meerkat) | Live fact-check overlay for calls, with a prosecutor and a defender | Inspiration for the second look |
 | [PolitiFact Settle It!](https://politifact.com/settleit/) | Political fact lookup | Why the name isn't "Settle It" |
+| [Peersuade](https://devpost.com/software/peersuade) | Two people debate by voice, and five AI voters judge (checked 25 Dec 2026) | Closest to arguing with Roxy. No proof at the end. Learn from |
+| [Rostrum](https://devpost.com/software/rostrum), [Hubert](https://devpost.com/software/hubert) | Practise debating an AI voice (checked 25 Dec 2026) | Training tools. Learn from |
 
 Verdict: build, with a change. AI judges that give an opinion are common. We didn't find one that puts the exact line on screen, has code check it's on the page, and has the room vote first. Don't claim to be the first.

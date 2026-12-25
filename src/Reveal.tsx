@@ -27,7 +27,7 @@ export function swayedLines(room: Room, side: "a" | "b" | null): string[] {
     const n = will.movers.filter((m) => m.to === s && m.playerId !== will.speakers[s]).length;
     if (!n) return [];
     const who = room.players.find((p) => p.id === will.speakers[s])?.name || (s === "a" ? room.aName : room.bName) || "Somebody";
-    return [`${who} talked ${n} ${n === 1 ? "person" : "people"} ${s === side ? "into" : "out of"} the right answer.`];
+    return [`${who} talked ${n} ${room.rival ? (n === 1 ? "juror" : "jurors") : n === 1 ? "person" : "people"} ${s === side ? "into" : "out of"} the right answer.`];
   });
 }
 
@@ -126,7 +126,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}
             {swayedLines(room, side).map((line) => <p key={line} className="why">{line}</p>)}
-            {beat >= 3 && side && results.length > 0 && <p className="why">{room.quiz ? `${results.filter((r) => r.side === side).length} of ${results.length} of you got it.` : pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
+            {beat >= 3 && side && results.length > 0 && !room.rival && <p className="why">{room.quiz ? `${results.filter((r) => r.side === side).length} of ${results.length} of you got it.` : pointTo(results.filter((r) => r.side === side).length, results.length)}</p>}
             {room.demo && beat >= 3 && <p className="small">{DEMO.note}</p>}
           </>
         )}

@@ -57,6 +57,12 @@ export const Privacy = () => (
       <li>We don’t keep the sound.</li>
       <li>Rather not? Type the argument instead.</li>
     </ul>
+    <h2>When you argue with Roxy</h2>
+    <ul>
+      <li>She’s an AI, not a person. ElevenLabs hears you and does her voice, and Google’s Gemini writes what she says.</li>
+      <li>Recording is switched off, and we’ve set ElevenLabs to keep nothing afterwards.</li>
+      <li>What you both said goes to Claude, which plays the three jurors. We only keep the lines they quote, for about a day.</li>
+    </ul>
     <h2>Where the words go</h2>
     <ul>
       <li>To Claude, to work out the question and the two sides.</li>
@@ -77,6 +83,6 @@ export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
     <p>The pages and lines we quote belong to their owners, and each one links back to its source. If one’s yours and you’d like it gone, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
-    <p>The internet’s voice, and the two people arguing in the live round, are AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
+    <p>The internet’s voice, Roxy, and the two people arguing in the live round, are AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>
 );

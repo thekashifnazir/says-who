@@ -27,7 +27,7 @@
 
 **Surveys and studies** behind each "got this wrong" figure are in [docs/questions.md](docs/questions.md).
 
-**Voices.** The internet's voice, and the two people arguing in the live round, are AI voices from ElevenLabs. The recordings aren't covered by our licence.
+**Voices.** The internet's voice, Roxy, and the two people arguing in the live round, are AI voices from ElevenLabs. The recordings aren't covered by our licence.
 
 **Fonts,** all under the SIL Open Font License: Bagel Fat One, Bricolage Grotesque, Source Serif 4.
 

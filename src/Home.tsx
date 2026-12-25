@@ -17,7 +17,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
 
-  async function open(kind: "demo" | "quiz" | "argue" | "live" | "own") {
+  async function open(kind: "demo" | "quiz" | "argue" | "live" | "own" | "rival") {
     const demo = kind === "demo";
     setBusy(true);
     setError("");
@@ -25,7 +25,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
       const ownerKey = newHostKey();
       const made = await create({ ownerKey, demo, ...(demo ? { crowd: true } : {}), ...(kind === "quiz" ? { quiz: true } : {}) });
       keepHostKey(made, ownerKey);
-      if (kind === "live" || kind === "own") keepLive(made, kind === "own" ? "own" : "clip");
+      if (kind === "live" || kind === "own" || kind === "rival") keepLive(made, kind === "live" ? "clip" : kind);
       if (hostKey(made)) go(`/r/${made}`);
     } catch (e) {
       setError(sayError(e));
@@ -60,6 +60,10 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
         <span className="pic"><img src="/shots/argue.webp" alt="" /></span>
         <strong>Argue it out</strong><span>Two argue, and score for every mind they change. Then the proof.</span><small>3 or more, with a microphone</small>
       </button>
+      <button className="mode r" disabled={busy} onClick={() => void open("rival")}>
+        <span className="pic"><img src="/shots/rival.webp" alt="" /></span>
+        <strong>Argue with an AI</strong><span>Nobody about? Roxy argues back, out loud. Win over the jury, then see who’s right.</span><small>1 player, 2 minutes, mic or keyboard</small>
+      </button>
       <button className="mode w" disabled={busy} onClick={() => void open("own")}>
         <span className="pic"><img src="/shots/gunge.webp" alt="" /></span>
         <strong>Settle your own</strong><span>Type both sides of an argument. It finds the proof while you wait.</span><small>1 person, about 20 seconds</small>
@@ -89,7 +93,8 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
         <>
           <button className="btn big q" autoFocus disabled={busy} onClick={() => void open("quiz")}>Quick quiz</button>
           <button className="btn big q" disabled={busy} onClick={() => void open("argue")}>Argue it out</button>
-          <button className="btn" onClick={solo}>On your own</button>
+          <button className="btn big a" disabled={busy} onClick={() => void open("rival")}>Argue with an AI</button>
+          <button className="btn" onClick={solo}>Solo quiz</button>
           <button className="btn" onClick={() => setFriends(false)}>Back</button>
         </>
       ) : (

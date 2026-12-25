@@ -13,10 +13,13 @@
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
+  Roxy, the AI you argue with on your own: an ElevenLabs voice agent, with Gemini 3.5 Flash writing her lines. Claude Haiku 5.5 plays the jury.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T03:23:00Z
+- **Last updated:** 2026-12-25T09:55:00Z
 
 ## See it work, with no microphone
+
+**Argue with an AI:** press "Play a game", then "Argue with an AI". Roxy takes the other side out loud, or you can type. The search runs while you argue, so the proof is ready when you finish (`src/Rival.tsx`, `convex/rival.ts`).
 
 **Settle your own:** press "Settle your own" on the front page and type both sides of any argument. It's a real search, usually done within 20 seconds (`src/Own.tsx`).
 
@@ -31,7 +34,7 @@
 | 30 more by an independent AI auditor, answers committed before the run | 30 right (22 sides, 4 "both wrong", 4 refusals), 0 wrong sides, 7 seconds usual wait | `eval/results/live-audit-30.json` |
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong on the final code | `eval/results/live-audit-30-repeats.json` |
 | 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| Automatic tests, run on every push | 101 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 108 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -112,3 +115,12 @@ Two more cold AI judges played it. Now the demo tells you when it's your turn, a
 photo stops keeping you waiting, and when nothing can settle an argument you see which pages
 it read and can put it to your friends (`src/Stage.tsx`, `src/Reveal.tsx`). Still to do: a
 real group, on real phones.
+
+### 2026-12-25 - after f8b4e9b
+A judge on their own could settle an argument but not have one. Now they can argue out loud
+with Roxy, an AI voice, and try to win over three AI jurors before the real page settles it
+(`src/Rival.tsx`, `convex/rival.ts`). The jury plays by the same rule as the proof: a juror
+can only switch by quoting words the other side really said, and code checks (`shared/jury.ts`).
+Testing her rules found that Claude Haiku, given the false side, kept arguing for the true one.
+Gemini held its side in 80 checks out of 80 (`agent/roxy.mjs`). AI voices then stood in for the
+player for six whole rounds, some with room noise (`eval/results/roxy-rounds.json`).

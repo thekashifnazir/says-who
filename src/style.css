@@ -408,3 +408,24 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 
 .own .field textarea { display: block; width: 100%; font: inherit; font-weight: 700; font-size: 1.25rem; line-height: 1.3; padding: 0.7rem 0.9rem; border: var(--line); border-radius: 0.9rem; color: var(--ink); resize: none; } .own .field.a textarea { background: #ff9c8b; } .own .field.b textarea { background: #b4e1ff; } .own .field textarea::placeholder { color: #14213dc4; font-weight: 500; } .own .tricks { align-items: center; } .own .tricks .btn { font-size: 0.95rem; padding: 0.35rem 0.8rem; min-height: 44px; }
 .summary [role="status"] a { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
+
+/* Arguing with Roxy */
+@media (min-width: 75.01rem) { .modes { grid-template-columns: repeat(6, 1fr); } .modes .mode { grid-column: span 2; } .modes .mode:nth-child(n + 4) { grid-column: span 3; } }
+.mode.r { background: var(--b); color: var(--ink); }
+.stage .body.rivalpick > .sides, .stage.studioed .body.rivalpick > .sides { display: grid; margin: 1rem 0; }
+.versusyou { display: flex; flex-wrap: wrap; gap: 1rem; } .versusyou .tag { margin: 0; } .versusyou b { display: block; font-size: 0.7em; }
+.studioed .rivalround .versusyou, .studioed .rivalround .lines { display: none; }
+.clock { font-weight: 700; margin: 0; display: flex; align-items: baseline; gap: 0.6rem; } .clock strong { font-family: var(--display); font-weight: 400; font-size: 2.4rem; min-width: 3.2rem; font-variant-numeric: tabular-nums; } .clock.low strong { color: var(--ink); background: var(--mark); border-radius: 0.5rem; text-align: center; }
+.typed { display: flex; gap: 0.6rem; flex: 1 1 16rem; } .typed input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: 0.6rem 0.8rem; border: var(--line); border-radius: 0.8rem; color: var(--ink); background: #fff; }
+.jury h1 em { font-style: normal; font-size: 0.7em; }
+.jury ul { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.jury li { border: var(--line); border-radius: 1rem; padding: 0.9rem 1rem; color: var(--ink); background: var(--a); } .jury li.b { background: var(--b); }
+.jury li p { margin: 0.4rem 0 0; } .jury .verdict { margin: 0; } .jury .verdict span { font-size: 1.6rem; } .jury .verdict strong { display: block; font-size: 1.2rem; }
+.jury blockquote { margin: 0.6rem 0 0; font-weight: 700; font-size: 1.1rem; background: var(--paper); border-radius: 0.6rem; padding: 0.5rem 0.7rem; }
+@media (max-width: 48rem) { .jury ul { grid-template-columns: 1fr; gap: 0.7rem; } .typed { flex-basis: 100%; } }
+@media (min-width: 48.01rem) { .stage .body.jury { padding-top: 1.4rem; } .stage .jury h1 { font-size: clamp(1.8rem, 5vh, 3.2rem); margin: 0; } .jury > .small { display: table; background: var(--ground); border-radius: 0.5rem; padding: 0.2rem 0.6rem; margin: 0; } .jury ul { margin: 0.8rem 0; } }
+.jury .verdict b { margin-left: 0.4rem; }
+.rivalround:focus-visible, .jury:focus-visible { outline: 3px solid var(--mark); outline-offset: -3px; }
+.stage .actions .typed { order: -2; width: 100%; } .stage .actions .typed .btn { flex: 0 0 auto; width: auto; margin: 0; } .stage .actions .typed input { flex: 1 1 8rem; }
+@media (min-width: 48.01rem) { .stage .actions .typed { width: auto; } }
+.stage .bar > .actions:only-child { grid-column: 1 / -1; width: 100%; justify-content: flex-end; } .stage .rivalround .lines li { font-size: clamp(1.1rem, 2.6vh, 1.6rem); }
