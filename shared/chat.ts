@@ -17,7 +17,7 @@ export type Row = { question: string; a: string; b: string; aName: string; bName
 
 /** For anybody who's only trying it. No AI's needed to read these, so they can't run out. */
 export const EXAMPLES = [
-  { says: ["Bristol’s further west than Edinburgh", "No way, Edinburgh is"], row: { question: "Which is further west, Bristol or Edinburgh?", a: "Bristol", b: "Edinburgh", aName: "", bName: "" } },
+  { says: ["Bristol’s further west than Edinburgh", "No way, Edinburgh is"], row: { question: "Which is further west, Edinburgh or Bristol?", a: "Bristol", b: "Edinburgh", aName: "", bName: "" } },
   { says: ["A tomato’s a vegetable", "It’s a fruit, look it up"], row: { question: "Is a tomato a fruit or a vegetable?", a: "Vegetable", b: "Fruit", aName: "", bName: "" } },
   { says: ["Milk goes in first", "Tea first, always"], row: { question: "Should milk go in before or after the tea?", a: "Milk first", b: "Tea first", aName: "", bName: "" } },
 ] as const;

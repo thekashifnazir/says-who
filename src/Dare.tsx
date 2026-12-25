@@ -1,3 +1,4 @@
+import usePresence from "@convex-dev/presence/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
@@ -221,7 +222,7 @@ export function DareRoom({ code, go }: { code: string; go: (path: string) => voi
     <Frame className={`${room.phase === "proof" ? "open" : ""} onset`}>
       <Telly room={room} flat={flat} onNo3D={() => setFlat(true)} />
       {room.phase === "proof" ? <Opened {...props} me={me} flat={flat} />
-        : dare.playing ? <Nerve {...props} />
+        : dare.playing ? <Nerve {...props} me={me} />
         : dare.to ? <Waiting {...props} />
         : role === "from" ? <Sealed {...props} />
         : <Asked {...props} name={room.players.find((p) => p.id === me)?.name ?? ""} vote={mine?.vote?.side ?? null} />}
@@ -276,7 +277,13 @@ function Blackout({ clue }: { clue: NonNullable<Props["dare"]["clue"]> }) {
 }
 
 /** Raise, or back down. That's all there is. */
-function Nerve({ room, dare, role, code }: Props) {
+/** Says you're here, and tells you who else is. */
+function Here({ code, me, them, name }: { code: string; me: string; them: string; name: string }) {
+  const here = usePresence(api.presence, code, `${me}|${playerKey()}`)?.some((p) => p.userId === them && p.online);
+  return <p className={`here ${here ? "on" : ""}`}>{name}{here ? "’s here" : "’s not looking"}</p>;
+}
+
+function Nerve({ room, dare, role, code, me }: Props & { me: string | undefined }) {
   const raise = useMutation(api.dare.raise), back = useMutation(api.dare.backDown), openAnyway = useMutation(api.dare.openAnyway);
   const { busy, run, error } = useJob();
   const { rung, ladder } = dare, turn = turnAt(rung), mine = role === (turn === "a" ? "from" : "to"), playing = role !== "other";
@@ -293,6 +300,7 @@ function Nerve({ room, dare, role, code }: Props) {
       <div className="rungs" role="img" aria-label={`Raised ${rung} of ${TOP} times`}>{LADDERS[ladder]!.steps.map((_, i) => <i key={i} className={i <= rung ? "on" : ""} />)}</div>
       <p className="stakes now" aria-live="polite">Loser <strong>{stepOf(ladder, rung)}</strong></p>
       <h1 ref={title} tabIndex={-1} className="go">{mine ? (rung === 0 ? "You first. Still sure?" : `${other} raised. Still sure?`) : playing ? `${nameOf(turn)}’s thinking…` : `${nameOf(turn)} to go.`}</h1>
+      {playing && me && dare.to && other !== RIVAL.name && <Here code={code} me={me} them={role === "from" ? dare.to : dare.from} name={other} />}
       {error}
       {mine && <div className="nerve">
         <button className="btn big main" disabled={busy} onClick={() => void run(() => raise({ ...key, rung }))}>{top ? "Open it" : "Raise"}<small>{top ? "All or nothing" : `Loser ${stepOf(ladder, rung + 1)}`}</small></button>
