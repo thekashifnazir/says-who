@@ -608,7 +608,6 @@ it("clears out the old game's things after a week, photos and all, and nothing y
   expect(await left()).toEqual({ rooms: 1, players: 1, rounds: 2, votes: 1, pages: 1, checked: 1 });
   expect((await files()).sort()).toEqual([shared, young].sort()); // one's still on a newer page
   expect(await files()).not.toContain(old);
-  vi.setSystemTime(Date.now() + 4 * 24 * 3600 * 1000);
-  await t.mutation(internal.legacy.tidy, {});
+  await t.mutation(internal.legacy.tidy, { all: true });
   expect([await files(), Object.values(await left())]).toEqual([[], [0, 0, 0, 0, 0, 0]]);
 });

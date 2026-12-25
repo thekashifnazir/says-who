@@ -13,9 +13,8 @@ type Props = {
 };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** A machine that couldn't keep up once won't be asked again until the browser's reopened. */
-const flatHere = () => { try { return sessionStorage.getItem("flat") === "yes"; } catch { return false; } };
-const keepFlat = () => { try { sessionStorage.setItem("flat", "yes"); } catch { /* it'll just find out again */ } };
+/** In milliseconds: his three knocks, and how often he tries again. */
+const RAPS = [0, 210, 430], AGAIN = 6000;
 
 /** The front door and whoever's behind it. The words and buttons are ordinary page elements laid over the top; --face-x and --face-y say where the mouth is. */
 export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, reading = false, onNo3D, children }: Props) {
@@ -47,8 +46,7 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
 
   useEffect(() => {
     let gone = false, stop = () => {};
-    const giveUp = () => { stop(); stop = () => {}; keepFlat(); setState("flat"); onNo3D(); };
-    if (flatHere()) { giveUp(); return; }
+    const giveUp = () => { stop(); stop = () => {}; setState("flat"); onNo3D(); };
     const el = canvas.current!, frame = box.current!;
     void import("./scene").then(({ createDoorstep }) => {
       if (gone) return;
@@ -74,6 +72,20 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
     return () => { gone = true; stop(); };
     // One doorstep for the life of the page. Everything after that goes through cue().
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // No 3D? He still knocks. The page hears it just the same, and the picture of the door shakes.
+  useEffect(() => {
+    if (state !== "flat" || open || calm()) return;
+    let waits: number[] = [];
+    const knock = () => {
+      waits = RAPS.map((ms, i) => window.setTimeout(() => {
+        dispatchEvent(new CustomEvent("knock", { detail: { rap: i + 1 } }));
+        for (const p of box.current?.querySelectorAll(".still") ?? []) p.animate([{ transform: "none" }, { transform: "translateX(-5px) scale(1.012)" }, { transform: "translateX(4px) scale(1.012)" }, { transform: "none" }], 170);
+      }, ms));
+    };
+    const first = setTimeout(knock, 700), more = setInterval(knock, AGAIN);
+    return () => { clearTimeout(first); clearInterval(more); waits.forEach(clearTimeout); };
+  }, [state, open]);
 
   useEffect(() => { live.current?.cue(latest.current); }, [person, open, mood, talking, listening, suspicion, partner, ending, reading, state]);
 

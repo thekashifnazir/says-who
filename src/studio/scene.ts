@@ -200,8 +200,11 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     if (real < 200) { clock += real; count++; }
     if (clock > 1000) {
       fps = (count * 1000) / clock; clock = count = 0;
-      crawl = fps < 18 ? crawl + 1 : 0;
-      if (crawl >= 3) { onSlow(); return; } // a still picture beats a slideshow
+      crawl = fps < 12 ? crawl + 1 : 0;
+      // A busy start or a phone saving its battery isn't a reason to stop. First make it cheap to draw, and only then give in.
+      if (fps < 24 && ratio > 1) { ratio = 1; gl.setPixelRatio(ratio); gl.setSize(W, H, false); slow = crawl = 0; }
+      else if (fps < 24 && key.castShadow) { key.castShadow = false; slow = crawl = 0; }
+      else if (crawl >= 8) { onSlow(); return; } // a still picture beats a slideshow
       slow = fps < 48 ? slow + 1 : 0;
       if (slow >= 2 && ratio > 1) { ratio = Math.max(1, ratio - 0.35); gl.setPixelRatio(ratio); gl.setSize(W, H, false); slow = 0; }
       else if (slow >= 3 && key.shadow.mapSize.x > 512) { key.shadow.mapSize.multiplyScalar(0.5); key.shadow.map?.dispose(); key.shadow.map = null; slow = 0; }

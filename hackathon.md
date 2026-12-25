@@ -8,7 +8,7 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow
-- **Partner stack:** convex, assemblyai, firecrawl, sentry
+- **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
 - **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. Speech to text is AssemblyAI, with ElevenLabs as the backup.

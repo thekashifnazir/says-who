@@ -22,10 +22,10 @@ async function dropPicture(ctx: MutationCtx, picture: unknown) {
 
 /** A few at a time, and never anything younger than a week. The hourly clean-up starts it. */
 export const tidy = internalMutation({
-  args: {},
+  args: { all: v.optional(v.boolean()) }, // everything now, however new. It's been backed up
   returns: v.null(),
-  handler: async (ctx) => {
-    const cutoff = Date.now() - WEEK;
+  handler: async (ctx, { all }) => {
+    const cutoff = all ? Date.now() + 1 : Date.now() - WEEK;
     let more = false;
     for (const table of TABLES) {
       const some = table === "pages" ? 10 : 25; // those can be big
@@ -37,7 +37,7 @@ export const tidy = internalMutation({
       }
       more ||= rows.length === some;
     }
-    if (more) await ctx.scheduler.runAfter(0, internal.legacy.tidy, {});
+    if (more) await ctx.scheduler.runAfter(0, internal.legacy.tidy, { all });
     return null;
   },
 });

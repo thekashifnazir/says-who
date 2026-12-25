@@ -67,8 +67,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sheet[data-beat="even"] .huge:not(:disabled) { animation: nudge-b 0.7s; }
 @keyframes nudge-a { 0%, 30%, 60%, 100% { transform: none; } 12%, 42% { transform: translateY(-3px); } 76% { transform: translateY(-6px) scale(1.025); } }
 @keyframes nudge-b { 0%, 30%, 60%, 100% { transform: none; } 12%, 42% { transform: translateY(-3px); } 76% { transform: translateY(-6px) scale(1.025); } }
-/* No 3D, so nobody to knock in time with: it just says so. */
-.on-home:has(.doorstep.flat) .knocks b { opacity: 1; }
 .below { position: relative; background: var(--page); max-width: 62rem; width: 100%; margin: 0 auto; padding: 1.4rem 1rem 2rem; display: grid; gap: 2rem; }
 .below section { display: grid; gap: 0.9rem; }
 .steps { list-style: none; counter-reset: n; margin: 0; padding: 0.3rem 1.1rem; background: var(--board); color: var(--on-board); border: var(--line); border-radius: 1.2rem; }
