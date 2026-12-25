@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { Signal, Top, useArrive, useJob, useScene, useWarm } from "./bits";
+import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
 import { CLOSED, PEOPLE_IDS, WHO, type Go } from "./types";
 
@@ -30,19 +30,25 @@ export function Home({ go }: { go: Go }) {
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   return (
     <>
-      <section className="front">
-        <Top go={go} />
-        <div className="pitch">
-          <h1>{TITLE}</h1>
+      <section className="front welcome">
+        <div className="plate"><h1>{TITLE}</h1><Sound /></div>
+        <div className="sheet">
           <p>You’ve forgotten his name. You’ve known him six years. Your partner’s 90 seconds away and you’ll have to introduce them.</p>
-        </div>
-        <div className="knock">
           <Signal />{error}
           <button className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button>
           <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
         </div>
       </section>
       <div className="below">
+        <section className="how">
+          <h2>How it works</h2>
+          <ol className="steps">
+            <li><b>Be clever.</b> He lets a clue slip.</li>
+            <li><b>Be clumsy.</b> Up goes an eyebrow. Three, and he’s rumbled you.</li>
+            <li><b>Say, “This is…”</b> Wrong name? Gunge.</li>
+          </ol>
+        </section>
+        <Suspense><Street person="neighbour" small /></Suspense>
         {cards && cards.length > 0 && (
           <section>
             <h2>On your mantelpiece</h2>
@@ -51,15 +57,6 @@ export function Home({ go }: { go: Go }) {
             <div className="people">{PEOPLE_IDS.map((id) => <button key={id} className="btn person" disabled={busy} onClick={() => answer(id)}><b>{WHO[id].title}</b><span>{WHO[id].about}</span></button>)}</div>
           </section>
         )}
-        <Suspense><Street person="neighbour" small /></Suspense>
-        <section>
-          <h2>How it works</h2>
-          <ol className="steps">
-            <li>Ask something <b>clever</b> and he’ll let a clue slip.</li>
-            <li>Ask something <b>clumsy</b> and he gets suspicious. Three raised eyebrows and he’s rumbled you.</li>
-            <li>Then say, <b>“This is…”</b> Get it wrong and there’s gunge.</li>
-          </ol>
-        </section>
         <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
       </div>
     </>

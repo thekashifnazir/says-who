@@ -1,13 +1,16 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { TITLE } from "./shared/title.ts";
+import { css, LOOKS, pick } from "./src/theme.ts";
+
+const look = pick(process.env.VITE_LOOK);
 
 /** Links that need the real web address. Set SITE_URL when building for the live site; without it they're left out. */
 function site(): Plugin {
   const url = process.env.SITE_URL?.replace(/\/$/, "");
   return {
     name: "site-address",
-    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replace("<!--SITE-->", url
+    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replaceAll("%PANEL%", LOOKS[look].page.panel).replace("<!--COLOURS-->", `<style>${css(look)}</style>`).replace("<!--SITE-->", url
       ? `<link rel="canonical" href="${url}/" /><meta property="og:url" content="${url}/" /><meta property="og:image" content="${url}/door.jpg" /><meta property="og:image:alt" content="A front door. Somebody’s knocking, and you’ve forgotten his name." />`
       : ""),
     generateBundle() {
