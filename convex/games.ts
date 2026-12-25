@@ -362,7 +362,6 @@ export const tidy = internalMutation({
     if ([doors, cards, news, street].some((list) => list.length === SOME)) await ctx.scheduler.runAfter(0, internal.games.tidy, {});
     else {
       await ctx.scheduler.runAfter(0, internal.memory.forget, {});
-      await ctx.scheduler.runAfter(0, internal.legacy.tidy, {});
       await ctx.scheduler.runAfter(0, internal.alerts.tidied, {});
     }
     return null;

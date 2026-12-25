@@ -12,7 +12,6 @@ import type * as alerts from "../alerts.js";
 import type * as crons from "../crons.js";
 import type * as games from "../games.js";
 import type * as http from "../http.js";
-import type * as legacy from "../legacy.js";
 import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
@@ -35,7 +34,6 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   games: typeof games;
   http: typeof http;
-  legacy: typeof legacy;
   "lib/here": typeof lib_here;
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;

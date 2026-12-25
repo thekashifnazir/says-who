@@ -577,37 +577,3 @@ it("a card never says anything rude, though you can see what you said", async ()
   for (const fine of ["Kevin", "Siobhán", "Shital", "Harshit", "Dick", "Mary Jane", "Zebedee", null]) expect(politely(fine)).toBe(fine === "Dick" ? "something else" : fine);
   for (const not of ["Shit", "dick head", "F4ce", "www.site", "One two three", "Arsehole", "Fück", "X"]) expect(politely(not), not).toBe("something else");
 });
-
-it("clears out the old game's things after a week, photos and all, and nothing younger", async () => {
-  const t = start();
-  const put = (what: string, shared?: string) => t.run(async (ctx) => {
-    const picture = await ctx.storage.store(new Blob([what]));
-    const roomId = await ctx.db.insert("rooms", { code: what, players: 1, ownerKey: "x" });
-    const playerId = await ctx.db.insert("players", { roomId, key: sam, name: "Sam", face: 3 });
-    const roundId = await ctx.db.insert("rounds", { roomId, number: 1, phase: "proof", question: "Bell or tower?", a: "Bell", b: "Tower", aName: "Sam", bName: "Jo", votes: { a: 1, b: 0 }, picture });
-    await ctx.db.patch("rooms", roomId, { roundId });
-    if (shared) await ctx.db.insert("rounds", { roomId, number: 2, phase: "proof", picture: shared, checkedAt: 1 });
-    await ctx.db.insert("votes", { roundId, playerId, side: "a" });
-    await ctx.db.insert("pages", { roundId, url: "https://example.org", title: "x", text: "y" });
-    await ctx.db.insert("checked", { question: what, a: "a", b: "b", verdict: {}, at: 1, picture });
-    return picture;
-  });
-  const files = () => t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).map((f) => f._id as string));
-  const left = () => t.run(async (ctx) => Object.fromEntries(await Promise.all((["rooms", "players", "rounds", "votes", "pages", "checked"] as const).map(async (n) => [n, (await ctx.db.query(n).collect()).length]))));
-  const old = await put("OLDROOMA");
-  for (let i = 0; i < 30; i++) await put(`MANY${i}`);
-  const shared = await put("OLDROOMB");
-  vi.setSystemTime(Date.now() + 4 * 24 * 3600 * 1000);
-  const young = await put("NEWROOMA", shared);
-  await t.mutation(internal.games.tidy, {});
-  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(1));
-  expect(await files()).toHaveLength(33);
-  vi.setSystemTime(Date.now() + 3.5 * 24 * 3600 * 1000);
-  await t.mutation(internal.games.tidy, {});
-  await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(1));
-  expect(await left()).toEqual({ rooms: 1, players: 1, rounds: 2, votes: 1, pages: 1, checked: 1 });
-  expect((await files()).sort()).toEqual([shared, young].sort()); // one's still on a newer page
-  expect(await files()).not.toContain(old);
-  await t.mutation(internal.legacy.tidy, { all: true });
-  expect([await files(), Object.values(await left())]).toEqual([[], [0, 0, 0, 0, 0, 0]]);
-});

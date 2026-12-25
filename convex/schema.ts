@@ -75,15 +75,4 @@ export default defineSchema({
 
   /** Deletions Supermemory still owes us, oldest first. Only a scrambled space and an id, nothing about anybody. */
   owed: defineTable({ space: v.string(), note: v.string(), last: v.boolean() }),
-
-  // LEGACY. The game that was here before. Nothing reads or writes these: legacy.ts empties them, a week after each was made.
-  rooms: defineTable(v.any()),
-  players: defineTable(v.any()),
-  rounds: defineTable(v.any()).index("by_picture", ["picture"]),
-  votes: defineTable(v.any()),
-  checked: defineTable(v.any()).index("by_picture", ["picture"]),
-  pages: defineTable(v.any()),
-  games: defineTable(v.any()),
-  tallies: defineTable(v.any()),
-  heckles: defineTable(v.any()),
 });
