@@ -1,0 +1,107 @@
+import { useQuery } from "convex/react";
+import { useEffect, type ReactNode } from "react";
+import { api } from "../convex/_generated/api";
+import after from "../docs/media/iphone-after.webp";
+import before from "../docs/media/iphone-before.webp";
+import tall from "../docs/media/how-it-works-tall.svg";
+import wide from "../docs/media/how-it-works-wide.svg";
+import { leaks, replies } from "../eval/results/play.json";
+import { TITLE } from "../shared/title";
+import "./built.css";
+
+/** The same little drawings as in the picture, which docs/media/diagram/build.py makes. */
+const Art = ({ children }: { children: ReactNode }) => <svg className="bt-art" viewBox="0 0 106 78" aria-hidden="true" stroke="#14213d" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">{children}</svg>;
+const BADGE = <Art><rect x="2" y="8" width="70" height="56" rx="8" fill="#ffe04a" /><rect x="10" y="28" width="54" height="24" fill="#fff" strokeWidth="3" /><path d="M20 40h34" strokeWidth="11" /><path d="M18 18h38" /><circle cx="82" cy="50" r="21" fill="#fff" /><path d="M82 37v13l9 6" fill="none" /></Art>;
+const MIC = <Art><rect x="38" y="3" width="26" height="42" rx="13" fill="#ffe04a" /><path d="M27 33a24 24 0 0 0 48 0M51 58v13M37 72h28M13 21v18M89 21v18M4 27v6M98 27v6" fill="none" strokeWidth="5" /></Art>;
+const WHISPER = <Art><path d="M46 4h40a11 11 0 0 1 11 11v20a11 11 0 0 1-11 11h-3l3 13-17-13H46a11 11 0 0 1-11-11V15A11 11 0 0 1 46 4z" fill="#83cdff" /><path d="M14 22h44a11 11 0 0 1 11 11v16a11 11 0 0 1-11 11H31L15 72l2-12h-3A11 11 0 0 1 3 49V33a11 11 0 0 1 11-11z" fill="#fff" /><path d="M21 41h.1M36 41h.1M51 41h.1" strokeWidth="9" /></Art>;
+const BLANK = <Art><rect x="3" y="4" width="98" height="68" rx="8" fill="#fff6d8" /><path d="M15 20h70M15 56h36M15 38h13" strokeWidth="6" /><rect x="38" y="30" width="48" height="17" rx="4" fill="#fff" stroke="#b3301c" strokeDasharray="6 7" /></Art>;
+const PAPER = <Art><path d="M8 6h78v66H16a8 8 0 0 1-8-8zM86 20h14v44a8 8 0 0 1-14 5" fill="#fff" /><path d="M18 19h56" stroke="#ffe04a" strokeWidth="13" strokeLinecap="butt" /><path d="M20 19h48M52 38h22M52 49h22M20 61h54" /><rect x="19" y="35" width="23" height="16" fill="#83cdff" strokeWidth="3" /></Art>;
+const BELL = <Art><path d="M52 8c18 0 24 14 24 28 0 12 5 16 9 22H19c4-6 9-10 9-22C28 22 34 8 52 8z" fill="#ff6f57" /><path d="M43 60a9 9 0 0 0 18 0M8 20c-4 8-4 16 0 24M96 20c4 8 4 16 0 24" fill="none" /></Art>;
+
+const Tool = ({ name, job, art, look, children }: { name: string; job: string; art: ReactNode; look: string; children: ReactNode }) => (
+  <article className={`bt-tool ${look}`}><div className="bt-in"><header>{art}<h3>{name}</h3></header><div className="bt-say"><p className="bt-job">{job}</p>{children}</div></div></article>
+);
+
+/** Real lines from the code. If they change there, change them here. */
+const Code = ({ children, why }: { children: string; why: string }) => <details><summary>See it</summary><pre tabIndex={0}><code>{children}</code></pre><p>{why}</p></details>;
+
+/** How many rounds have ended at his door, on the last day there were any. The same live query as the street's board. */
+function Rounds() {
+  const street = useQuery(api.games.street, { person: "neighbour" });
+  if (!street?.played) return null;
+  const day = new Date(`${street.day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  return <p className="bt-live"><b>{street.played}</b> <span>rounds at his door on {day}, tests included. It’s live.</span></p>;
+}
+
+export function Built() {
+  useEffect(() => { document.title = `How it’s built · ${TITLE}`; }, []);
+  return (
+    <main className="built">
+      <div className="bt-in bt-top">
+        <a className="brand" href="/">{TITLE}</a>
+        <h1>How it’s built</h1>
+        <picture>
+          <source media="(min-width: 1000px)" srcSet={wide} width="1200" height="840" />
+          <img src={tall} width="400" height="1368" alt="One question’s journey. One: you talk, and AssemblyAI turns it into words. Two, out of sight: Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Three: our own code decides if you’ve earned a clue, and checks his words. Four: he says it. “It just says D, with a little drawing of a teapot.”" />
+        </picture>
+      </div>
+
+      <section aria-labelledby="bt-tools">
+        <h2 id="bt-tools" className="bt-in">What each tool does</h2>
+        <Tool name="Convex" job="Runs the whole game." look="coral" art={BADGE}>
+          <p>The clock’s on the server. His name isn’t sent to your phone till he’s said it, or it’s over. The morning paper’s a workflow that picks up where it left off.</p>
+          <Rounds />
+          <Code why="What one phone is sent. “them” is a friend playing him, and “slip” is the line where he said it.">{`name:
+  role === "them" || phase === "over"
+    ? (door.name ?? null) : null,
+heard:
+  mode === "solo" && slip ? name : null`}</Code>
+        </Tool>
+        <Tool name="AssemblyAI" job="Hears you." look="sky" art={MIC}>
+          <p>Words appear as you speak, from European servers. It’s given a hundred first names, so Keith isn’t “teeth”. The backup’s ElevenLabs.</p>
+        </Tool>
+        <Tool name="Supermemory" job="Picks the gossip." look="yellow" art={WHISPER}>
+          <p>A question about a locker sticker brought up parcels, because it matches meaning. On 25 December 2026, all nine searches took under half a second.</p>
+          <Code why="“who” is whoever’s at the door. The filter leaves out what they said themselves, so nobody passes on their own gossip.">{`{ query: said, searchMode: "chunks",
+  limit: 5, threshold: 0.5,
+  filter: { field: "from",
+    operator: "neq", value: who } }`}</Code>
+        </Tool>
+        <Tool name="Claude" job="Plays him." look="white" art={BLANK}>
+          <p>It leaves a blank for his name. Our code fills it, if you’ve earned it.</p>
+          <Code why="Every reply’s checked. Too soon, and Claude gets this note and one more go.">{`if (named && !was.out && !wantsName)
+  return "It gave your name away.
+    Write it again without {name}.";`}</Code>
+        </Tool>
+        <Tool name="Firecrawl" job="Brings the paper." look="sky" art={PAPER}>
+          <p>It highlights the day’s lighter headlines and photographs the real pages.</p>
+        </Tool>
+        <Tool name="Sentry" job="Hears faults." look="deep" art={BELL}>
+          <p>The hourly clean-up checks in, so silence is an alarm too.</p>
+        </Tool>
+      </section>
+
+      <section className="bt-in bt-tests" aria-labelledby="bt-tested">
+        <h2 id="bt-tested">How it’s tested</h2>
+        <ul className="bt-score">
+          <li><b>230+</b> automated tests</li>
+          <li><b>{leaks.length}</b> names let out early, in {replies} replies to AI players</li>
+          <li><b>94</b> of 108 hints made sense to a second AI</li>
+        </ul>
+        <div className="bt-revyl">
+          <div>
+            <h3>Revyl plays it too</h3>
+            <p>On a simulated iPhone 18 Pro Max and a simulated Pixel 7. It caught results scrolling over his face, and a simulated iPhone leaving him in the dark. Both fixed that evening.</p>
+          </div>
+          <div className="bt-pair">
+            <figure><img src={before} width="440" height="600" loading="lazy" alt="Before, on a simulated iPhone: he, his coat, his parcel and his mug are all in deep shadow." /><figcaption>Before</figcaption></figure>
+            <figure><img src={after} width="440" height="600" loading="lazy" alt="After, on a simulated iPhone: the same doorstep, properly lit." /><figcaption>After</figcaption></figure>
+          </div>
+        </div>
+        <p className="bt-honest">It hasn’t been tested by many real people yet.</p>
+        <p>The code is AI-generated under Kashif Nazir’s direction.</p>
+        <p><a className="btn main huge" href="/">Back to the door</a></p>
+      </section>
+    </main>
+  );
+}

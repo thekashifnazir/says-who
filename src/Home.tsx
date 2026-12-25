@@ -72,7 +72,7 @@ export function Home({ go }: { go: Go }) {
             <div className="people">{PEOPLE_IDS.map((id) => <button key={id} className="btn person" disabled={busy} onClick={() => answer(id)}><b>{WHO[id].title}</b><span>{WHO[id].about}</span></button>)}</div>
           </section>
         )}
-        <footer><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
+        <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
       </div>
     </>
   );

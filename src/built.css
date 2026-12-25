@@ -1,0 +1,62 @@
+/* How it's built. Everything's prefixed, so nothing here touches the game. */
+.built { --ground: #1f3590; background: var(--ground); color: #fff; min-height: var(--vh, 100svh); overflow-x: clip; }
+.bt-in { width: 100%; max-width: 66rem; margin: 0 auto; padding-inline: 1rem; }
+.bt-top { padding-block: 0.4rem 1.6rem; }
+.built h1, .built h2 { font-family: var(--display); color: #ffe04a; -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; letter-spacing: 0.015em; }
+.built h1 { font-size: clamp(2.7rem, 13vw, 5.2rem); line-height: 0.95; rotate: -2deg; margin: 0.3rem 0 1.4rem; }
+.built h2 { font-size: clamp(2rem, 9vw, 3.4rem); line-height: 1; padding-block: 0.6rem 1.3rem; }
+.bt-top picture { display: block; margin-inline: -0.6rem; }
+.bt-top img { display: block; width: 100%; height: auto; }
+
+/* Each tool gets the full width of the screen, like the names at the end of the show. */
+.bt-tool { border-top: 5px solid var(--ink); color: var(--ink); background: var(--c); }
+.bt-tool:last-child { border-bottom: 5px solid var(--ink); }
+.bt-tool.coral { --c: #ff6f57; } .bt-tool.sky { --c: #83cdff; } .bt-tool.yellow { --c: #ffe04a; } .bt-tool.white { --c: #fff; }
+.bt-tool.deep { --c: #15256b; color: #fff; }
+.bt-tool .bt-in { padding-block: 1.2rem 1.4rem; display: grid; gap: 0.7rem; }
+.bt-tool header { display: flex; align-items: center; gap: 0.8rem; min-height: 4.4rem; }
+.bt-tool h3 { margin: 0; font: 400 min(9.6vw, 3.4rem)/1 var(--display); color: #fff; -webkit-text-stroke: 0.17em var(--ink); paint-order: stroke fill; letter-spacing: 0.02em; rotate: -2deg; overflow-wrap: normal; }
+.bt-art { flex: none; width: 4.6rem; overflow: visible; rotate: 5deg; }
+.bt-tool:nth-of-type(even) .bt-art { rotate: -6deg; }
+.bt-tool.deep .bt-art { background: #83cdff; border: 4px solid var(--ink); border-radius: 50%; width: 5rem; height: 5rem; padding: 0.7rem; }
+.bt-say { display: grid; gap: 0.6rem; justify-items: start; max-width: 36rem; font-size: 1.08rem; }
+.bt-job { font: 400 1.5rem/1.15 var(--display); }
+.bt-live { display: flex; align-items: center; gap: 0.7rem; background: var(--ink); color: #fff; padding: 0.45rem 0.9rem 0.45rem 0.7rem; rotate: -1deg; line-height: 1.25; font-size: 1rem; }
+.bt-live b { font: 400 2.3rem/1 var(--display); color: #ffe04a; }
+.built details { width: 100%; }
+.built summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; padding: 0 0.9rem; border: var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.built summary::after { content: "+"; margin-left: 0.4rem; font: 400 1.5rem/1 var(--display); }
+.built [open] summary::after { content: "−"; }
+.built summary::-webkit-details-marker { display: none; }
+.built pre { margin: 0.2rem 0 0.6rem; padding: 0.8rem 0.9rem; background: var(--ink); color: #fff; font: 500 0.86rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.built :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+
+.bt-tests { padding-block: 1.8rem 3rem; display: grid; gap: 1.6rem; }
+.bt-tests h2 { padding-block: 0; }
+.bt-score { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.bt-score li, .bt-live span { text-wrap: balance; }
+.bt-score li { display: grid; grid-template-columns: 8.4rem 1fr; align-items: center; gap: 0.9rem; font-size: 1.1rem; line-height: 1.3; }
+.bt-score b { font: 400 min(3.2rem, 14vw)/1 var(--display); white-space: nowrap; color: #fff; -webkit-text-stroke: 0.15em var(--ink); paint-order: stroke fill; text-align: right; }
+.bt-score li:nth-child(2) b { color: #83cdff; } .bt-score li:nth-child(3) b { color: #ff8f7b; }
+.bt-revyl { display: grid; gap: 1.2rem; }
+.bt-revyl h3 { margin: 0 0 0.5rem; font: 400 1.6rem/1.1 var(--display); }
+.bt-pair { display: flex; justify-content: center; gap: 0.4rem; padding: 0.4rem 0; }
+.bt-pair figure { margin: 0; width: 46%; max-width: 13rem; rotate: -3deg; position: relative; }
+.bt-pair figure + figure { rotate: 3deg; translate: 0 0.8rem; }
+.bt-pair img { display: block; width: 100%; height: auto; border: 5px solid var(--ink); border-radius: 1.3rem; }
+.bt-pair figcaption { position: absolute; left: 50%; bottom: -0.7rem; translate: -50% 0; background: #fff; color: var(--ink); border: var(--line); padding: 0 0.7rem; font: 400 1.15rem/1.5 var(--display); }
+.bt-pair figure + figure figcaption { background: #ffe04a; }
+.bt-honest { font: 400 1.6rem/1.15 var(--display); color: #ffe04a; margin-top: 0.8rem; }
+
+@media (min-width: 800px) {
+  .bt-top picture { margin-inline: 0; }
+  .built h1 { margin-bottom: 1.8rem; }
+  .bt-art { width: 6.4rem; }
+  .bt-score { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .bt-score li, .bt-live span { text-wrap: balance; }
+.bt-score li { grid-template-columns: 1fr; gap: 0.4rem; align-items: start; }
+  .bt-score b { text-align: left; font-size: 5rem; }
+  .bt-revyl { grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; }
+}
+@media (min-width: 1000px) { .bt-tool .bt-in { grid-template-columns: 32.5rem 1fr; gap: 1.5rem; align-items: center; padding-block: 1.8rem; } }
+@media (max-width: 999px) { .bt-top picture { max-width: 34rem; } }

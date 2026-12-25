@@ -82,6 +82,11 @@ _Built for Build Break, December 2026_
 
 **The AI does the talking. Code decides what gets out.**
 
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
+  <img src="docs/media/how-it-works-wide.svg" width="100%" alt="One question’s journey. You talk, and AssemblyAI turns it into words. Out of sight, Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Our own code decides if you’ve earned a clue, and checks his words. Then he says it.">
+</picture>
+
 | The AI may | Code decides |
 |---|---|
 | Say what kind of question you asked, and how good it was | What that earns you: a clue, the name, a dodge or a raised eyebrow |

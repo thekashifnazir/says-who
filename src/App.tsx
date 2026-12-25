@@ -16,6 +16,7 @@ const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickF
 const How = lazy(async () => ({ default: (await import("./Pages")).How }));
 const Privacy = lazy(async () => ({ default: (await import("./Pages")).Privacy }));
 const Credits = lazy(async () => ({ default: (await import("./Pages")).Credits }));
+const Built = lazy(async () => ({ default: (await import("./Built")).Built }));
 
 export function App() {
   const [path, setPath] = useState(location.pathname);
@@ -26,7 +27,7 @@ export function App() {
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
-  const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits }[path.replace(/\/$/, "")];
+  const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
   if (Page) return <Suspense><Page /></Suspense>;
   const code = /^(?:\/api)?\/d\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
   const { look, ...door } = scene;
