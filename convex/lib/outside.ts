@@ -1,5 +1,5 @@
 import { env } from "../_generated/server";
-import type { AskModel, Source } from "../../shared/settle.ts";
+import type { AskModel } from "../../shared/ai.ts";
 
 /** Claude reads the pages and does the second look. Haiku unless AI_MODEL says otherwise. */
 export function modelFromSettings(): AskModel | null {

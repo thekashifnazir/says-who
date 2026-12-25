@@ -1,0 +1,17 @@
+one open http://localhost:5299
+one picture 
+one tap Sharks
+one tap Raise
+one wait 3
+one tap Raise
+one wait 4
+one picture 
+one tap Open it
+one wait 4
+one picture 
+one tap Play an AI
+one picture 
+one tap The lighter
+one wait 3
+one picture 
+one log 

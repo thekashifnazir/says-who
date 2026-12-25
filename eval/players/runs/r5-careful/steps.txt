@@ -1,0 +1,15 @@
+one open http://localhost:5299
+one picture 
+one tap Trees
+one tap Raise
+one wait 4
+one picture 
+one tap Raise
+one wait 5
+one tap Back down
+one wait 5
+one picture 
+one tap Play an AI
+one wait 4
+one picture 
+one log 
