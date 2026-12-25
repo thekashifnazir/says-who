@@ -23,8 +23,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* One doorstep, with each screen laid over it. */
 .house { display: grid; grid-template: "door" auto / minmax(0, 1fr); }
-.stage { grid-area: door; position: sticky; top: 0; height: var(--tall, 100dvh); overflow: hidden; background: var(--dark); }
-.on-home > .stage { position: relative; } /* it scrolls away with the page */
+.stage { grid-area: door; position: relative; height: var(--tall, 100dvh); overflow: hidden; background: var(--dark); }
+
 .stage > .doorstep { width: 100%; height: 100%; }
 .on-home > .stage, .front { height: max(100dvh, 34rem); }
 .front, .play { grid-area: door; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
@@ -315,3 +315,5 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
   .worry { width: 6rem; font-size: 0.78rem; }
   .worry svg { width: 1.5rem; }
 }
+/* Zoomed right in, the game scrolls under them. Everywhere else the picture scrolls away with the page. */
+:is([data-room="wide"], [data-room="small"]) .on-game > .stage { position: sticky; top: 0; }
