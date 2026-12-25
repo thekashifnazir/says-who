@@ -35,14 +35,15 @@ export const How = () => (
       <li><strong>Our code checks the line is there.</strong> Not word for word? Thrown out.</li>
       <li><strong>A second look has to agree,</strong> with the two sides swapped, so it can’t play favourites.</li>
       <li><strong>Firecrawl opens the real page and looks for it again.</strong> That’s the photo you see.</li>
-      <li><strong>If sources disagree, nobody wins,</strong> unless three agree and only one doesn’t.</li>
+      <li><strong>If sources disagree, it asks again,</strong> this time only encyclopaedias, museums, universities and big news sites. If two of those agree, that settles it. If not, nobody wins.</li>
+      <li><strong>If it’s a matter of taste, the most popular answer wins.</strong> It finds a real poll and shows you the line. No poll? Then it says so.</li>
     </ul>
     <FoolIt />
     <h2>See it work</h2>
     <p>Two AI voices argue. It hears them, looks it up and settles it, live, in under a minute. No microphone needed.</p>
     <p><a className="btn main" href="/live">Watch it settle one, live</a></p>
     <h2>It can still be wrong</h2>
-    <p>So can the web. Every proof has a link, so follow it and see for yourself. Matters of taste get “can’t settle this one”.</p>
+    <p>So can the web. Every proof has a link, so follow it and see for yourself.</p>
     <h2>The quick quiz, and playing on your own</h2>
     <p>These questions were checked in advance. The AIs answered them all from memory, with no searching, on 24 December 2026, and get no speed bonus. On your own, your bonus drains at the speed of our first search, about 22 seconds. We timed 16 of the 29 questions, and the rest use the middle time. The search is about three times quicker now, so we left you the easier clock.</p>
   </Page>

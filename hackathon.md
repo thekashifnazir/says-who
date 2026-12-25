@@ -32,9 +32,11 @@
 | 14 live arguments by an independent AI auditor, first try | 10 right, 4 refused, 0 wrong sides | `eval/results/live-14.json` |
 | 16 new live arguments, after the fixes | 15 right, 1 refused, 0 wrong sides | `eval/results/live-tavily.json` |
 | 30 more by an independent AI auditor, answers committed before the run | 30 right (22 sides, 4 "both wrong", 4 refusals), 0 wrong sides, 7 seconds usual wait | `eval/results/live-audit-30.json` |
-| The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong on the final code | `eval/results/live-audit-30-repeats.json` |
+| The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
+| The same 30 with the second search and polls, final code | 27 right, 1 refused, 0 wrong. Two matters of taste now get a poll | `eval/results/live-audit-30-second-search.json` |
+| 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
 | 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
-| Automatic tests, run on every push | 108 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 112 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -125,3 +127,11 @@ Testing her rules found that Claude Haiku, given the false side, kept arguing fo
 Gemini held its side in 80 checks out of 80 (`agent/roxy.mjs`). AI voices then stood in for the
 player for six whole rounds, some with room noise (`eval/results/roxy-rounds.json`), and for
 three whole parties of "Argue it out" (`eval/results/ai-parties.json`).
+
+### 2026-12-25 - after 3ceca9b
+Three more cold AI judges gave this 8.1, 6.9 and 7.3. They found a cropped proof photo, seven
+buttons on the first screen, and "Can't settle" on whether bananas are berries. Now the front
+page has two buttons, the photo is whole, and Roxy's jury is on screen while you argue. When
+pages disagree it asks better ones, once (`convex/find.ts`). Kashif pointed out that "no
+answer" is no use for a matter of taste, so it now finds a poll and the most popular answer
+wins, marked as taste (`popular` in `shared/settle.ts`). Milk goes in last, says YouGov.

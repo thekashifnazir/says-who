@@ -25,9 +25,9 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
 
-| **0** wrong sides | **28** of 30 right | **7** seconds | **60** saved arguments |
+| **0** wrong sides | **27** of 30 right | **7** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>it refused the other two</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -70,7 +70,7 @@ _Built for Build Break, December 2026_
 
 **Why argue?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
 
-**No right answer?** Then changing minds is all there is.
+**No right answer?** Then it finds a real poll and the most popular answer wins, clearly marked as taste and not fact. Or skip that, and changing minds is all there is.
 
 <details>
 <summary><b>The AIs you can play against, and what they really knew</b></summary>
@@ -179,6 +179,8 @@ Real arguments, each run through the app with its live services. The right answe
 <br>
 
 An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). All 30 came out right first time, which was partly luck. We ran them five more times while improving how pages are chosen: 140 of 150 right, 8 refused, and 2 wrong, both on the same question. It took "Most accounts credit Glasgow" as proof of where chicken tikka masala was invented. A line that only tells you what people say no longer counts, and the final run had none wrong. [Every repeat](eval/results/live-audit-30-repeats.json).
+
+Then two things changed. When the first pages disagree, it now searches once more, only on big-name sites, and two of them have to agree. And when it’s a matter of taste, it looks for a poll. On that version the same 30 gave 27 right, 1 refused and 0 wrong. The other two are matters of taste it used to refuse, and now they show a poll. [Every answer](eval/results/live-audit-30-second-search.json). We also tried 17 matters of taste, such as milk first or last. 14 had a real poll. The three it refused included a brother’s haircut and a sister’s cake. [Every poll](eval/results/taste-polls.json).
 
 In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
 

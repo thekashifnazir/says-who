@@ -19,6 +19,7 @@ export const verdict = v.object({
   reason: v.string(),
   proofs: v.array(proof),
   thrownOut: v.number(),
+  poll: v.optional(v.boolean()), // no right answer, so it's what most people said
 });
 
 /** A published survey showing how many people got it wrong, and who was asked. */
@@ -54,6 +55,8 @@ export const search = v.object({
   sites: v.array(v.string()),
   lines: v.number(),
   thrownOut: v.number(),
+  taste: v.optional(v.boolean()), // a matter of taste, so it went looking for a poll
+  again: v.optional(v.boolean()), // the first pages couldn't settle it, so it asked better ones
 });
 
 /** How long each step of a live check took, in milliseconds from when it started. Shown with the proof. */

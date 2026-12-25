@@ -128,7 +128,7 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
 
     send = (sound) => { if (line.readyState === WebSocket.OPEN && !stopping) line.send(ear.pack(sound)); };
     for (const sound of waiting.splice(0)) send(sound);
-    tape?.start(audio.currentTime + 0.25); // nothing to miss, so it waits until somebody is listening
+    tape?.start(audio.currentTime + 0.7); // nothing to miss, so it waits until somebody is listening
 
     return {
       floor: () => floor(ear.words()),

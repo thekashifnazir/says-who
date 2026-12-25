@@ -415,7 +415,7 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 .stage .body.rivalpick > .sides, .stage.studioed .body.rivalpick > .sides { display: grid; margin: 1rem 0; }
 .versusyou { display: flex; flex-wrap: wrap; gap: 1rem; } .versusyou .tag { margin: 0; } .versusyou b { display: block; font-size: 0.7em; }
 .studioed .rivalround .versusyou, .studioed .rivalround .lines { display: none; }
-.clock { font-weight: 700; margin: 0; display: flex; align-items: baseline; gap: 0.6rem; } .clock strong { font-family: var(--display); font-weight: 400; font-size: 2.4rem; min-width: 3.2rem; font-variant-numeric: tabular-nums; } .clock.low strong { color: var(--ink); background: var(--mark); border-radius: 0.5rem; text-align: center; }
+.talkclock { font-weight: 700; margin: 0; display: flex; align-items: baseline; gap: 0.6rem; } .talkclock strong { font-family: var(--display); font-weight: 400; font-size: 2.4rem; min-width: 3.2rem; font-variant-numeric: tabular-nums; } .talkclock.low strong { color: var(--ink); background: var(--mark); border-radius: 0.5rem; text-align: center; }
 .typed { display: flex; gap: 0.6rem; flex: 1 1 16rem; } .typed input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: 0.6rem 0.8rem; border: var(--line); border-radius: 0.8rem; color: var(--ink); background: #fff; }
 .jury h1 em { font-style: normal; font-size: 0.7em; }
 .jury ul { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -429,3 +429,15 @@ h1, h2, .claim.big, .claim.long, .tag, .how dt, .starters .btn { font-family: va
 .stage .actions .typed { order: -2; width: 100%; } .stage .actions .typed .btn { flex: 0 0 auto; width: auto; margin: 0; } .stage .actions .typed input { flex: 1 1 8rem; }
 @media (min-width: 48.01rem) { .stage .actions .typed { width: auto; } }
 .stage .bar > .actions:only-child { grid-column: 1 / -1; width: 100%; justify-content: flex-end; } .stage .rivalround .lines li { font-size: clamp(1.1rem, 2.6vh, 1.6rem); }
+.sofa { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.5rem; } .sofa li { flex: 1; color: var(--ink); background: var(--a); border: var(--line); border-radius: 0.8rem; padding: 0.3rem 0.6rem; line-height: 1.15; } .sofa li.b { background: var(--b); } .sofa span { margin-right: 0.3rem; } .sofa small { display: block; font-size: 0.78rem; font-weight: 600; }
+.stage.vote:has(.rivalround.on) .bar > .internet:has(.search), .stage.vote:has(.rivalround.on) .bar > .search { display: none; }
+@media (max-width: 48rem) { .stage .actions .sofa { order: -3; width: 100%; } .stage.studioed.vote:has(.rivalround.on) > .bar { background: var(--ground-2); border-top: var(--line); margin: 0 -1rem; padding: 0.7rem 1rem; z-index: 5; } .stage.vote:has(.rivalround.on) .actions .btn.big { min-height: 2.8rem; padding-block: 0.4rem; } .talkclock strong { font-size: 1.8rem; min-width: 2.6rem; } .stage.vote:has(.rivalround.on) .guests { display: none; } .sofa li { padding: 0.25rem 0.4rem; } .sofa small { font-size: 0.7rem; } }
+@media (min-width: 48.01rem) { .stage .actions .sofa { flex: 1 1 24rem; } }
+/* The lit-up line is the whole point, so the picture is never cropped */
+.stage .clipping .page, .stage .split > .clipping > .page { object-fit: contain; object-position: left top; height: auto; }
+.stage .split > .clipping > .page { flex: 0 1 auto; }
+.ways:has(.picking) .answers { display: none; }
+.taste { font-weight: 600; margin: 0.5rem 0; }
+@media (max-width: 48rem) { .stage.studioed.vote:has(.rivalround.on) > .bar .actions { background: var(--ground-2); border-top: var(--line); margin: 0 -1rem; padding: 0.7rem 1rem; z-index: 6; } }
+@media (min-width: 48.01rem) { .stage.vote:has(.rivalround.on) > .bar { display: block; } .stage.vote:has(.rivalround.on) > .bar .actions { display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-end; gap: 0.7rem 1rem; max-width: none; width: 100%; } .stage.vote:has(.rivalround.on) .actions .sofa { flex: 1 1 26rem; max-width: 40rem; margin-right: auto; } .stage.vote:has(.rivalround.on) .actions .typed { flex: 1 1 20rem; } .stage.vote:has(.rivalround.on) .actions .talkclock { flex: 0 0 auto; } }
+@media (max-width: 48rem) { .stage.studioed.vote:has(.rivalround.on) > .bar .actions { width: calc(100% + 2rem); } }

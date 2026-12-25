@@ -10,7 +10,7 @@ import { sayError } from "./types";
 const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu" };
 
 /** One look says what it is. Then a go at it, how it works, and which game to pick. */
-export function Home({ go, live = false }: { go: (path: string) => void; live?: boolean }) {
+export function Home({ go }: { go: (path: string) => void }) {
   const create = useMutation(api.rooms.create);
   const [friends, setFriends] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -82,7 +82,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
     </section>
   );
   const rest = (
-      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
+      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="https://youtu.be/9UCa_B9zcVY">Watch the film</a><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
   );
   const err = error && <p className="error" role="alert">{error}</p>;
 
@@ -91,19 +91,19 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
       {err}
       {friends ? (
         <>
-          <button className="btn big q" autoFocus disabled={busy} onClick={() => void open("quiz")}>Quick quiz</button>
-          <button className="btn big q" disabled={busy} onClick={() => void open("argue")}>Argue it out</button>
-          <button className="btn big a" disabled={busy} onClick={() => void open("rival")}>Argue with an AI</button>
-          <button className="btn" onClick={solo}>Solo quiz</button>
+          <span className="picking" hidden />
+          <button className="btn a" autoFocus disabled={busy} onClick={() => void open("rival")}>Argue with an AI</button>
+          <button className="btn a" disabled={busy} onClick={() => void open("own")}>Settle your own</button>
+          <button className="btn a" onClick={solo}>Solo quiz</button>
+          <button className="btn q" disabled={busy} onClick={() => void open("argue")}>Argue with friends</button>
+          <button className="btn q" disabled={busy} onClick={() => void open("quiz")}>Quiz with friends</button>
+          <button className="btn q" disabled={busy} onClick={demo}>1-minute demo</button>
           <button className="btn" onClick={() => setFriends(false)}>Back</button>
         </>
       ) : (
         <>
-          {live && <button className="btn big main" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch it settle one, live</button>}
-          <button className={live ? "btn" : "btn big main"} disabled={busy} onClick={demo}>Try the 1-minute demo</button>
-          <button className="btn" disabled={busy} onClick={() => void open("own")}>Settle your own</button>
-          <button className="btn" onClick={() => setFriends(true)}>Play a game</button>
-          {!live && <button className="plainlink really" disabled={busy} onClick={() => { wake(); void open("live"); }}>Or watch it settle a real one, live</button>}
+          <button className="btn big main" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch it settle one, live</button>
+          <button className="btn big" onClick={() => setFriends(true)}>Play a game</button>
         </>
       )}
     </>

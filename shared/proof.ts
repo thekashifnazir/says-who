@@ -86,11 +86,14 @@ export function standing(url: string): number {
   if (/(^|\.)(gov|edu|mil|int)$|(^|\.)(gov|ac|nhs|edu)\.[a-z]{2}$|(^|\.)(nasa|nhm|bl|parliament|royal)\./.test(host)) return 3;
   return KNOWN.some((d) => host === d || host.endsWith("." + d)) ? 2 : 1;
 }
-const KNOWN = [
+export const KNOWN = [
   "britannica.com", "wikipedia.org", "bbc.co.uk", "bbc.com", "nationalgeographic.com", "nationalgeographic.co.uk", "smithsonianmag.com",
   "history.com", "historyextra.com", "scientificamerican.com", "newscientist.com", "nature.com", "science.org", "sciencealert.com", "livescience.com",
   "theguardian.com", "reuters.com", "apnews.com", "nytimes.com", "time.com", "merriam-webster.com", "oed.com", "dictionary.cambridge.org",
   "guinnessworldrecords.com", "nationaltrust.org.uk", "english-heritage.org.uk", "rac.co.uk", "theaa.com", "usga.org", "randa.org", "fifa.com", "olympics.com", "snopes.com", "fullfact.org",
+  "nsidc.org", "worldwildlife.org", "wwf.org.uk", "rspb.org.uk", "audubon.org", "amnh.org", "kew.org", "rhs.org.uk", "mayoclinic.org", "clevelandclinic.org", "who.int", "britishmuseum.org",
+  "sciencemuseum.org.uk", "rsc.org", "acs.org", "space.com", "skyatnightmagazine.com", "sciencefocus.com", "discovermagazine.com", "popsci.com", "theconversation.com", "npr.org", "independent.co.uk",
+  "yougov.com", "yougov.co.uk", "ipsos.com", "pewresearch.org", "gallup.com", "collinsdictionary.com", "howstuffworks.com", "worldatlas.com",
 ];
 
 /**
@@ -128,8 +131,10 @@ const TOLD = new RegExp([
   "\\b(legend|folklore|rumou?r) (has it|says)|\\b(allegedly|reportedly|supposedly|some say|it['’]s said)\\b",
 ].join("|"), "i");
 const PUT_RIGHT = /\b(myth|not|never|no|false|wrong|but|contrary|actually|however|misconception|debunked)\b|n['’]t\b/i;
+/** The page itself says it isn't sure. No "but" gets round that. */
+const UNSURE = /\b(cannot|can(no|['’])t|could(n['’]t| not)|never) be (proved|proven|verified|confirmed|settled)\b|\b(is|are|remains?) (disputed|uncertain|unclear|unproven|contested)\b/i;
 /** "Most accounts credit Glasgow" tells you what people say, not what's so. Lines that go on to put it right are fine. */
-export const hearsay = (quote: string) => TOLD.test(quote) && !PUT_RIGHT.test(quote);
+export const hearsay = (quote: string) => UNSURE.test(quote) || (TOLD.test(quote) && !PUT_RIGHT.test(quote));
 
 /** Sites where anybody can post anything. Fun to read, not proof. */
 const NOT_PROOF = [

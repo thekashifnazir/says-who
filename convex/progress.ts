@@ -29,15 +29,15 @@ async function dropPages(ctx: MutationCtx, roundId: Id<"rounds">) {
 }
 
 export const keepPages = internalMutation({
-  args: { roundId: v.id("rounds"), pages: v.array(page) },
+  args: { roundId: v.id("rounds"), pages: v.array(page), again: v.optional(v.boolean()), taste: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { roundId, pages }) => {
+  handler: async (ctx, { roundId, pages, again, taste }) => {
     const now = await searching(ctx, roundId);
     if (!now) return null;
     await dropPages(ctx, roundId); // a repeated step starts clean
     for (const p of pages.slice(0, 5)) await ctx.db.insert("pages", { roundId, ...p });
     const sites = [...new Set(pages.map((p) => domainOf(p.url)))].slice(0, 5);
-    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "reading", sites }, ...timed(now.round, "read") });
+    await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "reading", sites, ...(again ? { again, lines: 0 } : {}), ...(taste ? { taste, lines: 0 } : {}) }, ...timed(now.round, "read") });
     return null;
   },
 });
@@ -68,6 +68,17 @@ export const show = internalMutation({
       ...(ruling ? { verdict: ruling } : {}),
       ...(step === "reading" ? {} : timed(now.round, step === "done" ? "check" : "pick")),
     });
+    return null;
+  },
+});
+
+/** The second go added nothing, so the first ruling is the ruling. */
+export const asBefore = internalMutation({
+  args: { roundId: v.id("rounds") },
+  returns: v.null(),
+  handler: async (ctx, { roundId }) => {
+    const now = await searching(ctx, roundId);
+    if (now) await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "done", lines: now.round.verdict?.proofs.length ?? 0 }, ...timed(now.round, "check") });
     return null;
   },
 });

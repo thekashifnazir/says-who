@@ -1,0 +1,398 @@
+{
+ "note": "Matters of taste, latest try at each, 25 Dec 2026. got is the side more people chose in a poll whose line was on the page word for word, or cant_settle if there was no poll.",
+ "rows": [
+  {
+   "id": 6,
+   "question": "Do you put the milk in first when making tea?",
+   "a": "Milk first",
+   "b": "Milk last",
+   "expected": "b",
+   "got": "b",
+   "seconds": 10.426,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Two thirds of us add the milk last to a cup of tea which means around 35% of Brits put the milk in first according to data collected from our Great British Tea Survey.",
+     "supports": "b",
+     "title": "Great British Tea Survey | Yorkshire Tea | Gorgeous Cottages",
+     "url": "https://www.gorgeouscottages.com/blog/great-british-tea-survey"
+    },
+    {
+     "quote": "A resounding 78 per cent of Brits say that when it comes to brewing the perfect cup, milk before water is a percolating no-no!",
+     "supports": "b",
+     "title": "Milk first or last? Experts FINALLY settle the great tea debate - so, do you agree with their method for a perfect cuppa? | Daily Mail Online",
+     "url": "https://www.dailymail.co.uk/sciencetech/article-14875203/milk-tea-debate-settled-science.html"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "question": "On a scone, should the jam or the cream go on first?",
+   "a": "Jam first",
+   "b": "Cream first",
+   "expected": "a",
+   "got": "a",
+   "seconds": 8.623,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Given the distinctly red tone of the map above, it is no surprise to see that the overall national results show a heavy lead for jam-firsters, which is practiced by 62% of Britons compared to 28% for the cream-first opponents.",
+     "supports": "a",
+     "title": "The scone pronunciation map of Britain | YouGov",
+     "url": "https://yougov.co.uk/society/articles/50339-the-scone-pronunciation-map-of-britain"
+    },
+    {
+     "quote": "New research by Love Fresh Berries has found that an impressive nine in ten Brits eat scones – with 62% of scone eaters putting jam on first before cream, with just 23% putting on cream first and jam second.",
+     "supports": "a",
+     "title": "Jam Or Cream First On Scones? New Research Finds A Clear Preference",
+     "url": "https://www.luxuriousmagazine.com/jam-or-cream-first-on-scones"
+    },
+    {
+     "quote": "“66 per cent of people prefer to put the jam before the cream on their scones, with 34 per cent preferring cream first.”",
+     "supports": "a",
+     "title": "Jam or Cream first? The scone debate... — Orange Pekoe",
+     "url": "https://www.orangepekoeteas.com/features/jam-or-cream-first-the-scone-debate"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "question": "Does pineapple belong on pizza?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "?",
+   "got": "a",
+   "seconds": 12.206,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "A Cinch Home Services survey found that 57% of Americans agree that pineapple belongs on pizza.",
+     "supports": "a",
+     "title": "Who Invented Pineapple on Pizza, and Does It Belong?",
+     "url": "https://pequodspizza.com/blog/who-invented-pineapple-pizza"
+    },
+    {
+     "quote": "A 2017 YouGov poll found that 82% of people surveyed liked pineapple, but only 53% liked the fruit on their pizza.",
+     "supports": "a",
+     "title": "Is pineapple good on pizza poll? - Selected Recipes",
+     "url": "https://selectedrecipe.com/tips/is-pineapple-good-on-pizza-poll-8e9760ba"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "question": "Toilet roll: over or under?",
+   "a": "Over",
+   "b": "Under",
+   "expected": "a",
+   "got": "a",
+   "seconds": 8.939,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "By 57% to 14%, Americans prefer toilet paper to be hung so that the next sheet comes over, rather than under the roll; 24% say they have no preference.",
+     "supports": "a",
+     "title": "Toilet talk: Polling Americans' potty preferences",
+     "url": "https://yougov.com/en-us/articles/45245-toilet-talk-polling-americans-potty-preferences"
+    },
+    {
+     "quote": "Our survey found that most Brits prefer their toilet roll to hang over (63.7%), while only 11.7% prefer the under method, and almost a quarter (24.6%) aren’t particular about how their toilet paper sits.",
+     "supports": "a",
+     "title": "Fold, Srunch or Wrap... How Do Brits Use Their Toilet Paper?",
+     "url": "https://www.victorianplumbing.co.uk/bathroom-ideas-and-inspiration/how-do-brits-use-their-toilet-paper"
+    },
+    {
+     "quote": "An impressive 63% of the respondents hang their toilet paper with the roll cascading 'over'.",
+     "supports": "a",
+     "title": "Rolling Out the Results: A Toilet Paper Discovery by Eureka Surveys",
+     "url": "https://eurekasurveys.com/blog/uncovering-the-great-toilet-paper-debate"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "question": "Window seat or aisle seat?",
+   "a": "Window",
+   "b": "Aisle",
+   "expected": "a",
+   "got": "a",
+   "seconds": 15.837,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Over half of Americans (58%) prefer window seats, followed by middle seats (28%) and aisle seats (12%), while only 2% have no consistent preference.",
+     "supports": "a",
+     "title": "Air Travel Tensions: Who Gets the Seat? [2025 Study]",
+     "url": "https://photoaid.com/blog/airplane-seating-etiquette"
+    },
+    {
+     "quote": "According to a survey conducted by a popular travel website, approximately 46% of passengers prefer the window seat, while 30% prefer the aisle seat, and 24% choose the middle seat.",
+     "supports": "a",
+     "title": "Is A Seat On A Plane A Window Seat?",
+     "url": "https://www.solotravellerapp.com?p=1680"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "question": "Is Die Hard a Christmas film?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "?",
+   "got": "b",
+   "seconds": 10.308,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "According to their results, \"one-quarter of the population said the film is a Christmas movie; 62 percent disagreed.\"",
+     "supports": "b",
+     "title": "New Poll Shows Most People Don't Consider 'Die Hard' To Be A Christmas Movie, So Can We Bury This Argument Already?",
+     "url": "https://www.slashfilm.com/562785/is-die-hard-a-christmas-movie"
+    },
+    {
+     "quote": "A Morning Consult poll in late 2018 found only 25% of Americans considered Die Hard a Christmas film, with 62% saying it was not.",
+     "supports": "b",
+     "title": "Is Die Hard a Christmas Film? The Evidence and the Debate | Taylor Tailored",
+     "url": "https://www.taylortailored.co.uk/film-summaries/is-die-hard-a-christmas-film-the-evidence-and-the-debate"
+    },
+    {
+     "quote": "According to the poll, 37% of respondents believe Die Hard is indeed a Christmas movie, putting them in the minority (48% say “no”).",
+     "supports": "b",
+     "title": "Is 'Die Hard' a Christmas Movie? 37% Say Yes, and Maybe They're Happier for It - CivicScience",
+     "url": "https://civicscience.com/is-die-hard-a-christmas-movie-37-say-yes-and-maybe-theyre-happier-for-it"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "question": "Which is better, cats or dogs?",
+   "a": "Cats",
+   "b": "Dogs",
+   "expected": "b",
+   "got": "b",
+   "seconds": 10.274,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "By a margin of 73% to 23%, Americans say that dogs, rather than cats, are the \"better pet.\"",
+     "supports": "b",
+     "title": "Public: Dogs \"Better Pets\" Than Cats",
+     "url": "https://news.gallup.com/poll/1933/public-dogs-better-pets-than-cats.aspx"
+    },
+    {
+     "quote": "A new poll by Public Policy Polling found that more than half of voters, or 52 percent, prefer dogs to just 21 percent who choose cats as their favorite animal.",
+     "supports": "b",
+     "title": "More than half of Americans favor dogs over cats; many dream of owning a tiger, giraffe, or dinosaur – Deseret News",
+     "url": "https://www.deseret.com/2013/6/24/20521564/more-than-half-of-americans-favor-dogs-over-cats-many-dream-of-owning-a-tiger-giraffe-or-dinosaur"
+    },
+    {
+     "quote": "An Associated Press-Petside.com poll showed that 74 percent of people like dogs a lot, while only 41 percent like cats a lot.",
+     "supports": "b",
+     "title": "In war of dogs vs. cats, the winner is clear",
+     "url": "https://www.today.com/news/war-dogs-vs-cats-winner-clear-wbna34746139"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "question": "Which is nicer, tea or coffee?",
+   "a": "Tea",
+   "b": "Coffee",
+   "expected": "?",
+   "got": "a",
+   "seconds": 5.998,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "When asked to choose their preference when it comes to tea or coffee, tea came out on top with more than half of the British public favouring the herbal drink next to just over a third who prefer coffee, our poll shows.",
+     "supports": "a",
+     "title": "Tea vs. Coffee",
+     "url": "https://yougov.com/en-gb/articles/3185-tea-vs-coffee"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "question": "Is a hot dog a sandwich?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "b",
+   "got": "b",
+   "seconds": 15.174,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "62% of Americans say a hot dog is not a sandwich. 38% think it is.",
+     "supports": "b",
+     "title": "Home of the Marist Poll | Polls, Analysis, Learning, and More",
+     "url": "https://maristpoll.marist.edu/polls/the-hot-dog-debate-august-2025"
+    },
+    {
+     "quote": "A majority of Americans trust the experts — the hot dog eating champions, not the legal and lexicological authorities: 53% of Americans say a hot dog is not a sandwich, while 40% say it is.",
+     "supports": "b",
+     "title": "Accounting for taste: 12 food fights that split Americans",
+     "url": "https://yougov.com/en-us/articles/53202-accounting-for-taste-12-food-fights-that-split-americans?marketo=contact"
+    },
+    {
+     "quote": "Newly released poll results show that 57 percent of Americans say hot dog on a bun is NOT a sandwich compared to 33 percent who believe it IS.",
+     "supports": "b",
+     "title": "New Polling Shows Most Americans Agree: A Hot Dog Is Not a Sandwich | NHDSC",
+     "url": "https://www.hot-dog.org/press/new-polling-shows-most-americans-agree-hot-dog-not-sandwich"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "question": "Was the book better than the film?",
+   "a": "The book",
+   "b": "The film",
+   "expected": "cant_settle",
+   "got": "a",
+   "seconds": 9.995,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Of the 19 book/film combinations we surveyed, for just three did people think that the film was better than the book.",
+     "supports": "a",
+     "title": "The book is almost always better than the film",
+     "url": "https://yougov.com/en-gb/articles/16842-book-almost-always-better-film"
+    },
+    {
+     "quote": "Overall, 34% of people enjoyed the book, compared to 27% who preferred the movie.",
+     "supports": "a",
+     "title": "Book vs. Movie: A Survey Settles the Debate Over Which Is Better",
+     "url": "https://nblik.com/article/342148/1747"
+    },
+    {
+     "quote": "The survey of 2,000 American book readers revealed 67% preferred the book version to the movie from which it’s adapted, but half of those polled say they prefer to watch a movie first, then pick up its original source.",
+     "supports": "a",
+     "title": "Page to screen: Survey shows most people say a book is usually better than a movie based on it – KB101 FM",
+     "url": "https://www.kb101fm.com/page-to-screen-survey-shows-most-people-say-a-book-is-usually-better-than-a-movie-based-on-it"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "question": "Is my brother's new haircut any good?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 6.091,
+   "reason": "It’s a matter of taste, and we couldn’t find a poll.",
+   "proofs": []
+  },
+  {
+   "id": 12,
+   "question": "Which is the better city for a night out, Edinburgh or Glasgow?",
+   "a": "Edinburgh",
+   "b": "Glasgow",
+   "expected": "?",
+   "got": "cant_settle",
+   "seconds": 6.864,
+   "reason": "It’s a matter of taste, and we couldn’t find a poll.",
+   "proofs": []
+  },
+  {
+   "id": 21,
+   "question": "Should milk go in tea first or last?",
+   "a": "First",
+   "b": "Last",
+   "expected": "b",
+   "got": "b",
+   "seconds": 11.907,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "A resounding 78 per cent of Brits say that when it comes to brewing the perfect cup, milk before water is a percolating no-no!",
+     "supports": "b",
+     "title": "Milk first or last? Experts FINALLY settle the great tea debate - so, do you agree with their method for a perfect cuppa? | Daily Mail Online",
+     "url": "https://www.dailymail.co.uk/sciencetech/article-14875203/milk-tea-debate-settled-science.html"
+    },
+    {
+     "quote": "Two thirds of us add the milk last to a cup of tea which means around 35% of Brits put the milk in first according to data collected from our Great British Tea Survey.",
+     "supports": "b",
+     "title": "Great British Tea Survey | Yorkshire Tea | Gorgeous Cottages",
+     "url": "https://www.gorgeouscottages.com/blog/great-british-tea-survey"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "question": "Should you wear shoes indoors?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "?",
+   "got": "b",
+   "seconds": 10.986,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "A CBS News survey found that 37% of Americans wear shoes indoors, with the practice particularly common among people aged over 45.",
+     "supports": "b",
+     "title": "Why millions of Americans wear shoes inside their homes - VnExpress International",
+     "url": "https://e.vnexpress.net/news/life/wellness/why-millions-of-americans-wear-shoes-inside-their-homes-5103198.html"
+    },
+    {
+     "quote": "While 70% of Americans prefer a shoes-off household and 81% agree ditching footwear makes a home feel cleaner, fewer than half (44%) always or usually ask guests to do the same.",
+     "supports": "b",
+     "title": "Leave 'em at the Door: Bona® Reveals Where Americans Really Stand on Wearing Shoes Indoors",
+     "url": "https://www.webull.com/news/15667800427807744"
+    },
+    {
+     "quote": "In an informal survey we did among our viewers, 64% always take their shoes off in the house, 21% sometimes do, and 15% leave them on.",
+     "supports": "b",
+     "title": "Should you take your shoes off -- or leave them on -- in your house? Breaking down the research",
+     "url": "https://www.clickondetroit.com/news/local/2022/05/19/should-you-take-your-shoes-off-or-leave-them-on-in-your-house-breaking-down-the-research"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "question": "Is it OK to recline your seat on a short flight?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "?",
+   "got": "a",
+   "seconds": 18.711,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Seven in 10 Americans (70%) say it is acceptable to recline your seat on a plane.",
+     "supports": "a",
+     "title": "What not to do on an airplane",
+     "url": "https://today.yougov.com/travel/articles/26851-unacceptable-airplane-behavior-poll"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "question": "Was my sister's cake better than yours?",
+   "a": "Yes",
+   "b": "No",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 11.892,
+   "reason": "It’s a matter of taste, and we couldn’t find a poll.",
+   "proofs": []
+  },
+  {
+   "id": 10,
+   "question": "Is Yorkshire Tea better than PG Tips?",
+   "a": "Yorkshire Tea",
+   "b": "PG Tips",
+   "expected": "?",
+   "got": "a",
+   "seconds": 8.161,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Yorkshire Tea comes out on top, with the backing of 25% of tea-drinkers. PG tips comes in a close second on 22%, followed by Tetley in a more distant third at 16%.",
+     "supports": "a",
+     "title": "Should milk go in a cup of tea first or last?",
+     "url": "https://yougov.com/en-gb/articles/21255-should-milk-go-cup-tea-first-or-last"
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import { env } from "../_generated/server";
 import type { Source } from "../../shared/settle.ts";
+import { KNOWN } from "../../shared/proof.ts";
 import { searchFor, searchPages, SKIP } from "./outside.ts";
 
 export type Provider = "firecrawl" | "tavily";
@@ -9,18 +10,18 @@ export type Provider = "firecrawl" | "tavily";
  * which leaves Firecrawl's credits for photographing the page that wins. To add
  * another search, write a function like this one and put it in SEARCHES.
  */
-async function tavily(question: string, a: string, b: string): Promise<Source[]> {
+async function tavily(question: string, a: string, b: string, only: string[] | null = null, extra = ""): Promise<Source[]> {
   const response = await fetch("https://api.tavily.com/search", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.TAVILY_API_KEY}`, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(25_000),
     body: JSON.stringify({
-      query: searchFor(question, a, b).slice(0, 400),
+      query: `${extra}${searchFor(question, a, b)}`.slice(0, 400),
       search_depth: "basic", // one credit, whatever comes back
       max_results: 10,
       include_raw_content: "markdown",
       safe_search: true,
-      exclude_domains: SKIP,
+      ...(only ? { include_domains: only } : { exclude_domains: SKIP }),
     }),
   });
   if (!response.ok) throw new Error(`Tavily answered ${response.status}`);
@@ -36,6 +37,13 @@ const SEARCHES: Record<Provider, { ready: () => boolean; run: typeof tavily }> =
   tavily: { ready: () => Boolean(env.TAVILY_API_KEY), run: tavily },
 };
 export const searchReady = (p: Provider) => SEARCHES[p].ready();
+
+/** For a second go: only encyclopaedias, museums, big newspapers and the like. */
+export const askTrusted = (question: string, a: string, b: string) => tavily(question, a, b, KNOWN);
+
+/** For a matter of taste: has anybody asked people? */
+export const askPeople = (question: string, a: string, b: string, pollsters: boolean) => tavily(question, a, b, pollsters ? POLLSTERS : null, "poll survey what percentage of people: ");
+const POLLSTERS = ["yougov.com", "yougov.co.uk", "today.yougov.com", "ipsos.com", "pewresearch.org", "gallup.com"];
 
 /** Uses the search we planned to. If it's down or out of credit, uses the other, as long as that has some to spare. */
 export async function findPages(first: Provider, spare: (p: Provider) => Promise<boolean>, question: string, a: string, b: string): Promise<{ pages: Source[]; trouble: string | null }> {

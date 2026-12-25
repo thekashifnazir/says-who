@@ -154,11 +154,12 @@ export function RivalRound({ room, me, run, bar, flat, onLine }: Step & { flat: 
       </section>
       {bar(
         state === "ready" ? <>
-          <p className="livenote">One juror’s with you. Two aren’t. You’ve got a minute. {RIVAL.name} is an AI voice by ElevenLabs. We don’t keep the sound.</p>
+          <p className="livenote">One juror’s with you. Two aren’t. You’ve got a minute, or two if you type. {RIVAL.name} is an AI voice by ElevenLabs. We don’t keep the sound.</p>
           {skip}<button className="btn" onClick={() => void start(true)}>Type instead</button><button className="btn big" onClick={() => void start(false)}>Turn on the mic and argue</button>
         </> : state === "ringing" ? <button className="btn big" disabled>Waking {RIVAL.name} up…</button>
         : state === "on" ? <>
-          <p className={`clock ${left <= 10 ? "low" : ""}`} role="timer"><strong>{left}</strong> {talking === "roxy" ? `${RIVAL.name} is talking. Butt in if you like.` : turns.length ? "Your turn." : "Here she comes."}</p>
+          <Sofa room={room} />
+          <p className={`talkclock ${left <= 10 ? "low" : ""}`} role="timer"><strong>{left}</strong> {talking === "roxy" ? `${RIVAL.name} is talking. Butt in if you like.` : turns.length ? "Your turn." : "Here she comes."}</p>
           {typing && <form className="typed" onSubmit={send}><input aria-label="Your argument" autoFocus maxLength={200} value={words} placeholder="Say your bit" onChange={(e) => setWords(e.target.value)} /><button className="btn" disabled={!words.trim()}>Say it</button></form>}
           <button className="btn big" onClick={() => finish.current()}>I rest my case</button>
         </> : error ? <>{skip}<button className="btn big" onClick={() => void decide()}>Ask the jury again</button></>
@@ -168,13 +169,22 @@ export function RivalRound({ room, me, run, bar, flat, onLine }: Step & { flat: 
   );
 }
 
+/** The three you’re both talking to, and whose side they started on. */
+function Sofa({ room }: { room: Room }) {
+  return (
+    <ul className="sofa" aria-label="The jury">
+      {room.rival!.jurors.map((j, i) => <li key={j.playerId} className={j.from}><span>{JURORS[i]!.face}</span><b>{JURORS[i]!.name}</b><small>{j.from === "a" ? "with you" : "with her"}. Likes {JURORS[i]!.likes}</small></li>)}
+    </ul>
+  );
+}
+
 /** Who stayed, who went, and the words that did it. Code has checked that somebody really said them. */
 export function Jury({ room }: { room: Room }) {
   const { jurors, heard } = room.rival!;
   const minds = room.will!.movers.filter((m) => m.to === "a").length, lost = room.will!.movers.length - minds;
   return (
     <section className="body jury" tabIndex={0} aria-label="What the jury decided">
-      <h1>{minds === 2 ? "You won them all over." : minds === 1 ? (lost ? "You won one and lost one." : "You changed a mind.") : lost ? `${RIVAL.name} took your only friend.` : "Nobody budged."}{minds > 0 && <em> +{minds * 100}</em>}</h1>
+      <h1>{minds === 2 ? (lost ? "You won two and lost one." : "You won them all over.") : minds === 1 ? (lost ? "You won one and lost one." : "You changed a mind.") : lost ? `${RIVAL.name} took your only friend.` : "Nobody budged."}{minds > 0 && <em> +{minds * 100}</em>}</h1>
       <ul>
         {jurors.map((j, i) => {
           const p = room.players.find((x) => x.id === j.playerId), h = heard[i], to = h?.moved ? (j.from === "a" ? "b" : "a") : j.from;

@@ -91,3 +91,9 @@ it("doesn't take hearsay for proof, but keeps lines that put it right", () => {
   for (const q of ["Most accounts credit Glasgow, Scotland, in the early 1970s.", "Marco Polo is widely credited with bringing pasta to Italy.", "Legend has it the sandwich was invented at a card table."]) expect(hearsay(q), q).toBe(true);
   for (const q of ["Panama hats are often attributed to Panama, but they come from Ecuador.", "It's often said that bulls hate red. They don't.", "The M6 is the longest motorway in Britain.", "Contrary to popular belief, no one has said this quote in Casablanca."]) expect(hearsay(q), q).toBe(false);
 });
+
+it("a page that says it isn't sure can't prove anything", () => {
+  expect(hearsay("But while the specific origin of the dish cannot be proved with certainty, it is widely considered to be Glasgow.")).toBe(true);
+  expect(hearsay("The exact date remains disputed, but not the place.")).toBe(true);
+  expect(hearsay("Surprisingly, from a botanical point of view, bananas are considered berries.")).toBe(false);
+});

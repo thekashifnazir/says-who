@@ -59,7 +59,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const away = small || (room.phase === "talk" && !arguing && !listening) || (room.phase === "proof" && !cut) || room.phase === "final" || room.phase === "check" || room.will?.turn === "done";
   const internet = own && small && studio && room.phase === "vote" ? <Search room={room} /> : studio && !away ? (room.phase === "vote" && !room.quiz ? <Search room={room} /> : null) : listening ? <div className="internet"><Cloud mood="looking" /><p className="bubble">I’m listening. Make it good.</p></div> : moment && <Internet moment={moment} id={`${room.roundId}${moment}`} />;
   const bar = (buttons: ReactNode) => (
-    <Bar crowd={!(studio && seated) && !(live && room.players.length === 0) && !(room.rival && room.phase === "vote")} internet={internet} room={room.rival ? { ...room, players: room.players.filter((p) => p.id === room.rival!.you || p.id === room.rival!.roxy) } : room} online={online} onRemove={onRemove}>
+    <Bar crowd={!(studio && seated) && !(live && room.players.length === 0) && !(room.rival && room.phase === "vote")} internet={internet} room={room.rival ? { ...room, players: room.players.filter((p) => p.id === room.rival!.you || p.id === room.rival!.roxy) } : room} online={online} onRemove={room.demo || room.rival ? undefined : onRemove}>
       {error && <p className="error" role="alert">{error}</p>}
       {buttons}
     </Bar>
@@ -179,6 +179,7 @@ function Lobby({ room, me, run, bar }: Step) {
 
 function DemoTalk({ me, run, bar, flat, onLine }: Step & { flat: boolean; onLine: (line: Line) => void }) {
   const open = useMutation(api.argue.openVote);
+  useEffect(() => { new Image().src = "/pages/demo.webp"; }, []); // ready before it's needed, or it goes up half drawn
   const [shown, setShown] = useState(1);
   const done = shown >= DEMO.lines.length;
   useEffect(() => {
@@ -378,7 +379,7 @@ function Voting({ room, me, run, bar, studio, live, own }: Step & { studio: bool
   const sided = room.votesIn > room.players.length - people.length, sure = people.some((p) => p.voted); // you might be on the phone beside this, so it goes by the room
   useEffect(() => { // the demo and the live one carry on by themselves, sooner if you've picked
     if (!auto || !ready) return;
-    const t = setTimeout(() => run(reveal(me)), own && people.length === 0 ? 250 : sure ? 1500 : sided ? 5000 : room.demo ? 14_000 : 6000);
+    const t = setTimeout(() => run(reveal(me)), own && people.length === 0 ? 250 : sure ? 1500 : sided ? 5000 : room.demo ? 8000 : 6000);
     return () => clearTimeout(t);
   }, [auto, ready, sided, sure]); // eslint-disable-line react-hooks/exhaustive-deps
   const playHere = !own && (here || live || Boolean(mine) || (room.demo && !matchMedia("(min-width: 64rem) and (min-height: 36rem)").matches));
@@ -397,7 +398,7 @@ function Voting({ room, me, run, bar, studio, live, own }: Step & { studio: bool
           {live && <p className="livenote"><b className="livedot">Live</b> {own ? "Searching the web for this, right now." : HONEST}</p>}
           {!playHere && !room.demo && !own && <button className="btn ghost" onClick={() => setHere(true)}>Pick on this screen</button>}
           {room.opinion ? <button className="btn big" disabled={room.votesIn === 0} onClick={() => run(fight(me))}>{room.votesIn ? "Now change their minds" : "Pick a side first"}</button>
-            : <><button className={pitch ? "btn ghost" : "btn big"} disabled={!ready || (room.demo && !sided)} onClick={() => run(reveal(me))}>{room.demo && ready && !sided ? "Pick a side first" : failed ? "See what happened" : ready && room.search?.lines === 0 ? "See the verdict" : ready ? pitch ? "Skip to the proof" : "Show the proof" : "Still looking…"}</button>{pitch && <button className="btn big" onClick={() => run(fight(me))}>Now change their minds</button>}</>}
+            : <><button className={pitch ? "btn ghost" : "btn big"} disabled={!ready || (room.demo && !sided)} onClick={() => run(reveal(me))}>{room.demo && ready && !sided ? "Pick a side, or watch" : failed ? "See what happened" : ready && room.search?.lines === 0 ? "See the verdict" : ready ? pitch ? "Skip to the proof" : "Show the proof" : "Still looking…"}</button>{pitch && <button className="btn big" onClick={() => run(fight(me))}>Now change their minds</button>}</>}
         </>,
       )}
     </>

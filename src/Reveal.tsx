@@ -12,7 +12,9 @@ function outcomeOf(room: Room) {
   const v = room.reveal?.verdict ?? null;
   const side = v?.outcome === "a" || v?.outcome === "b" ? v.outcome : null;
   const settled = v && v.outcome !== "cant_settle" ? v : null;
+  const who = side === "a" ? room.aName : side === "b" ? room.bName : "";
   const heading = !v ? "Our search fell over."
+    : side && v.poll ? (who ? `Most people are with ${who === "You" ? "you" : who === "Them" ? "them" : who}.` : `Most people say ${quoted(side === "a" ? room.a : room.b)}.`)
     : side ? ((side === "a" ? room.aName : room.bName) ? isRight(side === "a" ? room.aName : room.bName) : `${quoted(side === "a" ? room.a : room.b)} is right.`)
     : v.outcome === "both_wrong" ? "You’re both wrong."
     : "Can’t settle this one.";
@@ -27,7 +29,7 @@ export function swayedLines(room: Room, side: "a" | "b" | null): string[] {
     const n = will.movers.filter((m) => m.to === s && m.playerId !== will.speakers[s]).length;
     if (!n) return [];
     const who = room.players.find((p) => p.id === will.speakers[s])?.name || (s === "a" ? room.aName : room.bName) || "Somebody";
-    return [`${who} talked ${n} ${room.rival ? (n === 1 ? "juror" : "jurors") : n === 1 ? "person" : "people"} ${s === side ? "into" : "out of"} the right answer.`];
+    return [`${who} talked ${n} ${room.rival ? (n === 1 ? "juror" : "jurors") : n === 1 ? "person" : "people"} ${s === side ? "into" : "out of"} the ${room.reveal?.verdict?.poll ? "popular" : "right"} answer.`];
   });
 }
 
@@ -42,7 +44,8 @@ function Took({ room }: { room: Room }) {
     ["Second look", "then our code ruled", t.check - t.pick],
     ...(t.photo ? [["Firecrawl", "photographed the page", t.photo - t.check] as [string, string, number]] : []),
   ];
-  return <div className="took"><p><strong>Found and checked in {secs(t.check)}</strong></p><ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
+  const twice = s?.taste ? "Tavily searched for the facts, then for a poll. Every line was checked twice." : s?.again ? "Tavily searched twice, the second time only on big-name sites. Every line was checked twice." : "";
+  return <div className="took"><p><strong>Found and checked in {secs(t.check)}</strong></p>{twice ? <p>{twice}</p> : <ul>{steps.map(([who, what, ms]) => <li key={who}><b>{who}</b> {what} <span>{secs(ms)}</span></li>)}</ul>}{out > 0 && <p>Thrown out: {out} {out === 1 ? "line" : "lines"} that didn’t pass our checks. <a href="/how" target="_blank">Try to fool them</a></p>}</div>;
 }
 
 /** Two real lines that can't both be right. Nobody wins, but you can see why. */
@@ -118,9 +121,10 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
             {beat >= 3 && settled && mine && <p className={"mypoints"}>{side === mine.side ? "You called it." : "You got it wrong."} {mine.points > 0 ? "+" : ""}{signed(mine.points)}</p>}
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
-            {v?.outcome === "cant_settle" && <p>{v.proofs.length > 1 ? "Real pages say both. Read them and carry on arguing." : `${v.reason} So nobody scores, and nobody can say we made it up.`}</p>}
+            {v?.outcome === "cant_settle" && <p>{v.proofs.length > 1 ? v.poll ? "Even the polls disagree. Read them and carry on arguing." : "Real pages say both. Read them and carry on arguing." : `${v.reason} So nobody scores, and nobody can say we made it up.`}</p>}
             {!settled && <Clash room={room} />}
             {v?.outcome === "cant_settle" && v.proofs.length < 2 && !room.saved && (room.search?.sites.length ?? 0) > 0 && <p className="why">It read {room.search!.sites.length} pages first, on {room.search!.sites.join(", ")}.</p>}
+            {settled?.poll && <p className="taste">It’s a matter of taste, so there’s no right answer. This is what people said when somebody asked them.</p>}
             {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "The live page wouldn’t open for a photo. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
@@ -171,6 +175,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
     <section className="reveal">
       <h1 className={`ruling ${side ?? ""}`}>{heading}</h1>
       <p className="mine">{verdict}</p>
+      {settled?.poll && <p>A matter of taste, so it’s what most people said.</p>}
       {swayedLines(room, side).map((line) => <p key={line}>{line}</p>)}
       {beaten.length > 0 && <p className="mine">You beat {list(beaten)}.</p>}
       {survey && <Survey survey={survey} beaten={won ? "got this wrong. Not you." : result ? "got this wrong too." : undefined} />}

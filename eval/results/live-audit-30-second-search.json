@@ -1,0 +1,776 @@
+{
+ "note": "The 30 audit arguments on the final code, 25 Dec 2026, after two changes: a second search on big-name sites when the first pages disagree, and a poll when it is a matter of taste. Two of the four that used to be refused now show a poll.",
+ "rows": [
+  {
+   "id": 301,
+   "question": "How long is a cricket pitch from stumps to stumps?",
+   "a": "22 yards",
+   "b": "24 yards",
+   "expected": "a",
+   "got": "a",
+   "seconds": 6.951,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Under the official MCC Laws of Cricket, the standard cricket pitch length is 22 yards, which equals 20.12 meters or 66 feet. This is measured from the center of one set of stumps to the center of the other.",
+     "supports": "a",
+     "title": "Cricket Pitch Length: Standard Dimensions, Markings & Full Guide",
+     "url": "https://nationalcricketteam.co.uk/cricket-pitch-length"
+    },
+    {
+     "quote": "22 yards (20.12 metres) from stump to stump. This has been the standard length since the Laws of Cricket were formalised in 1744.",
+     "supports": "a",
+     "title": "Cricket Pitch Dimensions | Length, Width, Markings & Creases | CricketerGuru",
+     "url": "https://cricketerguru.org/cricket-pitch-dimensions"
+    }
+   ]
+  },
+  {
+   "id": 302,
+   "question": "Which city is further west, Bristol or Edinburgh?",
+   "a": "Bristol",
+   "b": "Edinburgh",
+   "expected": "b",
+   "got": "b",
+   "seconds": 9.297,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "quote": "We don't know how to tell you this as we're still processing it ourselves, but in the UK, Edinburgh is actually situated further west than Bristol.",
+     "supports": "b",
+     "title": "Edinburgh is actually further west in the UK than Bristol | Edinburgh Live",
+     "url": "https://www.edinburghlive.co.uk/news/edinburgh-news/edinburgh-actually-further-west-uk-18848660"
+    }
+   ]
+  },
+  {
+   "id": 303,
+   "question": "Do ostriches bury their heads in the sand when they're scared?",
+   "a": "Yes, they do",
+   "b": "No, they don't",
+   "expected": "b",
+   "got": "b",
+   "seconds": 7.344,
+   "reason": "5 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Quick Answer: No. Ostriches do not bury their heads in the sand, even when frightened.",
+     "supports": "b",
+     "title": "Do Ostriches Really Bury Their Heads in the Sand? (Myth Debunked) - OstrichPro",
+     "url": "https://ostrichpro.com/do-ostriches-really-bury-their-heads-in-the-sand"
+    },
+    {
+     "quote": "Contrary to the popular myth, ostriches do not bury their head in the sand when scared or frightened.",
+     "supports": "b",
+     "title": "Truth or Tail: Do ostriches really bury their head in the sand when scared or frightened?| Cleveland Zoological Society | March 11, 2020",
+     "url": "https://www.clevelandzoosociety.org/z/2020/03/11/truth-or-tail-do-ostriches-really-bury-their-head-in-the-sand-when-scared-or-frightened%2523:~:text=Contrary%25252520to%25252520the%25252520popular%25252520myth,blend%25252520in%25252520with%25252520the%25252520terrain."
+    },
+    {
+     "quote": "These birds don’t actually bury their heads in the sand when faced with danger or a predator.",
+     "supports": "b",
+     "title": "14 Wonderful & Weird Ostrich Facts | World Animal Protection",
+     "url": "https://www.worldanimalprotection.org/latest/blogs/ostrich-facts"
+    }
+   ]
+  },
+  {
+   "id": 304,
+   "question": "Does shaving make hair grow back thicker?",
+   "a": "Yes, it does",
+   "b": "No, it doesn't",
+   "expected": "b",
+   "got": "b",
+   "seconds": 4.372,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "No — shaving hair doesn't change its thickness, color or rate of growth.",
+     "supports": "b",
+     "title": "Shaving hair: Does shaved hair grow back thicker?",
+     "url": "https://www.mayoclinic.org/healthy-lifestyle/adult-health/expert-answers/hair-removal/faq-20058427?p=1"
+    },
+    {
+     "quote": "No. Shaving does not make hair grow back thicker, darker or faster.",
+     "supports": "b",
+     "title": "Does Shaving Make Hair Grow Back Thicker? The Myth Explained",
+     "url": "https://watermanshair.com/blogs/the-science-of-living/unveiling-the-truth-does-shaving-really-cause-hair-to-grow-back-thicker-discover-the-myths-and-facts"
+    }
+   ]
+  },
+  {
+   "id": 305,
+   "question": "What is the largest desert on Earth?",
+   "a": "Antarctica",
+   "b": "The Sahara",
+   "expected": "a",
+   "got": "a",
+   "seconds": 13.202,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "By that measure, Antarctica is actually the largest desert on Earth, occupying an area of about 5.5 million square miles, with the Arctic coming in second, at nearly 5.4 million square miles.",
+     "supports": "a",
+     "title": "The Sahara Desert: Everything to Know About the Largest Desert in the World | Discover Magazine",
+     "url": "https://www.discovermagazine.com/planet-earth/the-sahara-desert-everything-to-know-about-the-largest-desert-in-the-world"
+    },
+    {
+     "quote": "Antarctica, covering 14.2 million square kilometers, is technically the world's largest desert because it receives less than 200 millimeters of precipitation annually across most of its interior — less than the Sahara.",
+     "supports": "a",
+     "title": "Sahara vs Antarctic Desert: Size, Temperature & Rainfall | Geography Worlds",
+     "url": "https://geographyworlds.com/blog/sahara-vs-antarctic-desert-comparison"
+    },
+    {
+     "quote": "Under that definition, the largest desert on Earth is the continent of Antarctica, which covers about 14.2 million square kilometres and is, by area, more than 50% larger than the Sahara.",
+     "supports": "a",
+     "title": "The Sahara is usually depicted as the world's largest desert, but because a desert is defined by rainfall rather than temperature, the entire continent of Antar",
+     "url": "https://spacedaily.com/d-the-sahara-is-usually-depicted-as-the-worlds-largest-desert-but-because-a-desert-is-defined-by-rainfall-rather-than-temperature-the-entire-continent-of-antarctica-is-technically-the-largest-desert"
+    }
+   ]
+  },
+  {
+   "id": 306,
+   "question": "Which is hotter, a bolt of lightning or the surface of the Sun?",
+   "a": "A bolt of lightning",
+   "b": "The surface of the Sun",
+   "expected": "a",
+   "got": "a",
+   "seconds": 9.172,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "A single bolt of lightning can reach temperatures of approximately 30,000 Kelvin (about 53,540 degrees Fahrenheit), which is roughly five times hotter than the surface of the sun.",
+     "supports": "a",
+     "title": "Fact Check: Lightning is hotter than the surface of the s... - True | FactSentinel",
+     "url": "https://factsentinel.com/check/lightning-is-hotter-than-the-surface-of-the-sun"
+    },
+    {
+     "quote": "A single lightning bolt can reach around 30,000°C, which is roughly five times hotter than the Sun’s surface at about 5,500°C.",
+     "supports": "a",
+     "title": "Lightning Explained, Why Bolts Are Hotter Than the Suns Surface | Viral News - News18",
+     "url": "https://news18.com/viral/a-single-lightning-bolt-is-hotter-than-the-suns-surface-ws-el-10053093.html"
+    },
+    {
+     "quote": "Yes. A typical lightning bolt can reach about 30,000 kelvin (roughly 27,700°C), which is several times hotter than the Sun’s visible surface, at about 5,500°C. It’s important to note that the Sun’s core is far hotter (millions of degrees), but that region differs from the surface plasma in temperature context.",
+     "supports": "a",
+     "title": "What is the temperature of a lightning bolt?",
+     "url": "https://kevinsautos.com/faq/what-is-the-temperature-of-a-lightning-bolt.html"
+    }
+   ]
+  },
+  {
+   "id": 307,
+   "question": "Does a duck's quack echo?",
+   "a": "Yes, it does",
+   "b": "No, it doesn't",
+   "expected": "a",
+   "got": "a",
+   "seconds": 8.201,
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The vampiric cry in the reverberation chamber demonstrated that quacks reflect from surfaces like every other sound.",
+     "supports": "a",
+     "title": "Duck's Quacks Don't Echo? | Snopes.com",
+     "url": "https://www.snopes.com/fact-check/ducking-the-question"
+    },
+    {
+     "quote": "The myth that a duck's quack doesn't echo is false. Duck quacks produce sound waves like any other noise, which reflect off surfaces causing echoes.",
+     "supports": "a",
+     "title": "Does a duck's quack echo?",
+     "url": "https://www.justanswer.com/pet-bird/174ke-does-duck-s-quack-echo.html"
+    },
+    {
+     "quote": "The tests revealed that a duck's quack definitely echoes, just like any other sound, but perhaps not as noticeably.",
+     "supports": "a",
+     "title": "CNN.com - Science 'quacks' urban duck myth - Sep. 9, 2003",
+     "url": "http://edition.cnn.com/2003/TECH/science/09/08/duck.quack/index.html"
+    }
+   ]
+  },
+  {
+   "id": 308,
+   "question": "Before decimalisation, how many old pence made up a pound?",
+   "a": "144",
+   "b": "240",
+   "expected": "b",
+   "got": "b",
+   "seconds": 4.487,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "There were therefore 240 pence in a pound.",
+     "supports": "b",
+     "title": "List of British banknotes and coins - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_British_bank_notes_and_coins"
+    },
+    {
+     "quote": "One pound was made up of 240 pence, with 12 pence to the shilling and 20 shillings to the pound.",
+     "supports": "b",
+     "title": "Decimalisation | NatWest Group Heritage Hub",
+     "url": "https://natwestgroup.com/heritage/subjects/decimalisation.html"
+    },
+    {
+     "quote": "Prior to decimalisation, the pound was divided into twenty shillings, with each shilling equal to twelve pence, making a total of 240 pence to the pound.",
+     "supports": "b",
+     "title": "THE BRITISH POUND STERLING",
+     "url": "https://www.solarnavigator.net//venture_capital/the_pound_sterling.htm"
+    }
+   ]
+  },
+  {
+   "id": 309,
+   "question": "Does anyone say the exact words \"Play it again, Sam\" in Casablanca?",
+   "a": "Yes, it's in the film",
+   "b": "No, nobody says it",
+   "expected": "b",
+   "got": "b",
+   "seconds": 6.508,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "And the answer is: nobody. That line isn’t in the movie.",
+     "supports": "b",
+     "title": "Who Says, \"Play It Again, Sam\" in the Movie \"Casablanca\"?",
+     "url": "https://www.debisimons.com/who-says-play-it-again-sam-in-casablanca"
+    },
+    {
+     "quote": "Contrary to popular belief, no one has said this quote in Casablanca.",
+     "supports": "b",
+     "title": "15 Famous Quotes That Were Never Actually Said",
+     "url": "https://www.oldest.org/people/famous-quotes-that-were-never-actually-said"
+    },
+    {
+     "quote": "At no point in Casablanca does anyone say those words, in that order.",
+     "supports": "b",
+     "title": "5 Famous Catchphrases That Don’t Actually Exist | Cracked.com",
+     "url": "https://www.cracked.com/article_40387_5-famous-catchphrases-that-dont-actually-exist.html"
+    }
+   ]
+  },
+  {
+   "id": 310,
+   "question": "Which country has more lakes, Finland or Canada?",
+   "a": "Finland",
+   "b": "Canada",
+   "expected": "b",
+   "got": "b",
+   "seconds": 11.715,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Canada has the most lakes in the world, boasting over 2 million lakes that cover about 9% of its surface area. In comparison, Finland ranks second with around 187,888 lakes.",
+     "supports": "b",
+     "title": "https://travelpander.com/country-with-the-most-lakes/",
+     "url": "https://travelpander.com/country-with-the-most-lakes"
+    },
+    {
+     "quote": "Finland is popularly called the Land of a Thousand Lakes and has thousands of lakes but Canada has far more lakes.",
+     "supports": "b",
+     "title": "Which Country has the most Lakes in the World?",
+     "url": "https://www.jagranjosh.com/general-knowledge/country-with-most-lakes-in-the-world-1820012627-1"
+    }
+   ]
+  },
+  {
+   "id": 311,
+   "question": "In steel-tip darts, how high off the floor should the centre of the bullseye be?",
+   "a": "5 ft 8 in",
+   "b": "6 ft",
+   "expected": "a",
+   "got": "a",
+   "seconds": 6.361,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Hang a dartboard so the center of the bullseye sits 5 ft 8 in (173 cm) above the finished floor.",
+     "supports": "a",
+     "title": "How High to Hang a Dartboard: Height, Distance & Setup – Pool Table Portfolio",
+     "url": "https://www.pooltableportfolio.com/blogs/magazine/the-ultimate-guide-to-hanging-your-dartboard-perfectly"
+    },
+    {
+     "quote": "The centre of the board (bullseye) hangs 1.73 m (5 ft 8 in) above the floor.",
+     "supports": "a",
+     "title": "Dartboard Height & Oche Distance (UK and Metric)",
+     "url": "https://smartdart.app/en/darts-rules/board-setup"
+    },
+    {
+     "quote": "The center of the bullseye goes 5 ft 8 in from the floor: 68 in, or 173 cm.",
+     "supports": "a",
+     "title": "Dart board height: 5 ft 8 in to the bullseye · Tapepal",
+     "url": "https://tapepal.app/guides/dart-board-height"
+    }
+   ]
+  },
+  {
+   "id": 312,
+   "question": "How long did the Isner v Mahut match at Wimbledon 2010 last in total?",
+   "a": "Just over 8 hours",
+   "b": "Just over 11 hours",
+   "expected": "b",
+   "got": "b",
+   "seconds": 6.248,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Isner, seeded 23rd, defeated Mahut, a qualifier, 6–4, 3–6, 6–7(7–9), 7–6(7–3), 70–68, in 11 hours and 5 minutes over three days.",
+     "supports": "b",
+     "title": "Isner–Mahut match at the 2010 Wimbledon Championships - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Isner–Mahut_match_at_the_2010_Wimbledon_Championships"
+    },
+    {
+     "quote": "The new record now stood at 11 hours and five minutes over three days, and consisted of 183 games.",
+     "supports": "b",
+     "title": "The longest match in history - The Championships, Wimbledon - Official Site by IBM",
+     "url": "https://www.wimbledon.com/en_gb/news/articles/2015-06-24/the_longest_match_in_history.html"
+    },
+    {
+     "quote": "The match lasted 11 hours and five minutes and took place over three days, with the last set alone — eight hours 11 minutes — being long enough to have broken the previous longest-match record.",
+     "supports": "b",
+     "title": "France’s marathon man Mahut calls time on tennis career | Arab News",
+     "url": "https://www.arabnews.com/node/2620797/%7B%7B"
+    }
+   ]
+  },
+  {
+   "id": 313,
+   "question": "Do killer whales belong to the dolphin family?",
+   "a": "Yes, they do",
+   "b": "No, they don't",
+   "expected": "a",
+   "got": "a",
+   "seconds": 4.621,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "It is the largest member of the Delphinidae family, or dolphins.",
+     "supports": "a",
+     "title": "Killer Whale | NOAA Fisheries",
+     "url": "https://www.fisheries.noaa.gov/species/killer-whale?gsid=3c019195-c908-4c6e-883e-15fc64357145&page=16"
+    },
+    {
+     "quote": "Yes, a killer whale or orca is a dolphin. It belongs to the family Delphinidae or oceanic dolphins.",
+     "supports": "a",
+     "title": "Are Killer Whales Dolphins or Whales? - SciQuest",
+     "url": "https://sciquest.org/are-killer-whales-dolphins-or-whales"
+    }
+   ]
+  },
+  {
+   "id": 314,
+   "question": "How many feet are there in a fathom?",
+   "a": "Eight",
+   "b": "Six",
+   "expected": "b",
+   "got": "b",
+   "seconds": 4.521,
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "I'm feeling lucky, show me some random units. ›› Definition: Fathom. unit of length equal to six feet used to measure depth of water ›› Definition: Foot",
+     "supports": "b",
+     "title": "https://nlp.cs.washington.edu/triviaqa/ms/qf_1364.html",
+     "url": "https://nlp.cs.washington.edu/triviaqa/ms/qf_1364.html"
+    },
+    {
+     "quote": "One fathom equals exactly 6 feet.",
+     "supports": "b",
+     "title": "How many feet are in a fathom",
+     "url": "https://www.justanswer.com/health/0c5ir-feet-fathom.html"
+    },
+    {
+     "quote": "A fathom equals exactly 6 feet, or 1.8288 meters.",
+     "supports": "b",
+     "title": "How Deep Is A Fathom In The Ocean? [Maritime Measurements]",
+     "url": "https://maritimepage.com/how-deep-is-a-fathom-in-the-ocean"
+    }
+   ]
+  },
+  {
+   "id": 315,
+   "question": "Is allspice a mix of several spices or one single spice?",
+   "a": "A mix of several spices",
+   "b": "One single spice",
+   "expected": "b",
+   "got": "b",
+   "seconds": 5.358,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Despite what its name may suggest, allspice isn't a mix of spices, but a single spice derived from the unripe berry of the Pimenta dioica Myrtle tree.",
+     "supports": "b",
+     "title": "Allspice Is Perfect For Cooking, Baking, Pickling & More",
+     "url": "https://www.delish.com/cooking/a38123237/what-is-nutmeg"
+    },
+    {
+     "quote": "Despite the name, allspice is a single spice, not a mixture of several spices.",
+     "supports": "b",
+     "title": "Allspice meaning: An aromatic spice that looks like pepperc…",
+     "url": "https://www.zann.app/dictionary/allspice"
+    },
+    {
+     "quote": "Allspice, contrary to its name, is one single spice that comes from the dried berries of the evergreen pimento tree.",
+     "supports": "b",
+     "title": "Baking With Spices {The Essential Baking Spices You Need} - One Hot Oven®",
+     "url": "https://onehotoven.com/baking-with-spices-the-essential-baking-spices-you-need"
+    }
+   ]
+  },
+  {
+   "id": 316,
+   "question": "Which country do Panama hats originally come from?",
+   "a": "Ecuador",
+   "b": "Panama",
+   "expected": "a",
+   "got": "a",
+   "seconds": 4.972,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Despite their name, Panama hats originated in Ecuador where they are made to this day.",
+     "supports": "a",
+     "title": "Panama hat",
+     "url": "https://en.wikipedia.org/wiki/Panama_hat"
+    },
+    {
+     "quote": "Panama hats are handmade from toquilla straw, originally from Ecuador.",
+     "supports": "a",
+     "title": "Where Are Panama Hats Made? [Comprehensive Answer] - CGAA.org",
+     "url": "https://www.cgaa.org/article/where-are-panama-hats-made"
+    },
+    {
+     "quote": "The name makes it easy to believe that, but they actually come from Ecuador.",
+     "supports": "a",
+     "title": "History of Panama Hats: Real Story of the Misunderstood Hat",
+     "url": "https://thefashionchoice.com/history-of-panama-hats"
+    }
+   ]
+  },
+  {
+   "id": 317,
+   "question": "Which lake is deeper, Windermere or Wastwater?",
+   "a": "Windermere",
+   "b": "Wastwater",
+   "expected": "b",
+   "got": "b",
+   "seconds": 10.423,
+   "reason": "4 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The next deepest is Windermere (around 64 m) — so if you've seen it claimed that Windermere or Ullswater is England's deepest, that's a common mix-up: it's Wast Water, with Windermere second.",
+     "supports": "b",
+     "title": "Wastwater (Wast Water) — England's deepest lake, the Screes",
+     "url": "https://hikes.guide/places/wast-water.html"
+    },
+    {
+     "quote": "Wast Water is only about 4.8 kilometres long, but it is the deepest lake in England, at more than 70 metres.",
+     "supports": "b",
+     "title": "Lake District Records: Biggest, Deepest, Highest, Wettest – LakeDistrict.Art",
+     "url": "https://lakedistrict.art/blogs/lake-district-art/lake-district-records-biggest-deepest-highest-wettest"
+    },
+    {
+     "quote": "Wastwater is located in the beautiful Lake District of Cumbria and is England’s deepest lake. It reaches a depth of 243 feet.",
+     "supports": "b",
+     "title": "Discover the 8 Deepest Lakes in England - A-Z Animals",
+     "url": "https://a-z-animals.com/blog/discover-the-deepest-lakes-in-england"
+    }
+   ]
+  },
+  {
+   "id": 318,
+   "question": "What is the dot above a lowercase i called?",
+   "a": "A tittle",
+   "b": "A serif",
+   "expected": "a",
+   "got": "a",
+   "seconds": 5.765,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The dot over a lowercase “i” is called a tittle.",
+     "supports": "a",
+     "title": "What Is the Dot Over a Lowercase 'i' Called? - Parade",
+     "url": "https://parade.com/living/what-do-you-call-the-dot-over-a-lowercase-i"
+    },
+    {
+     "quote": "The dot above lowercase “i” has an official name — it’s called a tittle.",
+     "supports": "a",
+     "title": "The Dot Above Lowercase “i” Has a Name — and a Surprisingly Late History - Letterhanna Studio",
+     "url": "https://letterhanna.com/letter-i-designs"
+    }
+   ]
+  },
+  {
+   "id": 319,
+   "question": "Which film came out first, Alien or Grease?",
+   "a": "Alien",
+   "b": "Grease",
+   "expected": "b",
+   "got": "cant_settle",
+   "seconds": 22.752,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 320,
+   "question": "Is Bombay duck a type of fish or a type of bird?",
+   "a": "A type of fish",
+   "b": "A type of bird",
+   "expected": "a",
+   "got": "a",
+   "seconds": 6.58,
+   "reason": "5 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Bombay duck is bombil, a lizardfish (Harpadon nehereus) caught off Mumbai and coastal Maharashtra, and it is best eaten as bombil fry. There’s no bird involved at all.",
+     "supports": "a",
+     "title": "7 Regional Indian Street Foods Worth the Trip (2026 Guide) - New York Street Food",
+     "url": "https://newyorkstreetfood.com/food-travel/regional-indian-street-foods"
+    },
+    {
+     "quote": "There are many legends associated with it, some plausible some utterly bizarre, but before we jump to that, let’s understand what is Bombay Duck (Harpadon nehereus)?Also known as bummalo, boomla or Bombil, Bombay duck is a species of lizard fish. That’s right, it is a fish and not a duck, and in marine community it is also called a ‘strange fish’ because of its uneven distribution across Indian coast.",
+     "supports": "a",
+     "title": "Bombay Duck Is Not A Duck, But Why Is It Called So?",
+     "url": "https://www.slurrp.com/article/bombay-duck-is-not-a-duck-but-why-is-it-called-so-1637154937063"
+    },
+    {
+     "quote": "Bombay duck is not a duck at all. It’s a saltwater fish found primarily off the western coast of India, prized for its delicate, melt-in-the-mouth texture when fresh and its intensely pungent smell when dried.",
+     "supports": "a",
+     "title": "What Is Bombay Duck? The Fish Behind the Name - ScienceInsights",
+     "url": "https://scienceinsights.org/what-is-bombay-duck-the-fish-behind-the-name"
+    }
+   ]
+  },
+  {
+   "id": 321,
+   "question": "What mainly decides which way water swirls down a normal bathroom sink?",
+   "a": "The basin and how the water is moving",
+   "b": "The Earth's rotation",
+   "expected": "a",
+   "got": "a",
+   "seconds": 8.545,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Anyone who has tried knows that water can easily be made to swirl in either direction in a drain if it is prodded a little first by stirring.",
+     "supports": "a",
+     "title": "The Bathtub Vortex | Geophysical Institute",
+     "url": "https://www.gi.alaska.edu/alaska-science-forum/bathtub-vortex-0"
+    },
+    {
+     "quote": "Drain direction is controlled by the shape of the basin, how water was initially moving, residual currents, and imperfections in the plumbing.",
+     "supports": "a",
+     "title": "Why Water Spirals Down Drains: Coriolis Effect Truth | Triv Central",
+     "url": "https://trivcentral.com/coriolis-effect-water-drains"
+    },
+    {
+     "quote": "What actually determines the direction water takes when it drains is the shape of your basin, the residual turbulence left by the faucet, and the geometry of the drain hole. The rotation of the Earth has, at this scale, almost nothing to do with it.",
+     "supports": "a",
+     "title": "Is the Earth's Rotation in Your Sink Really Caused by Something Else? - Space Group",
+     "url": "https://www.spacegroup.no/is-the-earths-rotation-in-your-sink-really-caused-by-something-else"
+    }
+   ]
+  },
+  {
+   "id": 322,
+   "question": "Who won the first FA Cup final in 1872?",
+   "a": "Wanderers",
+   "b": "Royal Engineers",
+   "expected": "a",
+   "got": "a",
+   "seconds": 3.97,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Wanderers won the first FA Cup, beating Royal Engineers 1-0 on 16 March 1872 at Kennington Oval in London.",
+     "supports": "a",
+     "title": "First FA Cup Final: How Wanderers Won the 1872... | TMJ",
+     "url": "https://thematchjournal.com/2026/03/02/first-fa-cup-final"
+    },
+    {
+     "quote": "On this day in 1872 Wanderers FC beat the Royal Engineers 1-0 at the Kennington Oval to win the first ever contesting of the Football Association Challenge Cup.",
+     "supports": "a",
+     "title": "16 March 1872: Wanderers win the first FA Cup final | MoneyWeek",
+     "url": "https://moneyweek.com/384218/16-march-1872-wanderers-win-the-first-fa-cup-final"
+    }
+   ]
+  },
+  {
+   "id": 323,
+   "question": "How long did the Hundred Years' War last, from its start to its end?",
+   "a": "100 years",
+   "b": "110 years",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 6.755,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "By this calculation, the Hundred Years’ War actually lasted 116 years.",
+     "supports": "neither",
+     "title": "How long was the Hundred Years’ War? | HISTORY",
+     "url": "https://www.history.com/articles/how-long-was-the-hundred-years-war"
+    },
+    {
+     "quote": "It lasted from 1337 to 1453, which is 116 years!",
+     "supports": "neither",
+     "title": "Hundred Years' War Facts for Kids",
+     "url": "https://kids.kiddle.co/Hundred_Years%27_War"
+    }
+   ]
+  },
+  {
+   "id": 324,
+   "question": "How many tiles are there in a standard English Scrabble set?",
+   "a": "98",
+   "b": "104",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 5.3,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "An English-language Scrabble set contains 100 tiles, 98 of which are marked with a letter and a point value between 1 and 10.",
+     "supports": "neither",
+     "title": "Scrabble - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Triple_word_score"
+    },
+    {
+     "quote": "The standard tile set for English-language Scrabble contains 100 tiles, including 98 letter tiles distributed by frequency in English usage and 2 blank tiles.",
+     "supports": "neither",
+     "title": "Scrabble — Grokipedia",
+     "url": "https://grokipedia.com/page/Scrabble"
+    }
+   ]
+  },
+  {
+   "id": 325,
+   "question": "In football, how many yards is the penalty spot from the goal line?",
+   "a": "10 yards",
+   "b": "11 yards",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 5.39,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "The penalty spot is located 12 yards (11.0 m) away from the goal line.",
+     "supports": "neither",
+     "title": "Penalty area - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Penalty_area_(football)"
+    },
+    {
+     "quote": "The penalty spot is 11 meters, or 12 yards, from the goal line.",
+     "supports": "neither",
+     "title": "What is a Penalty in Football - RantSports",
+     "url": "https://www.rantsports.com/nfl/wiki/what-is-a-penalty-in-football"
+    }
+   ]
+  },
+  {
+   "id": 326,
+   "question": "What was Pixar's first feature film?",
+   "a": "Finding Nemo",
+   "b": "Monsters, Inc.",
+   "expected": "both_wrong",
+   "got": "both_wrong",
+   "seconds": 6.858,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "quote": "Pixar's first feature, Toy Story, was released in November 1995 and was the first feature film made entirely with computer animation.(#cite_note-founded-org-4) The studio went on to release a feature almost every year through the 2000s, building a reputation for pairing technical innovation with character-driven storytelling.",
+     "supports": "neither",
+     "title": "List of Pixar Films",
+     "url": "https://cartoonwiki.toonsmag.org/wiki/List_of_Pixar_films"
+    },
+    {
+     "quote": "Following their first full feature, the groundbreaking Toy Story in 1995, the studio made A Bug’s Life three years later in 1998, the Toy Story sequel in 1999 and Monsters Inc two years later.",
+     "supports": "neither",
+     "title": "The lasting legacy of 'Finding Nemo' 20 years on",
+     "url": "https://faroutmagazine.co.uk/the-lasting-legacy-of-finding-nemo"
+    }
+   ]
+  },
+  {
+   "id": 327,
+   "question": "On a scone, should the jam or the cream go on first?",
+   "a": "Jam first",
+   "b": "Cream first",
+   "expected": "cant_settle",
+   "got": "a",
+   "seconds": 10.6,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Given the distinctly red tone of the map above, it is no surprise to see that the overall national results show a heavy lead for jam-firsters, which is practiced by 62% of Britons compared to 28% for the cream-first opponents.",
+     "supports": "a",
+     "title": "The scone pronunciation map of Britain | YouGov",
+     "url": "https://yougov.co.uk/society/articles/50339-the-scone-pronunciation-map-of-britain"
+    },
+    {
+     "quote": "Given the distinctly red tone of the map above, it is no surprise to see that the overall national results show a heavy lead for jam-firsters, which is practiced by 62% of Britons compared to 28% for the cream-first opponents.",
+     "supports": "a",
+     "title": "The scone pronunciation map of Britain",
+     "url": "https://yougov.com/en-gb/articles/50339-the-scone-pronunciation-map-of-britain"
+    },
+    {
+     "quote": "New research by Love Fresh Berries has found that an impressive nine in ten Brits eat scones – with 62% of scone eaters putting jam on first before cream, with just 23% putting on cream first and jam second.",
+     "supports": "a",
+     "title": "Jam Or Cream First On Scones? New Research Finds A Clear Preference",
+     "url": "https://www.luxuriousmagazine.com/jam-or-cream-first-on-scones"
+    }
+   ]
+  },
+  {
+   "id": 328,
+   "question": "Which city was chicken tikka masala first made in?",
+   "a": "Glasgow",
+   "b": "Birmingham",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 14.65,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": []
+  },
+  {
+   "id": 329,
+   "question": "Which is the better city for a night out, Edinburgh or Glasgow?",
+   "a": "Edinburgh",
+   "b": "Glasgow",
+   "expected": "cant_settle",
+   "got": "cant_settle",
+   "seconds": 11.923,
+   "reason": "It’s a matter of taste, and we couldn’t find a poll.",
+   "proofs": []
+  },
+  {
+   "id": 330,
+   "question": "Was the book better than the film?",
+   "a": "The book was better",
+   "b": "The film was better",
+   "expected": "cant_settle",
+   "got": "a",
+   "seconds": 9.763,
+   "reason": "It’s a matter of taste, so the most popular answer wins.",
+   "proofs": [
+    {
+     "quote": "Of the 19 book/film combinations we surveyed, for just three did people think that the film was better than the book. The remaining 16 all saw the book preferred over the film by double-digits margins.",
+     "supports": "a",
+     "title": "The book is almost always better than the film",
+     "url": "https://yougov.com/en-gb/articles/16842-book-almost-always-better-film"
+    },
+    {
+     "quote": "Overall, 34% of people enjoyed the book, compared to 27% who preferred the movie.",
+     "supports": "a",
+     "title": "Book vs. Movie: A Survey Settles the Debate Over Which Is Better",
+     "url": "https://nblik.com/article/342148/1747"
+    },
+    {
+     "quote": "The survey of 2,000 American book readers revealed 67% preferred the book version to the movie from which it’s adapted, but half of those polled say they prefer to watch a movie first, then pick up its original source.",
+     "supports": "a",
+     "title": "Page to screen: Survey shows most people say a book is usually better than a movie based on it – KB101 FM",
+     "url": "https://www.kb101fm.com/page-to-screen-survey-shows-most-people-say-a-book-is-usually-better-than-a-movie-based-on-it"
+    }
+   ]
+  }
+ ]
+}
