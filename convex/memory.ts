@@ -1,63 +1,36 @@
-import { v } from "convex/values";
-import { CAUGHT, type Ending, type PersonId } from "../shared/game.ts";
+import { v, type Infer } from "convex/values";
+import type { Ending, PersonId } from "../shared/game.ts";
+import { factsOf, noteFor, safe } from "../shared/gossip.ts";
 import { says } from "../shared/names.ts";
-import { PEOPLE } from "../shared/people.ts";
-import { dayOf } from "../shared/smalltalk.ts";
 import { internal } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx } from "./_generated/server";
 import { ordinary } from "./lib/street.ts";
 import { limits } from "./limits";
-import { person } from "./schema";
+import { fact, person } from "./schema";
 
 /**
- * They remember you. Supermemory keeps a small memory for each player and person: what each
- * visit was like, in our words. Convex could tell us the last wrong name by itself. What it
- * can't do is hear "How's the decking coming on?" and think of the day you asked about the shed,
- * so that's what this is for: the memory that fits what you've just said.
+ * Gossip: the three of them talk about you behind your back.
  *
- * It's a bonus. With no key, or a slow day, or a bad one, the game doesn't notice.
+ * Convex keeps the facts. They're there the moment a game ends, so the next one always has
+ * some, with no key, on a slow day, or ten seconds later. It knows what's been said already,
+ * and it can match the same excuse or the same word.
+ *
+ * Supermemory chooses. It gets the same sentences and finds the one that fits what you've
+ * just said by what it means, so a question about a gym locker brings up the parcel label you
+ * asked the neighbour about. All we take back is which fact it was. Their words never reach the
+ * game, and if it's slow or down, the plain match does.
+ *
+ * They go in as "superrag", which stores the sentence as it is and can be searched in seconds.
+ * As "memory" it'd be reworded first, wait longer, and cost five times as much.
  */
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const MOST = 3;
-const PROFILE_WAIT = 1000, FIT_WAIT = 400; // the first is behind the scenes. The second holds up an answer
+const WAIT = 400; // it holds up an answer
 
-const THEM: Record<PersonId, string> = { neighbour: "the neighbour", gym: "the gym regular", boss: "the boss" };
-const ENDED: Record<Ending, string> = {
-  right: "The visitor got the name right in the end.",
-  wrong: "The visitor got the name wrong.",
-  caught: `The visitor asked for the name ${CAUGHT} times and was found out.`,
-  silent: "The visitor said nothing at all when it came to the name.",
-};
-const ASKED: Record<string, string> = {
-  label: "a parcel label", phone: "how to save a phone number", call: "what people shout", mug: "a mug", tag: "a name badge", form: "filling in a form", email: "an email address",
-  nickname: "a nickname", others: "what other people say", card: "signing a card", song: "a birthday song", namesake: "somebody with the same name", order: "a coffee order", story: "a book about them",
-};
-
-/** Things from their life that came up. Always our own word for it, never what the player typed. */
-function cameUp(person: PersonId, lines: string[]): string[] {
-  const { themes, bits } = PEOPLE[person];
-  return themes.filter((t) => lines.some((l) => new RegExp(`\\b(?:${t})`, "i").test(l)))
-    .flatMap((t) => bits.map((b) => new RegExp(`\\b(?:${t})\\w*`, "i").exec(b)?.[0].toLowerCase()).find(Boolean) ?? []);
-}
-
-/** One visit, as they'd remember it. No real name, since they've a new one every time. */
-export function visitOf(door: Doc<"doors">, how: Ending, called: string | null): string {
-  const them = THEM[door.person], said = (who: "you" | "them") => door.lines.filter((l) => l.who === who).map((l) => l.text);
-  const yours = cameUp(door.person, said("you")), theirs = cameUp(door.person, said("them")).filter((t) => !yours.includes(t));
-  const wrong = how === "wrong" ? ordinary(called) : null, trick = ASKED[door.tricks.at(-1) ?? ""];
-  return [
-    wrong ? `The visitor introduced ${them} as ${wrong}.` : ENDED[how],
-    trick && `The visitor got somewhere by asking about ${trick}.`,
-    ...yours.slice(0, 4).map((t) => `The visitor asked about ${them}'s ${t}.`),
-    ...theirs.slice(0, 4).map((t) => `The visitor heard about ${them}'s ${t}.`),
-  ].filter(Boolean).join(" ");
-}
-
-/** A place of its own for each player and person. It's made from their key, and can't be turned back into it. */
-export async function spaceFor(key: string, person: PersonId): Promise<string> {
+/** One space for each player. It's made from their key, and can't be turned back into it. */
+export async function spaceFor(key: string): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`have-you-two-met|${key}`));
-  return `${[...new Uint8Array(hash)].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("")}_${person}`;
+  return `player_${[...new Uint8Array(hash)].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 }
 
 async function supermemory(path: string, method: "POST" | "DELETE", body: object | null, waitMs: number): Promise<unknown> {
@@ -79,126 +52,103 @@ async function trouble(ctx: ActionCtx, error: unknown) {
   await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "memory-failed", status });
 }
 
-/** As a solo game ends. The row's written first, so nothing's ever kept that we don't know to delete. */
+const vNote = v.object({ id: v.id("gossip"), text: v.string(), from: person });
+
+/** As a solo game ends. Convex has the facts first, so nothing's ever sent that we don't know to delete. */
 export async function keep(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null) {
-  if (!env.SUPERMEMORY_API_KEY || !door.goes) return;
-  if (!(await limits.limit(ctx, "playerMemory", { key: door.you })).ok || !(await limits.limit(ctx, "dayMemory")).ok) return;
-  await ctx.db.insert("visits", { key: door.you, person: door.person, code: door.code });
-  await ctx.scheduler.runAfter(0, internal.memory.store, { key: door.you, person: door.person, code: door.code, text: visitOf(door, how, called), day: dayOf(Date.now()) });
+  const facts = factsOf({ person: door.person, lines: door.lines, story: door.paper?.text ?? null, how, called: ordinary(called) });
+  if (!facts.length) return;
+  const sent = Boolean(env.SUPERMEMORY_API_KEY) && (await limits.limit(ctx, "playerMemory", { key: door.you })).ok && (await limits.limit(ctx, "dayMemory")).ok;
+  const notes: Infer<typeof vNote>[] = [];
+  for (const f of facts) notes.push({ id: await ctx.db.insert("gossip", { key: door.you, fact: f, sent, told: false }), text: noteFor(f), from: f.from });
+  if (sent) await ctx.scheduler.runAfter(0, internal.memory.store, { key: door.you, notes });
 }
 
 export const store = internalAction({
-  args: { key: v.string(), person, code: v.string(), text: v.string(), day: v.string() },
+  args: { key: v.string(), notes: v.array(vNote) },
   returns: v.null(),
-  handler: async (ctx, { key, person, code, text, day }) => {
+  handler: async (ctx, { key, notes }) => {
     try {
-      // "instant", because they might knock again in a minute.
-      await supermemory(`${await spaceFor(key, person)}/document`, "POST", { id: code, content: text, date: day, taskType: "memory", dreaming: "instant", supportingContext: `Short facts in the past tense, one thing in each. Always say "the visitor" and "${THEM[person]}".` }, 10_000);
+      const documents = notes.map(({ id, text, from }) => ({ id, content: text, metadata: { fact: id, from } }));
+      await supermemory(`${await spaceFor(key)}/document/batch`, "POST", { documents, taskType: "superrag" }, 10_000);
     } catch (error) { await trouble(ctx, error); }
     return null;
   },
 });
 
-/** Has this player been to see them lately? If not, there's nobody to ask. */
-export async function beenBefore(ctx: MutationCtx, key: string, person: PersonId): Promise<boolean> {
-  return Boolean(env.SUPERMEMORY_API_KEY) && (await ctx.db.query("visits").withIndex("by_key_and_person", (q) => q.eq("key", key).eq("person", person)).first()) !== null;
+/** What this person could have heard: from the other two, not told yet, and no help with today's name. Newest first. */
+export async function heardBy(ctx: MutationCtx, key: string, who: PersonId, name: string) {
+  const rows = await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(24);
+  const old = new Set(rows.filter((r) => r.told && r.fact.what).map((r) => r.fact.what)); // two people saying you like parcels is the same joke
+  const fresh = rows.filter((r) => !r.told && !old.has(r.fact.what) && r.fact.from !== who && safe(r.fact, name)).slice(0, 8);
+  return fresh.map(({ _id: id, fact, sent }) => ({ id, sent, ...fact }));
+}
+export const vHeard = v.object({ id: v.id("gossip"), sent: v.boolean(), ...fact.fields });
+
+/** Nobody hears the same thing twice. */
+export const tellOnce = async (ctx: MutationCtx, id: Id<"gossip">) => { if (await ctx.db.get("gossip", id)) await ctx.db.patch("gossip", id, { told: true }); };
+
+/** Which facts fit what they've just said, best first, by meaning. Null if there's no telling, and the plain match has to do. */
+export async function fitting(ctx: ActionCtx, key: string, who: PersonId, said: string): Promise<string[] | null> {
+  if (!env.SUPERMEMORY_API_KEY || !(await limits.limit(ctx, "dayRecall")).ok) return null;
+  try {
+    const body = { query: said, searchMode: "chunks", limit: 5, threshold: 0.5, filter: { field: "from", operator: "neq", value: who } };
+    const got = (await supermemory(`${await spaceFor(key)}/search`, "POST", body, WAIT)) as { results?: { metadata?: { fact?: unknown } }[] } | null;
+    return (got?.results ?? []).map((r) => r.metadata?.fact).filter((id) => typeof id === "string");
+  } catch (error) {
+    await trouble(ctx, error);
+    return null;
+  }
 }
 
-/** What the wrong name was last time. Convex knows that by itself, at once, so it's in time for the first line. */
+/** The wrong name from last time, for when it's the same person at the door again. They don't need to be told. */
 export function grudge(last: Doc<"doors"> | undefined, name: string): string[] {
   const wrong = last?.ending?.how === "wrong" ? ordinary(last.ending.called) : null;
   return wrong && !says(name, wrong) ? [`They introduced you as ${wrong} last time`] : [];
 }
 
-const toThem = (memory: string, person: PersonId) => memory
-  .replace(new RegExp(`\\b${THEM[person]}(['’]s)?`, "gi"), (_, s) => (s ? "your" : "you"))
-  .replace(/\bthe visitor(['’]s)?\b/gi, (_, s) => (s ? "their" : "they"))
-  .replace(/(^(?:\[[\d-]+\]\s*)?)they\b/, "$1They");
-
-/** What they wrote, said the way the brain wants it ("They asked about your shed"), and made safe: short, one line, no date in front. */
-const tidy = (list: unknown, person: PersonId): string[] => (Array.isArray(list) ? list : []).flatMap((m) => {
-  const memory = (m as { memory?: unknown } | null)?.memory;
-  return typeof memory === "string" && memory.trim() ? [toThem(memory, person).replace(/^\[[\d-]+\]\s*/, "").replace(/[{}<>[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 160).toWellFormed()] : [];
-});
-
-/** As the door opens, behind the scenes: what they'd say about you in general. */
-export const recall = internalAction({
-  args: { doorId: v.id("doors"), key: v.string(), person },
-  returns: v.null(),
-  handler: async (ctx, { doorId, key, person }) => {
-    if (!(await limits.limit(ctx, "dayRecall")).ok) return null;
-    try {
-      const got = (await supermemory(`${await spaceFor(key, person)}/profile`, "POST", {}, PROFILE_WAIT)) as { profile?: { static?: unknown; dynamic?: unknown } } | null;
-      const memories = [...tidy(got?.profile?.dynamic, person), ...tidy(got?.profile?.static, person)].slice(0, MOST);
-      if (memories.length) await ctx.runMutation(internal.memory.recalled, { doorId, memories });
-    } catch (error) { await trouble(ctx, error); }
-    return null;
-  },
-});
-
-export const recalled = internalMutation({
-  args: { doorId: v.id("doors"), memories: v.array(v.string()) },
-  returns: v.null(),
-  handler: async (ctx, { doorId, memories }) => {
-    const door = await ctx.db.get("doors", doorId);
-    if (door?.phase === "door") await ctx.db.patch("doors", doorId, { memories: [...(door.memories ?? []), ...memories] });
-    return null;
-  },
-});
-
-/** The memories that fit what they've just said, by meaning and not by word. Empty if nothing does. */
-export async function fitting(ctx: ActionCtx, key: string, person: PersonId, said: string): Promise<string[]> {
-  if (!(await limits.limit(ctx, "dayRecall")).ok) return [];
-  try {
-    const got = (await supermemory(`${await spaceFor(key, person)}/search`, "POST", { query: said, searchMode: "memories", limit: MOST, threshold: 0.5 }, FIT_WAIT)) as { results?: unknown } | null;
-    return tidy(got?.results, person);
-  } catch (error) {
-    await trouble(ctx, error);
-    return [];
-  }
-}
-
 export const old = internalQuery({
   args: { before: v.number() },
-  returns: v.array(v.object({ id: v.id("visits"), key: v.string(), person, code: v.string() })),
+  returns: v.array(v.object({ id: v.id("gossip"), key: v.string(), sent: v.boolean() })),
   handler: async (ctx, { before }) =>
-    (await ctx.db.query("visits").withIndex("by_creation_time", (q) => q.lt("_creationTime", before)).take(50)).map(({ _id, key, person, code }) => ({ id: _id, key, person, code })),
+    (await ctx.db.query("gossip").withIndex("by_creation_time", (q) => q.lt("_creationTime", before)).take(50)).map(({ _id, key, sent }) => ({ id: _id, key, sent })),
 });
 
-/** Every hour. A visit's deleted after a week, with everything learnt from it. If that fails, it's tried again next hour. */
+/** Every hour. A fact's deleted after a week, here and there. If that fails, our copy stays to remind us, and it's tried again next hour. */
 export const forget = internalAction({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    if (!env.SUPERMEMORY_API_KEY) return null;
-    const visits = await ctx.runQuery(internal.memory.old, { before: Date.now() - WEEK });
-    for (const { id, key, person, code } of visits) {
-      try {
-        const space = await spaceFor(key, person);
-        const got = (await supermemory(`${space}/document`, "DELETE", { ids: [code] }, 10_000)) as { errors?: { error?: string }[] } | null;
-        const failed = got?.errors?.find((e) => !/not found/i.test(e.error ?? ""));
-        if (failed) throw new Error("Supermemory kept one");
-        // The last one takes the whole space with it. That's done first, so a failure leaves the row to try again.
-        if (await ctx.runQuery(internal.memory.isLast, { key, person })) await supermemory(space, "DELETE", null, 10_000);
-        await ctx.runMutation(internal.memory.forgotten, { id });
-      } catch (error) {
-        await trouble(ctx, error);
-        return null;
+    const facts = await ctx.runQuery(internal.memory.old, { before: Date.now() - WEEK });
+    const here = facts.filter((f) => !f.sent).map((f) => f.id);
+    if (here.length) await ctx.runMutation(internal.memory.forgotten, { ids: here });
+    const there = Map.groupBy(facts.filter((f) => f.sent), (f) => f.key);
+    try {
+      for (const [key, some] of there) {
+        const space = await spaceFor(key), ids = some.map((f) => f.id);
+        const got = (await supermemory(`${space}/document`, "DELETE", { ids }, 10_000)) as { errors?: { error?: string }[] } | null;
+        if (got?.errors?.some((e) => !/not found/i.test(e.error ?? ""))) throw new Error("Supermemory kept some");
+        // The last of them takes the whole space with it. That's done first, so if it fails we'll be back.
+        if (await ctx.runQuery(internal.memory.areLast, { key, ids })) await supermemory(space, "DELETE", null, 10_000);
+        await ctx.runMutation(internal.memory.forgotten, { ids });
       }
+    } catch (error) {
+      await trouble(ctx, error);
+      return null;
     }
-    if (visits.length === 50) await ctx.scheduler.runAfter(0, internal.memory.forget, {});
+    if (facts.length === 50) await ctx.scheduler.runAfter(0, internal.memory.forget, {});
     return null;
   },
 });
 
-export const isLast = internalQuery({
-  args: { key: v.string(), person },
+export const areLast = internalQuery({
+  args: { key: v.string(), ids: v.array(v.id("gossip")) },
   returns: v.boolean(),
-  handler: async (ctx, { key, person }) => (await ctx.db.query("visits").withIndex("by_key_and_person", (q) => q.eq("key", key).eq("person", person)).take(2)).length < 2,
+  handler: async (ctx, { key, ids }) => (await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", key)).take(ids.length + 1)).every((r) => ids.includes(r._id)),
 });
 
 export const forgotten = internalMutation({
-  args: { id: v.id("visits") },
+  args: { ids: v.array(v.id("gossip")) },
   returns: v.null(),
-  handler: async (ctx, { id }) => { if (await ctx.db.get("visits", id)) await ctx.db.delete("visits", id); return null; },
+  handler: async (ctx, { ids }) => { for (const id of ids) if (await ctx.db.get("gossip", id)) await ctx.db.delete("gossip", id); return null; },
 });

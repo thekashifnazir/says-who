@@ -24,7 +24,7 @@ export const How = () => (
       <div><dt>Claude</dt><dd>plays the person at the door</dd></div>
       <div><dt>Firecrawl</dt><dd>reads the day’s news, for their small talk</dd></div>
       <div><dt>Convex</dt><dd>runs the game, and keeps the name off your phone till the end</dd></div>
-      <div><dt>Supermemory</dt><dd>helps them remember your last visit</dd></div>
+      <div><dt>Supermemory</dt><dd>picks the gossip that fits what you just said</dd></div>
       <div><dt>Sentry</dt><dd>hears when something breaks</dd></div>
     </dl>
   </Page>
@@ -39,7 +39,7 @@ export const Privacy = () => (
       <li><strong>Playing a friend?</strong> Your friend sees what you say, and so does anybody else with the link.</li>
       <li><strong>Your cards.</strong> Anyone you send a link to can see how that game went.</li>
       <li><strong>It’s all gone in about a week,</strong> chats and cards both.</li>
-      <li><strong>If you come back,</strong> Supermemory helps them remember you. It keeps short notes on your visits for a week, under a scrambled ID, and what you say is sent to it to find the note that fits.</li>
+      <li><strong>They gossip about you.</strong> We and Supermemory keep a few short notes on how each game went, in our words, for a week. Supermemory has them under a scrambled ID, and from your second game what you say is sent to it to find the note that fits.</li>
       <li><strong>If something breaks,</strong> Sentry gets a report, with what you said left out.</li>
     </ul>
     <p>Rather not talk out loud? Tap “Type instead”. It’s the same game.</p>

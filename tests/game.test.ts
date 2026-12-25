@@ -238,25 +238,14 @@ it("nobody else can talk, finish or introduce for you", async () => {
   expect(await t.query(api.games.view, { code: "BBBBBBBB", key: sam })).toBeNull();
 });
 
-it("word gets round: what worked is passed to the next three games, and the name's always new", async () => {
-  const t = start(), first = await solo(t);
-  brain.mockResolvedValueOnce(answered("I'll read you the label.", { slipped: true, trick: "parcel" }));
-  await first.say("What's in the parcel?");
-  brain.mockResolvedValueOnce(answered("No idea.", { trick: "football" })); // tried, but it didn't work
-  await first.say("Played any football?");
-  await first.introduce("This is Zebedee");
-  const names = [await secret(t, first.code)];
-  for (const worn of [["parcel"], ["parcel"], ["parcel"], []]) {
+it("the name's always new, and each player's own", async () => {
+  const t = start(), names: string[] = [];
+  for (let i = 0; i < 5; i++) {
     const g = await solo(t);
     names.push(await secret(t, g.code));
-    await g.say("Hello");
-    expect(brain.mock.lastCall![0].worn).toEqual(worn);
     await g.introduce("This is Zebedee");
   }
   expect(new Set(names).size).toBe(names.length);
-  const other = (await t.mutation(api.games.start, { key: jo, person: "gym" })).code;
-  await t.action(api.games.say, { code: other, key: jo, words: "Hi" });
-  expect(brain.mock.lastCall![0].worn).toEqual([]);
 });
 
 it("stops a game going on for ever", async () => {

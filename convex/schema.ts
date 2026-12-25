@@ -6,6 +6,11 @@ export const mood = v.union(v.literal("warm"), v.literal("chatty"), v.literal("p
 export const line = v.object({ who: v.union(v.literal("you"), v.literal("them")), text: v.string(), mood: v.optional(mood) });
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
 export const phase = v.union(v.literal("waiting"), v.literal("door"), v.literal("introduce"), v.literal("over"));
+/** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
+export const fact = v.object({
+  from: person, what: v.string(),
+  kind: v.union(v.literal("called"), v.literal("right"), v.literal("caught"), v.literal("silent"), v.literal("trick"), v.literal("keen"), v.literal("story"), v.literal("about")),
+});
 export const mode = v.union(v.literal("solo"), v.literal("friend"));
 
 export default defineSchema({
@@ -23,11 +28,15 @@ export default defineSchema({
     lines: v.array(line), // never more than MAX_LINES
     goes: v.number(),
     thinking: v.optional(v.number()), // which go they're answering, so an old answer can't land on a newer one
-    tricks: v.array(v.string()), // what got something out of them. The next person's heard about it
+    tricks: v.optional(v.any()), // on games from before the gossip
     clues: v.optional(v.array(v.string())), // for the notepad: "Starts with M"
     tells: v.optional(v.array(v.string())), // what you said each time an eyebrow went up
     paper: v.optional(v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.id("_storage")) })), // today's story, in solo games
-    memories: v.optional(v.array(v.string())), // what they remember about this player. Never sent to a phone
+    // Gossip: how much they've passed on this game, the tricks they've been warned about, and whether somebody's put in a good word.
+    heard: v.optional(v.number()),
+    wary: v.optional(v.array(v.string())),
+    slack: v.optional(v.boolean()),
+    memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
@@ -57,8 +66,8 @@ export default defineSchema({
     at: v.number(),
   }).index("by_day", ["day"]),
 
-  /** What Supermemory's holding for us, so it can be deleted there after a week. See memory.ts. */
-  visits: defineTable({ key: v.string(), person, code: v.string() }).index("by_key_and_person", ["key", "person"]),
+  /** What each of them noticed about a player. `sent` means Supermemory has a copy to delete too. See memory.ts. */
+  gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })

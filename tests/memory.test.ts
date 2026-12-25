@@ -1,170 +1,231 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { spaceFor } from "../convex/memory";
-import { answer } from "../shared/brain";
+import { says } from "../shared/brain";
+import type { PersonId } from "../shared/game";
 import { jo, sam, start } from "./helpers";
 
-vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn() }));
-const brain = vi.mocked(answer);
+// Whole games with the real brain. There's no AI key, so it says its own lines.
 const WEEK = 7 * 24 * 3600 * 1000;
-
-/** A stand-in for Supermemory, from the shapes in their v5 docs. */
-let calls: { path: string; method: string; body: Record<string, unknown> | null; auth: string }[], sentry: string[];
-let profile: string[], fits: string[], broken: number, stuck: string[];
 type T = ReturnType<typeof start>;
+type Doc = { id: string; content: string; metadata: { fact: string; from: string } };
+
+/** A stand-in for Supermemory, from the shapes in their v5 docs. It knows a few words that mean much the same. */
+const MEANS = [/parcel|label|locker|written|sticker/i, /barbara|wrong name|mistook|mixed up/i, /shed|decking|garden/i, /lovely|news|story/i];
+let calls: { path: string; method: string; body: Record<string, unknown> | null; auth: string }[], docs: Map<string, Doc[]>, sentry: string[], broken: number, stuck: boolean;
+const searches = () => calls.filter((c) => c.path.endsWith("/search"));
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("SUPERMEMORY_API_KEY", "secret-key");
   vi.stubEnv("SENTRY_DSN", "https://abc@sentry.test/1");
-  calls = []; sentry = []; profile = []; fits = []; broken = 0; stuck = [];
-  brain.mockReset();
-  brain.mockResolvedValue({ text: "Lovely.", mood: "chatty", suspicion: 0, slipped: false, trick: "" });
+  vi.spyOn(Math, "random").mockImplementation(() => dice());
+  calls = []; docs = new Map(); sentry = []; broken = 0; stuck = false;
   vi.stubGlobal("fetch", async (url: string, init: { method: string; body?: string; headers: Record<string, string>; signal: AbortSignal }) => {
     if (url.includes("sentry.test")) { sentry.push(init.body!); return new Response(""); }
-    const path = url.replace("https://api.supermemory.ai/ns/", ""), body = init.body ? (JSON.parse(init.body) as Record<string, unknown>) : null;
+    const path = url.replace("https://api.supermemory.ai/ns/", ""), space = path.split("/")[0]!, body = init.body ? JSON.parse(init.body) : null;
     calls.push({ path, method: init.method, body, auth: init.headers.Authorization! });
     if (broken === -1) return await new Promise((_, no) => init.signal.addEventListener("abort", () => no(init.signal.reason)));
     if (broken) return Response.json({ error: "no" }, { status: broken });
-    if (init.method === "DELETE") return Response.json(body ? { count: 1, errors: stuck.map((id) => ({ id, error: "Busy" })) } : { status: "deleted" });
-    if (path.endsWith("/profile")) return Response.json({ profile: { static: [], dynamic: profile.map((memory, i) => ({ id: `m${i}`, memory })), buckets: {} } });
-    if (path.endsWith("/search")) return Response.json({ results: fits.map((memory, i) => ({ id: `s${i}`, memory, similarity: 0.8 })), total: fits.length });
-    return Response.json({ id: "x", status: "queued" });
+    const mine = docs.get(space) ?? [];
+    if (path.endsWith("/batch")) { docs.set(space, [...mine, ...body.documents]); return Response.json({ results: [] }); }
+    if (init.method === "DELETE") {
+      docs.set(space, body && !stuck ? mine.filter((d) => !body.ids.includes(d.id)) : body ? mine : []);
+      return Response.json(body ? { count: 1, errors: stuck ? [{ id: "x", error: "Busy" }] : [] } : { status: "deleted" });
+    }
+    const found = mine.filter((d) => d.metadata.from !== body.filter.value && MEANS.some((m) => m.test(d.content) && m.test(body.query)));
+    return Response.json({ results: found.map((d) => ({ id: `chunk_${d.id}`, chunk: d.content, metadata: d.metadata, similarity: 0.8 })), total: found.length });
   });
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+/** Seeded, so a game's the same each time. `first` decides whether gossip's the first thing they say. */
+let first = false, seed = 1;
+const dice = () => { seed = (seed * 48271) % 2147483647; const n = seed / 2147483647; return first ? n * 0.35 : 0.35 + n * 0.65; };
 
 const soon = async (t: T) => { for (let i = 0; i < 3; i++) { await vi.advanceTimersByTimeAsync(1); await t.finishInProgressScheduledFunctions(); } };
-const door = (t: T, code: string) => t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!);
-const rename = async (t: T, code: string, name: string) => { const { _id } = await door(t, code); await t.run((ctx) => ctx.db.patch("doors", _id, { name })); };
-const visits = (t: T) => t.run(async (ctx) => (await ctx.db.query("visits").collect()).length);
-async function open(t: T, key = sam, person: "neighbour" | "boss" = "neighbour") {
+const rows = (t: T) => t.run((ctx) => ctx.db.query("gossip").collect());
+async function open(t: T, person: PersonId = "neighbour", key = sam) {
   const { code } = await t.mutation(api.games.start, { key, person });
   await soon(t);
-  return { code, say: (words: string) => t.action(api.games.say, { code, key, words }), called: async (name: string) => { await t.mutation(api.games.introduce, { code, key, words: `This is ${name}` }); await soon(t); } };
+  const door = () => t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!);
+  const last = async () => (await door()).lines.at(-1)!.text;
+  return {
+    code, door, last,
+    named: async (name: string) => { const { _id } = await door(); await t.run((ctx) => ctx.db.patch("doors", _id, { name })); },
+    say: async (words: string) => { await t.action(api.games.say, { code, key, words }); return await last(); },
+    called: async (name: string) => { await t.mutation(api.games.introduce, { code, key, words: `This is ${name}` }); await soon(t); },
+  };
 }
-const visit = async (t: T, key = sam, name = "Barbara") => { const g = await open(t, key); await g.say("How's the shed, you absolute banana?"); await g.called(name); return g; };
+/** Round one: asks the neighbour about his parcel and his shed, then calls him Barbara. */
+async function roundOne(t: T, name = "Barbara") {
+  const g = await open(t);
+  await g.say("I live at 12 Acacia Avenue. What does it say on your parcel?");
+  await g.say("How's the shed, you absolute banana?");
+  await g.called(name);
+  return g;
+}
 
-it("keeps one short memory of a visit, in our words, somewhere that can't be traced back", async () => {
-  const t = start(), g = await open(t), { _id } = await door(t, g.code);
-  await t.run((ctx) => ctx.db.patch("doors", _id, { lines: [] })); // some first lines mention things of their own
-  brain.mockResolvedValueOnce({ text: "It's on the parcel. The marrow's had it.", mood: "proud", suspicion: 0, slipped: true, trick: "label" });
-  await g.say("I live at 12 Acacia Avenue. How's the shed?");
-  const { name } = await door(t, g.code);
-  await g.called("Barbara");
+it("writes down two or three facts in our words, in a space that can't be traced back", async () => {
+  const t = start(), g = await roundOne(t), { name } = await g.door();
+  expect((await rows(t)).map((r) => [r.fact.kind, r.fact.what])).toEqual([["called", "Barbara"], ["trick", "label"], ["about", "shed"]]);
   expect(calls).toHaveLength(1);
-  const [{ path, method, body, auth }] = calls as [typeof calls[0]];
-  expect([method, path, auth]).toEqual(["POST", `${await spaceFor(sam, "neighbour")}/document`, "Bearer secret-key"]);
-  expect(path).toMatch(/^[0-9a-f]{40}_neighbour\/document$/);
-  expect(body).toMatchObject({ id: g.code, taskType: "memory", dreaming: "instant" });
-  expect(body!.content).toBe("The visitor introduced the neighbour as Barbara. The visitor got somewhere by asking about a parcel label. The visitor asked about the neighbour's shed. The visitor heard about the neighbour's marrow.");
-  expect(JSON.stringify(calls)).not.toMatch(new RegExp(`${sam}|acacia|${name}`, "i"));
+  expect(calls[0]).toMatchObject({ method: "POST", path: `${await spaceFor(sam)}/document/batch`, auth: "Bearer secret-key", body: { taskType: "superrag" } });
+  expect(calls[0]!.path).toMatch(/^player_[0-9a-f]{40}\//);
+  expect([...docs.values()].flat().map((d) => d.content)).toEqual([
+    "They introduced the neighbour by the wrong name, Barbara.", "They asked the neighbour what was written on a parcel label.", "They asked the neighbour about the shed.",
+  ]);
+  expect(JSON.stringify([calls, await rows(t)])).not.toMatch(new RegExp(`acacia|banana|\\b${name}\\b`, "i"));
+  expect(JSON.stringify(calls)).not.toContain(sam);
+  expect(await spaceFor(sam)).not.toBe(await spaceFor(jo));
 });
 
-it("never keeps a name that isn't an ordinary one, or a visit where nobody spoke", async () => {
+it("two rounds: the gym regular's heard, and what he brings up is what fits, though no words match", async () => {
   const t = start();
-  await visit(t, sam, "Bumface");
-  expect(calls[0]!.body!.content).toContain("got the name wrong");
-  expect(JSON.stringify(calls)).not.toMatch(/bumface|banana/i);
-  await (await open(t, jo)).called("Barbara");
-  expect(await visits(t)).toBe(1);
+  await roundOne(t);
+  const g = await open(t, "gym"), said = await g.say("What does the sticker on your locker say?");
+  expect(searches()[0]!.body).toMatchObject({ query: "What does the sticker on your locker say?", searchMode: "chunks", filter: { field: "from", operator: "neq", value: "gym" } });
+  expect(said).toMatch(/your neighbour says you're very interested in parcels/i);
+  expect(await g.door()).toMatchObject({ suspicion: 0, heard: 1 });
+  expect((await g.door()).clues ?? []).toEqual([]); // that trick needs one more go
+  await g.say("Fair enough. What does the sticker on your locker say, though?");
+  expect((await g.door()).clues).toHaveLength(1);
+  expect(await g.say("Have you ever mixed up two people?")).toMatch(/your neighbour says you introduced him as Barbara/i);
+  for (const words of ["How's your garden?", "Lovely day.", "Busy?"]) expect(await g.say(words)).not.toMatch(/your neighbour/i); // two's plenty
+  expect((await rows(t)).filter((r) => r.told)).toHaveLength(2);
 });
 
-it("remembers you next time: what fits what you said comes first", async () => {
+it("still gossips with Supermemory down, slow or not there, ten seconds later", async () => {
+  for (const how of ["down", "slow", "no key"]) {
+    const t = start();
+    broken = how === "down" ? 500 : how === "slow" ? -1 : 0;
+    if (how === "no key") vi.stubEnv("SUPERMEMORY_API_KEY", "");
+    calls = []; sentry = [];
+    await roundOne(t);
+    await vi.advanceTimersByTimeAsync(10_000);
+    const g = await open(t, "boss"), began = performance.now();
+    const heard = [await g.say("Good evening."), await g.say("Lovely weather.")];
+    expect(performance.now() - began, how).toBeLessThan(1500);
+    expect(heard.join(" "), how).toMatch(/your neighbour says you/i);
+    expect(await (await open(t, "gym")).say("What does it say on your parcel?"), how).toMatch(/parcels/); // plain code can manage that one
+    if (how === "no key") expect(calls).toEqual([]);
+    else { await soon(t); expect(sentry.filter((s) => s.includes("memory-failed")).length, how).toBe(1); }
+    expect(sentry.join()).not.toMatch(/secret-key|weather/i);
+  }
+}, 20_000);
+
+it("comes up in every second and third round, and never the same thing twice", async () => {
+  const people: PersonId[] = ["neighbour", "gym", "boss"], chat = ["Hello, how are you?", "What does it say on your mug?", "Busy week?", "Did you go away?"];
+  for (first of [false, true]) {
+    for (let game = 0; game < 6; game++) {
+      const t = start(), told: string[] = [];
+      for (const [round, person] of people.entries()) {
+        const g = await open(t, person);
+        for (const words of chat) await g.say(words);
+        const lines = (await g.door()).lines.filter((l) => l.who === "them").flatMap((l) => /(?:neighbour|gym|boss) says (you[^.]*)/i.exec(l.text)?.[1] ?? []);
+        expect(lines.length, JSON.stringify((await g.door()).lines)).toBe((await g.door()).heard ?? 0);
+        if (round) expect(lines.length).toBeGreaterThan(0); else expect(lines).toEqual([]);
+        expect(lines.length).toBeLessThanOrEqual(2);
+        told.push(...lines.map((l) => `${person} ${l}`));
+        await g.called(["Barbara", "Kevin", "Susan"][round]!);
+      }
+      expect(new Set(told.map((l) => l.replace(/^\w+ /, ""))).size).toBe(told.length);
+    }
+  }
+  first = false;
+});
+
+it("never gives the name away", async () => {
+  for (first of [false, true]) {
+    const t = start(), one = await open(t);
+    await one.named("Keith");
+    await one.say("How's the shed?");
+    await one.called("Danny"); // the wrong name here is the right one next door
+    const g = await open(t, "gym");
+    if (first) expect((await rows(t)).find((r) => r.fact.what === "Danny")!.told).toBe((await g.last()).includes("Danny"));
+    await g.named("Danny");
+    const from = (await g.door()).lines.length;
+    for (const words of ["Do people get your name mixed up?", "Lovely evening.", "How are you?", "Been busy?"]) await g.say(words);
+    const them = (await g.door()).lines.slice(from).filter((l) => l.who === "them");
+    expect(them).toHaveLength(4);
+    for (const l of them) expect(says("Danny", l.text), l.text).toBe(false);
+    for (const key of [sam, jo, ""]) expect(JSON.stringify((await t.query(api.games.view, { code: g.code, key }))!.lines.slice(from))).not.toMatch(/danny|keith/i);
+    expect(JSON.stringify([...docs.values()])).not.toMatch(/keith/i);
+  }
+  first = false;
+});
+
+it("a warning costs a trick one go, and a good word lets one eyebrow off", async () => {
   const t = start();
-  await visit(t);
-  profile = ["[2026-12-24] The visitor got somewhere by asking about a parcel label", "The visitor likes gnomes"];
-  fits = ["The visitor asked about the neighbour's shed"];
-  calls = [];
-  const g = await open(t);
-  expect(calls.map((c) => c.path.split("/")[1])).toEqual(["profile"]);
-  await rename(t, g.code, "Derek");
-  await g.say("How's the decking coming on?");
-  expect(calls.at(-1)).toMatchObject({ method: "POST", path: `${await spaceFor(sam, "neighbour")}/search`, body: { query: "How's the decking coming on?", searchMode: "memories", limit: 3 } });
-  expect(brain.mock.lastCall![0]).toMatchObject({ memories: ["They asked about your shed", "They introduced you as Barbara last time", "They got somewhere by asking about a parcel label"] });
-  for (const key of [sam, jo]) expect(JSON.stringify(await t.query(api.games.view, { code: g.code, key }))).not.toMatch(/gnomes|parcel label/);
+  const fact = (from: PersonId, kind: "trick" | "right", what: string) => t.run(async (ctx) => { await ctx.db.insert("gossip", { key: sam, fact: { from, kind, what }, sent: false, told: false }); });
+  await fact("neighbour", "trick", "mug");
+  const g = await open(t, "gym");
+  await g.say("Hello there."); await g.say("Been far?"); // comes up in passing
+  expect(await g.door()).toMatchObject({ wary: ["mug"], heard: 1 });
+  expect(await g.say("What does it say on your mug?")).toMatch(/second/i);
+  expect(await g.door()).toMatchObject({ wary: [], suspicion: 0 });
+  await g.say("But what does it say on your mug?");
+  expect((await g.door()).clues).toHaveLength(1);
+  await fact("neighbour", "right", "");
+  const b = await open(t, "boss");
+  await b.say("Hello there.");
+  expect(await b.say("Been far?")).toMatch(/you got his name right in the end/);
+  expect(await b.door()).toMatchObject({ slack: true });
+  await b.say("What's your name again?");
+  expect(await b.door()).toMatchObject({ suspicion: 0, slack: false });
+  await b.say("No, really, what's your name?");
+  expect((await b.door()).suspicion).toBe(1);
 });
 
-it("opens with an old grudge now and then, even with no key", async () => {
-  vi.stubEnv("SUPERMEMORY_API_KEY", "");
+it("never keeps a name that isn't an ordinary one, or anything about somebody who wandered off", async () => {
+  const t = start();
+  await roundOne(t, "Bumface");
+  expect(JSON.stringify([calls, await rows(t)])).not.toMatch(/bumface/i);
+  expect(await rows(t)).toHaveLength(2);
+  await open(t, "boss", jo);
+  await vi.advanceTimersByTimeAsync(90_000); await t.finishInProgressScheduledFunctions();
+  await vi.advanceTimersByTimeAsync(16_000); await t.finishInProgressScheduledFunctions();
+  expect(await rows(t)).toHaveLength(2);
+});
+
+it("remembers the wrong name itself, if it's the same person again", async () => {
   const t = start(), firsts: string[] = [];
-  for (let i = 0; i < 40; i++) {
-    await visit(t);
-    const { code } = await open(t);
-    firsts.push((await door(t, code)).lines[0]!.text);
-  }
-  const held = firsts.filter((f) => f.includes("Barbara")).length;
-  expect(held).toBeGreaterThan(2);
-  expect(held).toBeLessThan(30);
-  expect(calls).toEqual([]);
+  for (let i = 0; i < 30; i++) { const g = await open(t); firsts.push(await g.last()); await g.called("Barbara"); }
+  expect(firsts.filter((f) => f.includes("introduced me as Barbara last time")).length).toBeGreaterThan(2);
 });
 
-it("leaves out a memory with today's name in it", async () => {
-  const t = start();
-  await visit(t, sam, "Bumface");
-  profile = ["The visitor called the neighbour Keith", "The visitor asked about the shed"];
-  const g = await open(t);
-  await rename(t, g.code, "Keith");
-  await g.say("Hello");
-  expect(brain.mock.lastCall![0]).toMatchObject({ memories: ["They asked about the shed"] });
-});
-
-it("asks nothing about a stranger, and each person only knows their own visits", async () => {
-  const t = start();
-  await visit(t);
-  calls = [];
-  await (await open(t, jo)).say("Hello");
-  await (await open(t, sam, "boss")).say("Hello");
-  expect(calls).toEqual([]);
-  expect(await spaceFor(sam, "boss")).not.toBe(await spaceFor(sam, "neighbour"));
-  expect((await spaceFor(sam, "boss")).split("_")[0]).not.toBe((await spaceFor(jo, "boss")).split("_")[0]);
-});
-
-it("plays on with no key, a broken service or a slow one, and says so once a day", async () => {
-  const t = start();
-  await visit(t);
-  for (const how of [500, -1]) {
-    broken = how;
-    const g = await open(t), began = performance.now();
-    await g.say("Hello");
-    expect(performance.now() - began).toBeLessThan(900);
-    expect(brain.mock.lastCall![0]).toMatchObject({ memories: ["They introduced you as Barbara last time"] });
-    await g.called("Barbara");
-    expect((await t.query(api.games.view, { code: g.code, key: sam }))!.phase).toBe("over");
-  }
-  expect(sentry.filter((s) => s.includes("memory-failed"))).toHaveLength(1);
-  expect(sentry.join()).not.toMatch(/secret-key|Hello/);
-  vi.stubEnv("SUPERMEMORY_API_KEY", "");
-  calls = [];
-  await visit(t);
-  expect(calls).toEqual([]);
-}, 15_000);
-
-it("deletes each visit after a week, then the whole space, and tries again if it couldn't", async () => {
-  const t = start(), first = await visit(t);
+it("deletes facts after a week, then the whole space, and tries again if it couldn't", async () => {
+  const t = start(), space = await spaceFor(sam);
+  await roundOne(t);
   vi.setSystemTime(Date.now() + WEEK / 2);
-  const second = await visit(t), space = await spaceFor(sam, "neighbour");
+  await roundOne(t);
   calls = [];
   await t.action(internal.memory.forget, {});
   expect(calls).toEqual([]);
   vi.setSystemTime(Date.now() + WEEK / 2 + 1000);
-  stuck = [first.code];
+  stuck = true;
   await t.action(internal.memory.forget, {});
-  expect(await visits(t)).toBe(2);
-  stuck = []; calls = [];
+  expect(await rows(t)).toHaveLength(6);
+  stuck = false; calls = [];
   await t.mutation(internal.games.tidy, {}); // the hourly clean-up sets it going
   await soon(t);
-  expect(calls).toMatchObject([{ method: "DELETE", path: `${space}/document`, body: { ids: [first.code] } }]);
+  expect(calls.map((c) => [c.method, c.path])).toEqual([["DELETE", `${space}/document`]]);
+  expect(await rows(t)).toHaveLength(3);
   vi.setSystemTime(Date.now() + WEEK / 2);
   calls = [];
   await t.action(internal.memory.forget, {});
-  expect(calls).toMatchObject([{ method: "DELETE", path: `${space}/document`, body: { ids: [second.code] } }, { method: "DELETE", path: space, body: null }]);
-  expect(await visits(t)).toBe(0);
+  expect(calls.map((c) => [c.method, c.path])).toEqual([["DELETE", `${space}/document`], ["DELETE", space]]);
+  expect(await rows(t)).toEqual([]);
+  vi.stubEnv("SUPERMEMORY_API_KEY", "");
+  await roundOne(t);
+  vi.setSystemTime(Date.now() + WEEK + 1000);
+  await t.action(internal.memory.forget, {});
+  expect(await rows(t)).toEqual([]); // with no key there's only our copy
 });
 
 it("one player can't use up the day, and the day can't use up the month", async () => {
-  const t = start();
-  for (let i = 0; i < 12; i++) await visit(t);
-  expect(await visits(t)).toBe(10);
-  for (let n = 0; n < 7; n++) for (let i = 0; i < 9; i++) await visit(t, String(n).padStart(32, "p"));
-  expect(await visits(t)).toBe(60);
-});
+  const t = start(), sent = async () => (await rows(t)).filter((r) => r.sent).length / 3;
+  for (let i = 0; i < 12; i++) await roundOne(t);
+  expect(await sent()).toBe(10);
+  for (let n = 0; n < 7; n++) for (let i = 0; i < 9; i++) { const g = await open(t, "neighbour", String(n).padStart(32, "p")); await g.say("What does it say on your parcel?"); await g.say("How's the shed?"); await g.called("Barbara"); }
+  expect(await sent()).toBe(60);
+}, 20_000);

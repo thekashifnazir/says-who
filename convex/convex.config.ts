@@ -16,7 +16,7 @@ const app = defineApp({
     SPARE_FIRECRAWL: v.optional(v.string()), // set on a practice copy, so testing leaves Firecrawl for players
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AI_MODEL: v.optional(v.string()),
-    SUPERMEMORY_API_KEY: v.optional(v.string()), // so they remember you next time
+    SUPERMEMORY_API_KEY: v.optional(v.string()), // picks the gossip that fits. Without it, a plain match does
     SENTRY_DSN: v.optional(v.string()),
   },
 });
