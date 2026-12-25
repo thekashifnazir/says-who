@@ -1,5 +1,5 @@
 import { useMutation } from "convex/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Sound } from "./Internet";
 import { hostKey, keepHostKey, keepLive, newHostKey } from "./keys";
@@ -10,7 +10,7 @@ import { sayError } from "./types";
 const EXAMPLE = { quote: "The face of the famous board game has, in reality, never worn a monocle.", site: "news.uchicago.edu" };
 
 /** One look says what it is. Then a go at it, how it works, and which game to pick. */
-export function Home({ go }: { go: (path: string) => void }) {
+export function Home({ go, live = false }: { go: (path: string) => void; /** Straight to two AIs arguing. */ live?: boolean }) {
   const create = useMutation(api.rooms.create);
   const [friends, setFriends] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +32,8 @@ export function Home({ go }: { go: (path: string) => void }) {
     }
   }
   const dare = () => go("/d");
+  const sent = useRef(false);
+  useEffect(() => { if (live && !sent.current) { sent.current = true; void open("live"); } }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const top = (
     <header className="top">

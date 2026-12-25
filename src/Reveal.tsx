@@ -2,7 +2,7 @@ import { Cloud } from "./Internet";
 import { STAKES } from "../shared/scoring";
 import { signed } from "./Solo";
 import { DEMO } from "../shared/demo";
-import { isRight, loud, quoted, type Mine, type Room } from "./types";
+import { isRight, loud, quoted, unmarked, type Mine, type Room } from "./types";
 
 export function site(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "the page"; }
@@ -107,7 +107,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
       {first && (
         <figure className="clipping">
           {/* The words are always ours, checked by code. The picture is the page's own, so it never stands alone. */}
-          <blockquote cite={first.url} className={picture ? "with" : ""}><mark>{first.quote}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
+          <blockquote cite={first.url} className={picture ? "with" : ""}><mark>{unmarked(first.quote)}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
           {picture && <img className="page" src={picture} alt={`The line, lit up on the page at ${site(first.url)}`} />}
           <figcaption>
             <a href={first.url} target="_blank" rel="noreferrer">{site(first.url)}</a>
@@ -182,7 +182,7 @@ export function PhoneReveal({ room, mine }: { room: Room; mine: Mine }) {
       {me && <p>{me.face} You’re on <strong>{signed(me.score)}</strong>.</p>}
       {first && (
         <figure className="clipping more">
-          <blockquote cite={first.url}><mark>{first.quote}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
+          <blockquote cite={first.url}><mark>{unmarked(first.quote)}</mark>{first.also && <><br /><mark>{first.also}</mark></>}</blockquote>
           <figcaption><a href={first.url} target="_blank" rel="noreferrer">Read it on {site(first.url)}</a></figcaption>
         </figure>
       )}

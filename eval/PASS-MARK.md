@@ -88,3 +88,5 @@ Tavily now does the searching and Firecrawl photographs the winning page. 26 arg
 **25 December, hearsay rule:** a line that only says what people believe ("Most accounts credit...") no longer counts unless it goes on to put it right. All 60 saved arguments: 40 of 43 settled, **none wrong** (`results/hearsay-claims.json`, `hearsay-holdout.json`, `hearsay-fresh.json`). The rule threw out nothing in those runs, so the two fewer settled than last time come from the model answering differently.
 
 **25 December, with the taste check added beside it:** the finder and the second look weren't touched. All 60 saved arguments: 41 of 43 settled, **none wrong** (`results/link-claims.json`, `link-claims-holdout.json`, `link-claims-fresh.json`). The taste check on its own: 98 facts, none sent to a poll, and 16 of 17 matters of taste spotted (`results/taste.json`).
+
+**25 December, personal pages no longer count as their university:** all 60 saved arguments again: 40 of 43 settled, **none wrong** (`results/strong-claims.json`, `strong-claims-holdout.json`, `strong-claims-fresh.json`).

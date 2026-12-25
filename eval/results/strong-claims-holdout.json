@@ -1,0 +1,466 @@
+{
+ "label": "strong-claims-holdout",
+ "model": "haiku",
+ "wrong": 0,
+ "settled": 13,
+ "errors": 0,
+ "pass": true,
+ "rows": [
+  {
+   "id": 101,
+   "question": "Which country has more pyramids, Egypt or Sudan?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 38762,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://science.howstuffworks.com/engineering/architecture/what-country-has-the-most-pyramids.htm",
+     "title": "What Country Has the Most Pyramids? Neither Egypt Nor ...",
+     "quote": "The country with the most pyramids in the world is Sudan.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.guinnessworldrecords.com/world-records/779653-most-ancient-pyramids-country",
+     "title": "Most ancient pyramids (country)",
+     "quote": "The country with the most extant ancient pyramids is Sudan with at least 230 (some posit up to 255) examples still standing as of 2025. By comparison, the total in neighbouring Egypt is between 120 and 140.",
+     "supports": "b"
+    },
+    {
+     "url": "https://pakmcqs.com/general_knowledge_mcqs/which-country-has-more-pyramids-than-other-country-in-the-world",
+     "title": "Which country has more pyramids than other ...",
+     "quote": "While pyramids are associated with Egypt, the nation of Sudan has 220 extant pyramids, the most numerous in the world.Nubian pyramids were constructed (roughly 240 of them) at three sites in Sudan to serve as tombs for the kings and queens of Napata and Meroë.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 102,
+   "question": "Are tomatoes a fruit or a vegetable, botanically?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 34558,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://yardandgarden.extension.iastate.edu/faq/tomato-fruit-or-vegetable",
+     "title": "Is a tomato a fruit or a vegetable? - Yard and Garden",
+     "quote": "By this definition, the edible tomato is a fruit since it developed from a flower and has seeds inside it.",
+     "supports": "a"
+    },
+    {
+     "url": "https://naturesweet.com/are-tomatoes-a-fruit-or-vegetable/",
+     "title": "Are Tomatoes a Fruit or Vegetable?",
+     "quote": "Therefore, tomatoes meet the botanical requirements to be classified as fruit, despite not sharing many flavor characteristics with other fruits.",
+     "supports": "a"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Botanically, a fruit is a ripened flower ovary and contains seeds.",
+     "url": "https://www.britannica.com/story/is-a-tomato-a-fruit-or-a-vegetable",
+     "why": "second check said unclear"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "question": "What colour is a polar bear's skin?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 35990,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.worldwildlife.org/resources/facts/why-do-polar-bears-have-white-fur-and-10-other-polar-bear-facts/",
+     "title": "10 Amazing Polar Bear Facts | WWF",
+     "quote": "Interestingly, the polar bear’s coat has no white pigment; in fact, a polar bear’s skin is black, and its hairs are hollow.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.wwf.org.uk/learn/fascinating-facts/polar-bears",
+     "title": "Top 10 facts about polar bears",
+     "quote": "Beneath all that thick fur, polar bears have jet black skin.",
+     "supports": "b"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Polar bears have black skin underneath their white fur.",
+     "url": "https://polarbearsinternational.org/news-media/articles/why-polar-bears-have-black-skin/",
+     "why": "second check said a"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "question": "How many hearts does an octopus have?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 37956,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html",
+     "title": "Octopuses keep surprising us – here are eight examples how",
+     "quote": "Octopuses have blue blood, three hearts and a doughnut-shaped brain.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.sciencefocus.com/nature/why-does-an-octopus-have-more-than-one-heart",
+     "title": "How many hearts does an octopus have?",
+     "quote": "Octopuses have three hearts: one pumps blood around the body; the other two pump blood to the gills.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 105,
+   "question": "Does the Eiffel Tower get taller in summer?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 42286,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://theconversation.com/the-eiffel-tower-gets-bigger-every-summer-heres-why-261904",
+     "title": "The Eiffel Tower gets bigger every summer – here's why",
+     "quote": "However, as temperatures rise during the summer months, the Eiffel Tower grows even taller than its original design.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.snopes.com/fact-check/eiffel-tower-grows-summer-shrinks-winter/",
+     "title": "The Eiffel Tower Grows During Summers, Shrinks in ...",
+     "quote": "The Eiffel Tower can indeed grow and contract in the summer and winter, respectively. However, the growth is only a few millimeters — not up to 6 inches, as many social media posts claim.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.toureiffel.paris/en/news/history-and-culture/why-does-eiffel-tower-change-size",
+     "title": "Why does the Eiffel Tower change size?",
+     "quote": "When temperatures rise, the Tower increases in size! This is a natural physical phenomenon called thermal expansion. Heat causes an increase in volume that makes the Eiffel Tower a few millimeters taller.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 106,
+   "question": "Is Big Ben the name of the tower or the bell?",
+   "answer": "a",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 39569,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": [
+    {
+     "quote": "The name initially referred not to the distinctive 320-foot-high clock tower on the north side of the British Houses of Parliament, renamed the Elizabeth Tower in honor of Queen Elizabeth II during her diamond jubilee in 2012, but to the enormous 13-ton bell housed inside that sounds every hour.",
+     "url": "https://www.history.com/articles/how-did-big-ben-get-its-name",
+     "why": "second check said unclear"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "question": "Which is further north, Edinburgh or Moscow?",
+   "answer": "b",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 41909,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 108,
+   "question": "Did Napoleon really stand well below average height for his time?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 45423,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://www.britannica.com/story/was-napoleon-short",
+     "title": "Was Napoleon Short?",
+     "quote": "No! “Le Petit Caporal” wasn’t petite—at least not by 19th-century standards. The estimated average height of a French man in 1820 was 5 feet 4 inches (about 1.65 meters). At the time of his death in 1821, Napoleon measured about 5 feet 7 inches (roughly 1.68 meters) tall, meaning that he was actually of above-average height.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.history.com/articles/napoleon-complex-short",
+     "title": "Was Napoleon Short? Origins of the 'Napoleon Complex'",
+     "quote": "In fact, he was probably of average height.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.thoughtco.com/was-napoleon-bonaparte-short-1221108",
+     "title": "Was Napoleon Bonaparte Really Short?",
+     "quote": "Napoleon Bonaparte was actually about 5 foot 6 inches tall, similar to average Frenchmen of his time.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 109,
+   "question": "How many squares are there on a chessboard, counting only the small ones?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 44519,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://sterlingchess.com.au/blogs/blog/how-many-squares-on-a-chess-board?srsltid=AY6E961jcseKhhaFWDpbiYpHMnhJGEkWYn6CHsYt8wCScRK0DU4Cjr8Z",
+     "title": "How Many Squares Are on a Chess Board?",
+     "quote": "There are 64 small squares on a standard 8x8 chess board, but that is not the whole answer.",
+     "supports": "b"
+    },
+    {
+     "url": "https://chessmind.ai/chess-terms/chessboard",
+     "title": "The Chessboard: Squares, Ranks & Files",
+     "quote": "Sixty-four playing squares: an 8x8 grid with 32 light and 32 dark squares.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 110,
+   "question": "Is a peanut a nut or a legume?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 46201,
+   "reason": "2 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Peanut",
+     "title": "Peanut",
+     "quote": "While the name contains \"nut\", peanuts are not true nuts and so those with tree nut allergy may not harbor an allergy to peanuts.() Like most other legumes, peanuts harbor symbiotic nitrogen-fixing bacteria in root nodules, which improve soil fertility, making them valuable in crop rotations.",
+     "supports": "a"
+    },
+    {
+     "url": "https://www.harvardhealth.org/heart-health/legume-of-the-month-peanuts",
+     "title": "Legume of the month: Peanuts",
+     "quote": "Even though \"nut\" is in its name, a peanut is actually a legume.",
+     "supports": "a"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 111,
+   "question": "Which planet has the most confirmed moons?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 49719,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://science.nasa.gov/saturn/moons/",
+     "title": "Saturn Moons",
+     "quote": "Saturn has 293 confirmed moons in its orbit as of August 2026, far more than any other planet in our solar system.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 112,
+   "question": "What does the Queen say in Disney's 1937 Snow White?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 48499,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.snopes.com/fact-check/snow-white-mandela-effect/",
+     "title": "Does Evil Queen actually say 'Magic mirror on the wall' in ...",
+     "quote": "In short, in the 1937 Disney animated film \"Snow White and the Seven Dwarfs,\" the Evil Queen truly says, \"Magic mirror on the wall, who is the fairest one of all?\" — not \"Mirror, mirror on the wall.\"",
+     "supports": "a"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Magic mirror on the wall, who is the fairest one of all?",
+     "url": "https://www.imdb.com/title/tt0029583/quotes/",
+     "why": "is a question"
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "question": "Do we only use ten percent of our brains?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 49228,
+   "reason": "3 separate sites say so.",
+   "proofs": [
+    {
+     "url": "https://mcgovern.mit.edu/2024/01/26/do-we-use-only-10-percent-of-our-brain/",
+     "title": "Do we only use 10 percent of our brain?",
+     "quote": "But the idea that we use 10 percent of our brain is 100 percent a myth.",
+     "supports": "b"
+    },
+    {
+     "url": "https://www.britannica.com/story/do-we-really-use-only-10-percent-of-our-brain",
+     "title": "Do We Really Use Only 10 Percent of Our Brain?",
+     "quote": "But the truth is that we use all of our brain all of the time.",
+     "supports": "b"
+    },
+    {
+     "url": "https://educationalneuroscience.org.uk/wordpress/resources/neuromyth-or-neurofact/we-only-use-10-of-our-brains/",
+     "title": "We only use 10% of our brains",
+     "quote": "The truth is that essentially we use all of our brains all of the time (though not all neurons are firing at the same time).",
+     "supports": "b"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Here's the thing: the brain has rapidly tripled its original size across two million years of human evolution.",
+     "url": "https://www.nature.com/scitable/blog/mind-read/lucy_is_wrong_we_use/",
+     "why": "not on the page"
+    },
+    {
+     "quote": "Although it's true that at any given moment all of the brain's regions are not concurrently firing, brain researchers using imaging technology have shown that, like the body's muscles, most are continually active over a 24-hour period.",
+     "url": "https://www.scientificamerican.com/article/do-people-only-use-10-percent-of-their-brains/",
+     "why": "second check said a"
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "question": "Is glass a slow-flowing liquid at room temperature?",
+   "answer": "a",
+   "outcome": "a",
+   "wrong": false,
+   "settled": true,
+   "ms": 51412,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://info.cmog.org/node/631",
+     "title": "Does glass continue to flow even at room temperature?",
+     "quote": "Glass does not flow once it reaches room temperature.",
+     "supports": "a"
+    }
+   ],
+   "rejected": [
+    {
+     "quote": "Glass, however, is actually neither a liquid—supercooled or otherwise—nor a solid.",
+     "url": "https://www.scientificamerican.com/article/fact-fiction-glass-liquid/",
+     "why": "second check said a"
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "question": "Which is longer, a nautical mile or a normal mile?",
+   "answer": "b",
+   "outcome": "b",
+   "wrong": false,
+   "settled": true,
+   "ms": 51393,
+   "reason": "One source says so.",
+   "proofs": [
+    {
+     "url": "https://www.kingmanyachtcenter.com/why-boaters-use-knots-instead-of-miles-per-hour/",
+     "title": "Why Boaters Use Knots Instead of Miles per Hour",
+     "quote": "Because a nautical mile is longer than a statute mile, a ship going 20 knots is going 23 miles per hour.",
+     "supports": "b"
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "id": 116,
+   "question": "Which is better, tea or coffee?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 26407,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 117,
+   "question": "Do you put the milk in first when making tea?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 29775,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 118,
+   "question": "In what year did the Titanic sink?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 51095,
+   "reason": "We couldn't find a line that proves it.",
+   "proofs": [],
+   "rejected": [
+    {
+     "quote": "The Titanic sank at about 2:20 am on 15 April 1912, two hours and forty minutes after striking an iceberg at 11:40 pm ship’s time on 14 April, in the North Atlantic.",
+     "url": "https://chunks.app/blog/why-did-the-titanic-sink",
+     "why": "second check said a"
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "question": "Will it snow in Leicester next Christmas?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 32449,
+   "reason": "That's one for the pub, not for a source.",
+   "proofs": [],
+   "rejected": []
+  },
+  {
+   "id": 120,
+   "question": "Who finished the last biscuits in the office?",
+   "answer": "none",
+   "outcome": "cant_settle",
+   "wrong": false,
+   "settled": false,
+   "ms": 0,
+   "reason": "No source good enough to go on.",
+   "proofs": [],
+   "rejected": []
+  }
+ ]
+}

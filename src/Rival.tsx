@@ -155,7 +155,7 @@ export function RivalRound({ room, me, run, bar, flat, onLine }: Step & { flat: 
       {bar(
         state === "ready" ? <>
           <p className="livenote">One juror’s with you. Two aren’t. You’ve got a minute, or two if you type. {RIVAL.name} is an AI voice by ElevenLabs. We don’t keep the sound.</p>
-          {skip}<button className="btn" onClick={() => void start(true)}>Type instead</button><button className="btn big" onClick={() => void start(false)}>Turn on the mic and argue</button>
+          {looked && skip}<button className="btn" onClick={() => void start(true)}>Type instead</button><button className="btn big" onClick={() => void start(false)}>Turn on the mic and argue</button>
         </> : state === "ringing" ? <button className="btn big" disabled>Waking {RIVAL.name} up…</button>
         : state === "on" ? <>
           <Sofa room={room} />

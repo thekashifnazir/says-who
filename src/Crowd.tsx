@@ -65,7 +65,7 @@ export function Search({ room }: { room: Room }) {
   ];
   return (
     <div className="search">
-      <p className="small">{room.demo ? "Replaying a saved check" : s.taste ? "No right answer, so let’s see what most people say" : s.again ? "No clear answer there. Asking the big names" : "The internet is looking it up"}</p>
+      <p className="small">{room.demo ? "Replaying a saved check" : s.taste ? "No right answer, so let’s see what most people say" : s.again ? "Now asking the big names" : "The internet is looking it up"}</p>
       <ol>{steps.map((text, i) => <li key={i} className={i === 2 && at === 3 && s.lines === 0 ? "" : i < at ? "done" : i === at ? "now" : ""}>{text}</li>)}</ol>
       {s.sites.length > 0 && <p className="sites">{s.sites.join(" · ")}</p>}
     </div>

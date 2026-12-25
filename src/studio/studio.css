@@ -108,11 +108,11 @@
 @media (max-width: 22rem) { .ways { gap: 0.45rem; padding: 0.6rem; } .ways .btn { font-size: 0.92rem; min-height: 44px; padding: 0.3rem 0.4rem; white-space: nowrap; } .ways .answers .btn { min-height: 46px; font-size: 1.3rem; } .studio.home .hostsays small { display: none; } }
 .ways { pointer-events: none; } .ways > * { pointer-events: auto; }
 .stage.studioed .btn:disabled { opacity: 1; background: #cfc27a; }
-.flat .proofpage .stamp { top: auto; bottom: -8cqh; }
+.flat .proofpage .stamp { top: auto; bottom: -19cqh; } .flat .proofpage blockquote { font-size: min(6.6cqw, 11cqh); line-height: 1.24; } .flat .proofpage figcaption { margin-top: 2.5cqh; }
 .mode:is(.a, .q, .w) .pic img { object-position: 50% 100%; } @media (max-width: 48rem) { .home .row-talk { height: auto; padding-block: 1rem; } }
 @media (min-width: 48.01rem) { .stage.studioed .split > [aria-live] { max-height: 100%; min-height: 0; overflow-y: auto; } }
 @media (min-width: 48.01rem) and (max-height: 50rem) {
-  .stage.studioed .split > [aria-live]:not(:empty) { padding: 0.6rem 1rem 0.7rem; } .stage.studioed .split .ruling { font-size: clamp(1.3rem, 2.3vw, 1.9rem); margin: 0 0 0.3rem; } .stage.studioed .split p { margin: 0.25rem 0 0; font-size: 0.98rem; line-height: 1.3; } .stage.studioed .split .checks { gap: 0; } .stage.studioed .split .crowdfact strong { font-size: 2rem; } .stage.studioed .split .small { font-size: 0.88rem; }
+  .stage .split > [aria-live]:not(:empty) { padding: 0.6rem 1rem 0.7rem; } .stage .split .ruling { font-size: clamp(1.3rem, 2.3vw, 1.9rem); margin: 0 0 0.3rem; } .stage .split p { margin: 0.25rem 0 0; font-size: 0.98rem; line-height: 1.3; } .stage .split .checks { gap: 0; } .stage .split .crowdfact strong { font-size: 2rem; } .stage .split .small { font-size: 0.88rem; }
   .stage.studioed.talk:not(.quiz) .body > h1 { font-size: 1.9rem; margin-bottom: 0.1rem; } .stage.studioed.talk:not(.quiz) .rules3 { font-size: 1rem; gap: 0.3rem; margin: 0.2rem 0; } .stage.studioed.talk:not(.quiz) .body { padding: 0.6rem 1.2rem; } .stage.studioed.talk .body > .small { margin: 0.2rem 0 0; font-size: 0.85rem; } .stage.studioed.talk .starters p { font-size: 1.05rem; }
 }
 /* A real one, happening now. */

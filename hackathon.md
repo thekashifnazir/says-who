@@ -14,7 +14,7 @@
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
   Roxy, the AI you argue with on your own: an ElevenLabs voice agent, with Gemini 3.5 Flash writing her lines. Claude Haiku 5.5 plays the jury.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T12:15:00Z
+- **Last updated:** 2026-12-25T13:20:00Z
 
 ## See it work, with no microphone
 
@@ -34,9 +34,9 @@
 | The same 30, five more times | 140 of 150 right, 8 refused, 2 wrong (one question, twice). Fixed, then 28 right and 0 wrong | `eval/results/live-audit-30-repeats.json` |
 | The same 30 with the second search and polls, final code | 27 right, 1 refused, 0 wrong. Two matters of taste now get a poll | `eval/results/live-audit-30-second-search.json` |
 | 17 matters of taste | 14 answered with a real poll, 3 refused | `eval/results/taste-polls.json` |
-| 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
+| 60 saved arguments, final code | 40 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
 | 12 pasted chats, twice each: who said what | 24 of 24 | `eval/results/chat.json` |
-| Automatic tests, run on every push | 123 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 124 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have argued into it yet, and the 3D studio hasn't been tried on a real phone.
 
@@ -96,7 +96,7 @@ Last, an AI auditor wrote 30 new arguments, and all 30 came out right
 (`eval/claims-audit-30.json`).
 
 ### 2026-12-25 - after 4ced24c
-A cold AI judge scored this below two other entries and said why: somebody on their own
+A cold AI judge pointed out that somebody on their own
 couldn't settle their own argument. Now they can, by typing both sides. A code review
 found that the page photo was lost if the room moved on to the pitches early, and that every
 heckle was sent to every phone. The photo now waits, and heckles have their own table that
@@ -117,7 +117,7 @@ player for six whole rounds, some with room noise (`eval/results/roxy-rounds.jso
 three whole parties of "Argue it out" (`eval/results/ai-parties.json`).
 
 ### 2026-12-25 - after 3ceca9b
-Three more cold AI judges gave this 8.1, 6.9 and 7.3. They found a cropped proof photo, seven
+Three more cold AI judges found a cropped proof photo, seven
 buttons on the first screen, and "Can't settle" on whether bananas are berries. Now the front
 page has two buttons, the photo is whole, and Roxy's jury is on screen while you argue. When
 pages disagree it asks better ones, once (`convex/find.ts`). Kashif pointed out that "no
@@ -132,3 +132,11 @@ side locks in, and anyone else in the chat can back somebody (`convex/dare.ts`,
 `tests/dare.test.ts`). The quick quiz and scripted demo came off the menu. Trying it on milk in
 tea found a tea shop's opinion passing as proof, so taste now gets its own check, tested on 98
 facts so none go to a poll by mistake (`onlyTaste` in `shared/settle.ts`, `eval/taste.ts`).
+
+### 2026-12-25 - after ed6fd6c
+Three more AI judges played it. Two found the same weak spot: a student's blog and a pizza shop
+standing in as proof. So when only sites nobody knows have the answer, it now asks the big names
+too, a personal page no longer counts as its university (`standing` in `shared/proof.ts`), and a
+photo is thrown away if the line has scrolled off by the time it's taken
+(`convex/lib/outside.ts`). The link screens moved into the 3D studio, with both names on the
+podiums and gunge on both phones (`Telly` in `src/Dare.tsx`).

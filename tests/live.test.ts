@@ -9,6 +9,7 @@ let sent: { url: string; auth: string; body: Record<string, any> }[] = [];
 let quote = line;
 const reports: { url: string; body: string }[] = [];
 let onShow = true;
+let wandered = false; // the page scrolled itself away again after the photo
 let trouble = 0; // how many Firecrawl calls fail first
 
 beforeEach(() => {
@@ -33,7 +34,7 @@ beforeEach(() => {
       { url: "https://nothing.test/", raw_content: null },
     ] });
     if (url.includes("firecrawl") && trouble-- > 0) return new Response("busy", { status: 503 });
-    if (url.endsWith("/scrape")) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: onShow }] } } });
+    if (url.endsWith("/scrape")) return Response.json({ data: { actions: { screenshots: ["https://shots.test/1.png"], javascriptReturns: [{ value: true }, { value: onShow }, { value: onShow && !wandered }] } } });
     if (url.includes("firecrawl")) return Response.json({ success: true, data: { web: [
       { url: "https://parliament.test/big-ben", title: "Big Ben", markdown: `# Big Ben\n\n${line}\n\n${"More about clocks and bells. ".repeat(8)}` },
       { url: "https://broken.test/" },
@@ -144,6 +145,11 @@ it("does without the picture if the line isn't on show", async () => {
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(room.reveal?.picture).toBeNull();
   expect(room.reveal?.live).toBe("hidden"); // and it says so
+});
+
+it("throws the photo away if the page had scrolled off by the time it was taken", async () => {
+  wandered = true;
+  try { expect((await argue()).reveal).toMatchObject({ picture: null, live: "hidden" }); } finally { wandered = false; }
 });
 
 it("puts the page in the picture first, and drops one that wouldn't match the line on screen", async () => {

@@ -39,7 +39,7 @@ export const findProof = workflow.define({ args: argument, returns: v.null() }).
     if (more) {
       picked = await step.runAction(internal.find.pick, args);
       shots = await step.runAction(internal.find.checkAgain, { ...args, picked, canAsk: false });
-    } else await step.runMutation(internal.progress.asBefore, { roundId: args.roundId });
+    } else shots = await step.runMutation(internal.progress.asBefore, { roundId: args.roundId });
   }
   // The ruling is in. The picture is a bonus, so if it fails nobody needs to know.
   if (shots !== "ask again" && shots.length) await step.runAction(internal.find.takePicture, { roundId: args.roundId, shots }, { retry: false }).catch(() => null);
@@ -103,7 +103,12 @@ export const readTrusted = internalAction({
 export const whatMostSay = internalAction({
   args: argument,
   returns: v.array(vShot),
-  handler: async (ctx, { roundId, question, a, b }) => {
+  handler: async (ctx, { roundId, question, a, b }): Promise<Infer<typeof vShot>[]> => {
+    let second: Verdict | null = null;
+    const put = async (ruling: Verdict) => {
+      await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
+      return ruling.outcome === "cant_settle" ? [] : ruling.proofs.slice(0, 3).map(({ url, quote }) => ({ url, quote }));
+    };
     try {
       for (const pollsters of [false, true]) { // anywhere first, then the people who do it for a living
         if (!(await spare(ctx, "Tavily"))) break;
@@ -112,14 +117,15 @@ export const whatMostSay = internalAction({
         await ctx.runMutation(internal.progress.keepPages, { roundId, pages, taste: true });
         const ruling = await popular({ question, a, b }, pages, model());
         if (ruling.outcome === "cant_settle" && !pollsters) continue;
-        await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
-        return ruling.outcome === "cant_settle" ? [] : ruling.proofs.slice(0, 3).map(({ url, quote }) => ({ url, quote }));
+        // A pizza shop telling you about somebody's poll will do, but only if nobody better has asked.
+        if (!pollsters && ruling.proofs.every((p) => standing(p.url) < 2)) { second = ruling; continue; }
+        if (ruling.outcome === "cant_settle" && second) break;
+        return await put(ruling);
       }
     } catch (e) {
       console.error("The poll search failed:", e instanceof Error ? e.message : "unknown");
     }
-    await ctx.runMutation(internal.progress.asBefore, { roundId });
-    return [];
+    return second ? await put(second) : await ctx.runMutation(internal.progress.asBefore, { roundId });
   },
 });
 
@@ -154,21 +160,24 @@ function written(ruling: Verdict) {
 export const checkAgain = internalAction({
   args: { ...argument, picked: vLines, canAsk: v.boolean() },
   returns: v.union(v.array(vShot), v.literal("ask again")),
-  handler: async (ctx, { roundId, picked, canAsk, via, ...arg }) => {
+  handler: async (ctx, { roundId, picked, canAsk, via, ...arg }): Promise<Infer<typeof vShot>[] | "ask again"> => {
     const ruling = await secondLook(arg, picked, model());
     // A matter of taste gets a poll instead, if there is one. This stays the answer if there isn't.
     if (canAsk && picked.stop === TASTE && searchReady("tavily")) {
       await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: 0, thrownOut: ruling.rejected.length, verdict: written(ruling) });
       return "ask again" as const;
     }
-    if (canAsk && ruling.outcome === "cant_settle" && !picked.stop && via === "tavily" && searchReady("tavily")) {
+    // Settled, but only by sites nobody's heard of? See if a better one says the same.
+    const unknown = ruling.outcome !== "cant_settle" && ruling.proofs.every((p) => standing(p.url) < 2);
+    if (canAsk && (ruling.outcome === "cant_settle" || unknown) && !picked.stop && via === "tavily" && searchReady("tavily")) {
       await ctx.runMutation(internal.progress.show, { roundId, step: "checking", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
       return "ask again" as const;
     }
-    // On a second go, one site isn't enough to overrule the first lot. Not two of them? Then what the first pages said stands.
-    if (!canAsk && new Set(ruling.proofs.map((p) => ownerOf(p.url))).size < 2) {
-      await ctx.runMutation(internal.progress.asBefore, { roundId });
-      return [];
+    // On a second go, one big name can back up the first lot, but it takes two to overrule them. Otherwise what the first pages said stands.
+    if (!canAsk) {
+      const before = await ctx.runQuery(internal.progress.soFar, { roundId });
+      const agrees = before !== null && before === ruling.outcome && ruling.outcome !== "cant_settle";
+      if (!agrees && new Set(ruling.proofs.map((p) => ownerOf(p.url))).size < 2) return await ctx.runMutation(internal.progress.asBefore, { roundId });
     }
     await ctx.runMutation(internal.progress.show, { roundId, step: "done", lines: ruling.proofs.length, thrownOut: ruling.rejected.length, verdict: written(ruling) });
     // The best sources get their picture taken first. Three goes at most, as each one costs.

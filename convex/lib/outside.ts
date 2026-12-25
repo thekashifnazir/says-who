@@ -89,12 +89,15 @@ export async function pictureOf(url: string, quote: string): Promise<Blob | null
       { type: "wait", milliseconds: 700 },
       // Late pictures push the line off the screen, so find it again just before the photo.
       { type: "executeJavascript", script: lightUp(quote) },
-      { type: "wait", milliseconds: 100 },
+      { type: "wait", milliseconds: 400 },
       { type: "screenshot" },
+      // Some pages scroll themselves back or fade the text out again. If it's gone by now, the photo's no good.
+      { type: "executeJavascript", script: "(() => window.proofShows?.() === true)()" },
     ],
   }, 30_000)) as { actions?: { screenshots?: string[]; javascriptReturns?: { value?: unknown }[] } } | undefined;
   const shot = data?.actions?.screenshots?.[0];
-  if (data?.actions?.javascriptReturns?.at(-1)?.value !== true || !shot) return null;
+  const saw = data?.actions?.javascriptReturns?.slice(-2) ?? [];
+  if (saw.length < 2 || saw.some((r) => r.value !== true) || !shot) return null;
   const image = await fetch(shot, { signal: AbortSignal.timeout(10_000) });
   const blob = await image.blob();
   return image.ok && blob.type.startsWith("image/") && blob.size < 3_000_000 ? blob : null;
@@ -160,9 +163,11 @@ export function lightUp(quote: string): string {
       top.style.setProperty("display", "none", "important");
       seen = look();
     }
-    let faded = false;
-    for (let el = last.parentElement; el; el = el.parentElement) if (+getComputedStyle(el).opacity < 0.5) faded = true;
-    return !faded && ours(seen);
+    window.proofShows = () => {
+      for (let el = last.parentElement; el; el = el.parentElement) if (+getComputedStyle(el).opacity < 0.5) return false;
+      return ours(look());
+    };
+    return window.proofShows();
     }
   }
   return false;

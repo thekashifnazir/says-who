@@ -464,3 +464,26 @@ button.said1 { cursor: pointer; min-height: 8rem; box-shadow: 0 5px 0 var(--ink)
 .dare .clipping .page { object-fit: contain; margin-top: 0.8rem; } .dare .ruling { font-size: clamp(1.8rem, 7.5vw, 2.7rem); } .dare .search ol { grid-template-columns: 1fr; }
 @media (prefers-reduced-motion: reduce) { .envelope *, .envelope, .said1 svg { animation: none !important; } }
 .dare .checks { margin-bottom: 1rem; }
+
+.desk { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0.6rem; margin-bottom: 1rem; } .desk .envelope { width: 100%; margin: 0; }
+.host { gap: 0.4rem; margin-bottom: 1rem; } .host .cloud { width: 6.4rem; } .host .bubble { font-size: 1.05rem; } .desk .host { flex-direction: column-reverse; margin: 0; } .desk .host .bubble { text-align: center; } .desk .host .bubble::before { left: 50%; top: auto; bottom: -0.72rem; margin: 0 0 0 -0.5rem; transform: rotate(-45deg); }
+/* On a big screen it happens in the studio, and the ruling sits beside the proof so nobody has to scroll for it. */
+@media (min-width: 60rem) {
+  body:has(.dare) { background: linear-gradient(#1c3184a6, #1c3184a6), url(/studio/wide.webp) center / cover fixed var(--ground); }
+  .dare { min-height: 0; margin: 2.5rem auto; padding: 1.2rem 2rem 1.6rem; background: var(--ground); border: var(--line); border-radius: 1.6rem; box-shadow: 0 10px 0 var(--ink); max-width: 39rem; } .dare.open { max-width: 68rem; }
+  .dare .result { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.4rem; align-items: start; } .dare.open .ruling { margin-top: 0; font-size: 2.5rem; } .dare.open .clipping blockquote { font-size: 1.7rem; } .dare .said1 strong { font-size: 1.4rem; } .dare .after .btn.big { padding: 0.55rem 1.2rem; margin-bottom: 0.75rem; }
+}
+
+/* The studio, on whatever you're holding. */
+.telly { position: relative; container-type: inline-size; aspect-ratio: 16 / 9.6; margin-bottom: 1rem; border: var(--line); border-radius: 1.2rem; overflow: hidden; background: var(--ground-2); }
+.telly .argues { display: none; } .telly .hostsays { max-width: 48cqw; padding: 0.3rem 0.7rem 0.4rem; } .telly .hostsays p { font-size: max(0.85rem, 3.4cqw); line-height: 1.2; }
+.telly .envelope { position: absolute; left: 50%; bottom: 5%; width: 25%; margin: 0 0 0 -12.5%; z-index: 2; }
+.dare.onset .said1 svg { display: none; } .dare.onset .said1.gunged { padding-top: 0.8rem; opacity: 0.72; }
+@media (min-width: 60rem) { .dare.onset:not(.open) { max-width: 44rem; } .dare.onset:not(.open) .telly { aspect-ratio: 16 / 7; } }
+.telly .studio.talk { height: 100%; }
+@media (min-width: 60rem) {
+  .dare.open.onset { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 2.2rem; align-items: start; align-content: start; } .dare.open.onset > header, .dare.open.onset > .lede { grid-column: 1 / -1; } .dare.open.onset > .lede { order: 1; font-weight: 700; margin-bottom: 0.7rem; } .dare.open.onset > header { margin-bottom: 0.3rem; }
+  .dare.open.onset > .telly { grid-column: 1; order: 2; aspect-ratio: 16 / 7.6; margin-bottom: 0.9rem; } .dare.open.onset > h1 { order: 3; } .dare.open.onset > .result { display: contents; } .dare.open.onset .clipping { grid-column: 1; order: 4; margin: 0; padding: 1rem 1.3rem; } .dare.open.onset .clipping blockquote { font-size: 1.4rem; } .dare.open.onset .clipping .page { max-height: 13rem; object-fit: cover; object-position: left center; } .dare.open.onset .clipping figcaption { margin-top: 0.5rem; }
+  .dare.open.onset .said-so { grid-column: 2; grid-row: 3 / span 2; order: 3; }
+}
+.telly .hostsays::before { width: 0.75rem; height: 0.75rem; } .telly .hostsays { padding-top: 0.5rem; } .telly .hostsays p { position: relative; z-index: 1; }

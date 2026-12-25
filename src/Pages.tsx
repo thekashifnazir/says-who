@@ -35,7 +35,7 @@ export const How = () => (
       <li><strong>Our code checks the line is there.</strong> Not word for word? Thrown out.</li>
       <li><strong>A second look has to agree,</strong> with the two sides swapped, so it can’t play favourites.</li>
       <li><strong>Firecrawl opens the real page and looks for it again.</strong> That’s the photo you see.</li>
-      <li><strong>If sources disagree, it asks again,</strong> this time only encyclopaedias, museums, universities and big news sites. If two of those agree, that settles it. If not, nobody wins.</li>
+      <li><strong>If sources disagree, or it’s only heard from sites nobody knows, it asks again,</strong> this time only encyclopaedias, museums, universities and big news sites. If two of those agree, that settles it. If not, nobody wins.</li>
       <li><strong>If it’s a matter of taste, the most popular answer wins.</strong> It finds a real poll and shows you the line. No poll? Then it says so.</li>
     </ul>
     <FoolIt />

@@ -27,7 +27,7 @@ _Built for Build Break, December 2026_
 
 | **0** wrong sides | **27** of 30 right | **7** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>41 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the final version<br><sub>two more got a poll, one was refused</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>40 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
@@ -120,7 +120,8 @@ After each question you see how many people got it wrong when a published survey
 2. The AI picks at most one line per page, or two if they compare numbers. It may pick none.
 3. Code looks for that line on the page. No match, no proof.
 4. A second AI call sees the line, and the text around it, and says who it proves right.
-5. Code rules. If sources disagree, nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites.
+5. If the pages disagree, or only sites we don’t know have the answer, it searches once more, just the big names: encyclopaedias, museums, universities, major news.
+6. Code rules. If sources still disagree, nobody wins, unless three separate sites agree and only one doesn’t. "You're both wrong" needs two separate sites.
 
 A matter of taste skips all that and gets a poll. It’s asked "is this only taste?" on its own, and leans towards fact: none of the 98 facts we tried went to a poll by mistake, and it spotted 16 of 17 matters of taste. [Every answer](eval/results/taste.json).
 

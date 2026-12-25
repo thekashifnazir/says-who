@@ -80,9 +80,13 @@ export function onlyARange(quote: string, claim: string): boolean {
   return false;
 }
 
-/** Who to put first when several sites agree. It never changes the ruling. */
+/** Anybody at the place can have one of these. */
+const PERSONAL = /^(sites|people|blogs?|personal|students?|home|users?|web|medium|wordpress)\.[^/]+\.(edu|ac\.uk)|^[^/]+\.(edu|ac\.uk)\/(~|people\/|users?\/|blogs?\/|students?\/|personal\/)/;
+
+/** Who to put first when several sites agree. 1 is a site we don't know, 2 is a big name, 3 is a museum, university or government. */
 export function standing(url: string): number {
   const host = domainOf(url);
+  if (PERSONAL.test(`${host}${/^https?:\/\/[^/]+(\/[^?#]*)?/.exec(url)?.[1] ?? ""}`)) return 1; // a student's blog isn't the university
   if (/(^|\.)(gov|edu|mil|int)$|(^|\.)(gov|ac|nhs|edu)\.[a-z]{2}$|(^|\.)(nasa|nhm|bl|parliament|royal)\./.test(host)) return 3;
   return KNOWN.some((d) => host === d || host.endsWith("." + d)) ? 2 : 1;
 }

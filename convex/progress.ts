@@ -72,14 +72,21 @@ export const show = internalMutation({
   },
 });
 
-/** The second go added nothing, so the first ruling is the ruling. */
+export const soFar = internalQuery({
+  args: { roundId: v.id("rounds") },
+  returns: v.union(verdict.fields.outcome, v.null()),
+  handler: async (ctx, { roundId }) => (await ctx.db.get("rounds", roundId))?.verdict?.outcome ?? null,
+});
+
+/** The second go added nothing, so the first ruling is the ruling. Gives back its lines, to be photographed. */
 export const asBefore = internalMutation({
   args: { roundId: v.id("rounds") },
-  returns: v.null(),
+  returns: v.array(v.object({ url: v.string(), quote: v.string() })),
   handler: async (ctx, { roundId }) => {
     const now = await searching(ctx, roundId);
     if (now) await ctx.db.patch("rounds", roundId, { search: { ...now.search, step: "done", lines: now.round.verdict?.proofs.length ?? 0 }, ...timed(now.round, "check") });
-    return null;
+    const said = now?.round.verdict;
+    return said && said.outcome !== "cant_settle" ? said.proofs.map(({ url, quote }) => ({ url, quote })) : [];
   },
 });
 
