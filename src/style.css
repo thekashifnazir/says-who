@@ -442,3 +442,7 @@ button.said1[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1p
 }
 .proofpage img { display: block; width: 100%; max-height: 82cqh; object-fit: contain; object-position: left; border: 2px solid #d5d9e6; } .proofpage img + figcaption { margin-top: 2cqh; }
 .proofpage:has(img) { padding: 0 3.5cqw; align-items: stretch; } .proofpage img { max-height: none; }
+/* With no 3D there's no gunge machine, so the name plate gets it. */
+.plate svg { display: none; } .flat .plate svg { display: block; position: absolute; inset: -6% -4% auto; width: 108%; height: 75%; fill: #7ed321; stroke: var(--ink); stroke-width: 3; }
+.telly .envelope { width: 17%; margin-left: -8.5%; bottom: 3%; }
+.flat .proofpage:has(img) { justify-content: flex-start; padding-top: 4cqh; } .flat .proofpage img { height: 70cqh; object-fit: cover; object-position: 0 0; } .flat .proofpage img + figcaption { margin-top: 0; }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { blackout, LADDERS, owed, TOP } from "../../shared/nerve";
 import { OPENER } from "../../shared/opener";
+import { Drip } from "../bits";
 import { useTalking } from "../voice";
 import type { Slots } from "./arrange";
 import type { Beat, Side } from "./layout";
@@ -64,7 +65,7 @@ export function Opening({ top, ways, onOwn }: { top: ReactNode; ways: ReactNode;
             <p className="blackout" aria-label={words.map((w) => w ?? "blank").join(" ")}>{words.map((w, i) => <span key={i} aria-hidden="true">{w === null ? <i style={{ width: `${1.9 + ((i * 7) % 5) * 0.3}em` }} /> : w === "…" ? w : <mark>{w}</mark>} </span>)}</p>
           </>}
       </div>
-      {(["a", "b"] as const).map((s) => <span key={s} className={`plate ${s}`} aria-hidden="true" ref={(el) => { slots.current[s === "a" ? "plateA" : "plateB"] = el; }}>{plate(s)}</span>)}
+      {(["a", "b"] as const).map((s) => <span key={s} className={`plate ${s}`} aria-hidden="true" ref={(el) => { slots.current[s === "a" ? "plateA" : "plateB"] = el; }}>{plate(s)}{told && s === loser && <Drip />}</span>)}
       <figure className="proofpage" tabIndex={-1} ref={(el) => { page.current = el; slots.current.page = el; }} aria-label="The proof">
         {beat === "proof" && <>
           <p className="stamp">{owes}.</p>

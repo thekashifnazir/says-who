@@ -31,9 +31,10 @@ export function Sure({ pick, onPick }: { pick: number; onPick: (n: number) => vo
   );
 }
 
+export const Drip = () => <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H200V20C196 34 190 34 187 22C183 12 176 14 174 30C172 52 162 52 160 30C158 16 148 14 145 24C142 36 134 36 131 24C127 12 118 14 116 36C114 60 103 60 101 36C99 18 90 14 86 24C82 34 75 32 72 22C68 12 60 14 58 28C56 46 46 46 44 28C42 14 33 12 29 24C25 38 17 38 14 26C10 16 4 20 0 28Z" /></svg>;
 export const Said = ({ side, who, what, gunged }: { side: "a" | "b"; who: string; what: string; gunged?: boolean }) => (
   <p className={`said1 ${side} ${gunged ? "gunged" : ""}`}><span>{who}</span><strong>{what}</strong>
-    {gunged && <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H200V20C196 34 190 34 187 22C183 12 176 14 174 30C172 52 162 52 160 30C158 16 148 14 145 24C142 36 134 36 131 24C127 12 118 14 116 36C114 60 103 60 101 36C99 18 90 14 86 24C82 34 75 32 72 22C68 12 60 14 58 28C56 46 46 46 44 28C42 14 33 12 29 24C25 38 17 38 14 26C10 16 4 20 0 28Z" /></svg>}
+    {gunged && <Drip />}
   </p>
 );
 
