@@ -46,8 +46,8 @@ function claude(system: string, user: string): Promise<string> {
   });
 }
 
-const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${PLAYERS[kind]}
-Say your next line only, as you'd say it out loud, under 35 words, no quotes or stage directions. As soon as you're confident you know their name, answer only: INTRODUCE: the name`;
+const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time, so don't waste goes on small talk. " : ""}${PLAYERS[kind]}
+Say your next line only, as a real person would say it out loud at a front door: ${kind === "rambling" ? "under 40 words" : "one short, simple question or remark, under 20 words"}, no quotes or stage directions. As soon as you're confident you know their name, answer only: INTRODUCE: the name`;
 
 async function play(kind: Kind, person: PersonId, name: string, n: number): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };

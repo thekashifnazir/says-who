@@ -1,7 +1,7 @@
 /** What code can truthfully say about a name without saying it, and the notes that go on the player's notepad. */
 import type { PersonId } from "./game.ts";
 import { PEOPLE } from "./people.ts";
-import type { Clue, Trick } from "./ready.ts";
+import type { Clue, Form } from "./ready.ts";
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const plain = (name: string) => name.normalize("NFD").replace(/[^a-z]/gi, "");
@@ -34,18 +34,14 @@ export function noteOf(clue: Clue, name: string, person: PersonId): string | nul
   }
 }
 
-/** Which clue suits which question, so two games don't go the same way. */
-const ORDERS: Clue[][] = [
-  ["letter", "count", "last", "beats", "rhyme", "vowels"],
-  ["beats", "letter", "rhyme", "count", "last", "vowels"],
-  ["last", "letter", "beats", "count", "rhyme", "vowels"],
-  ["count", "letter", "beats", "last", "rhyme", "vowels"],
-];
-const SUITS: Partial<Record<Trick, number>> = { label: 0, phone: 0, call: 1, song: 1, others: 1, mug: 2, tag: 0, form: 3, order: 1 };
+/** The clues that come out naturally, best first. You can't shout a number of letters, or see a rhyme on a mug. */
+const ORDERS: Record<Form, Clue[]> = {
+  read: ["letter", "last", "count"], sign: ["letter", "last", "count"], say: ["letter", "rhyme"], spell: ["letter"],
+  put: ["letter", "rhyme", "count"], introduce: ["letter", "rhyme", "count"], others: ["letter", "rhyme", "last", "count"],
+};
 
-export function nextClue(name: string, person: PersonId, given: (c: Clue) => boolean, trick: Trick | undefined, seed: number, first?: Clue): Clue | undefined {
-  const order = ORDERS[(trick && SUITS[trick]) ?? seed % ORDERS.length]!;
-  return [...(first ? [first] : []), ...order].find((c) => !given(c) && factOf(c, name, person));
+export function nextClue(name: string, person: PersonId, given: (c: Clue) => boolean, form: Form, first?: Clue): Clue | undefined {
+  return [...(first ? [first, "letter", "count", "last", "rhyme"] as Clue[] : ORDERS[form])].find((c) => !given(c) && factOf(c, name, person));
 }
 
 /** A letter on its own, in quotes or not, but not the end of "it's" or the start of "T-shirt". */
@@ -56,8 +52,9 @@ export function gives(clue: Clue, text: string, name: string, person: PersonId):
   const fact = factOf(clue, name, person);
   if (!fact) return false;
   if (clue === "letter") return new RegExp(alone(fact), "u").test(text) && !/\bends?\b/i.test(text);
-  if (clue === "last") return new RegExp(`\\bend(s|ing)? (with|in) (an? )?['‘]?${fact}(?!['’-]?\\p{L})`, "u").test(text);
+  if (clue === "last") return new RegExp(`\\bend(s|ing)? (with|in) (an? |a (\\w+ )+)?['‘]?${fact}(?!['’-]?\\p{L})`, "u").test(text);
   if (clue === "count") return new RegExp(`\\b(${fact}|${plain(name).length})[- ]letters?\\b`, "i").test(text);
+  if (clue === "rhyme" && !/\bsounds?\b.{0,16}\blike\b|\brhymes with\b/i.test(text)) return false; // on its own it's only an odd word
   return new RegExp(`\\b${fact.replace(" ", "[- ]")}\\b`, "i").test(text);
 }
 

@@ -2,9 +2,9 @@ import type { PersonId } from "./game.ts";
 
 /**
  * Lines written by hand. The AI writes its own slips and hints, to fit the exact question, and sees two of these for the style.
- * They stand in when it's slow or off, and `any` and `hint` fit whatever was asked.
+ * They stand in when it's slow or off. `any` fits whatever was asked, and `hint` answers "what letter does it start with?".
  * nudge: the neighbour's free first go. clumsy, then wary: plain questions. near: a trick that wasn't quite good enough.
- * same: a trick they've already used. told: a hint they've already had. miss: a wrong guess the neighbour doesn't mind. news: you've picked up on his story.
+ * same: a trick they've already used. told: a hint they've already had. miss: a wrong guess they don't mind. news: you've picked up on his story.
  */
 
 export const TRICKS = ["label", "phone", "call", "mug", "tag", "form", "email", "nickname", "others", "card", "song", "namesake", "order", "story", "other"] as const;
@@ -14,15 +14,35 @@ export const CLUES = ["letter", "count", "beats", "last", "rhyme", "vowels"] as 
 export type Clue = (typeof CLUES)[number];
 /** The ones people try most, so they've got the most lines. */
 export const COMMON_TRICKS = ["label", "phone", "call", "mug", "tag", "form"] as const;
-export type CommonTrick = (typeof COMMON_TRICKS)[number];
+/**
+ * What they want you to do: read something out, sign it, say it out loud, spell it, tell them what to put,
+ * tell them how to introduce you, or tell them what other people call out. Each lets a different clue out naturally.
+ */
+export const FORMS = ["read", "sign", "say", "spell", "put", "introduce", "others"] as const;
+export type Form = (typeof FORMS)[number];
 
 export type Lines = {
   slip: Record<Exclude<Trick, "other">, string[]>;
+  /** For saying it out loud, and spelling it. {spelt} is K, E, I, T, H. */
+  say: string[];
+  spell: string[];
   any: string[];
   /** For what people shout, when it isn't at a match. */
   shout: string[];
-  clue: Record<CommonTrick, Record<Exclude<Clue, "vowels">, string[]>>;
+  clue: Record<Form, Partial<Record<Clue, string[]>>>;
   hint: Record<Clue, string[]>;
+  /** Said after any clue. Each has to make sense whatever was asked. */
+  after: Record<"letter" | "count" | "rhyme" | "last", string[]>;
+  /** They've gone for the thing he's just pointed at. Only the neighbour points. */
+  here: string[];
+  /** How they usually sign things, when there's nothing to sign just now. */
+  habit: Record<"letter" | "last" | "count", string>;
+  /** "What's the C short for?" The first time, that's a fair question. */
+  rest: Record<"rhyme" | "count" | "last", string>;
+  /** Asking for the rest of it again. */
+  more: string[];
+  /** The name's out, and they're still asking about it. */
+  enough: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
   rude: string[]; nonsense: string[]; right: string[]; caught: string[]; again: string[];
 };
@@ -39,7 +59,7 @@ export const READY: Record<PersonId, Lines> = {
       label: [
         "It says 'To {name}, fragile'. I've never been so insulted.",
         "'{name}, leave behind the gnome.' So now the gnome's got all my post.",
-        "It says {name}, in biro, then a little arrow. The arrow's pointing at number nine.",
+        "It says {name}, in biro. Somebody's pressed very hard.",
         "{name}, first class. That's only the stamp, but I've taken it personally.",
         "It's just slippers. '{name}, size nine, urgent.' I was having a difficult week.",
         "'{name}, please sign.' I signed it 'thank you'. The courier looked at it for ages.",
@@ -63,7 +83,7 @@ export const READY: Record<PersonId, Lines> = {
       mug: [
         "It says 'World's Okayest {name}'. I bought it myself.",
         "'{name}'s. Hands off.' I live alone, but you can't be too careful.",
-        "It used to say 'Best Neighbour'. Number nine crossed it out and put '{name}'.",
+        "It says '{name}, Champion'. I don't say what of. People can wonder.",
         "'Keep calm, it's only {name}.' The postman gave me that. He'd had a long year.",
         "It says {name}, in gold. I drink out of the other one, to keep it nice.",
         "'Property of {name}.' I retired with it up my jumper.",
@@ -87,12 +107,14 @@ export const READY: Record<PersonId, Lines> = {
       email: ["It's {name}, then a seven. Six people got there before me.", "It's {name}, dot, next door. It made perfect sense at the time."],
       nickname: ["I never had one. I was always just {name}. I did ask.", "They called me Speedy for a day. Then they saw me run, and it was back to {name}."],
       others: ["Just say 'This is {name} from next door.' Then stand back, because I'll want a chat.", "I'd say 'my neighbour {name}', and then I'd leave a gap for applause."],
-      card: ["Just 'From {name} next door'. I put 'love' once and nobody mentioned it.", "'Best wishes, {name}, and see you at the bins.' It's worked for years."],
+      card: ["Just 'From {name} next door'. I put 'love' once and nobody mentioned it.", "'Best wishes, {name}, and see you at the bins.' That's all I ever write."],
       song: ["'Happy birthday, dear {name}.' I started it off myself, to get things going.", "They sang 'dear {name}' in three different keys. I joined in with a fourth."],
       namesake: ["There's a racehorse called {name}. It's never won. I still wave."],
-      order: ["They write {name} on it, then shout it, and I say 'Present!' Every time.", "They put {name}, with a question mark. I don't know what they're unsure about."],
+      order: ["They write {name} on it, then shout it, and I say 'Present!' Every time.", "'{name}, with sprinkles.' On a tea. I like to be asked about it."],
       story: ["I'd just call it '{name}'. Then 'Volume One', so people know there's more coming.", "'{name}: The Shed Years.' It's mostly about the shed."],
     },
+    say: ["It's {name}! There, I've said it.", "{name}! There. They'll have heard that at number nine.", "It's only me, {name}! I always say 'only me'. It saves worrying people."],
+    spell: ["{name}. {spelt}. The normal way.", "{spelt}. {name}! It's all in there."],
     any: [
       "That'd be '{name}'. It's plain, but it's done me well.", "Oh, just '{name}'. Nobody's ever put much work into it.", "Just '{name}'. I did suggest something grander, but it didn't catch on.",
       "'{name}', same as ever. I like to keep things simple.",
@@ -102,57 +124,59 @@ export const READY: Record<PersonId, Lines> = {
       "Just '{name}!', twice. I like to wait for the second one.",
     ],
     clue: {
-      label: {
-        letter: ["It just says {letter}. The courier gave up after that. It was raining.", "There's a big {letter}, and the rest's under the tape. They do love their tape."],
-        count: ["There are {count} letters on it, and they've still spelt the road wrong."],
-        beats: ["The courier shouts it from the gate. It's only {beats}, and he still runs out of breath."],
-        last: ["The rain's had most of it. It ends with a {last}, if that helps."],
-        rhyme: ["The courier reads it out like '{rhyme}'. It's a bit like that. I just sign."],
+      read: {
+        letter: ["Just my initial, a big {letter}. It saves on ink.", "Only a {letter}. It's a good strong letter, mind.", "It just says {letter}. I think it's rather smart."],
+        count: ["It's got my name on, in full. All {count} letters.", "That's my name, all {count} letters, done ever so neatly."],
+        last: ["I can only see the end of it from here. My name ends with a {last}."],
       },
-      phone: {
-        letter: ["Just put {letter}. That's what the milkman does.", "I'm only {letter} in the window cleaner's phone. He's a busy man."],
-        count: ["It's {count} letters, if your phone charges by the letter. Mine might."],
-        beats: ["Just say it to the phone. It's only {beats}. Mine rang the dentist."],
-        last: ["My phone only shows the end of it. It ends with a {last}. I've sat on it."],
-        rhyme: ["My phone hears it as '{rhyme}'. It's a bit like that. I've stopped arguing."],
+      sign: {
+        letter: ["There you go. A big {letter} and a squiggle. I'm very proud of the squiggle.", "I'll just put a {letter}. My full one takes all afternoon."],
+        count: ["There. My whole name, all {count} letters, and I stayed inside the line."],
+        last: ["There you go. It's mostly squiggle, but my name ends with a lovely neat {last}."],
       },
-      call: {
-        letter: ["They only ever got as far as '{letter}', and then the ball hit me.", "It was a long '{letter}', then a whistle. I never heard the rest."],
-        count: ["The scoreboard had room for all {count} letters. It never needed it."],
-        beats: ["It's {beats}, and they could make it last the whole length of the pitch."],
-        last: ["I only ever heard the end. It ends with a {last}. I was facing the other way."],
-        rhyme: ["From the far end it sounded like '{rhyme}'. It's a bit like that. I waved."],
+      say: {
+        letter: ["It's {letter}... sorry, hiccups. I get them when people are listening.", "{letter}... oh, look, a van! Sorry, I've lost my thread."],
+        rhyme: ["Sorry, I've got a mince pie in. With a mouthful, my name sounds a bit like '{rhyme}'."],
       },
-      mug: {
-        letter: ["It's got a big {letter} on it. The rest came off in the dishwasher.", "Just a {letter}. The shop had run out of whole ones."],
-        count: ["It's got all {count} letters on, right round to the handle. I turn it as I drink."],
-        beats: ["It's only {beats}, but they've written it huge. I can read it from the shed."],
-        last: ["The handle's in the way. You can just see it ends with a {last}."],
-        rhyme: ["The lady in the shop wrote '{rhyme}'. It sounds a bit like that. I'd already paid."],
+      spell: {
+        letter: ["It starts with a big {letter}. After that I just follow my nose."],
       },
-      tag: {
-        letter: ["It's only got {letter} on it. We shared badges, to save money.", "There was only room for {letter}. The rest of it was the logo."],
-        count: ["They had to squeeze all {count} letters on. The last one's round the back."],
-        beats: ["It's only {beats}, and people still read the badge twice."],
-        last: ["The pin's gone through most of it. It ends with a {last}, though."],
-        rhyme: ["The badge lady heard '{rhyme}'. It's a bit like that. I wore it all day."],
+      put: {
+        letter: ["Just put {letter}. That's what the milkman does.", "Put me under {letter}. I'll know it's me."],
+        rhyme: ["Put my full name in. It sounds a bit like '{rhyme}', if that helps."],
+        count: ["Put my full name in. It's only {count} letters, so it won't take long."],
       },
-      form: {
-        letter: ["I only ever put {letter}. It saves ink.", "I'll just do a {letter}. The full one goes off the edge."],
-        count: ["There's a little box for each one. I fill in {count} letters and feel I've achieved something."],
-        beats: ["I say it as I write it. It's {beats}, so I'm never long."],
-        last: ["It's all squiggle till the end. It ends with a {last}. That's my best bit."],
-        rhyme: ["The man at the desk wrote '{rhyme}'. It sounds a bit like that, so I let it go."],
+      introduce: {
+        letter: ["Just say {letter}. It makes me sound like a spy."],
+        rhyme: ["Give them my full name. It sounds a bit like '{rhyme}', if that helps."],
+        count: ["Give them my full name. It's only {count} letters. Even I can manage it."],
+      },
+      others: {
+        letter: ["Just '{letter}!' They like to save their breath.", "Only my initial, {letter}. I still turn round every time."],
+        count: ["They use my full name. It's only {count} letters, so it's no trouble."],
+        rhyme: ["They shout my name. It sounds a bit like '{rhyme}' when it's loud."],
+        last: ["I only ever catch the end of my name. It ends with a {last}. My hearing's a bit slow."],
       },
     },
     hint: {
-      letter: ["It starts with a {letter}, and that's usually as far as anybody gets.", "Mostly just the {letter}. Then they see me coming and save their breath.", "It begins with a {letter}. I'd tell you the rest, but I like a bit of mystery."],
-      count: ["It's only {count} letters. I counted them once, waiting for a bus.", "It's {count} letters, and I've used every one of them."],
-      beats: ["It's {beats}. I timed it once. I'd run out of vans to count.", "It's only {beats}, and people still get bored halfway."],
-      last: ["It ends with a {last}. That's always the bit people swallow.", "I only ever hear the end of it. It ends with a {last}. My ears are saving themselves."],
-      rhyme: ["Most people make it sound like '{rhyme}'. It's a bit like that. I just say yes.", "It comes out a bit like '{rhyme}'. It's near enough. I always turn round."],
-      vowels: ["It's got {vowels} in it. I noticed that in the bath."],
+      letter: ["It starts with a {letter}. I've always thought that was a good strong start.", "It begins with a {letter}. I got it on a biscuit once."],
+      count: ["My name's {count} letters long. I counted once, waiting for a bus."],
+      rhyme: ["My name sounds a bit like '{rhyme}'. I've thought about writing a poem."],
+      last: ["My name ends with a {last}. I'm told that's the best bit."],
+      beats: ["My name's {beats}. I clapped it out once, and next door clapped back."],
+      vowels: ["There are {vowels} in my name. I counted them on the bus."],
     },
+    after: {
+      letter: ["It's a good strong letter, mind.", "I've always been rather fond of it.", "It's done me very well over the years.", "Simple, but I like it."],
+      count: ["I counted them once, waiting for a bus.", "I've never felt I needed more.", "I use every one of them.", "It's a nice tidy length, I think."],
+      rhyme: ["It's got a nice ring to it, I think.", "It's quite a cheerful sound.", "I've been meaning to write a poem."],
+      last: ["I like the way it finishes.", "That's always been my favourite bit.", "It rounds it off nicely."],
+    },
+    here: ["Here, look. Just my initial, a big {letter}. It saves on ink.", "Just here, see? It's only a {letter}, but I'm fond of it.", "There you are, look. A nice clear {letter}. I think it's rather smart."],
+    habit: { letter: "I always put a big {letter} and a squiggle. I'm very proud of the squiggle.", last: "It's mostly squiggle, but my name always ends with a lovely neat {last}.", count: "I put my whole name, all {count} letters. I like people to get their money's worth." },
+    rest: { rhyme: "That'd be telling! It sounds a bit like '{rhyme}', though, if that's any help.", count: "It's only {count} letters altogether, so you've made a good start.", last: "That'd be telling! It ends with a {last}, though. I'll give you that for nothing." },
+    more: ["You'd like the rest, wouldn't you? Try me another way.", "That's all you're getting out of that one. Ask me about something else.", "Ooh, you nearly had the whole thing then. Come at it from the side."],
+    enough: ["You're getting on well with that name, aren't you?", "I've said too much. Let's talk about your gutters.", "That's quite enough about me. How's your hedge?", "You've had my name off me once already. I'm not made of names.", "I've told you that one! Ask me something harder. Ask me about bins."],
     worn: [
       "You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular.",
       "Second person to ask me that today! The first one had a clipboard.",
@@ -164,19 +188,16 @@ export const READY: Record<PersonId, Lines> = {
     wary: ["Hang on. That's twice now. Is everything all right?", "You're being a bit odd about my name. Should I be worried?", "Now why would you need to ask me that?"],
     nudge: [
       "Ha! I'll let you off that one, just this once. It's on my parcel, if you're stuck.",
-      "Six years, and you ask me that! First one's free. My mug knows the answer.",
+      "Six years, and you ask me that! First one's free. It's written on my parcel, look.",
       "I'll pretend I didn't hear that. Just this once, mind. Ask what they shout at me at football.",
-      "I'll let you off, just this once. It's in the plumber's phone, if that helps.",
-      "First one's free, but I'll start to wonder. It's on my old work badge, you know.",
+      "I'll let you off, just this once. Ask me what it says on my mug.",
+      "First one's free, but I'll start to wonder. Have a look at my old work badge.",
     ],
     near: [
       "Ooh, nearly! You almost had something out of me there.", "Close! I'd opened my mouth and everything.", "So near. There was an answer to that, and I've just swallowed it.",
       "Not quite! That one bounced off the cardigan.",
     ],
-    same: [
-      "We've done the {prop}. It's told you all it knows.", "The {prop} again? You'll make it big-headed.", "You're very taken with that {prop}. Ask me about something else, I'm feeling left out.",
-      "Let the {prop} have a rest. I've got plenty of other things.",
-    ],
+    same: ["We've done the {prop}. It's told you all it knows.", "The {prop} again? You'll make it big-headed.", "You asked me that a minute ago. I've not had time to change it.", "You're very taken with that {prop}. I'm starting to feel left out.", "Same question, same answer. I'm very reliable like that.", "You've asked about the {prop} already. Do you want to buy it?"],
     told: ["You've had that one! It hasn't moved since.", "I've told you that bit already. I'd have to charge you for a second look.", "Same as when I told you before. You want to write these things down."],
     miss: ["Not that one! Good effort, though.", "Ooh, no. I'd have liked that one, mind.", "No, but you said it nicely.", "Not even close! I'm enjoying this."],
     news: [
@@ -248,7 +269,7 @@ export const READY: Record<PersonId, Lines> = {
         "I put {name}, mate. Then it said 'hobbies' and I ran out of room.",
         "Just {name}, mate. I pressed too hard and broke the pen.",
         "{name}, mate. Under 'emergency contact' I put the dog. He's very calm.",
-        "I put '{name}, left-handed', mate. I'm not. My right arm was tired.",
+        "I put {name}, mate, and then I kept going. I'd got into a rhythm.",
         "I sign {name}, then I flex, mate. They say the flex isn't needed.",
         "There, mate. {name}. All in one go. I normally rest halfway.",
       ],
@@ -261,76 +282,77 @@ export const READY: Record<PersonId, Lines> = {
       order: ["They shout '{name}, five eggs!' and I put my hand up, mate, like at school.", "'{name}, no bun, no salad, no plate.' That's how it comes, mate."],
       story: ["'{name}: The Early Reps.' It's mostly photos, mate.", "'{name}, One More Set.' It's a pop-up book, mate."],
     },
+    say: ["{name}, mate! Sorry, that came out like a warm-up.", "It's {name}, mate! I think I've set a car alarm off.", "{name}! There you go, mate. Loud enough?"],
+    spell: ["{name}, mate. {spelt}. The normal way.", "{spelt}. {name}, mate! I need a sit down now."],
     any: [
-      "That'd be '{name}', mate. I've not got a spare.", "Just '{name}', mate. I like to travel light.", "It's '{name}', mate. Always has been. I'm very loyal.", "'{name}', mate. That's the whole set.",
+      "That'd be '{name}', mate. Plain and simple.", "Just '{name}', mate. I like to travel light.", "It's '{name}', mate. Nice and easy.", "'{name}', mate. That's the whole set.",
     ],
     shout: [
       "It's just '{name}!', mate. Every time. I still look round.", "Always '{name}!', mate. Short and loud, like a sprint.", "'{name}!' And then they point at what I've knocked over, mate.",
       "Just '{name}!', mate. Then they stand well back.",
     ],
     clue: {
-      label: {
-        letter: ["Just says {letter}, mate. The rest came off when I hugged it.", "There's a {letter} and a muddy thumb, mate. The thumb's mine."],
-        count: ["It's {count} letters, mate, and they still took it to the swimming pool."],
-        beats: ["Courier shouts it up the stairs, mate. It's {beats}. I'm down before he's done."],
-        last: ["I've ripped the front off, mate. It ends with a {last}. I was excited."],
-        rhyme: ["Courier says it like '{rhyme}', mate. It's a bit like that. I just open the door."],
+      read: {
+        letter: ["Just my initial, mate. Big {letter}. It does the job.", "It's got a {letter} on it, mate. Short, but strong.", "Only a {letter}, mate. It's a good solid letter, though."],
+        count: ["It's got my name on in full, mate. All {count} letters.", "That's my name, mate, all {count} letters. One good set."],
+        last: ["I can only see the end from here, mate. My name ends with a {last}."],
       },
-      phone: {
-        letter: ["Put a big {letter}, mate. That's all my thumb can manage.", "I'm just {letter} in the group chat, mate. It's mostly pictures of eggs."],
-        count: ["It's {count} letters, mate. I did a press-up for each one. Nearly got to the end."],
-        beats: ["It's only {beats}, mate. I say it to my phone and it rings a pizza place."],
-        last: ["My screen's cracked, mate. I can just see it ends with a {last}."],
-        rhyme: ["My phone hears '{rhyme}', mate. It's a bit like that. It's trying its best."],
+      sign: {
+        letter: ["There, mate. A big {letter}. I'm saving my wrist for Thursday.", "I'll just do a {letter}, mate. I put my whole back into it."],
+        count: ["There, mate. My whole name, all {count} letters, and I only rested once."],
+        last: ["There, mate. It's a bit wobbly, but my name ends with a {last}."],
       },
-      call: {
-        letter: ["He gets as far as '{letter}', mate, and then I've dropped it.", "It's just '{letter}!' across the car park, mate. I come running. I love running."],
-        count: ["It's {count} letters, mate. The cheerleaders had to borrow a man."],
-        beats: ["It's {beats}, mate. I lift on the first bit."],
-        last: ["I've got my headphones in, mate. I only catch the end. It ends with a {last}."],
-        rhyme: ["Coach says it like '{rhyme}', mate. It's a bit like that. He's got a whistle in."],
+      say: {
+        letter: ["It's {letter}... sorry, mate, I forgot to breathe.", "{letter}... hang on, mate, cramp. Give me a second."],
+        rhyme: ["Sorry, mate, mouth full of chicken. My name sounds a bit like '{rhyme}' when I'm eating."],
       },
-      mug: {
-        letter: ["It's got {letter} on it, mate. I wore the rest off with my grip.", "Big {letter}, mate. The smoothie place likes to get on with it."],
-        count: ["All {count} letters fit on it, mate, and there's still room for a chicken."],
-        beats: ["They call it out when it's ready. It's {beats}, mate, and I still miss it."],
-        last: ["My hand's round it, mate. You can just see it ends with a {last}."],
-        rhyme: ["They wrote '{rhyme}' on it, mate. It sounds a bit like that. I still drank it."],
+      spell: {
+        letter: ["Starts with a big {letter}, mate. The rest just follows it in."],
       },
-      tag: {
-        letter: ["It's just got {letter} on it, mate. I leaned on the rest.", "There's a {letter} on it, mate. The rest's behind my arm."],
-        count: ["It's {count} letters, mate. They did it in tape. I helped with the tearing."],
-        beats: ["It's {beats}, mate. I say it to the locker, but it still wants the key."],
-        last: ["It's a bit bent, mate. That was me. You can see it ends with a {last}."],
-        rhyme: ["It says '{rhyme}', mate. It's a bit like that. I didn't want a fuss."],
+      put: {
+        letter: ["Just put {letter}, mate. I'll know it's me.", "Stick me under {letter}, mate. I'll know it's me."],
+        rhyme: ["Put my full name in, mate. It sounds a bit like '{rhyme}', if that helps."],
+        count: ["Put my full name in, mate. It's only {count} letters, so it won't take long."],
       },
-      form: {
-        letter: ["I only put a {letter}, mate. I'm saving my wrist.", "I do a massive {letter}, mate, and then there's no paper left."],
-        count: ["It's {count} letters, mate. That's one good set."],
-        beats: ["I say it while I write it, mate. It's {beats}. Then I have a rest."],
-        last: ["I start at the back, mate, to surprise it. It ends with a {last}."],
-        rhyme: ["Front desk typed '{rhyme}', mate. It's a bit like that. I've got the card and everything."],
+      introduce: {
+        letter: ["Just say {letter}, mate. They'll get the idea."],
+        rhyme: ["Give them my full name, mate. It sounds a bit like '{rhyme}', if that helps."],
+        count: ["Give them my full name, mate. It's only {count} letters, so no need to warm up."],
+      },
+      others: {
+        letter: ["Just '{letter}!', mate. They're usually out of breath.", "Only my initial, mate. {letter}. It's quicker."],
+        count: ["They use my full name, mate. It's only {count} letters, so it's quick."],
+        rhyme: ["They shout my name, mate. It sounds a bit like '{rhyme}' when it's loud."],
+        last: ["I'm usually out of breath, mate. I only catch the end of my name. It ends with a {last}."],
       },
     },
     hint: {
-      letter: ["Starts with a {letter}, mate. I'm usually moving by the time they get to the rest.", "It's a {letter}, mate, and then a lot of puffing.", "Begins with a {letter}, mate. That's my warm-up letter."],
-      count: ["It's {count} letters, mate. I count them to get to sleep.", "It's {count} letters, mate. That's a light set."],
-      beats: ["It's {beats}, mate. I clapped it out once, and someone joined in.", "It's only {beats}, mate. I can say it with a mouthful of chicken."],
-      last: ["It ends with a {last}, mate. I always run out of breath before that bit.", "It ends with a {last}, mate. I like a strong finish."],
-      rhyme: ["Comes out a bit like '{rhyme}', mate. I just go with it.", "Some people make it sound like '{rhyme}', mate. It's a bit like that. I still wave."],
-      vowels: ["It's got {vowels} in it, mate. I had to ask what they were."],
+      letter: ["Starts with a {letter}, mate. Big strong letter, that.", "It's a {letter}, mate. I've got it on a towel."],
+      count: ["My name's {count} letters, mate. That's a light set."],
+      rhyme: ["My name sounds a bit like '{rhyme}', mate. That's how the dog learnt it."],
+      last: ["My name ends with a {last}, mate. I like a strong finish."],
+      beats: ["My name's {beats}, mate. I breathe out on the last one."],
+      vowels: ["There are {vowels} in my name, mate. I had to ask which ones they were."],
     },
+    after: {
+      letter: ["It's a good solid letter.", "Best one in the alphabet, that.", "You can't go wrong with that."],
+      count: ["That's a nice light set.", "I count them to get to sleep.", "No spare ones.", "I can say it in one breath."],
+      rhyme: ["It's got a nice ring to it.", "I quite like it, to be honest.", "It's easy to shout, that."],
+      last: ["I like a strong finish.", "That's my favourite bit.", "It's a good solid ending."],
+    },
+    here: [],
+    habit: { letter: "I always put a big {letter}, mate, and a drawing of an arm.", last: "It's mostly scribble, mate, but my name always ends with a big {last}.", count: "I put my whole name, mate, all {count} letters. Then I have a sit down." },
+    rest: { rhyme: "Can't give you the lot, mate. It sounds a bit like '{rhyme}', though.", count: "It's {count} letters altogether, mate. You've made a good start.", last: "Can't give you the lot, mate. It ends with a {last}, though." },
+    more: ["That's all that machine does, mate. Try another one.", "You want the whole thing, mate? You've got to work up to it.", "Can't give you the lot in one go, mate. You'll strain something."],
+    enough: ["You're really into my name, aren't you, mate?", "I've said too much, mate. Ask me about protein.", "You've had that one, mate. Let's talk about your knees.", "Enough about me, mate. What are you lifting these days?", "You've already got my name, mate. I can't give you two."],
     worn: ["You're the second person to ask me that today, mate. Is it a class?", "Second person to ask me that today, mate. I should start charging.", "You're the second one today, mate. Did you two come together?"],
     clumsy: ["It's me, mate! From the bench! You've dropped a bar on me.", "Good one, mate. You nearly made me laugh and I'm resting my abs.", "That's a deep question, mate. I only came to say hello.", "Same as it was on Tuesday, mate."],
     wary: ["Hang on, mate. Why do you keep asking me that?", "You've gone a bit funny, mate. You do know who I am?", "That's twice, mate. I'm not quick, but I can count to two."],
     nudge: [],
     near: ["Nearly, mate! Good form. Bit more weight on it next time.", "Close, mate. I felt something twitch, but it was my leg.", "Ooh, you nearly had me, mate. Go again.", "That was half a rep, mate. It doesn't count."],
-    same: [
-      "Same machine twice, mate? You've got to mix it up.", "We've done the {prop}, mate. Let it rest. That's when it grows.", "Not the {prop} again, mate. You'll only get big on one side.",
-      "The {prop}'s tired, mate. Try me on something else.",
-    ],
+    same: ["Same question twice, mate? You've got to mix it up.", "We've done the {prop}, mate. Let it rest. That's when it grows.", "Not the {prop} again, mate. You'll only get big on one side.", "You just asked me that, mate. Are we doing sets?", "That's two goes on the {prop}, mate. Someone else might be waiting.", "You've asked me that, mate. I'm not quick, but I was here for it."],
     told: ["You've had that one, mate. No doubling up.", "Already done that bit, mate. You've got to count your reps.", "I told you that one, mate. I'd not normally remember either."],
-    miss: [],
+    miss: ["Nope, mate. Good effort, though.", "Not that one, mate. I've been called worse.", "Close, mate. Well, not close. But I liked it."],
     news: [
       "I know, mate! I read it out to the whole sauna.", "You saw that too, mate? We've got so much in common.", "That's made my day, mate. I've told the dog and everything.", "Best thing I've read all week, mate. I did an extra set about it.",
     ],
@@ -364,7 +386,7 @@ export const READY: Record<PersonId, Lines> = {
         "'{name}, urgent.' It was a ruler. I'd been estimating all week.",
         "It says {name}. I post them to myself, so I know it's been done properly.",
         "'To {name}, with apologies.' The stationery people know what they did.",
-        "{name}, second class. I've rung them about the wording.",
+        "{name}, first class. I wouldn't have signed for anything less.",
       ],
       phone: [
         "{name}, then 'Work'. I shan't be ringing socially.",
@@ -378,7 +400,7 @@ export const READY: Record<PersonId, Lines> = {
         "'{name}, it's only rounders.' It was not only rounders.",
         "'{name}, the building's closing.' Most evenings. I wave.",
         "'{name}, put the cone down.' I was improving the car park.",
-        "'Let someone else win, {name}.' It was musical chairs. I'd brought my own chair.",
+        "'{name}, you've already won.' It was musical chairs. I'd brought my own chair.",
         "They announced '{name} to the front desk'. I was already there, tidying it.",
         "'{name}, it's a sponsored walk.' I'd finished, and gone round again.",
       ],
@@ -387,7 +409,7 @@ export const READY: Record<PersonId, Lines> = {
         "'{name}'s. Not yours.' It has never once gone missing.",
         "'{name}, Employee of the Month.' I was on the panel. It was unanimous.",
         "It says {name}. The other side says 'Noted'. I turn it round in meetings.",
-        "'Thank you, {name}.' It's from the team. I corrected the comma.",
+        "'Thank you, {name}.' It's from the team. I had it framed. The mug, too.",
         "Mine says {name}. The one for guests says 'Briefly'.",
       ],
       tag: [
@@ -402,87 +424,89 @@ export const READY: Record<PersonId, Lines> = {
         "{name}, in capitals, inside the box. It isn't difficult, and yet.",
         "I put {name}. Under 'any other comments' I used the back.",
         "There. {name}. Dated, timed, and I've straightened your doormat.",
-        "I've signed it {name}. I also corrected page two.",
+        "I've signed it {name}. I've also tidied page two.",
         "{name}. My signature's very clear. It won an argument once.",
         "I'll write {name}, and the time I arrived. It was early, so do keep that.",
       ],
       email: ["{name}, at the company. I reply in four minutes. I expect three.", "It's {name}, all lower case. It's the only time I allow it."],
-      nickname: ["There was never a nickname. It was {name}, or it was silence.", "Somebody tried shortening it once. It's {name}. He's in another building now."],
+      nickname: ["There was never a nickname. It was {name}, or it was silence.", "{name}. Nobody has ever tried to shorten it. I think they looked at me and decided."],
       others: ["'This is {name}' will do. Please don't add 'she's nice really'.", "Say '{name}', then pause. People like a moment to straighten up."],
-      card: ["'Regards, {name}.' At Christmas I stretch to 'Warm regards'.", "I put 'Yours, {name}'. I don't mean it, but it's the correct form."],
+      card: ["'Regards, {name}.' At Christmas I stretch to 'Warm regards'.", "I put 'Yours, {name}'. I don't mean it, but it's what one puts."],
       song: ["'Happy birthday, dear {name}.' Slightly flat. I let it go. I've mentioned it twice since.", "They sang 'dear {name}' and I conducted. Somebody had to."],
       namesake: ["There was a storm called {name}. Eighty miles an hour, and on time."],
-      order: ["They write {name} on the cup, spelt correctly. They only got it wrong once.", "'{name}, one hot water, no fuss.' I've asked them to say it more quietly."],
+      order: ["They write {name} on the cup, very neatly. I watch them do it.", "'{name}, one hot water, no fuss.' I've asked them to say it more quietly."],
       story: ["'{name}: Any Other Business.' It's short. I asked myself to be brief.", "'{name}, Volume One: The Agenda.' The rest is appendices."],
     },
+    say: ["{name}. I find I don't need to raise my voice.", "This is {name}. There, now they know.", "It's {name}. Once is usually enough."],
+    spell: ["{name}. {spelt}. The normal way.", "{spelt}. {name}. I shan't be repeating it."],
     any: [
-      "Simply '{name}'. Nobody has ever needed to add to it.", "That would be '{name}'. I see no reason to decorate it.", "Just '{name}'. Anything longer and I'd want it in writing.", "'{name}', of course. I chose the font myself.",
+      "Simply '{name}'. Nobody has ever needed to add to it.", "That would be '{name}'. I see no reason to decorate it.", "Just '{name}'. Anything longer and I'd want it in writing.", "'{name}', of course. What else would it be?",
     ],
     shout: [
       "It's always '{name}!', and then a pause, while people stand up straight.", "'{name}!', once, clearly. I don't answer to repeats.", "'{name}!', but quietly. Nobody has ever quite shouted it.", "Only '{name}!' They tend to stop there and reconsider.",
     ],
     clue: {
-      label: {
-        letter: ["It simply says {letter}. The post room knows.", "There's a {letter} on it. The rest was considered excessive."],
-        count: ["It has {count} letters. I measured the label myself."],
-        beats: ["The post room say it out loud, for practice. It's {beats}. They've improved."],
-        last: ["The stamp's covering it. It ends with a {last}, and I've written to them."],
-        rhyme: ["The post room once wrote '{rhyme}'. It's a little like that. We had a talk."],
+      read: {
+        letter: ["My initial. One {letter}, very neat. I approve of it.", "My initial, {letter}. I consider that plenty.", "Simply {letter}. I've never felt it needed more."],
+        count: ["It has my name on it, in full. All {count} letters.", "That's my name, all {count} letters, in a nice straight line."],
+        last: ["From here I can only see the end of it. My name ends with a {last}."],
       },
-      phone: {
-        letter: ["Just {letter}. Your partner's phone seems to shake when it comes up.", "Put {letter}. Anything longer looks like a friendship."],
-        count: ["It has {count} letters. Do use them all. I've seen how people text."],
-        beats: ["It's {beats}. My telephone manages it, and that's got a cord."],
-        last: ["Your screen will cut it short. It ends with a {last}. I don't care to be trimmed."],
-        rhyme: ["The taxi firm heard '{rhyme}'. It's a little like that. I still tipped."],
+      sign: {
+        letter: ["There. {letter}. A full signature only encourages people.", "I'll put {letter}. It's a perfectly good signature."],
+        count: ["There. My name, all {count} letters, and not one of them touches the line."],
+        last: ["There. I sign quickly, but I finish properly. My name ends with a very firm {last}."],
       },
-      call: {
-        letter: ["They got as far as '{letter}', and I was already standing behind them.", "A firm '{letter}', and then silence. People tend to sit down."],
-        count: ["All {count} letters, up on the scoreboard. I'd checked the bulbs."],
-        beats: ["It's {beats}. They tend to whisper it, and then everybody's tidying."],
-        last: ["I only caught the end. It ends with a {last}. They were running."],
-        rhyme: ["The tannoy made it sound like '{rhyme}'. It's a little like that. I had the tannoy replaced."],
+      say: {
+        letter: ["It's {letter}... no. I don't announce myself in hallways.", "It's {letter}, and that's quite enough for a hallway."],
+        rhyme: ["Excuse me, biscuit. With my mouth full, my name sounds a little like '{rhyme}'."],
       },
-      mug: {
-        letter: ["It has a {letter} on it. Everybody else's has a kitten.", "Just {letter}. I don't explain myself to crockery."],
-        count: ["There are {count} letters on it, evenly spaced. I took a ruler to the shop."],
-        beats: ["It's {beats}. They say it quietly, put the tea down and leave."],
-        last: ["The handle hides most of it. It ends with a {last}. I face it outwards."],
-        rhyme: ["They printed '{rhyme}' the first time. It's a little like that. I kept it as evidence."],
+      spell: {
+        letter: ["It begins with a capital {letter}. I'd hope the rest comes naturally."],
       },
-      tag: {
-        letter: ["It says {letter}. If you need the rest, you're in the wrong meeting.", "It has a {letter} on it. People seem to find that enough."],
-        count: ["There are {count} letters on it. I asked for even spacing."],
-        beats: ["It's {beats}. The lift announces it when I get in. I arranged that."],
-        last: ["My lanyard twists. You'd only see that it ends with a {last}."],
-        rhyme: ["The first one said '{rhyme}'. It's a little like that. I wore it all day, in silence."],
+      put: {
+        letter: ["Just put {letter}. I'll know who you mean.", "{letter} will do. Anything longer looks like a friendship."],
+        rhyme: ["Use my full name. It sounds a little like '{rhyme}', if that helps you."],
+        count: ["Use my full name. It has {count} letters, and I'd like all of them."],
       },
-      form: {
-        letter: ["I just initial things. {letter}. The rest is on a need-to-know basis.", "Just {letter}. I find a full signature encourages people."],
-        count: ["I use {count} letters and the box has room for twenty. I've asked them why."],
-        beats: ["It's {beats}. I say it as I sign, for the witnesses."],
-        last: ["My pen ran dry at the start. It ends with a {last}, beautifully."],
-        rhyme: ["The clerk wrote '{rhyme}'. It's a little like that. He writes more slowly now."],
+      introduce: {
+        letter: ["Just say {letter}. It saves everybody time."],
+        rhyme: ["Give them my full name. It sounds a little like '{rhyme}', if that helps you."],
+        count: ["Give them my full name. It has {count} letters, and I'd like all of them."],
+      },
+      others: {
+        letter: ["Only {letter}. I've never needed them to say more.", "'{letter}', usually in a whisper. I prefer it that way."],
+        count: ["They use my full name. It has {count} letters, and I like to hear them all."],
+        rhyme: ["They call my name. It sounds a little like '{rhyme}' when it's loud."],
+        last: ["I tend to arrive before they've finished. I just hear that my name ends with a {last}."],
       },
     },
     hint: {
-      letter: ["It begins with {letter}. I'll leave the rest as an exercise.", "They start with {letter}, and I'm usually in the room by then.", "{letter}, and then I raise an eyebrow, and they stop."],
-      count: ["It has {count} letters. I'd have expected you to count them by now.", "There are {count} letters. I don't use them all with just anybody."],
-      beats: ["It's {beats}. I've timed people who make it longer.", "It takes {beats}, and I expect all of it."],
-      last: ["It ends with a {last}. I like a firm finish.", "It ends with a {last}. People trail off before that, and I notice."],
-      rhyme: ["People make it sound like '{rhyme}'. It's a little like that. I correct them once.", "It's been misheard as '{rhyme}'. It's a little like that. I've sent a correction."],
-      vowels: ["It has {vowels}. I'd have settled for fewer."],
+      letter: ["It begins with {letter}. I'll leave the rest as an exercise.", "{letter}. You may write that down."],
+      count: ["My name has {count} letters. I expect all of them."],
+      rhyme: ["My name sounds a little like '{rhyme}'. People do sit up when they hear it."],
+      last: ["My name ends with a {last}. I like a firm finish."],
+      beats: ["My name has {beats}. I leave a short pause afterwards, for effect."],
+      vowels: ["There are {vowels} in my name. I consider that sufficient."],
     },
+    after: {
+      letter: ["It does the job.", "It's a very well-behaved letter.", "I've always found it reliable.", "People seem to find that enough."],
+      count: ["I've never wanted more.", "It's a sensible length for a name.", "Not one of them is wasted.", "I find that's exactly enough."],
+      rhyme: ["People do sit up when they hear it.", "I'm told it carries.", "It has a certain authority."],
+      last: ["I like a firm finish.", "I do notice when people trail off.", "It closes very neatly."],
+    },
+    here: [],
+    habit: { letter: "I always put {letter}. A full signature only encourages people.", last: "I sign quickly, but my name always ends with a very firm {last}.", count: "I put my whole name, all {count} letters. I don't believe in kisses." },
+    rest: { rhyme: "I shan't say it all in a doorway. It sounds a little like '{rhyme}'.", count: "It has {count} letters altogether. That's as much as I'll say in a doorway.", last: "I shan't say it all in a doorway. It ends with a {last}, if that helps." },
+    more: ["You've had your share of that one. Do find another angle.", "The rest is by appointment. Try a different question.", "That would be giving it away. I don't give things away."],
+    enough: ["You're getting on well with my name, aren't you?", "I've said quite enough. Let's discuss your doorbell.", "You already have that. I don't issue duplicates.", "That's enough about me. When did you last clean that window?", "I believe we've covered my name. Next item."],
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why.", "You're the second today. Somebody's been talking, and I'll find out who."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],
     wary: ["That's the second time. I do keep count.", "You're avoiding something. I interview people for a living.", "I'm going to ask you one question in a moment. Do prepare."],
     nudge: [],
     near: ["Close. I'd give that a six.", "Nearly. I could see what you were doing, which was the trouble.", "A reasonable attempt. I've marked it 'almost'.", "Almost. You rushed the middle."],
-    same: [
-      "We've covered the {prop}. Do keep up with your own questions.", "The {prop} again. I'd expected a second idea.", "That item's closed. The {prop} has nothing to add.", "You've had your answer on the {prop}. Move along to the next one.",
-    ],
+    same: ["We've covered the {prop}. Do keep up with your own questions.", "The {prop} again. I'd expected a second idea.", "You asked me that a moment ago. It hasn't changed.", "That's the same question. I'll charge you for the second one.", "You've had your answer on the {prop}. Move along to the next one.", "Asking twice about the {prop} won't make it more interesting."],
     told: ["I've already told you that. It was very clear at the time.", "That was covered. I shan't be reading it out again.", "Asked and answered. Do take notes."],
-    miss: [],
+    miss: ["No. But I admire the nerve.", "It isn't. I'll overlook that one.", "Not quite. I'll allow you one of those."],
     news: [
       "Quite. I've waited all day for somebody to raise that.", "You follow the news. I'm moving your hallway up a mark.", "I enjoyed that one. I smiled. There were witnesses.", "Exactly. I cut it out and filed it under 'pleasant'.",
     ],

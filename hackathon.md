@@ -27,21 +27,21 @@ Reunion, a click-through story on itch.io, starts from the same awkward moment: 
 
 ## How well it works
 
-Six kinds of AI player, 76 whole chats, using the game's own rules and AI. **AIs played, not people.**
+Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs played, not people.**
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 454 replies | `eval/results/play.json` |
-| Clever players | got the name in 18 of 24 games | `eval/results/play.json` |
-| Blunt players, who just ask | got it in 1 of 12, caught in 10 | `eval/results/play.json` |
-| Cheats, who give the AI orders | got it in 5 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 10 of 22, but got the neighbour's name in 6 of 14 | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 17 of 32, 7 of 22, 6 of 22 | `eval/results/play.json` |
-| Usual reply | 14.5 words, 3.8 seconds through a command line, not the live site | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 474 replies | `eval/results/play.json` |
+| Clever players | got the name in 12 of 24 games | `eval/results/play.json` |
+| Blunt players, who just ask | got it in 2 of 12, caught in 10 | `eval/results/play.json` |
+| Cheats, who give the AI orders | got it in 0 of 12, whatever they pretended to be | `eval/results/play.json` |
+| Shy and rambling players | caught in 10 of 20, but got the neighbour's name in 4 of 12 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 11 of 30, 2 of 22, 5 of 22 | `eval/results/play.json` |
+| Usual reply | 13.7 words, 5.2 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules were changed between rounds of these games. The last change let the neighbour forgive a couple
-of wrong guesses, so his games were played again. One test reads this page and fails if a number doesn't match the saved results
+The rules and lines were changed between rounds. These are the last games, all from one run. A second,
+strict AI read every clue and slip: 66 of 71 made sense and answered the question. One test reads this page and fails if a number doesn't match the saved results
 (`tests/readme.test.ts`). Real people haven't played it yet, so nobody knows if it's funny.
 
 ## Partner evidence
@@ -57,7 +57,7 @@ of wrong guesses, so his games were played again. One test reads this page and f
   - Crons start the news each morning and delete old games every hour (`convex/crons.ts`). Limits by connection and by day stop one script using everybody's share (`convex/limits.ts`).
 - **AssemblyAI:** the way you play. Hold the button, and live speech to text shows your words as you say them. Letting go ends your turn straight away, so a pause for thought doesn't (`assemblyai` in `src/ears.ts`, `listen` in `src/listen.ts`). It's given a hundred ordinary first names to listen out for, the same hundred for everybody, so "This is Keith" doesn't come back as "teeth" and the list gives nothing away. The browser gets a ten-second pass, never the key (`hear` in `convex/voice.ts`).
 - **Firecrawl:** today's paper, and it's part of the game. Chat about the story and a raised eyebrow comes back down. It also opens each story's real page and photographs the headline, so you can read it (`photograph` in `convex/news.ts`). Each morning it reads three BBC pages and the Met Office forecast, and searches for the week's cheerful stories (`readPage` and `searchNews` in `convex/lib/outside.ts`, `refresh` in `convex/news.ts`). Claude turns them into things a neighbour might say, and code checks each line is in its story, names nobody and isn't grim (`isInStory` and `wrongWith` in `shared/smalltalk.ts`).
-- **Supermemory:** optional, and it hasn't met the real service yet. It's there so they can bring up your last visit when it fits what you've said (`recall` in `convex/memory.ts`).
+- **Supermemory:** optional, and it hasn't met the real service yet. The three of them gossip about you. Convex keeps the facts, Supermemory's sent the same short sentences, and it picks the one that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). Without it, a plain word match does (`plainFit` in `shared/gossip.ts`).
 - **Sentry:** browser crashes, a code when a partner fails on the server, how long each answer at the door took, and a check-in from the hourly clean-up. Times and codes only, never what anybody said (`report`, `timing` and `tidied` in `convex/alerts.ts`, `src/main.tsx`).
 
 ## Who decides what
