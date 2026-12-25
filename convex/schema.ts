@@ -59,6 +59,9 @@ export const search = v.object({
 /** How long each step of a live check took, in milliseconds from when it started. Shown with the proof. */
 export const took = v.object({ read: v.optional(v.number()), pick: v.optional(v.number()), check: v.optional(v.number()), photo: v.optional(v.number()) });
 
+/** The last check: opening the live page to see the line with our own eyes. It never changes who won. */
+export const live = v.union(v.literal("looking"), v.literal("found"), v.literal("hidden"));
+
 export const result = v.object({ playerId: v.id("players"), side, stake, points: v.number() });
 
 export default defineSchema({
@@ -79,10 +82,15 @@ export default defineSchema({
     score: v.number(),
     votedRound: v.optional(v.id("rounds")),
     scripted: v.optional(v.boolean()), // one of the demo's pretend players
-    heckle: v.optional(v.object({ kind: heckle, count: v.number() })),
+    heckle: v.optional(v.object({ kind: heckle, count: v.number() })), // older rooms only: they have their own table now
   })
     .index("by_room", ["roomId"])
     .index("by_room_and_key", ["roomId", "key"]),
+
+  /** Kept apart from the players, so a tap reaches the big screen and not every phone. */
+  heckles: defineTable({ roomId: v.id("rooms"), playerId: v.id("players"), kind: heckle, count: v.number() })
+    .index("by_room", ["roomId"])
+    .index("by_player", ["playerId"]),
 
   rounds: defineTable({
     roomId: v.id("rooms"),
@@ -103,6 +111,7 @@ export default defineSchema({
     until: v.optional(v.number()), // when this turn or question runs out
     verdict: v.optional(verdict),
     picture: v.optional(v.id("_storage")), // the real page with the line lit up
+    live: v.optional(live),
     results: v.optional(v.array(result)),
     versusBefore: v.optional(v.object({ room: v.number(), internet: v.number() })),
     /** How far the reveal has got: 0 the picks, 1 the line, 2 who's right, 3 the scores. */

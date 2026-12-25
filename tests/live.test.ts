@@ -143,6 +143,7 @@ it("does without the picture if the line isn't on show", async () => {
   const room = await argue();
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(room.reveal?.picture).toBeNull();
+  expect(room.reveal?.live).toBe("hidden"); // and it says so
 });
 
 it("puts the page in the picture first, and drops one that wouldn't match the line on screen", async () => {
@@ -151,11 +152,13 @@ it("puts the page in the picture first, and drops one that wouldn't match the li
   const { roundId } = (await t.query(api.rooms.view, { code }))!;
   const proof = (url: string) => ({ url, title: "T", quote: `Line from ${url}`, supports: "a" as const });
   const [one, two] = [proof("https://one.test/"), proof("https://two.test/")];
-  const set = (phase: "vote" | "proof") => t.run((ctx) => ctx.db.patch("rounds", roundId, { phase, picture: undefined, verdict: { outcome: "a", reason: "", thrownOut: 0, proofs: [one, two] } }));
+  const set = (phase: "vote" | "proof" | "will") => t.run((ctx) => ctx.db.patch("rounds", roundId, { phase, picture: undefined, verdict: { outcome: "a", reason: "", thrownOut: 0, proofs: [one, two] } }));
   const keep = async () => t.mutation(internal.progress.keepPicture, { roundId, url: two.url, picture: await t.run((ctx) => ctx.storage.store(new Blob(["x"]))) });
   const round = () => t.run((ctx) => ctx.db.get("rounds", roundId));
   await set("vote"); await keep();
   expect((await round())?.verdict?.proofs.map((p) => p.url)).toEqual([two.url, one.url]);
+  expect((await round())?.picture).toBeDefined();
+  await set("will"); await keep(); // the room is still being talked round
   expect((await round())?.picture).toBeDefined();
   await set("proof"); await keep(); // line one is already up
   expect((await round())?.picture).toBeUndefined();

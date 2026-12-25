@@ -1,4 +1,6 @@
+import { useQuery } from "convex/react";
 import { useState, type ReactNode } from "react";
+import { api } from "../convex/_generated/api";
 import { signed } from "./Solo";
 import type { Player, Room } from "./types";
 
@@ -7,6 +9,7 @@ const HECKLES = { clap: "👏", laugh: "😂", eyeroll: "🙄" } as const;
 /** Always at the bottom of the big screen: who's here, who we're waiting for, and the next button. */
 export function Bar({ room, online, onRemove, internet, crowd = true, children }: { crowd?: boolean; internet: ReactNode; room: Room; online: Set<string>; onRemove: (id: Player["id"]) => void; children: ReactNode }) {
   const [asking, setAsking] = useState<string | null>(null);
+  const noise = new Map(useQuery(api.presence.heckles, { code: room.code })?.map((h) => [h.playerId, h]));
   const voting = room.phase === "vote";
   const beat = room.reveal?.beat ?? -1;
   const waiting = voting ? room.players.filter((p) => !p.voted && online.has(p.id)) : [];
@@ -21,10 +24,10 @@ export function Bar({ room, online, onRemove, internet, crowd = true, children }
         {line && <p className="waiting" aria-live="polite">{line}</p>}
         <ul>
           {players.slice(0, 10).map((p) => {
-            const points = won.get(p.id) ?? 0;
+            const points = won.get(p.id) ?? 0, heckle = noise.get(p.id);
             return (
               <li key={p.id} className={[online.has(p.id) ? "" : "away", voting && !p.voted ? "undecided" : ""].join(" ")}>
-                {p.heckle && <span key={p.heckle.count} className="heckle" aria-hidden="true">{HECKLES[p.heckle.kind]}</span>}
+                {heckle && <span key={heckle.count} className="heckle" aria-hidden="true">{HECKLES[heckle.kind]}</span>}
                 <button className="face" aria-label={`${p.name}. Tap to remove from the room`} onClick={() => setAsking(asking === p.id ? null : p.id)}>{p.face}</button>
                 {asking === p.id
                   ? <button className="kick" onClick={() => { setAsking(null); onRemove(p.id); }}>Remove?</button>

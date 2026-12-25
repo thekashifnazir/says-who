@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { env, internalAction, query } from "./_generated/server";
-import { took } from "./schema";
+import { live, took } from "./schema";
 
 /** Where the browser sends crash reports. Sentry addresses are public by design. */
 export const address = query({ args: {}, returns: v.union(v.string(), v.null()), handler: () => env.SENTRY_DSN ?? null });
@@ -27,12 +27,12 @@ async function send(type: "event" | "transaction" | "check_in", make: (id: strin
 
 /** How long each step of a real search took, as a trace, so a slow partner shows up. Times only, never the question. */
 export const timing = internalAction({
-  args: { began: v.number(), took, settled: v.boolean() },
+  args: { began: v.number(), took, settled: v.boolean(), ok: v.optional(v.boolean()), live: v.optional(live) },
   returns: v.null(),
-  handler: async (_ctx, { began, took: t, settled }) => {
+  handler: async (_ctx, { began, took: t, settled, ok = true, live }) => {
     const trace_id = hex(32), root = hex(16);
     let from = 0;
-    const spans = ([["read", "Tavily reads pages"], ["pick", "Claude offers lines, code checks them"], ["check", "Second look and ruling"], ["photo", "Firecrawl photographs the page"]] as const).flatMap(([step, description]) => {
+    const spans = ([["read", "Search and read pages"], ["pick", "Claude offers lines, code checks them"], ["check", "Second look and ruling"], ["photo", "Firecrawl photographs the page"]] as const).flatMap(([step, description]) => {
       const to = t[step];
       if (to === undefined) return [];
       const span = { trace_id, span_id: hex(16), parent_span_id: root, op: `settle.${step}`, description, start_timestamp: (began + from) / 1000, timestamp: (began + to) / 1000 };
@@ -42,7 +42,7 @@ export const timing = internalAction({
     await send("transaction", (event_id) => ({
       event_id, type: "transaction", platform: "javascript", transaction: "settle an argument",
       start_timestamp: began / 1000, timestamp: (began + from) / 1000, spans,
-      contexts: { trace: { trace_id, span_id: root, op: "settle", status: "ok" } }, tags: { settled: String(settled) },
+      contexts: { trace: { trace_id, span_id: root, op: "settle", status: ok ? "ok" : "internal_error" } }, tags: { settled: String(settled), "live page": live ?? "not opened" },
     }));
     return null;
   },

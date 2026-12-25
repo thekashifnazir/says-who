@@ -104,10 +104,12 @@ it("the host can take somebody out, and their pick goes too", async () => {
   expect(await view()).toMatchObject({ votesIn: 0, players: [{ name: "Jo" }] });
 });
 
-it("heckles bounce, but not for ever", async () => {
+it("heckles bounce on the big screen, but not for ever, and phones aren't sent them", async () => {
   const { t, code, view } = await voting();
+  const before = await view();
   for (let i = 0; i < 20; i++) await t.mutation(api.presence.heckle, { code, key: sam, kind: "clap" });
-  expect((await view()).players[0].heckle).toEqual({ kind: "clap", count: 6 });
+  expect(await t.query(api.presence.heckles, { code })).toMatchObject([{ kind: "clap", count: 6 }]);
+  expect(await view()).toEqual(before);
 });
 
 it("knows who's here, and won't let you pretend to be in the room", async () => {

@@ -15,7 +15,7 @@ import { proof } from "./schema";
  * repeats one step and not the whole search, and every screen can watch it move.
  */
 export const workflow = new WorkflowManager(components.workflow, {
-  workpoolOptions: { maxParallelism: 5, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 500, base: 2 } },
+  workpoolOptions: { maxParallelism: 10, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 500, base: 2 } },
 });
 
 const argument = { roundId: v.id("rounds"), question: v.string(), a: v.string(), b: v.string(), via: v.optional(v.union(v.literal("firecrawl"), v.literal("tavily"))) };
@@ -107,8 +107,11 @@ export const takePicture = internalAction({
   handler: async (ctx, { roundId, shots }) => {
     // Some sites won't show us the line. The next one that proved it might.
     if (env.SPARE_FIRECRAWL) return null;
+    let tried = false;
     for (const { url, quote } of shots) {
-      if (!(await spare(ctx, "Picture"))) return null;
+      if (!(await spare(ctx, "Picture"))) break;
+      if (!tried) await ctx.runMutation(internal.progress.looked, { roundId, live: "looking" });
+      tried = true;
       const picture = await pictureOf(url, quote).catch(async () => {
         await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "picture-failed" });
         return null;
@@ -117,6 +120,7 @@ export const takePicture = internalAction({
       await ctx.runMutation(internal.progress.keepPicture, { roundId, url, picture: await ctx.storage.store(picture) });
       return null;
     }
+    if (tried) await ctx.runMutation(internal.progress.looked, { roundId, live: "hidden" });
     return null;
   },
 });

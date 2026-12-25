@@ -3,6 +3,7 @@ import { points, QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { gone } from "./lib/here.ts";
 import { asHost, asPlayer, currentRound, proofToCome } from "./lib/host.ts";
 import { MAX_PLAYERS } from "./rooms";
 import { side, stake } from "./schema";
@@ -55,7 +56,8 @@ export const cast = mutation({
     if (room.quiz && !still) {
       const everyone = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
       // Nobody left to wait for, so don't make them watch the clock.
-      if (everyone.every((p) => p.votedRound === round._id)) await ctx.scheduler.runAfter(QUIZ.grace, internal.quiz.timeUp, { roundId: round._id });
+      const left = everyone.some((p) => p.votedRound !== round._id) ? await gone(ctx, room.code) : new Set<string>();
+      if (everyone.every((p) => p.votedRound === round._id || left.has(p._id))) await ctx.scheduler.runAfter(QUIZ.grace, internal.quiz.timeUp, { roundId: round._id });
     }
     return null;
   },

@@ -1,7 +1,6 @@
-import { Presence } from "@convex-dev/presence";
 import { ConvexError, v } from "convex/values";
-import { components } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
+import { presence } from "./lib/here.ts";
 import { asHost, asPlayer, checkKey, roomByCode, trimTo } from "./lib/host.ts";
 import { limits } from "./limits";
 import { MAX_PLAYERS } from "./rooms";
@@ -53,6 +52,8 @@ export const remove = mutation({
       await ctx.db.delete("votes", vote._id);
       if (!vote.late) await ctx.db.patch("rounds", round._id, { votes: { ...round.votes, [vote.side]: round.votes[vote.side] - 1 } });
     }
+    const noise = await ctx.db.query("heckles").withIndex("by_player", (q) => q.eq("playerId", playerId)).unique();
+    if (noise) await ctx.db.delete("heckles", noise._id);
     await ctx.db.delete("players", playerId);
     const { will } = round;
     if (will && will.turn !== "done" && (will.speakers.a === playerId || will.speakers.b === playerId)) {
@@ -75,14 +76,27 @@ export const heckle = mutation({
     const me = room ? await asPlayer(ctx, room._id, key) : null;
     if (!me) return null;
     const { ok } = await limits.limit(ctx, "heckle", { key: me._id });
-    if (ok) await ctx.db.patch("players", me._id, { heckle: { kind, count: (me.heckle?.count ?? 0) + 1 } });
+    if (!ok) return null;
+    const last = await ctx.db.query("heckles").withIndex("by_player", (q) => q.eq("playerId", me._id)).unique();
+    if (last) await ctx.db.patch("heckles", last._id, { kind, count: last.count + 1 });
+    else await ctx.db.insert("heckles", { roomId: me.roomId, playerId: me._id, kind, count: 1 });
     return null;
   },
 });
 
-// The three functions the presence component's React hook expects.
-const presence = new Presence(components.presence);
+/** Only the big screen asks for these. */
+export const heckles = query({
+  args: { code: v.string() },
+  returns: v.array(v.object({ playerId: v.id("players"), kind: heckleKind, count: v.number() })),
+  handler: async (ctx, { code }) => {
+    const room = await roomByCode(ctx, code);
+    if (!room) return [];
+    const all = await ctx.db.query("heckles").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
+    return all.map(({ playerId, kind, count }) => ({ playerId, kind, count }));
+  },
+});
 
+// The three functions the presence component's React hook expects.
 export const heartbeat = mutation({
   args: { roomId: v.string(), userId: v.string(), sessionId: v.string(), interval: v.number() },
   handler: async (ctx, { roomId, userId, sessionId, interval }) => {

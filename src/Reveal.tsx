@@ -102,7 +102,7 @@ export function Reveal({ room, me, studio = false, cut = false }: { room: Room; 
             {beat >= 3 && settled && mine && <p className={"mypoints"}>{side === mine.side ? "You called it." : "You got it wrong."} {mine.points > 0 ? "+" : ""}{signed(mine.points)}</p>}
             {!v && <p>That one’s on us, not on either of you. No points lost.</p>}
             {v?.outcome === "cant_settle" && <p>{v.reason} So nobody scores, and nobody can say we made it up.</p>}
-            {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.picture && <span>✓ Firecrawl opened the page and found it too</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
+            {settled && !room.quiz && <p className="checks"><span>✓ Word for word on the page</span><span>{room.saved && !room.demo ? "✓ Checked in advance" : "✓ A second look agreed"}</span>{!room.saved && room.reveal?.live && <span>{{ found: "✓ Firecrawl opened the page and found it too", looking: "… Firecrawl is opening the page to see for itself", hidden: "✗ Firecrawl couldn’t get the live page to show it. Follow the link" }[room.reveal.live]}</span>}{/disagreed/.test(settled.reason) && <span>One page disagreed</span>}</p>}
             {beat >= 3 && settled && <Took room={room} />}
             {room.reveal?.ai && side && room.reveal.ai.side !== side && <p className="mine">🤖 Claude Haiku got it wrong.</p>}
             {room.reveal?.survey && <Survey survey={room.reveal.survey} />}

@@ -7,7 +7,7 @@ import { internalMutation, internalQuery, type MutationCtx } from "./_generated/
 import { DEMO } from "../shared/demo.ts";
 import { domainOf } from "../shared/proof.ts";
 import { MAX_PLAYERS } from "./rooms";
-import { took, verdict } from "./schema";
+import { live, took, verdict } from "./schema";
 
 /** What the search writes down as it goes. Every screen in the room is watching this. */
 
@@ -77,14 +77,25 @@ export const keepPicture = internalMutation({
   returns: v.null(),
   handler: async (ctx, { roundId, url, picture }) => {
     const round = await ctx.db.get("rounds", roundId);
-    // A quick host may already have revealed the line. The picture can still join it.
+    // The host may have moved on to the pitches, or already revealed the line. The picture can still join in.
     const proofs = round?.verdict?.proofs ?? [];
     const shown = proofs.find((p) => p.url === url);
     // The line on screen and the page in the picture have to match, so the pictured one goes first.
-    const fits = shown && (round?.phase === "vote" || (round?.phase === "proof" && proofs[0] === shown));
+    const fits = shown && (round?.phase === "vote" || round?.phase === "will" || (round?.phase === "proof" && proofs[0] === shown));
     if (round?.verdict && fits && !round.picture) {
-      await ctx.db.patch("rounds", roundId, { picture, ...timed(round, "photo"), verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
+      await ctx.db.patch("rounds", roundId, { picture, live: "found", ...timed(round, "photo"), verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
     } else await ctx.storage.delete(picture);
+    return null;
+  },
+});
+
+/** Whether the live page would show us the line. Said out loud either way. */
+export const looked = internalMutation({
+  args: { roundId: v.id("rounds"), live },
+  returns: v.null(),
+  handler: async (ctx, { roundId, live }) => {
+    const round = await ctx.db.get("rounds", roundId);
+    if (round?.verdict && round.live !== "found") await ctx.db.patch("rounds", roundId, { live });
     return null;
   },
 });
@@ -107,7 +118,7 @@ export const finished = internalMutation({
     const status = result.kind === "failed" ? /answered (\d{3})/.exec(result.error)?.[1] : undefined;
     await fail(ctx, context.roundId, status ? Number(status) : undefined); // does nothing to a round that's already done
     const round = await ctx.db.get("rounds", context.roundId);
-    if (round?.searchedAt && round.took) await ctx.scheduler.runAfter(0, internal.alerts.timing, { began: round.searchedAt, took: round.took, settled: round.verdict ? round.verdict.outcome !== "cant_settle" : false });
+    if (round?.searchedAt && round.took) await ctx.scheduler.runAfter(0, internal.alerts.timing, { began: round.searchedAt, took: round.took, settled: round.verdict ? round.verdict.outcome !== "cant_settle" : false, ok: result.kind === "success" && round.search?.step === "done", ...(round.live ? { live: round.live } : {}) });
     await ctx.scheduler.runAfter(1000, internal.progress.forget, { workflowId });
     return null;
   },

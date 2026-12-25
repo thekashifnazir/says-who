@@ -81,3 +81,19 @@ it("every spoken line has a recording, and no recording is left over", () => {
   const files = Object.keys(import.meta.glob("../public/voice/*.mp3")).map((f) => f.split("/").at(-1)!.replace(".mp3", "")).sort();
   expect(files).toEqual(Object.entries(LINES).flatMap(([m, l]) => l.map((_, i) => `${m}-${i + 1}`)).sort());
 });
+
+it("doesn't wait for a phone that's gone, but does wait for one that's still here", async () => {
+  const { t, code, host, join, view, pick, wait } = await quiz();
+  const samId = await join(sam, "Sam"), joId = await join(jo, "Jo");
+  const beat = (id: string, key: string) => t.mutation(api.presence.heartbeat, { roomId: code, sessionId: key, interval: 10_000, userId: `${id}|${key}` });
+  await beat(samId, sam);
+  const { sessionToken } = await beat(joId, jo);
+  await t.mutation(api.quiz.begin, host);
+  await pick(sam, true);
+  await wait(2);
+  expect((await view()).phase).toBe("vote");
+  await t.mutation(api.presence.disconnect, { sessionToken });
+  await pick(sam, true);
+  await wait(2);
+  expect((await view()).phase).toBe("proof");
+});

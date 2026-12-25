@@ -7,10 +7,11 @@ import { QUIZ } from "../shared/scoring.ts";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
+import { presence } from "./lib/here.ts";
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
 import { homeAllowed, limits, TOO_BUSY } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
-import { aiPick, heckle, phase, result, search, survey, took, verdict, will } from "./schema";
+import { aiPick, live, phase, result, search, survey, took, verdict, will } from "./schema";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_PLAYERS = 40;
@@ -67,7 +68,6 @@ export const view = query({
         score: v.number(),
         voted: v.boolean(),
         scripted: v.boolean(),
-        heckle: v.union(v.object({ kind: heckle, count: v.number() }), v.null()),
       })),
       saved: v.boolean(),
       until: v.union(v.number(), v.null()),
@@ -76,7 +76,7 @@ export const view = query({
       versus: v.object({ room: v.number(), internet: v.number() }),
       opinion: v.boolean(),
       will: v.union(v.object({ ...will.fields, before: v.object({ a: v.number(), b: v.number() }), proofNext: v.boolean() }), v.null()),
-      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
+      reveal: v.union(v.object({ ai: v.union(aiPick, v.null()), survey: v.union(survey, v.null()), beat: v.number(), live: v.union(live, v.null()), took: v.union(took, v.null()), picture: v.union(v.string(), v.null()), verdict: v.union(verdict, v.null()), results: v.array(result), swayed: v.union(will, v.null()) }), v.null()),
     }),
   ),
   handler: async (ctx, { code }) => {
@@ -110,9 +110,8 @@ export const view = query({
         score: showing && beat < 3 ? p.score - (won.get(p._id) ?? 0) : p.score, // no spoilers
         voted: p.votedRound === round._id,
         scripted: p.scripted ?? false,
-        heckle: p.heckle ?? null,
       })),
-      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, took: beat >= 2 ? (round.took ?? null) : null, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
+      reveal: showing ? { ai: card ? { side: HOUSE_RIVAL.picks[card.id].pick, sure: HOUSE_RIVAL.picks[card.id].sure } : null, survey: beat >= 3 && card ? card.survey : null, beat, live: beat >= 2 ? (round.live ?? null) : null, took: beat >= 2 ? (round.took ?? null) : null, picture: beat < 1 ? null : round.picture ? await ctx.storage.getUrl(round.picture) : card ? (PICTURES[card.id] ?? null) : null, verdict: beat >= 1 ? (round.verdict ?? null) : null, results: (round.results ?? []).map((r) => (beat >= 3 ? r : { ...r, points: 0 })), swayed: beat >= 3 ? (round.will ?? null) : null } : null,
     };
   },
 });
@@ -141,6 +140,8 @@ export const tidy = internalMutation({
         await ctx.db.delete("rounds", round._id);
       }
       if (rounds.length === 10) continue; // the rest next time round
+      for (const h of await ctx.db.query("heckles").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(100)) await ctx.db.delete("heckles", h._id);
+      await presence.removeRoom(ctx, room.code);
       const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", room._id)).take(MAX_PLAYERS);
       for (const player of players) await ctx.db.delete("players", player._id);
       await ctx.db.delete("rooms", room._id);
