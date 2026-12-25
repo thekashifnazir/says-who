@@ -2,7 +2,7 @@
 
 - **Project:** Says Who?
 - **Event:** Build Break
-- **What it does:** A two-player game of nerve about a real argument. It finds the word-for-word line on a real web page that settles it, puts it on both phones blacked out, and you take turns to raise the dare, which uncovers more words, or back down.
+- **What it does:** A game of nerve for the friend who's never wrong. You both say how sure you are, then the word-for-word line that settles it, from a real web page, goes up on both phones blacked out. Raise the dare to uncover more, or back down.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
@@ -13,13 +13,15 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines, takes the second look, and says from memory how sure Roxy, the AI opponent, should be. Her voice is ElevenLabs, recorded in advance.
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T13:45:00Z
+- **Last updated:** 2026-12-25T15:00:00Z
 
 ## See it work
 
-**On your own:** press "Play an AI" (`/play`) and pick a side. Roxy takes the other. It's two buttons: raise or back down. The ready-made questions are looked up once a week and start straight away (`convex/checked.ts`). Your own is always searched live, usually in under 30 seconds (`src/Dare.tsx`, `convex/dare.ts`).
+**Straight away:** the front page is a round. Pick a side, then raise or back down.
 
-**With somebody:** press "Start an argument" (`/d`). Say it, type it or paste a chat, then send the link. Two browsers will do. If you say it, AssemblyAI hears both sides and tells the voices apart.
+**On your own:** press "Play an AI" (`/play`), pick a side and say how sure you are. Roxy takes the other. It's two buttons: raise or back down. The ready-made questions are looked up once a week and start straight away (`convex/checked.ts`). Your own is always searched live, usually in under 30 seconds (`src/Game.tsx`, `convex/dare.ts`).
+
+**With somebody:** press "Take on a friend" (`/d`). Say it, type it or paste a chat, then send the link. Two browsers will do. If you say it, AssemblyAI hears both sides and tells the voices apart.
 
 **What to look for:** the hidden words never reach either phone, not even how long they are. Look at the network traffic. `blackout` in `shared/nerve.ts` decides what comes off, and `tests/dare.test.ts` tries to cheat.
 
@@ -36,7 +38,7 @@
 | 60 saved arguments, final code | 41 of 43 settled, 0 wrong | `eval/PASS-MARK.md` |
 | 17 pasted chats, three times each: who said what | 51 of 51 | `eval/results/chat.json` |
 | Matters of taste told from facts | 98 facts, none sent to a poll. 16 of 17 matters of taste spotted | `eval/results/taste.json` |
-| Automatic tests, run on every push | 132 pass | `.github/workflows/test.yml` |
+| Automatic tests, run on every push | 81 pass | `.github/workflows/test.yml` |
 
 Answers and pass marks were written before each run. One test reads the README and fails if a number doesn't match the saved results (`tests/readme.test.ts`). The arguments were written by AIs. No two real people have played it yet, and it hasn't been tried on a real phone.
 
@@ -66,7 +68,7 @@ Answers and pass marks were written before each run. One test reads the README a
 Wrote 20 test arguments and a pass mark before any code. The first run missed by one. A
 stricter scorer then caught two bad "both wrong" verdicts, which led to a two-site rule
 (`eval/PASS-MARK.md`, `shared/settle.ts`). Then rooms, voting, the microphone and a demo
-that needs no keys (`convex/rooms.ts`, `src/Stage.tsx`).
+that needs no keys (`convex/rooms.ts`, `src/Game.tsx`).
 
 ### 2026-12-24 - 4024510 to 477e1b2
 Became a party game with a big screen, phones, bets and a host, the internet, who's a smug
@@ -100,7 +102,7 @@ standing in as proof. So when only sites nobody knows have the answer, it now as
 too, a personal page no longer counts as its university (`standing` in `shared/proof.ts`), and a
 photo is thrown away if the line has scrolled off by the time it's taken
 (`convex/lib/outside.ts`). The link screens moved into the 3D studio, with both names on the
-podiums and gunge on both phones (`Telly` in `src/Dare.tsx`).
+podiums and gunge on both phones (`Telly` in `src/Game.tsx`).
 
 ### 2026-12-25 - after e5a8879
 It did too much. Judges liked it but said other ideas were more original, and other apps already
@@ -116,3 +118,17 @@ connection. An office full of judges could have hit the same wall. Limits per co
 higher, the examples no longer need an AI to read them, and ready-made questions reuse a real
 check from the last week. The first go also gives you a word, because betting on nothing was
 only a guess, and anyone without 3D now sees stills from the same studio.
+
+### 2026-12-25 - after e9855a8
+Three judges could now play the two-person game, liked it better, and named what was left: old
+code nobody could reach, a front page that taught the wrong game, famous questions with no
+doubt in them, and nobody in particular to send it to. So the party code is gone, the front
+page is a round, starting is one page and not three, and the ready-made questions are
+trickier (`shared/topics.ts`). You both say how sure you are first, and it's kept back
+till the end (`src/Start.tsx`, `src/Game.tsx`). Moving the tests over showed that running out
+of searches had never told us, because the note was undone with the refusal. It does now.
+
+Then AI players tried it on their own pretend phones, each with a character, seeing only what's
+on the screen (`eval/players/play.sh`). They found what scripts can't: the message you send never
+said what the argument was, the front page had its own rules, and one button did nothing if the
+phone had half a share sheet (`post` in `src/Game.tsx`). All fixed.

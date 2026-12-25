@@ -37,12 +37,6 @@ it("reads ElevenLabs' messages into the same lines, and keeps up when it changes
   expect(ear.hear({ message_type: "diarized_transcript", segment_index: 1, text: "Yes", words: [e("Yes", "speaker_2")] })).toBe("ended");
 });
 
-it("voices are named in the order they spoke, whatever the service calls them", async () => {
-  const { inOrder } = await import("../convex/voice");
-  expect(inOrder("Speaker B: Never.\nSpeaker A: It does.\nSpeaker B: Doesn’t.")).toBe("First person: Never.\nSecond person: It does.\nFirst person: Doesn’t.");
-  expect(inOrder("no names here")).toBe("no names here");
-});
-
 it("times who hogged the floor, and says nothing when it can't tell", () => {
   const t = (speaker: string, start: number, end: number) => ({ text: "x", speaker, start, end });
   expect(floor([t("B", 0, 3000), t("A", 3000, 4000)])).toEqual([75, 25]); // B spoke first, so B is the first voice

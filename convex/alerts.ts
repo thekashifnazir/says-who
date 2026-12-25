@@ -5,7 +5,7 @@ import { live, took } from "./schema";
 /** Where the browser sends crash reports. Sentry addresses are public by design. */
 export const address = query({ args: {}, returns: v.union(v.string(), v.null()), handler: () => env.SENTRY_DSN ?? null });
 
-export const failure = v.union(v.literal("search-failed"), v.literal("mic-pass-failed"), v.literal("listener-failed"), v.literal("picture-failed"), v.literal("searches-used-up"), v.literal("rival-no-answer"), v.literal("jury-failed"), v.literal("rival-no-answer"), v.literal("jury-failed"), v.literal("search-fell-back"), v.literal("mic-fell-back"));
+export const failure = v.union(v.literal("search-failed"), v.literal("mic-pass-failed"), v.literal("picture-failed"), v.literal("searches-used-up"), v.literal("search-fell-back"), v.literal("mic-fell-back"));
 
 const hex = (n: number) => crypto.randomUUID().replaceAll("-", "").slice(0, n);
 

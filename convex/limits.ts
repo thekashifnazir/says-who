@@ -1,4 +1,4 @@
-import { DAY, HOUR, RateLimiter, SECOND } from "@convex-dev/rate-limiter";
+import { DAY, HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
 import type { ActionCtx, MutationCtx } from "./_generated/server";
 import { searchReady, type Provider } from "./lib/search.ts";
@@ -8,11 +8,9 @@ import { searchReady, type Provider } from "./lib/search.ts";
  * one for each room, so a single room can't use up everybody's day.
  */
 export const limits = new RateLimiter(components.rateLimiter, {
-  createDemo: { kind: "fixed window", rate: 20_000, period: DAY },
   createRoom: { kind: "fixed window", rate: 1000, period: DAY },
   listen: { kind: "fixed window", rate: 150, period: DAY },
   understand: { kind: "fixed window", rate: 1000, period: DAY },
-  rival: { kind: "fixed window", rate: 100, period: DAY }, // a minute or two of ElevenLabs each. The agent has the same cap at their end
   // Tavily does the searching, at one credit a check. Firecrawl's 1,000 free credits a month
   // go on photographing the page, at one each, with some kept back in case Tavily is down (about 7 a search).
   dayPicture: { kind: "fixed window", rate: 80, period: DAY },
@@ -24,26 +22,20 @@ export const limits = new RateLimiter(components.rateLimiter, {
   housefindProof: { kind: "fixed window", rate: 80, period: DAY }, // per internet connection: enough for an office full of judges
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
   houseRoom: { kind: "fixed window", rate: 200, period: DAY },
-  houseDemo: { kind: "fixed window", rate: 300, period: DAY },
-  houseSolo: { kind: "fixed window", rate: 300, period: DAY },
   houselisten: { kind: "fixed window", rate: 50, period: DAY },
-  houserival: { kind: "fixed window", rate: 30, period: DAY },
   houseunderstand: { kind: "fixed window", rate: 250, period: DAY },
-  playSolo: { kind: "fixed window", rate: 20_000, period: DAY },
   roomlisten: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
   roomunderstand: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
-  roomrival: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
   roomfindProof: { kind: "token bucket", rate: 8, period: HOUR, capacity: 5 },
-  heckle: { kind: "token bucket", rate: 2, period: SECOND, capacity: 6 },
 });
 
-export const TOO_BUSY = "The internet’s had enough for today. Call it opinion and settle it by force of will, or go back and ask for a ready-made fact.";
+export const TOO_BUSY = "It’s heard enough from here today. Type it instead, or play Roxy.";
 
 /**
  * One person with a script shouldn't be able to spend everybody's checks. We
  * count by internet connection, and only keep a scrambled number for it.
  */
-export async function homeAllowed(ctx: MutationCtx | ActionCtx, what: `house${"findProof" | "listen" | "understand" | "rival" | "Room" | "Demo" | "Solo"}`) {
+export async function homeAllowed(ctx: MutationCtx | ActionCtx, what: `house${"findProof" | "listen" | "understand" | "Room"}`) {
   const { ip } = await ctx.meta.getRequestMetadata();
   if (!ip) return true;
   const home = ip.includes(":") ? firstHalf(ip) : ip;
@@ -74,7 +66,7 @@ export async function spare(ctx: MutationCtx | ActionCtx, what: "Tavily" | "Fire
 }
 
 /** The room's cap is checked first, so a greedy room doesn't touch the shared one. */
-export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand" | "rival", code: string) {
+export async function allowed(ctx: MutationCtx | ActionCtx, what: "listen" | "understand", code: string) {
   if (!(await homeAllowed(ctx, `house${what}`))) return false;
   const room = await limits.limit(ctx, `room${what}`, { key: code.toUpperCase() });
   return room.ok && (await limits.limit(ctx, what)).ok;

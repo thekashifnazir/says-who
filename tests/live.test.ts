@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { list } from "@convex-dev/workflow";
 import { api, components, internal } from "../convex/_generated/api";
-import { ownerKey, start } from "./helpers";
+import { jo, sam, start } from "./helpers";
 
 // The real path, with stand-ins for Firecrawl, AssemblyAI and the AI model.
 const line = "Strictly speaking, Big Ben is the name of the bell and not of the tower.";
@@ -45,7 +45,7 @@ beforeEach(() => {
     const system: string = body.system;
     const reply = system.startsWith("You find") ? { checkable: true, finds: [{ source: 1, quote, supports: "a" }] }
       : system.startsWith("You are shown one quote") ? { proves: "second" }
-      : { found: true, question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower" };
+      : { found: true, aSaid: "It's the bell", bSaid: "No, it's the tower", question: "Is Big Ben the bell or the tower?", a: "The bell", b: "The tower" };
     return Response.json({ stop_reason: "end_turn", content: [{ type: "thinking", thinking: "" }, { type: "text", text: "```json\n" + JSON.stringify(reply) + "\n```" }] });
   });
 });
@@ -56,29 +56,27 @@ let noTavily = false;
 it("hands the microphone to ElevenLabs when AssemblyAI is out of credit, or didn't work", async () => {
   vi.stubEnv("ELEVENLABS_API_KEY", "el-test");
   const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
   const backup = { via: "elevenlabs", token: "once" };
-  expect(await t.action(api.voice.listenPass, { code, ownerKey, backup: true })).toEqual(backup);
+  expect(await t.action(api.voice.hear, { key: sam, backup: true })).toEqual(backup);
   expect(sent.some((s) => s.url.includes("assemblyai"))).toBe(false);
   noCredit = true;
-  try { expect(await t.action(api.voice.listenPass, { code, ownerKey })).toEqual(backup); } finally { noCredit = false; }
+  try { expect(await t.action(api.voice.hear, { key: sam })).toEqual(backup); } finally { noCredit = false; }
   await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100));
   expect(reports.map((r) => r.body).join()).toContain("mic-pass-failed");
 });
 
+const send = (t: ReturnType<typeof start>) => t.mutation(api.dare.send, { key: sam, name: "Sam", toName: "Jo", question: "Is Big Ben the bell or the tower?", mine: "The bell", theirs: "The tower", ladder: 0, sure: 80 }).then((r) => ("code" in r ? r.code : ""));
+
+/** Said out loud, sent, found, and opened. */
 async function argue() {
   const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
-  const me = { code, ownerKey };
-  const view = async () => (await t.query(api.rooms.view, { code }))!;
-  expect(await t.action(api.voice.listenPass, me)).toEqual({ via: "assemblyai", token: "short-lived" });
-  expect(await t.action(api.voice.wrapUp, { ...me, transcript: "Speaker A: It's the bell. Speaker B: No, it's the tower." })).toBe(true);
-  const heard = await view();
-  expect(heard).toMatchObject({ phase: "check", a: "The bell", b: "The tower" });
-  await t.mutation(api.argue.openVote, { ...me, question: heard.question, a: heard.a, b: heard.b, aName: "Jo", bName: "Sam" });
+  expect(await t.action(api.voice.hear, { key: sam })).toEqual({ via: "assemblyai", token: "short-lived" });
+  expect(await t.action(api.dare.read, { key: sam, from: { chat: "Speaker A: It's the bell. Speaker B: No, it's the tower." } })).toMatchObject({ a: "The bell", b: "The tower" });
+  const code = await send(t), view = async () => (await t.query(api.rooms.view, { code }))!;
   await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(100), 3000);
   const search = (await view()).search;
-  await t.mutation(api.votes.reveal, me);
+  await t.mutation(api.dare.take, { code, key: jo, name: "Jo", sure: 95 });
+  if ((await view()).dare.playing) await t.mutation(api.dare.backDown, { code, key: sam });
   await t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(500));
   const pagesLeft = (await t.run((ctx) => ctx.db.query("pages").collect())).length;
   const notesLeft = (await t.run((ctx) => list(ctx, components.workflow))).page.length;
@@ -110,8 +108,7 @@ it("a site that never answers doesn't trap the room, and the search is stopped",
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => (url.includes("firecrawl") ? new Promise(() => {}) : real(url, init)));
   const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
-  await t.mutation(api.argue.openVote, { code, ownerKey, question: "Bell or tower?", a: "Bell", b: "Tower", aName: "", bName: "" });
+  const code = await send(t);
   vi.advanceTimersByTime(500);
   await vi.waitFor(async () => {
     vi.advanceTimersByTime(5000);
@@ -131,7 +128,7 @@ it("says so when the search really is down", async () => {
   trouble = 99;
   const room = await argue();
   expect(room.search?.step).toBe("failed");
-  expect(room.reveal?.verdict).toBeNull();
+  expect(room).toMatchObject({ open: false, reveal: null }); // and they can look again
   // Sentry hears about it, with a fixed code and nothing anybody said.
   expect(reports).toHaveLength(1);
   expect(reports[0].url).toBe("https://sentry.test/api/42/envelope/?sentry_version=7&sentry_key=pub");
@@ -144,27 +141,24 @@ it("does without the picture if the line isn't on show", async () => {
   const room = await argue();
   expect(room.reveal?.verdict?.outcome).toBe("a");
   expect(room.reveal?.picture).toBeNull();
-  expect(room.reveal?.live).toBe("hidden"); // and it says so
-});
+  });
 
 it("throws the photo away if the page had scrolled off by the time it was taken", async () => {
   wandered = true;
-  try { expect((await argue()).reveal).toMatchObject({ picture: null, live: "hidden" }); } finally { wandered = false; }
+  try { expect((await argue()).reveal).toMatchObject({ picture: null }); } finally { wandered = false; }
 });
 
 it("puts the page in the picture first, and drops one that wouldn't match the line on screen", async () => {
   const t = start();
-  const code = await t.mutation(api.rooms.create, { ownerKey, demo: false });
+  const code = await send(t);
   const { roundId } = (await t.query(api.rooms.view, { code }))!;
   const proof = (url: string) => ({ url, title: "T", quote: `Line from ${url}`, supports: "a" as const });
   const [one, two] = [proof("https://one.test/"), proof("https://two.test/")];
-  const set = (phase: "vote" | "proof" | "will") => t.run((ctx) => ctx.db.patch("rounds", roundId, { phase, picture: undefined, verdict: { outcome: "a", reason: "", thrownOut: 0, proofs: [one, two] } }));
+  const set = (phase: "vote" | "proof") => t.run((ctx) => ctx.db.patch("rounds", roundId, { phase, picture: undefined, verdict: { outcome: "a", reason: "", thrownOut: 0, proofs: [one, two] } }));
   const keep = async () => t.mutation(internal.progress.keepPicture, { roundId, url: two.url, picture: await t.run((ctx) => ctx.storage.store(new Blob(["x"]))) });
   const round = () => t.run((ctx) => ctx.db.get("rounds", roundId));
   await set("vote"); await keep();
   expect((await round())?.verdict?.proofs.map((p) => p.url)).toEqual([two.url, one.url]);
-  expect((await round())?.picture).toBeDefined();
-  await set("will"); await keep(); // the room is still being talked round
   expect((await round())?.picture).toBeDefined();
   await set("proof"); await keep(); // line one is already up
   expect((await round())?.picture).toBeUndefined();

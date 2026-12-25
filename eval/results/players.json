@@ -1,0 +1,84 @@
+{
+ "what": "The fifth and last round of AI players, 25 December 2026, on a practice copy. Claude Sonnet, each with a character and a pretend phone. AIs, not people.",
+ "players": [
+  {
+   "player": "Hates backing down, on their own",
+   "finished": true,
+   "got_it_after_seconds_or_steps": "About 3 steps. I picked Sharks, saw the blacked-out line with Raise and Back down, and got it after my first Raise uncovered more words.",
+   "what_i_thought_it_was_at_first": "A cartoon TV quiz show where you pick the right answer. It turned out to be more of a bluffing game about whether you'll stick to your answer.",
+   "confused_by": [
+    "\"Mo's standing in for your friend, and says trees.\" I hadn't invited any friend, so it took me a second to work out who Mo was.",
+    "\"Open it\": it replaced \"Raise\" on the third go, and I wasn't sure at first what I was opening. I guessed it meant uncovering the whole line.",
+    "\"I've got my own argument\": it sits under Raise and Back down in the middle of a round, and I didn't know if tapping it would throw the round away.",
+    "\"Loser makes the tea for ever\": it's funny, but nobody can actually do that, so the stakes stopped feeling real."
+   ],
+   "best_moment": "The reveal. Confetti, Mo covered in green slime, the full highlighted line from nhm.ac.uk saying sharks came before trees, and \"You held your nerve. Mo's making the tea.\"",
+   "worst_moment": "Waiting on \"Mo's thinking…\" between raises. It's a small drag when I've already made up my mind.",
+   "nervous_when_raising": 4,
+   "would_send_to_a_friend": 7,
+   "why": "It's quick, it looks great, and being proved right with a real source is very satisfying. The uncovering words and Mo's \"You've gone a funny colour\" made me want to dig in. I was sure about sharks, so I never really sweated, and I only played against the computer, so I don't know how it feels with a mate. For the second game I got as far as picking \"The lighter\" against Roxy, up to the \"How sure?\" screen.",
+   "bugs": [],
+   "one_change": "Make backing down tempting: have the early uncovered words sometimes look like they could go against me, so that raising feels like a real risk."
+  },
+  {
+   "player": "Careful, doesn't play games, on their own",
+   "finished": true,
+   "got_it_after_seconds_or_steps": "About 3 steps: picked Trees, saw Mo take sharks, then raised once and watched more words appear. The stakes made full sense by the second raise.",
+   "what_i_thought_it_was_at_first": "A TV quiz show game, with the cloud in the bow tie as the host. 'For the friend who's never wrong' made me think it was for settling arguments with someone, but I wasn't sure what 'Raise, or back down?' meant; it sounded like poker.",
+   "confused_by": [
+    "'The proof’s there, but it’s blacked out. Raise, or back down?': on the first screen I didn't know what proof, or raise what.",
+    "After I tapped Trees, the question 'Which have been around longer, sharks or trees?' disappeared. I had only 'Mo says sharks' and a row of black bars, and had to remember what we were arguing about.",
+    "'Mo’s standing in for your friend': I didn't know whether Mo was a person or the computer, and then the end offered 'Play an AI' as though I hadn't been.",
+    "'Open it' replaced 'Raise' on the third go without saying why. I took it to mean the last step, but I had to guess.",
+    "'Loser makes the tea for ever' and 'till summer': I wasn't sure whether anyone was meant to hold me to this.",
+    "In the second game 'You' was the red character on the left, who had been Mo. In the first game I was the one on the right.",
+    "'I’ve got my own argument': my own argument about what? I left it alone."
+   ],
+   "best_moment": "The reveal: the whole sentence highlighted, 'before trees even existed', with nhm.ac.uk underneath, and 'Backed down. Annoyingly sensible.' I learned something, and it came from a museum I trust.",
+   "worst_moment": "'Raise. You’ve gone a funny colour.' next to 'Loser makes the tea for ever'. I felt got at and a bit lost, and backed down mostly to get out of it.",
+   "nervous_when_raising": 4,
+   "would_send_to_a_friend": 5,
+   "why": "The fact and its source were good, and it was short and polite enough once I understood it. But I don't play phone games, the first screen didn't tell me plainly what would happen, and I'd only send it to someone who likes a wager.",
+   "bugs": [],
+   "one_change": "Keep the question and both sides ('You: trees. Mo: sharks.') on screen the whole time the blacked-out line is showing."
+  },
+  {
+   "player": "Sent the link, fairly sure",
+   "finished": true,
+   "got_it_after_seconds_or_steps": "About 2 steps: the first screen made it a proof-and-bluffing game between friends. It properly clicked at the first blacked-out line with Raise / Back down, after about 10 steps.",
+   "what_i_thought_it_was_at_first": "A TV-style quiz show where you pick a side on trivia like sharks vs trees, with a cartoon cloud as the host.",
+   "confused_by": [
+    "\"Tom got out just in time, or Tom would cook dinner.\" I had to read it twice. It means Tom backed down, but it doesn't plainly say \"Tom backed down\" where I was looking.",
+    "\"Told you I knew.\" from the cloud on the result screen. I'd just been proved right, so for a moment I didn't know who was claiming to have known.",
+    "\"A second AI check agreed\": second after what? It made me wonder if the first check was AI too.",
+    "\"A sealed envelope\" with \"Finding the proof. You can send it now.\" It hadn't found anything yet, so I wasn't sure what was in the envelope or what I'd be sending."
+   ],
+   "best_moment": "The second uncovering, when \"travel a distance of █ femtometre\" appeared and I knew I had Tom.",
+   "worst_moment": "Sending the link and sitting on \"Finding the proof\", not knowing whether Tom would turn up or what would happen when they did. It was a short wait, about 30 seconds.",
+   "nervous_when_raising": 5,
+   "would_send_to_a_friend": 8,
+   "why": "It settles a silly row with a real line from a real page, and the slow uncovering with rising forfeits is fun. It's quick and needed no sign-up. The first raise was a bit tense with only \"physicists\" and \"a\" showing, but after that it was clear I was winning.",
+   "bugs": [],
+   "one_change": "On the result screen, say in big plain words what happened and what's owed, e.g. \"Tom backed down. Tom buys the pizza.\", right under \"Lena, you're right\", instead of \"Tom got out just in time, or Tom would cook dinner\" with the actual debt below the screen."
+  },
+  {
+   "player": "Got the link, never wrong",
+   "finished": true,
+   "got_it_after_seconds_or_steps": "The first screen: 'Lena says you're wrong' with the two sides side by side showed it was a bet on our argument. The raising only made sense once the first blacked-out line appeared, about 3 steps in.",
+   "what_i_thought_it_was_at_first": "A TV quiz show game where Lena and I are contestants and a cloud host asks trivia. Then I saw it was settling our actual argument, with a forfeit for the loser.",
+   "confused_by": [
+    "'How sure are you?' with 'Nobody sees this till the end.': I picked 'Bet the house 100%' and couldn't tell what it cost me. It didn't seem to change the forfeit, which still started at crisps.",
+    "'Loser buys the crisps. Every raise makes it worse.': I didn't know yet what a raise was or how many there would be.",
+    "'Back down / You buy the pizza' after Lena's third raise: the button said pizza while the line above said 'Loser cooks dinner'. I worked out that backing down costs the previous stake, but I had to think about it.",
+    "'Raised 3 of 4 times' with the bars: it took a moment to see that this counts raises by both of us together, not just mine."
+   ],
+   "best_moment": "The black bars coming off one raise at a time. Seeing 'physicists', then 'femtometre', then 'a jiffy ... to travel a distance of' and feeling my certainty fall apart.",
+   "worst_moment": "The third reveal, when it was plain I was wrong and the choice was pizza now or cooking every Friday for a month. It stung, but in a fun way. The dullest part was waiting on 'Lena's thinking…'.",
+   "nervous_when_raising": 7,
+   "would_send_to_a_friend": 8,
+   "why": "It's quick, it settles a real argument with a line from a named web page you can tap, and backing down with a forfeit is funny. I'd use it on the next pub argument. It loses marks because the percentage pick felt pointless while I was playing, though the end screen did throw my 100% back at me.",
+   "bugs": [],
+   "one_change": "Say next to 'How sure are you?' what the percentage is for (for example, 'we'll show it at the end to embarrass you'), so it doesn't feel like it might be a stake."
+  }
+ ]
+}

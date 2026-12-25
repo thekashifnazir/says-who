@@ -93,6 +93,6 @@ export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
     <p>The pages and lines we quote belong to their owners, and each one links back to its source. If one’s yours and you’d like it gone, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
-    <p>Roxy’s voice, and the cloud’s, are AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
+    <p>Roxy’s voice is AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>
 );

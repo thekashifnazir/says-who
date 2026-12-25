@@ -1,5 +1,4 @@
-import type { Moment } from "../shared/lines";
-import { setMuted, useLine, useMuted, useTalking } from "./voice";
+import { setMuted, useMuted, useTalking } from "./voice";
 
 export type Mood = "smug" | "looking" | "shocked" | "pleased" | "cross";
 const PUFFS = [[52, 92, 34], [88, 62, 42], [134, 70, 38], [164, 98, 28], [112, 100, 40], [80, 104, 34]] as const;
@@ -34,23 +33,6 @@ export function Cloud({ mood }: { mood: Mood }) {
         </g>
       </g>
     </svg>
-  );
-}
-
-export const MOODS: Record<Moment, Mood> = {
-  hello: "smug", search: "looking", found: "smug", right: "smug", bothwrong: "pleased", roomright: "cross", roomwrong: "pleased", cantsettle: "cross", failed: "cross",
-  opinion: "smug", pitch: "looking", otherside: "looking", again: "smug", moved: "shocked", nobody: "pleased", tied: "cross", winner: "pleased",
-  soloright: "cross", guessright: "smug", solowrong: "pleased", soloai: "shocked", late: "smug", perfect: "shocked", guesswrong: "smug", nought: "pleased", great: "cross", good: "smug", bad: "pleased", lobby: "smug", ask: "smug", lastone: "smug",
-};
-
-/** The cloud and what it's saying. The words are always there, sound or no sound. */
-export function Internet({ moment, id, say, className = "" }: { moment: Moment | null; id: string; say?: string; className?: string }) {
-  const line = useLine(moment, id) || say;
-  return (
-    <div className={`internet ${className}`}>
-      <Cloud mood={moment ? MOODS[moment] : "smug"} />
-      <p className="bubble" key={line}>{line}</p>
-    </div>
   );
 }
 

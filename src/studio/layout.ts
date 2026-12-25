@@ -45,7 +45,7 @@ function widePlan(aspect: number): Plan {
     screen: { at: [0, 4.32, -2.6], w: 11.4, h: 5.1, text: { y: 1.5, w: 10.8, h: 1.6 } },
     page: { at: [-x + 4.2, 3.3, 2.2], w: 4.55, h: 2.75, yaw: -0.04 },
     cloud: {
-      ask: { at: [0, 3.12, 1], size: 1, say: "below" }, lock: { at: [0, 3.3, 1.2], size: 1.06, say: "below" },
+      ask: { at: [0, 4.02, 1], size: 0.66, say: "below" }, lock: { at: [0, 3.3, 1.2], size: 1.06, say: "below" },
       right: { at: [-x + 3.5, 3.5, 1], size: 0.8, say: "below" }, wrong: { at: [x - 0.05, 4.95, 0.5], size: 0.84, say: "left" },
       proof: { at: [-x + 7.95, 4.35, 1.4], size: 0.7, say: "below" }, talk: { at: [0, 4.6, 0], size: 0.8, say: "below" }, ...later({ at: [0, 4.6, 0] as V3, size: 0.8, say: "below" as const }),
     },

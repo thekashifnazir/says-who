@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { MAX_CHAT, sidesInChat, type Row } from "../shared/chat.ts";
-import { RIVAL } from "../shared/jury.ts";
+import { RIVAL } from "../shared/topics.ts";
 import { gutFeeling, LADDERS, losers, roxyRaises, step, TAUNTS, TOP, turnAt, type Taunt } from "../shared/nerve.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
@@ -41,48 +41,56 @@ export const read = action({
   },
 });
 
-/** Starts looking. The code's own cap means one link can't be reworded for ever. */
+const NO_MORE = "The internet’s had enough for today. Play Roxy, or try again tomorrow.";
+/** Starts looking, or says why it can’t. The code's own cap means one link can't be reworded for ever. */
 async function seal(ctx: MutationCtx, room: Pick<Doc<"rooms">, "_id" | "code">, number: number, says: { question: string; a: string; b: string; aName: string; bName: string }) {
   const question = trimTo(says.question, 200), a = trimTo(says.a, 80), b = trimTo(says.b, 80);
   if (!question || !a || !b) throw new ConvexError("Fill in the question and both sides first.");
   if (a.toLowerCase() === b.toLowerCase()) throw new ConvexError("You’re both saying the same thing.");
   const known = await earlier(ctx, question, a, b), via = known ? null : await searchBudget(ctx, room.code);
-  if (!known && !via) throw new ConvexError("The internet’s had enough for today. Try again tomorrow.");
-  await newRound(ctx, room._id, number, false);
-  const { round } = (await currentRound(ctx, room.code))!;
+  if (!known && !via) return NO_MORE;
+  const roundId = await newRound(ctx, room._id, number, { question, a, b, aName: says.aName, bName: says.bName });
   if (known) {
     const sites = [...new Set(known.verdict.proofs.map((p) => domainOf(p.url)))];
-    await ctx.db.patch("rounds", round._id, {
-      phase: "vote", question, a, b, aName: says.aName, bName: says.bName, verdict: known.verdict, checkedAt: known.at, ...(known.picture ? { picture: known.picture } : {}),
+    await ctx.db.patch("rounds", roundId, {
+      verdict: known.verdict, checkedAt: known.at, ...(known.picture ? { picture: known.picture } : {}),
       search: { step: "done", sites, lines: known.verdict.proofs.length, thrownOut: known.verdict.thrownOut },
     });
-    return;
+    return null;
   }
-  if (!via) return;
-  await ctx.db.patch("rounds", round._id, {
-    phase: "vote", question, a, b, aName: says.aName, bName: says.bName,
+  if (!via) return null;
+  await ctx.db.patch("rounds", roundId, {
     search: { step: "searching", sites: [], lines: 0, thrownOut: 0 }, searchedAt: Date.now(),
   });
-  await startSearch(ctx, { roundId: round._id, question, a, b, via });
+  await startSearch(ctx, { roundId, question, a, b, via });
+  return null;
 }
 
+const percent = (n: number) => Math.max(0, Math.min(100, Math.round(n) || 0));
+
 export const send = mutation({
-  args: { key: v.string(), name: v.string(), toName: v.string(), question: v.string(), mine: v.string(), theirs: v.string(), ladder: v.number(), roxy: v.optional(v.boolean()) },
-  returns: v.string(),
-  handler: async (ctx, args) => {
+  args: { key: v.string(), name: v.string(), toName: v.string(), question: v.string(), mine: v.string(), theirs: v.string(), ladder: v.number(), sure: v.number(), roxy: v.optional(v.boolean()) },
+  returns: v.union(v.object({ code: v.string() }), v.object({ sorry: v.string() })),
+  handler: async (ctx, args): Promise<{ code: string } | { sorry: string }> => {
     checkKey(args.key);
     const name = trimTo(args.name, 14), toName = trimTo(args.toName, 14);
     if (!name) throw new ConvexError("Pop your name in first, so they know who sent it.");
     if (!(await limits.limit(ctx, "createRoom")).ok || !(await homeAllowed(ctx, "houseRoom"))) throw new ConvexError("Too many sent from here today. Try again tomorrow.");
     const code = Array.from(crypto.getRandomValues(new Uint32Array(LONG_CODE)), (n) => LETTERS[n % LETTERS.length]).join("");
     if (await roomByCode(ctx, code)) throw new ConvexError("That didn’t work. Try again.");
-    // Nobody hosts one of these, so nobody is given the host's key.
-    const roomId = await ctx.db.insert("rooms", { code, ownerKey: crypto.randomUUID() + crypto.randomUUID(), players: 1, keep: true });
-    const from = await ctx.db.insert("players", { roomId, key: args.key, name, face: "🦊", score: 0 });
-    await ctx.db.patch("rooms", roomId, { dare: { from, toName, ladder: LADDERS[args.ladder] ? args.ladder : 0, rung: 0, opened: false, paid: [] } });
-    await seal(ctx, { _id: roomId, code }, 1, { question: args.question, a: args.mine, b: args.theirs, aName: name, bName: toName });
+    const roomId = await ctx.db.insert("rooms", { code, players: 1 });
+    const from = await ctx.db.insert("players", { roomId, key: args.key, name });
+    await ctx.db.patch("rooms", roomId, { dare: { from, toName, ladder: LADDERS[args.ladder] ? args.ladder : 0, rung: 0, sure: { a: percent(args.sure) }, opened: false, paid: [] } });
+    const sorry = await seal(ctx, { _id: roomId, code }, 1, { question: args.question, a: args.mine, b: args.theirs, aName: name, bName: toName });
+    if (sorry) {
+      // Handed back, not thrown, or the note to us would be undone with everything else.
+      await ctx.db.delete("players", from);
+      await ctx.db.delete("rooms", roomId);
+      if ((await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "searches-used-up" });
+      return { sorry };
+    }
     if (args.roxy) await seatRoxy(ctx, code);
-    return code;
+    return { code };
   },
 });
 
@@ -98,9 +106,9 @@ const save = async (ctx: MutationCtx, { room, dare }: Pick<Now, "room" | "dare">
 
 /** Both in, and the search is back? Then the line goes up, blacked out. If nothing settled it there's nothing to be nervous about, so it just says so. */
 async function startIfReady(ctx: MutationCtx, code: string) {
-  const now = await dared(ctx, code), { room, round, dare } = now;
+  const now = await dared(ctx, code), { round, dare } = now;
   if (!dare.to || dare.playing || round.phase !== "vote" || round.search?.step !== "done") return;
-  if (!round.verdict || round.verdict.outcome === "cant_settle" || !round.verdict.proofs.length) return await settle(ctx, room, round);
+  if (!round.verdict || round.verdict.outcome === "cant_settle" || !round.verdict.proofs.length) return await settle(ctx, round);
   await save(ctx, now, { playing: true, moved: Date.now() });
 }
 
@@ -120,7 +128,7 @@ async function goUp(ctx: MutationCtx, now: Now, said?: string) {
 
 const giveIn = async (ctx: MutationCtx, now: Now, folded: "a" | "b", said?: string) => {
   await save(ctx, now, { folded, moved: Date.now(), ...(said ? { said } : {}) });
-  await settle(ctx, now.room, now.round);
+  await settle(ctx, now.round, true);
 };
 
 /** The dare gets bigger, a few more words come off, and it's their problem now. At the top there's nowhere left to go, so it opens. */
@@ -130,7 +138,7 @@ export const raise = mutation({
   handler: async (ctx, { code, key, rung }) => {
     const now = await myGo(ctx, code, key);
     if ((now.dare.rung ?? 0) !== rung) return null;
-    if (rung >= TOP) await settle(ctx, now.room, now.round);
+    if (rung >= TOP) await settle(ctx, now.round);
     else await goUp(ctx, now);
     return null;
   },
@@ -156,7 +164,7 @@ export const openAnyway = mutation({
     const { room, round, dare } = await dared(ctx, code), me = await asPlayer(ctx, room._id, key);
     if (!dare.playing || round.phase !== "vote" || !me || (me._id !== dare.from && me._id !== dare.to)) return null;
     if (Date.now() - (dare.moved ?? 0) < PATIENCE) throw new ConvexError("Give them two minutes.");
-    await settle(ctx, room, round);
+    await settle(ctx, round);
     return null;
   },
 });
@@ -175,9 +183,9 @@ export const opened = mutation({
 
 /** Lock in on the other side. First come, first served, and there's no backing out after. */
 export const take = mutation({
-  args: { ...who, name: v.string() },
+  args: { ...who, name: v.string(), sure: v.number() },
   returns: v.null(),
-  handler: async (ctx, { code, key, name }) => {
+  handler: async (ctx, { code, key, name, sure }) => {
     checkKey(key);
     const { room, round, dare } = await dared(ctx, code);
     if (dare.to) throw new ConvexError("Somebody’s already taken that side.");
@@ -187,8 +195,8 @@ export const take = mutation({
     const sender = await ctx.db.get("players", dare.from);
     const unique = called.toLowerCase() === sender?.name.toLowerCase() ? `${trimTo(called, 12)} 2` : called;
     if (me) await dropVote(ctx, round, me._id); // they were only watching a minute ago
-    await sit(ctx, room, round, dare, me ? (await ctx.db.patch("players", me._id, { name: unique }), me._id)
-      : await ctx.db.insert("players", { roomId: room._id, key, name: unique, face: "🐙", score: 0 }), unique, me ? 0 : 1);
+    await sit(ctx, room, round, { ...dare, sure: { ...dare.sure, b: percent(sure) } }, me ? (await ctx.db.patch("players", me._id, { name: unique }), me._id)
+      : await ctx.db.insert("players", { roomId: room._id, key, name: unique }), unique, me ? 0 : 1);
     return null;
   },
 });
@@ -212,7 +220,7 @@ const line = (mood: Taunt) => `${mood}-${1 + Math.floor(Math.random() * TAUNTS[m
 async function seatRoxy(ctx: MutationCtx, code: string) {
   const { room, round, dare } = await dared(ctx, code);
   if (dare.to) return;
-  const roxy = await ctx.db.insert("players", { roomId: room._id, key: `roxy:${crypto.randomUUID()}`, name: RIVAL.name, face: RIVAL.face, score: 0, scripted: true });
+  const roxy = await ctx.db.insert("players", { roomId: room._id, key: `roxy:${crypto.randomUUID()}`, name: RIVAL.name, scripted: true });
   await ctx.scheduler.runAfter(0, internal.dare.roxyThinks, { code, question: round.question, a: round.a, b: round.b });
   await sit(ctx, room, round, { ...dare, said: line("sit") }, roxy, RIVAL.name, 1);
 }
@@ -241,7 +249,7 @@ export const roxyThinks = internalAction({
 export const roxyFeels = internalMutation({
   args: { code: v.string(), gut: v.number() },
   returns: v.null(),
-  handler: async (ctx, { code, gut }) => { await save(ctx, await dared(ctx, code), { gut }); return null; },
+  handler: async (ctx, { code, gut }) => { const now = await dared(ctx, code); await save(ctx, now, { gut, sure: { ...now.dare.sure, b: gut } }); return null; },
 });
 
 export const roxyMoves = internalMutation({
@@ -256,17 +264,18 @@ export const roxyMoves = internalMutation({
   },
 });
 
-/** "That's not what I said." The other person can fix their own side, and the sender can fix the lot, until somebody locks in. */
+/** "That's not what I said." The other person can fix their own side, and the sender can fix the lot or swap them round, until somebody's in. */
 export const reword = mutation({
-  args: { ...who, question: v.string(), a: v.string(), b: v.string() },
+  args: { ...who, question: v.string(), a: v.string(), b: v.string(), swap: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { code, key, question, a, b }) => {
+  handler: async (ctx, { code, key, question, a, b, swap }) => {
     const { room, round, dare } = await dared(ctx, code);
     const failed = round.search?.step === "failed"; // our fault, so either of them can have another go
-    if (round.phase !== "vote" || (dare.to && !failed)) throw new ConvexError("It’s too late to change it. You’re both locked in.");
-    const sender = (await asPlayer(ctx, room._id, key))?._id === dare.from;
-    const { aName, bName } = round;
-    await seal(ctx, room, round.number + 1, dare.to ? { question: round.question, a: round.a, b: round.b, aName, bName } : { question: sender ? question : round.question, a: sender ? a : round.a, b, aName, bName });
+    if (round.phase !== "vote" || (dare.to && !failed)) throw new ConvexError("It’s too late to change it. You’re both in.");
+    const sender = (await asPlayer(ctx, room._id, key))?._id === dare.from, { aName, bName } = round;
+    const as = dare.to ? { question: round.question, a: round.a, b: round.b } : !sender ? { question: round.question, a: round.a, b } : swap ? { question: round.question, a: round.b, b: round.a } : { question, a, b };
+    const sorry = await seal(ctx, room, round.number + 1, { ...as, aName, bName });
+    if (sorry) throw new ConvexError(sorry);
     return null;
   },
 });

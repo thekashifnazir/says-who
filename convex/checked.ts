@@ -1,5 +1,5 @@
 import { EXAMPLES } from "../shared/chat.ts";
-import { TOPICS } from "../shared/jury.ts";
+import { TOPICS } from "../shared/topics.ts";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 

@@ -1,7 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { DEMO } from "../../shared/demo.ts";
 
 export function trimTo(text: string, max: number): string {
   return text.replace(/\s+/g, " ").trim().slice(0, max).toWellFormed(); // never half an emoji
@@ -22,23 +21,12 @@ export async function currentRound(ctx: QueryCtx, code: string) {
   return room && round ? { room, round } : null;
 }
 
-export async function asHost(ctx: QueryCtx, code: string, ownerKey: string) {
-  const now = await currentRound(ctx, code);
-  if (!now || now.room.ownerKey !== ownerKey) throw new ConvexError("Only the host can do that.");
-  return now;
-}
-
 export async function asPlayer(ctx: QueryCtx, roomId: Id<"rooms">, key: string): Promise<Doc<"players"> | null> {
   return await ctx.db.query("players").withIndex("by_room_and_key", (q) => q.eq("roomId", roomId).eq("key", key)).unique();
 }
 
-/** Minds have been changed, but there's a right answer and it hasn't been shown yet. */
-export const proofToCome = (round: Doc<"rounds">) => round.phase === "will" && !round.opinion && !round.results;
-
-export async function newRound(ctx: MutationCtx, roomId: Id<"rooms">, number: number, demo: boolean) {
-  const roundId = await ctx.db.insert("rounds", {
-    roomId, number, demo, phase: "talk", question: "", a: "", b: "",
-    aName: demo ? DEMO.aName : "", bName: demo ? DEMO.bName : "", votes: { a: 0, b: 0 },
-  });
+export async function newRound(ctx: MutationCtx, roomId: Id<"rooms">, number: number, says: Pick<Doc<"rounds">, "question" | "a" | "b" | "aName" | "bName">) {
+  const roundId = await ctx.db.insert("rounds", { roomId, number, phase: "vote", ...says, votes: { a: 0, b: 0 } });
   await ctx.db.patch("rooms", roomId, { roundId });
+  return roundId;
 }

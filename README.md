@@ -2,7 +2,7 @@
 
 # ☁️ Says Who?
 
-**Win the argument. With proof.<br>The real proof, blacked out. Raise the dare, or back down.**
+**For the friend who’s never wrong.<br>The proof’s found, but it’s blacked out. Do they raise, or back down?**
 
 _Built for Build Break, December 2026_
 
@@ -18,12 +18,12 @@ _Built for Build Break, December 2026_
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site/play"><img src="docs/media/nerve.webp" width="760" alt="Three moments on a phone: the line all blacked out, half uncovered after two raises, and open, with the loser covered in green gunge"></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site/play"><img src="docs/media/nerve.webp" width="760" alt="Three moments on a phone: the front page asking whether sharks or trees came first, a line with most of its words blacked out and the buttons Raise and Back down, and the line open, with the loser covered in green gunge"></a>
   <br>
   <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site/play"><b>Play a round against an AI</b></a>. Pick a side and you’re in.</sub>
 </p>
 
-> **In 30 seconds.** You’re arguing with a friend, so you send them a link. Says Who? finds **the exact line on a real web page that settles it**, and puts it on both phones with the words blacked out. Now it’s about nerve. **Raise**, and the dare gets bigger and a few more words come off. Or **back down** and pay up, even if you were right. An AI finds the line, but **code checks it’s really there**, word for word.
+> **In 30 seconds.** You’ve got a friend who’s never wrong. Next time you argue, send them a link. Says Who? finds **the exact line on a real web page that settles it**, and puts it on both phones with the words blacked out. Now it’s about nerve. **Raise**, and the dare gets bigger and a few more words come off. Or **back down** and pay up, even if you were right. An AI finds the line, but **code checks it’s really there**, word for word.
 
 | **0** wrong sides | **27** of 30 right | **11** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
@@ -37,7 +37,7 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
-| [Play the AI](https://enchanted-avocet-117.eu-west-1.convex.site/play) | Pick a side. Roxy takes the other one, raises, bluffs, and owns up at the end. The proof’s found live, usually in under 30 seconds |
+| [Play the AI](https://enchanted-avocet-117.eu-west-1.convex.site/play) | Pick a side. Roxy takes the other one, raises, bluffs, and owns up at the end. The questions are tricky on purpose |
 | [Start your own argument](https://enchanted-avocet-117.eu-west-1.convex.site/d) | Say it, type it or paste a chat, then send the link. Open it in a second browser to be both people |
 | [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
 
@@ -58,10 +58,12 @@ _Built for Build Break, December 2026_
 
 | Go | What’s happening |
 |---|---|
-| **Start** | You’re both in. The line’s on screen with one word showing, and you can see which site it’s from |
+| **How sure are you?** | You both say, from fairly to bet the house. Neither of you sees the other’s answer till the end |
+| **Start** | The line’s on screen with one word showing, and you can see which site it’s from |
 | **Raise** | The dare goes up a step, from “makes the tea once” towards “makes the tea for ever”, and more words come off. Then it’s their go |
 | **Back down** | You owe what you’d already agreed to. The line opens anyway, so you find out if you were right all along |
 | **Four raises** | That’s the top. Open it, or back down. Whoever’s wrong owes the lot |
+| **The end** | The line, the page it’s on, and “Dave was 95% sure. Dave was wrong.” |
 
 Anyone else with the link can watch and back a side. If they wander off, you can open it after two minutes. At the end there’s a picture to post back in the chat.
 
@@ -71,7 +73,7 @@ Anyone else with the link can watch and back a side. If they wander off, you can
 
 **Why not just ask a chatbot?** They tend to side with whoever’s asking. [One study](https://arxiv.org/abs/2505.13995) of 11 AI models gave them both sides of the same moral row, and 48% of the time they told both people they weren’t in the wrong.
 
-> The first version was a whole party: a big screen, a voting room, quizzes and a jury. It did too much, so this is the one idea worth keeping.
+> The first version was a whole party, with a big screen, a voting room and quizzes. It did too much, so this is the one idea worth keeping.
 
 ---
 
@@ -190,7 +192,7 @@ It needs a search key and an Anthropic key to find proof. All of them are listed
 ## <a name="limits"></a>6. 🚧 Known limits
 
 - **It can be wrong, and so can the web.** Every proof has a link, so follow it.
-- **Two real people haven’t tried it yet.** Scripts have, on two phones and a laptop.
+- **Two real people haven’t tried it yet.** Scripts have, and so have [AI players](eval/players/play.sh), each with their own character and a pretend phone. That finds confusing words, not whether it’s fun. [What they said](eval/results/players.json).
 - **Live look-ups are limited each day,** because it runs on free plans and credits.
 - **English only.**
 

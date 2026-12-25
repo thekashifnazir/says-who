@@ -4,10 +4,8 @@ import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
-import { DEMO } from "../shared/demo.ts";
 import { domainOf } from "../shared/proof.ts";
 import { remember } from "./checked";
-import { MAX_PLAYERS } from "./rooms";
 import { live, took, verdict } from "./schema";
 
 /** What the search writes down as it goes. Every screen in the room is watching this. */
@@ -102,7 +100,7 @@ export const keepPicture = internalMutation({
     // The line on screen and the page in the picture have to match, so the pictured one goes first.
     // Once the line's up, blacked out, it can't change under them.
     const playing = round && (await ctx.db.get("rooms", round.roomId))?.dare?.playing;
-    const fits = shown && (!playing || proofs[0] === shown) && (round?.phase === "vote" || round?.phase === "will" || (round?.phase === "proof" && proofs[0] === shown));
+    const fits = shown && (!playing || proofs[0] === shown) && (round?.phase === "vote" || (round?.phase === "proof" && proofs[0] === shown));
     if (round?.verdict && fits && !round.picture) {
       await ctx.db.patch("rounds", roundId, { picture, live: "found", ...timed(round, "photo"), verdict: { ...round.verdict, proofs: [shown, ...proofs.filter((p) => p !== shown)] } });
     } else await ctx.storage.delete(picture);
@@ -165,42 +163,6 @@ export const giveUp = internalMutation({
   handler: async (ctx, { roundId, workflowId }) => {
     if (await searching(ctx, roundId)) await cancel(ctx, components.workflow, workflowId);
     await fail(ctx, roundId);
-    return null;
-  },
-});
-
-/** The demo's pretend players pick a side while the search plays, so the room isn't empty. */
-async function pretendVote(ctx: MutationCtx, roundId: Id<"rounds">, n: number) {
-  const round = await ctx.db.get("rounds", roundId);
-  const script = DEMO.crowd[n];
-  if (!round || !script) return;
-  const players = await ctx.db.query("players").withIndex("by_room", (q) => q.eq("roomId", round.roomId)).take(MAX_PLAYERS);
-  const player = players.find((p) => p.scripted && p.name === script.name);
-  if (!player || player.votedRound === roundId) return;
-  await ctx.db.insert("votes", { roundId, playerId: player._id, side: script.side, stake: script.stake });
-  await ctx.db.patch("players", player._id, { votedRound: roundId });
-  await ctx.db.patch("rounds", roundId, { votes: { ...round.votes, [script.side]: round.votes[script.side] + 1 } });
-}
-
-/** The demo replays a real saved check, and the screen says so. */
-export const replayDemo = internalMutation({
-  args: { roundId: v.id("rounds") },
-  returns: v.null(),
-  handler: async (ctx, { roundId }) => {
-    const now = await searching(ctx, roundId);
-    const saved = now?.round.verdict;
-    if (!now || !saved) return null;
-    const { step } = now.search;
-    const sites = [...new Set(saved.proofs.map((p) => domainOf(p.url)))];
-    const lines = saved.proofs.length;
-    const thrownOut = saved.thrownOut;
-    const next =
-      step === "searching" ? { step: "reading" as const, sites, lines: 0, thrownOut: 0 }
-      : step === "reading" ? { step: "checking" as const, sites, lines, thrownOut }
-      : { step: "done" as const, sites, lines, thrownOut };
-    await ctx.db.patch("rounds", roundId, { search: next });
-    if (step !== "checking") await pretendVote(ctx, roundId, step === "searching" ? 0 : 1);
-    if (next.step !== "done") await ctx.scheduler.runAfter(2000, internal.progress.replayDemo, { roundId });
     return null;
   },
 });

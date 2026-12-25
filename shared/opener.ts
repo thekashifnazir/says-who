@@ -1,7 +1,7 @@
-/** The question on the home page. Its proof is a real check, saved on 24 December 2026. */
+/** The game on the home page. Its proof is a real check, saved on 24 December 2026. */
 export const OPENER = {
-  question: "Which has been around longer, sharks or trees?",
-  a: "Sharks", b: "Trees", aName: "Mo", bName: "Ellie", right: "a",
+  question: "Which have been around longer, sharks or trees?",
+  a: "Sharks", b: "Trees", rival: "Mo", right: "a",
   proof: {
     url: "https://www.nhm.ac.uk/discover/shark-evolution-a-450-million-year-timeline.html",
     site: "nhm.ac.uk",

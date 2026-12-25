@@ -4,7 +4,7 @@ import { readJson, type AskModel } from "./settle.ts";
 export const LADDERS = [
   { name: "Tea", icon: "☕", steps: ["makes the tea once", "makes the tea for a week", "makes the tea for a month", "makes the tea till summer", "makes the tea for ever"] },
   { name: "Saying sorry", icon: "🎤", steps: ["says sorry", "says sorry in the group chat", "says sorry in a voice note", "sings sorry in a voice note", "sings sorry at the next party"] },
-  { name: "Your name", icon: "🏷️", steps: ["says “I was wrong” out loud", "is called “I was wrong” for an hour", "is called “I was wrong” for a day", "is called “I was wrong” for a week", "is called “I was wrong” till their birthday"] },
+  { name: "A new name", icon: "🏷️", steps: ["says “I was wrong” out loud", "changes their name to Wrong for an hour", "changes their name to Wrong for a day", "changes their name to Wrong for a week", "changes their name to Wrong till their birthday"] },
   { name: "Dinner", icon: "🍕", steps: ["buys the crisps", "buys the coffees", "buys the pizza", "cooks dinner", "cooks dinner every Friday for a month"] },
 ] as const;
 export const TOP = 4;

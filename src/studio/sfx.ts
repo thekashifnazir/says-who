@@ -1,10 +1,10 @@
 /** Short studio noises, made on the spot. They follow the same sound switch as the voice, and only ever play after a tap. */
-import { readSetting } from "../keys";
+import { read } from "../keys";
 
 let ctx: AudioContext | null = null;
 let hiss: AudioBuffer | null = null;
 function out() {
-  if (readSetting("sound") === "off" || typeof AudioContext === "undefined") return null;
+  if (read("sound") === "off" || typeof AudioContext === "undefined") return null;
   ctx ??= new AudioContext();
   void ctx.resume();
   if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
