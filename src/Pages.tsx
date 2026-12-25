@@ -6,29 +6,7 @@ const Page = ({ title, children }: { title: string; children: ReactNode }) => (
   <main className="words"><a className="brand" href="/">{TITLE}</a><h1>{title}</h1>{children}<p><a className="btn main" href="/">Back to the door</a></p></main>
 );
 
-export const How = () => (
-  <Page title="How it works">
-    <ul>
-      <li><strong>You’ve got 90 seconds.</strong> Then your partner’s here and you have to say, “This is…”</li>
-      <li><strong>They won’t just tell you.</strong> A clever question lets a clue slip, and it goes on your notepad.</li>
-      <li><strong>Clumsy ones raise an eyebrow.</strong> Three up and you’re rumbled. “What’s your name again?” is clumsy.</li>
-      <li><strong>Read today’s paper.</strong> It’s a real story. Chat about it and an eyebrow comes back down.</li>
-      <li><strong>Word gets round.</strong> A trick that worked on one person won’t work on the next.</li>
-      <li><strong>You get a Christmas card either way,</strong> signed with whatever you called them.</li>
-    </ul>
-    <h2>With a friend</h2>
-    <p>Send them a link. They get a secret name, and you try to get it out of them.</p>
-    <h2>What does what</h2>
-    <dl>
-      <div><dt>AssemblyAI</dt><dd>turns your voice into words</dd></div>
-      <div><dt>Claude</dt><dd>plays the person at the door</dd></div>
-      <div><dt>Firecrawl</dt><dd>reads the day’s news, for their small talk</dd></div>
-      <div><dt>Convex</dt><dd>runs the game, and keeps the name off your phone till the end</dd></div>
-      <div><dt>Supermemory</dt><dd>picks the gossip that fits what you just said</dd></div>
-      <div><dt>Sentry</dt><dd>hears when something breaks</dd></div>
-    </dl>
-  </Page>
-);
+export { How } from "./How";
 
 export const Privacy = () => (
   <Page title="Privacy">
