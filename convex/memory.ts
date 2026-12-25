@@ -25,7 +25,7 @@ import { fact, person } from "./schema";
  * As "memory" it'd be reworded first, wait longer, and cost five times as much.
  */
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const WAIT = 400; // it holds up an answer
+const WAIT = 1500; // it holds up an answer
 
 /** One space for each player. It's made from their key, and can't be turned back into it. */
 export async function spaceFor(key: string): Promise<string> {
@@ -59,8 +59,8 @@ export async function keep(ctx: MutationCtx, door: Doc<"doors">, how: Ending, ca
   const facts = factsOf({ person: door.person, lines: door.lines, story: door.paper?.text ?? null, how, called: ordinary(called) });
   if (!facts.length) return;
   const sent = Boolean(env.SUPERMEMORY_API_KEY) && (await limits.limit(ctx, "playerMemory", { key: door.you })).ok && (await limits.limit(ctx, "dayMemory")).ok;
-  const notes: Infer<typeof vNote>[] = [];
-  for (const f of facts) notes.push({ id: await ctx.db.insert("gossip", { key: door.you, fact: f, sent, told: false }), text: noteFor(f), from: f.from });
+  const notes: Infer<typeof vNote>[] = []; // the best one goes in last, because the newest is told first
+  for (const f of facts.toReversed()) notes.push({ id: await ctx.db.insert("gossip", { key: door.you, fact: f, sent, told: false }), text: noteFor(f), from: f.from });
   if (sent) await ctx.scheduler.runAfter(0, internal.memory.store, { key: door.you, notes });
 }
 
@@ -91,9 +91,11 @@ export const tellOnce = async (ctx: MutationCtx, id: Id<"gossip">) => { if (awai
 /** Which facts fit what they've just said, best first, by meaning. Null if there's no telling, and the plain match has to do. */
 export async function fitting(ctx: ActionCtx, key: string, who: PersonId, said: string): Promise<string[] | null> {
   if (!env.SUPERMEMORY_API_KEY || !(await limits.limit(ctx, "dayRecall")).ok) return null;
+  const from = Date.now();
   try {
     const body = { query: said, searchMode: "chunks", limit: 5, threshold: 0.5, filter: { field: "from", operator: "neq", value: who } };
     const got = (await supermemory(`${await spaceFor(key)}/search`, "POST", body, WAIT)) as { results?: { metadata?: { fact?: unknown } }[] } | null;
+    console.info(`Supermemory took ${Date.now() - from}ms and found ${got?.results?.length ?? 0}`);
     return (got?.results ?? []).map((r) => r.metadata?.fact).filter((id) => typeof id === "string");
   } catch (error) {
     await trouble(ctx, error);

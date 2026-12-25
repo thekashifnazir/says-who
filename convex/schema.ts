@@ -83,4 +83,7 @@ export default defineSchema({
   votes: defineTable(v.any()),
   checked: defineTable(v.any()).index("by_picture", ["picture"]),
   pages: defineTable(v.any()),
+  games: defineTable(v.any()),
+  tallies: defineTable(v.any()),
+  heckles: defineTable(v.any()),
 });

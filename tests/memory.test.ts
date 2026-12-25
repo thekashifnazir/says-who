@@ -67,12 +67,12 @@ async function roundOne(t: T, name = "Barbara") {
 
 it("writes down two or three facts in our words, in a space that can't be traced back", async () => {
   const t = start(), g = await roundOne(t), { name } = await g.door();
-  expect((await rows(t)).map((r) => [r.fact.kind, r.fact.what])).toEqual([["called", "Barbara"], ["trick", "label"], ["about", "shed"]]);
+  expect((await rows(t)).map((r) => [r.fact.kind, r.fact.what])).toEqual([["about", "shed"], ["trick", "label"], ["called", "Barbara"]]); // the best one's last, so it's told first
   expect(calls).toHaveLength(1);
   expect(calls[0]).toMatchObject({ method: "POST", path: `${await spaceFor(sam)}/document/batch`, auth: "Bearer secret-key", body: { taskType: "superrag" } });
   expect(calls[0]!.path).toMatch(/^player_[0-9a-f]{40}\//);
   expect([...docs.values()].flat().map((d) => d.content)).toEqual([
-    "They introduced the neighbour by the wrong name, Barbara.", "They asked the neighbour what was written on a parcel label.", "They asked the neighbour about the shed.",
+    "They asked the neighbour about the shed.", "They asked the neighbour what was written on a parcel label.", "They introduced the neighbour by the wrong name, Barbara.",
   ]);
   expect(JSON.stringify([calls, await rows(t)])).not.toMatch(new RegExp(`acacia|banana|\\b${name}\\b`, "i"));
   expect(JSON.stringify(calls)).not.toContain(sam);

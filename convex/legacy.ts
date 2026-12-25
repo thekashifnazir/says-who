@@ -10,7 +10,7 @@ import { presence } from "./lib/here.ts";
  * Once these tables are empty, this file and the tables in schema.ts can go too.
  */
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const TABLES = ["votes", "pages", "players", "rooms", "rounds", "checked"] as const;
+const TABLES = ["votes", "pages", "players", "rooms", "rounds", "checked", "games", "tallies", "heckles"] as const;
 
 /** Games shared a photo if they asked the same thing. It goes with the last one. */
 async function dropPicture(ctx: MutationCtx, picture: unknown) {
