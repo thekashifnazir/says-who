@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Sound } from "./Internet";
 import { hostKey, keepHostKey, keepLive, newHostKey } from "./keys";
+import { wake } from "./listen";
 import { Opening } from "./studio/Opening";
 import { sayError } from "./types";
 
@@ -105,11 +106,11 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
         </>
       ) : (
         <>
-          {live && <button className="btn big main" disabled={busy} onClick={() => void open("live")}>Watch it settle one, live</button>}
+          {live && <button className="btn big main" disabled={busy} onClick={() => { wake(); void open("live"); }}>Watch it settle one, live</button>}
           <button className={live ? "btn" : "btn big main"} disabled={busy} onClick={demo}>Try the 1-minute demo</button>
           <button className="btn" onClick={solo}>Play on your own</button>
           <button className="btn" onClick={() => setFriends(true)}>Play with friends</button>
-          {!live && <button className="plainlink really" disabled={busy} onClick={() => void open("live")}>Or watch it settle a real one, live</button>}
+          {!live && <button className="plainlink really" disabled={busy} onClick={() => { wake(); void open("live"); }}>Or watch it settle a real one, live</button>}
         </>
       )}
     </>

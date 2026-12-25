@@ -11,7 +11,7 @@ let awake = false;
 let last = "";
 const watchers = new Set<() => void>();
 const tell = () => { for (const w of watchers) w(); };
-const watch = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
+export const watch = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 const setTalking = (now: boolean) => { if (talking !== now) { talking = now; tell(); } };
 
 if (audio) {

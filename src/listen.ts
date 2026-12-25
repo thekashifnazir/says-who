@@ -21,6 +21,17 @@ export function bubbles(text: string): Said[] {
   return out;
 }
 
+/** Sound is blocked until somebody taps. Not a fault, so nobody should see an error. */
+export class NeedsTap extends Error {}
+
+let woken: AudioContext | null = null;
+/** Call this inside a tap. Phones only allow sound that a tap asked for, and by the time we've connected it's too late. */
+export function wake() {
+  if (!woken || woken.state === "closed") woken = new AudioContext();
+  void woken.resume();
+}
+
+export type Clip = { url: string; quiet: () => boolean; watch: (changed: () => void) => () => void; over: () => void };
 export type Listening = { stop: () => Promise<string> };
 
 /** Opens one service. It only counts once it says it has started: a service that's out of credit can still pick up. */
@@ -51,16 +62,19 @@ async function connect(pass: Pass, onText: (text: string) => void): Promise<{ li
   return { line, ear, finished };
 }
 
-export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText: (text: string) => void, onLost: () => void, left: AbortSignal, clip?: { url: string; quiet: boolean; over: () => void }): Promise<Listening> {
+export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText: (text: string) => void, onLost: () => void, left: AbortSignal, clip?: Clip): Promise<Listening> {
   // Real people come in through the microphone. A recorded argument is played out loud and heard the same way.
   const stream = clip ? null : await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
-  const audio = new AudioContext();
+  const audio = clip && woken && woken.state !== "closed" ? woken : new AudioContext();
+  if (clip) woken = null;
+  let unwatch = () => {};
   let socket: WebSocket | undefined;
   const waiting: ArrayBuffer[] = [];
   const release = () => {
     waiting.length = 0;
+    unwatch();
     stream?.getTracks().forEach((t) => t.stop());
     if (audio.state !== "closed") void audio.close();
   };
@@ -82,11 +96,13 @@ export async function listen(getPass: (backup: boolean) => Promise<Pass>, onText
     const tape = clip ? new AudioBufferSourceNode(audio, { buffer: await audio.decodeAudioData(await (await fetch(clip.url)).arrayBuffer()) }) : null;
     if (tape) {
       tape.connect(mic);
-      const loud = new GainNode(audio, { gain: clip!.quiet ? 0 : 0.9 });
+      const loud = new GainNode(audio), level = () => { loud.gain.value = clip!.quiet() ? 0 : 0.9; };
+      level();
+      unwatch = clip!.watch(level);
       tape.connect(loud).connect(audio.destination);
       tape.onended = clip!.over;
     } else audio.createMediaStreamSource(stream!).connect(mic);
-    await audio.resume();
+    await Promise.race([quit, audio.resume(), ...(clip ? [new Promise<never>((_, no) => setTimeout(() => no(new NeedsTap()), 5000))] : [])]);
 
     const open = async (): Promise<Awaited<ReturnType<typeof connect>>> => {
       const pass = await getPass(false);

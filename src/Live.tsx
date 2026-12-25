@@ -2,10 +2,10 @@ import { useAction, useMutation } from "convex/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
 import { CLIPS, type Clip } from "../shared/clips";
-import { bubbles, listen, type Listening } from "./listen";
+import { bubbles, listen, NeedsTap, wake, type Listening } from "./listen";
 import type { Side } from "./studio/layout";
 import { sayError, type Room } from "./types";
-import { hush, isMuted } from "./voice";
+import { hush, isMuted, watch } from "./voice";
 
 export type Line = { side: Side; text: string; done: boolean; names: Record<Side, string> };
 type Step = { room: Room; me: { code: string; ownerKey: string }; bar: (buttons: ReactNode) => ReactNode };
@@ -21,10 +21,10 @@ export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boole
   const wrapUp = useAction(api.voice.wrapUp);
   const [clip] = useState(nextClip);
   const [text, setText] = useState("");
-  const [state, setState] = useState<"waiting" | "opening" | "on" | "thinking">("waiting");
+  const [go, setGo] = useState(() => (navigator.userActivation?.hasBeenActive ? 1 : 0)); // browsers want one tap before any sound
+  const [state, setState] = useState<"waiting" | "opening" | "on" | "thinking">(go ? "opening" : "waiting");
   const [ears, setEars] = useState("AssemblyAI");
   const [error, setError] = useState("");
-  const [go, setGo] = useState(() => (navigator.userActivation?.hasBeenActive ? 1 : 0)); // browsers want one tap before any sound
   const heard = useRef("");
 
   useEffect(() => {
@@ -43,12 +43,12 @@ export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boole
       setError(""); setText(""); heard.current = ""; setState("opening"); hush();
       try {
         line = await listen(async (backup) => { const p = await pass({ ...me, backup }); setEars(p.via === "assemblyai" ? "AssemblyAI" : "ElevenLabs"); return p; }, (t) => { heard.current = t; setText(t); }, () => void finish(), left.signal,
-          { url: `/live/${clip.id}.mp3`, quiet: isMuted(), over: () => setTimeout(() => void finish(), 500) });
+          { url: `/live/${clip.id}.mp3`, quiet: isMuted, watch, over: () => setTimeout(() => void finish(), 500) });
         if (left.signal.aborted) return void line.stop();
         setState("on");
       } catch (e) {
         if (left.signal.aborted) return;
-        setError(sayError(e)); setState("waiting");
+        setError(e instanceof NeedsTap ? "" : sayError(e)); setState("waiting");
       }
     };
     const t = setTimeout(() => void begin(), 60);
@@ -69,7 +69,7 @@ export function LiveRun({ me, bar, flat, onLine, onAside }: Step & { flat: boole
       {bar(<>
         <p className="livenote"><b className="livedot">Live</b> {state === "on" ? `${ears} is hearing this now, and working out who’s who.` : state === "thinking" ? "Claude is working out the question." : HONEST}</p>
         {error && <p className="error" role="alert">{error}</p>}
-        {state === "waiting" && <button className="btn big" onClick={() => setGo((n) => n + 1)}>{error ? "Try again" : "Play the argument"}</button>}
+        {state === "waiting" && <button className="btn big" onClick={() => { wake(); setGo((n) => n + 1); }}>{error ? "Try again" : "Play the argument"}</button>}
       </>)}
     </>
   );
@@ -81,7 +81,7 @@ export function LiveCheck({ room, me, bar, run }: Step & { run: (job: Promise<un
   const again = useMutation(api.argue.again);
   const { question, a, b } = room, clear = Boolean(question && a && b), { a: aName, b: bName } = CLIPS[0].names;
   const sent = useRef(false);
-  const lookUp = () => { if (!sent.current) { sent.current = true; run(open({ ...me, question, a, b, aName, bName }).then((said) => { if (said) sent.current = false; return said; })); } };
+  const lookUp = () => { if (!sent.current) { sent.current = true; run(open({ ...me, question, a, b, aName, bName }).then((said) => { if (said) sent.current = false; return said; }).catch((e: unknown) => { sent.current = false; throw e; })); } };
   useEffect(() => {
     if (!clear) return;
     const t = setTimeout(lookUp, 3400);
@@ -92,7 +92,7 @@ export function LiveCheck({ room, me, bar, run }: Step & { run: (job: Promise<un
       <section className="body check livecheck">
         {clear ? <><p className="small">Worked out from what it just heard</p><h1>{question}</h1><div className="two"><p className="tag a"><b>{aName}</b> {a}</p><p className="tag b"><b>{bName}</b> {b}</p></div></> : <h1>It couldn’t make that one out. It happens to people too.</h1>}
       </section>
-      {bar(clear ? <button className="btn big" onClick={lookUp}>Look it up</button> : <button className="btn big" onClick={() => run(again(me))}>Play it again</button>)}
+      {bar(clear ? <><button className="btn ghost" onClick={() => run(again(me))}>Play it again</button><button className="btn big" onClick={lookUp}>Look it up</button></> : <button className="btn big" onClick={() => run(again(me))}>Play it again</button>)}
     </>
   );
 }

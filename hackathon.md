@@ -14,7 +14,7 @@
 - **Auth:** none
 - **AI models:** claude-haiku-5-5 works out the question, offers lines and takes the second look. Opponents (saved answers): Llama 3.1 8B, Qwen 2.5 3B, Ministral 3 8B, Gemma 4 12B, Inkling 2 Mini, Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-25T01:36:00Z
+- **Last updated:** 2026-12-25T01:51:00Z
 
 ## See it work, with no microphone
 

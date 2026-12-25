@@ -10,7 +10,7 @@ import { Bar, Search } from "./Crowd";
 import { Cloud, Internet, Sound } from "./Internet";
 import { dropLive, isLive, keepLive, playerKey } from "./keys";
 import { HONEST, LiveCheck, LiveRun, type Line } from "./Live";
-import { bubbles, listen, type Listening } from "./listen";
+import { wake, bubbles, listen, type Listening } from "./listen";
 import { Reveal } from "./Reveal";
 import { Show, useCutaway } from "./studio/Show";
 import { loud, sayError, type Player, type Room } from "./types";
@@ -351,7 +351,7 @@ function Voting({ room, me, run, bar, studio, live }: Step & { studio: boolean; 
   const failed = room.search?.step === "failed";
   const ready = room.search?.step === "done" || failed;
   const pitch = !room.demo && room.votesIn >= 2; // with nobody to win over, go straight to the proof
-  const auto = room.demo || live, picked = Boolean(mine?.vote);
+  const auto = room.demo || live, picked = Boolean(room.players.find((p) => p.id === mine?.playerId)?.voted); // a side, and how sure
   useEffect(() => { // the demo and the live one carry on by themselves, sooner if you've picked
     if (!auto || !ready) return;
     const t = setTimeout(() => run(reveal(me)), picked ? 2800 : room.demo ? 12_000 : 7000);
@@ -393,7 +393,7 @@ function After({ room, me, run, bar, studio, cut, live, setLive }: Step & { stud
       <Reveal room={room} me={mine?.playerId} studio={studio} cut={cut} />
       {bar(done && (room.quiz ? <button className="btn big" onClick={() => run(hurry(me))}>{room.number >= room.quiz ? "Who won?" : "Next question"}</button> :
         <>
-          {room.demo || live ? <><button className="btn ghost" onClick={() => { setLive(false); run(next(me)); }}>Play with friends</button><button className="btn big" onClick={() => { setLive(true); run(next(me)); }}>{live ? "Watch another one" : "Now watch a real one, live"}</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}
+          {room.demo || live ? <><button className="btn ghost" onClick={() => { setLive(false); run(next(me)); }}>Play with friends</button><button className="btn big" onClick={() => { wake(); setLive(true); run(next(me)); }}>{live ? "Watch another one" : "Now watch a real one, live"}</button></> : !open && won(room) ? <Crown me={me} run={run} /> : <button className={open ? "btn ghost" : "btn big"} onClick={() => run(next(me))}>Next argument</button>}
           {open && !live && <button className="btn big" onClick={() => run(fight(me))}>Settle it by force of will</button>}
         </>
       ))}
