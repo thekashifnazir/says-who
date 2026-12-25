@@ -1,3 +1,4 @@
+import { TITLE } from "../shared/title.ts";
 import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
@@ -18,7 +19,7 @@ http.route({
     const to = `${url.origin}/${code ? `d/${code}` : ""}`, title = safe(about.title), text = safe(about.text);
     return new Response(
       `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title>` +
-      `<meta name="robots" content="noindex"><meta name="description" content="${text}"><meta property="og:type" content="website"><meta property="og:site_name" content="What&#39;s His Name?">` +
+      `<meta name="robots" content="noindex"><meta name="description" content="${text}"><meta property="og:type" content="website"><meta property="og:site_name" content="${TITLE}">` +
       `<meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:image" content="${url.origin}/door.jpg">` +
       `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A cartoon front door, with somebody waiting behind it.">` +
       `<meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${to}"></head><body style="background:#2742a6"><a style="color:#fff" href="${to}">Open the door</a></body></html>`,

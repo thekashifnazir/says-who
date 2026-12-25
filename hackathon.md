@@ -23,7 +23,7 @@
 
 **What to look for:** the name isn't sent to your phone until the game's over, unless they say it out loud. Look at the network traffic. `view` in `convex/games.ts` decides what each phone gets, and `tests/game.test.ts` tries to cheat.
 
-The premise of forgetting a name isn't new. An itch.io game called Reunion has nearly the same one. What was found, and what's different here, is in `docs/prior-art.md`.
+Reunion, a click-through story on itch.io, starts from the same awkward moment: you've forgotten a name, and pick from written lines to find it. Here nothing's scripted. You say whatever you like, they answer back, your partner's on the way, and a friend can be the neighbour. Everything found is in `docs/prior-art.md`.
 
 ## How well it works
 

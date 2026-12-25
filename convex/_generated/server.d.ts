@@ -38,7 +38,6 @@ type Env = {
   readonly SENTRY_DSN: string | undefined;
   readonly SPARE_ASSEMBLYAI: string | undefined;
   readonly SPARE_FIRECRAWL: string | undefined;
-  readonly TAVILY_API_KEY: string | undefined;
 };
 
 /**

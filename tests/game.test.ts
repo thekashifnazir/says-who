@@ -348,7 +348,7 @@ it("gives a link a good title, and only names names once it's over", async () =>
   await introduce("This is Zebedee");
   expect(await page()).toContain("with love from Zebedee, apparently");
   expect(await page()).toContain(name);
-  expect(await page("nonsense!")).toContain("What&#39;s His Name?");
+  expect(await page("nonsense!")).toContain("Have You Two Met?");
   expect(await page()).toContain(`/d/${code}"`);
 });
 
