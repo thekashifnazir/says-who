@@ -230,11 +230,14 @@ const jokesIn = (person: PersonId, text: string) => PEOPLE[person].themes.filter
 const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 
 /** Null if the reply's fine. "leak" is worth another go, "bad" goes straight to a prewritten line. */
+/** Taking it back in the same breath. */
+const DENIES = /\bnot me\b|\b(isn't|isn’t|wasn't|wasn’t|not) (me|my name|mine)\b|\bwrong name\b|\bsomebody else\b/i;
 function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, input: Asked, was: SoFar): "leak" | "bad" | null {
   const text = fill(raw, input.name, input.person);
   const named = raw.includes("{name}") || says(input.name, raw);
   if (named && !was.out && outcome !== "slip" && outcome !== "right") return "leak";
   if ((outcome === "slip" || outcome === "right") && !named) return "bad";
+  if (named && DENIES.test(raw)) return "bad"; // "that's the parcel, not me" would be a lie, and they'd believe it
   if (outcome === "nudge" && !/parcel|label|mug/i.test(raw)) return "bad"; // or it teaches them nothing
   if (outcome === "clue" ? !gives(clue!, text, input) : CLUEISH.test(raw)) return "bad";
   if (outcome === "worn" && !/second/i.test(raw)) return "bad";

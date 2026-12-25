@@ -54,6 +54,12 @@ describe("the people", () => {
 });
 
 describe("what happens", () => {
+  it("never takes the name back in the same breath", async () => {
+    const got = await answer(asked({ said: "What does it say on that parcel?" }), reply("trick", "It says {name}, then 'fragile'. That's the parcel, not me.", 2, "label"));
+    expect(got.slipped).toBe(true);
+    expect(got.text).toContain("Keith");
+    expect(got.text).not.toMatch(/not me/);
+  });
   it("slips to a good trick, with the name filled in", async () => {
     const got = await answer(asked({ said: "What did your coach shout at you?" }), reply("trick", "He'd shout '{name}, wrong way!' I was in goal at the time.", 3, "call"));
     expect(got).toMatchObject({ slipped: true, trick: "call", suspicion: 0, mood: "proud", text: "He'd shout 'Keith, wrong way!' I was in goal at the time." });
