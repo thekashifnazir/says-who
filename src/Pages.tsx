@@ -10,13 +10,25 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export const How = () => (
-  <Page title="How it decides">
+  <Page title="How it works">
     <picture>
       <source media="(max-width: 600px)" srcSet={tall} />
       <img src={wide} width={1252} height={1226} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 2rem" }}
         alt="How an argument gets settled: two people argue, Claude works out the question, everyone votes while the search runs and our code checks the line, then the proof goes up on the big screen. A frame marked Convex goes round all four steps: Convex runs every step and keeps all the phones in sync. The steps are written out below." />
     </picture>
-    <h2>The rules</h2>
+    <h2>What does what</h2>
+    <div className="made">
+      <dl>
+        <div><dt>AssemblyAI</dt><dd>hears who said what</dd></div>
+        <div><dt>Tavily</dt><dd>finds the pages</dd></div>
+        <div><dt>Claude</dt><dd>looks for the line</dd></div>
+        <div><dt>Our code</dt><dd>checks it’s really there</dd></div>
+        <div><dt>Firecrawl</dt><dd>opens the page and photographs the proof</dd></div>
+        <div><dt>Convex</dt><dd>runs the game and keeps every phone in step</dd></div>
+        <div><dt>Sentry</dt><dd>tells us when something breaks</dd></div>
+      </dl>
+    </div>
+    <h2>How it decides</h2>
     <ul className="plainrules">
       <li><strong>Sites anyone can post to are left out,</strong> like Reddit.</li>
       <li><strong>The AI can offer a line, or none.</strong> It never gets to decide.</li>

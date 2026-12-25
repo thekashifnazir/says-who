@@ -78,20 +78,7 @@ export function Home({ go, live = false }: { go: (path: string) => void; live?: 
     </section>
   );
   const rest = (
-    <>
-      <section className="band made">
-        <h2>What does what</h2>
-        <dl>
-          <div><dt>AssemblyAI</dt><dd>hears who said what</dd></div>
-          <div><dt>Tavily</dt><dd>finds the pages</dd></div>
-          <div><dt>Claude</dt><dd>looks for the line</dd></div>
-          <div><dt>Our code</dt><dd>checks it’s really there</dd></div>
-          <div><dt>Firecrawl</dt><dd>photographs the proof</dd></div>
-          <div><dt>Convex</dt><dd>keeps every phone in step</dd></div>
-        </dl>
-      </section>
-      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="/how">How it decides</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
-    </>
+      <footer className="foot"><p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break</p><nav><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></nav></footer>
   );
   const err = error && <p className="error" role="alert">{error}</p>;
 
