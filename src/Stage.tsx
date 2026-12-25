@@ -29,7 +29,7 @@ export function Stage({ room, ownerKey }: { room: Room; ownerKey: string }) {
   const [error, setError] = useState("");
   const [heard, setHeard] = useState<{ round: string; text: string } | null>(null); // stays in this browser, never saved
   const remove = useMutation(api.presence.remove);
-  const here = usePresence(api.presence, room.code, "host");
+  const here = usePresence(api.presence, room.code, `host|${ownerKey}`);
   const mine = useQuery(api.votes.mine, { code: room.code, key: playerKey() }); // the host can play on this screen too
   const online = useMemo(() => new Set([...(here ?? []).filter((p) => p.online).map((p) => p.userId), ...(mine ? [mine.playerId] : []), ...room.players.filter((p) => p.scripted).map((p) => p.id)]), [here, mine, room.players]);
   const me = { code: room.code, ownerKey };

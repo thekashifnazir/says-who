@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FoolIt } from "./FoolIt";
 // Imported, so a new drawing gets a new file name and nobody is shown the old one.
 import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
@@ -15,17 +16,23 @@ export const How = () => (
       <img src={wide} width={1252} height={1226} style={{ display: "block", width: "100%", height: "auto", margin: "0 0 2rem" }}
         alt="How an argument gets settled: two people argue, Claude works out the question, everyone votes while the search runs and our code checks the line, then the proof goes up on the big screen. A frame marked Convex goes round all four steps: Convex runs every step and keeps all the phones in sync. The steps are written out below." />
     </picture>
-    <ol className="rules3">
-      <li><strong>It searches.</strong> Sites anyone can post to, like Reddit, are left out.</li>
-      <li><strong>An AI picks a line.</strong> Or none, if nothing settles it.</li>
-      <li><strong>Our code checks it.</strong> If the line isn’t on the page word for word, it’s thrown out.</li>
-      <li><strong>A second look has to agree.</strong> With the two sides swapped, so it can’t play favourites.</li>
-      <li><strong>Code makes the ruling.</strong> If sources disagree, nobody wins, unless three agree and only one doesn’t.</li>
-    </ol>
+    <h2>The rules</h2>
+    <ul className="plainrules">
+      <li><strong>Sites anyone can post to are left out,</strong> like Reddit.</li>
+      <li><strong>The AI can offer a line, or none.</strong> It never gets to decide.</li>
+      <li><strong>Our code checks the line is there.</strong> Not word for word? Thrown out.</li>
+      <li><strong>A second look has to agree,</strong> with the two sides swapped, so it can’t play favourites.</li>
+      <li><strong>Firecrawl opens the real page and looks for it again.</strong> That’s the photo you see.</li>
+      <li><strong>If sources disagree, nobody wins,</strong> unless three agree and only one doesn’t.</li>
+    </ul>
+    <FoolIt />
+    <h2>See it work</h2>
+    <p>Two AI voices argue. It hears them, looks it up and settles it, live, in under a minute. No microphone needed.</p>
+    <p><a className="btn main" href="/live">Watch it settle one, live</a></p>
     <h2>It can still be wrong</h2>
     <p>So can the web. Every proof has a link, so follow it and see for yourself. Matters of taste get “can’t settle this one”.</p>
     <h2>The quick quiz, and playing on your own</h2>
-    <p>These questions were checked in advance. The AIs answered them all from memory, with no searching, on 24 December 2026, and get no speed bonus. On your own, your bonus drains at the speed our search really took. We timed 16 of the 29 questions, and the rest use the middle time.</p>
+    <p>These questions were checked in advance. The AIs answered them all from memory, with no searching, on 24 December 2026, and get no speed bonus. On your own, your bonus drains at the speed of our first search, about 22 seconds. We timed 16 of the 29 questions, and the rest use the middle time. The search is about three times quicker now, so we left you the easier clock.</p>
   </Page>
 );
 
@@ -48,7 +55,7 @@ export const Privacy = () => (
       <li>Rooms, names and votes: about a day.</li>
       <li>Games on your own: 30 days.</li>
       <li>A scrambled number for your internet connection, so one person can’t use up everybody’s searches.</li>
-      <li>If something breaks, Sentry gets a report, with what you said left out.</li>
+      <li>If something breaks, Sentry gets a report, with what you said left out. It also gets how long each search took.</li>
     </ul>
     <p>Best for adults and older teens.</p>
   </Page>
@@ -58,6 +65,6 @@ export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
     <p>The pages and lines we quote belong to their owners, and each one links back to its source. If one’s yours and you’d like it gone, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
-    <p>The internet’s voice is AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
+    <p>The internet’s voice, and the two people arguing in the live round, are AI, made with ElevenLabs. Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>
 );

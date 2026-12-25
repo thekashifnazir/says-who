@@ -10,7 +10,7 @@ _Built for Build Break, December 2026_
 ![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
 ![Firecrawl](https://img.shields.io/badge/photographs_proof-Firecrawl-ff6f57)
 ![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
-![Tests: 92](https://img.shields.io/badge/tests-92-4c9a2a)
+[![Tests](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml/badge.svg)](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
 [**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**Watch it**](https://youtu.be/9UCa_B9zcVY) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
@@ -20,18 +20,26 @@ _Built for Build Break, December 2026_
 <p align="center">
   <a href="https://youtu.be/9UCa_B9zcVY"><img src="docs/media/party.gif" width="760" alt="From the film: a TV and five phones. Two players switch sides, the wrong answer gets gunged on the TV, and it spills onto the loser's phone"></a>
   <br>
-  <sub>▶ <a href="https://youtu.be/9UCa_B9zcVY"><b>Watch the film</b></a>, 76 seconds. The game screens are real, played by a script with the waits shortened. The room is animated and the voices are AI. Or <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>try the one-minute demo</b></a>, no microphone needed.</sub>
+  <sub>▶ <a href="https://youtu.be/9UCa_B9zcVY"><b>Watch the film</b></a>, 76 seconds. The game screens are real, played by a script with the waits shortened. The room is animated and the voices are AI. Or <a href="https://enchanted-avocet-117.eu-west-1.convex.site/live"><b>watch it settle a real one, live</b></a>, no microphone needed.</sub>
 </p>
 
 > **In 30 seconds.** Two people argue out loud. Everyone else picks a side on their phone. Says Who? searches the web, finds **the exact line that settles it**, and puts it on the big screen with a picture of the page it came from. An AI finds the line, but **code checks it’s really there**, word for word.
 
-| **0** wrong sides | **15** of 16 right | **7** seconds | **60** saved arguments |
+| **0** wrong sides | **30** of 30 right | **7** seconds | **60** saved arguments |
 |:---:|:---:|:---:|:---:|
-| in 30 live arguments<br><sub>14 first tries, then 16 new ones</sub> | on the new ones<br><sub>it refused the other</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>42 of 43 settled</sub> |
+| in 60 live arguments<br><sub>each one’s first try</sub> | on the newest set<br><sub>questions and answers fixed first</sub> | usual wait<br><sub>for a live answer</sub> | none wrong on the final version<br><sub>42 of 43 settled</sub> |
 
 <sub>Small numbers, and an AI wrote the questions, so read these as a good sign and not a guarantee. Full tables in <a href="#results">Results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
+
+### See it for yourself
+
+| Do this | You’ll see |
+|---|---|
+| [Try the one-minute demo](https://enchanted-avocet-117.eu-west-1.convex.site) | What a round feels like. It plays itself, with a saved proof |
+| [Watch it settle a real one](https://enchanted-avocet-117.eu-west-1.convex.site/live) | Everything live except the two AI voices: hearing, searching, checking, ruling. Under a minute |
+| [Try to fool it](https://enchanted-avocet-117.eu-west-1.convex.site/how) | Change one word of a real line and our code throws it out |
 
 ### Contents
 
@@ -53,7 +61,8 @@ _Built for Build Break, December 2026_
 | **Quick quiz** | 2 or more, a big screen, your phones, 6 minutes | Ten questions people get wrong, no arguing. It runs itself, then shows how eight AIs did on the same ten |
 | **Argue it out** | 3 or more, a big screen, your phones, a microphone | Two argue, the room votes before and after, then the proof settles it. First to 1,000 points |
 | **On your own** | Just you, 2 minutes | Five questions people get wrong. Be quicker than the internet and beat an AI |
-| **The demo** | 1 minute, no microphone | One full round against two pretend players |
+| **The demo** | 1 minute, no microphone | Pick a side, then see the proof, with two pretend players. It skips the pitches and the second vote |
+| **A real one, live** | 1 minute, no microphone | Two AI voices argue and it settles it on the spot |
 
 **Why argue?** You get 100 points for every mind you change, **even if you’re wrong**. Everyone votes, each side gets 20 seconds, everyone votes again, and only then does the proof go up. If you were talked round, your bet went with you.
 
@@ -83,7 +92,7 @@ The open ones ran on a laptop. Claude and GPT were asked through their makers' o
 
 Every hand of five has at least one your opponent missed, if it missed any. Claude Haiku is the one that turns up in group games.
 
-After each question you see how many people got it wrong when a published survey or study asked them. Your speed bonus drains at the speed our search really took: we timed 16 of the 29, and the rest use the middle time.
+After each question you see how many people got it wrong when a published survey or study asked them. Your speed bonus drains at the speed of our first search, about 22 seconds: we timed 16 of the 29, and the rest use the middle time. The search is about three times quicker now, so you’ve got the easier clock.
 
 </details>
 
@@ -126,7 +135,7 @@ The rules are in [`shared/settle.ts`](shared/settle.ts) and [`shared/proof.ts`](
 | [Convex](https://convex.dev) | Keeps every screen in step, runs the search while people vote, hosts the site | Nothing runs | `convex/` |
 | [AssemblyAI](https://www.assemblyai.com) | Turns the argument into words and tells the speakers apart | ElevenLabs listens, or you type | `src/ears.ts`, `convex/voice.ts` |
 | [Firecrawl](https://firecrawl.dev) | Opens the winning page, lights up the line and photographs it | The line shows as text | `convex/lib/outside.ts` |
-| [Sentry](https://sentry.io) | Tells us when something breaks, with what people said left out | The game carries on | `convex/alerts.ts` |
+| [Sentry](https://sentry.io) | Tells us when something breaks, and which step of a search was slow. Never what people said | The game carries on | `convex/alerts.ts` |
 | Tavily | Searches, and returns each page’s full text | Firecrawl searches | `convex/lib/search.ts` |
 | Claude | Turns the argument into one question, finds the line, and takes the second look | No points lost | `convex/voice.ts`, `shared/settle.ts` |
 
@@ -140,23 +149,25 @@ The cloud’s voice is an ElevenLabs one, recorded once and played from files.
 
 Real arguments, each run through the app with its live services. The right answers were written down first.
 
-| | First try, 14 arguments | Now, 16 new ones |
-|---|---|---|
-| Named the wrong side | **0** | **0** |
-| Right result | 10 | 15 |
-| Said it couldn't settle one it should have | 4 | 1 |
-| Usual wait | 15 seconds | 7 seconds |
+| | First try, 14 arguments | Next, 16 new ones | Latest, 30 new ones |
+|---|---|---|---|
+| Named the wrong side | **0** | **0** | **0** |
+| Right result | 10 | 15 | 30 |
+| Said it couldn't settle one it should have | 4 | 1 | 0 |
+| Usual wait | 15 seconds | 7 seconds | 7 seconds |
 
 <details>
 <summary><b>Who wrote the questions, what went wrong, and what this doesn’t show</b></summary>
 
 <br>
 
-An independent AI auditor wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
+An independent AI auditor wrote the latest 30, checked each answer against at least two sources where there was one to find, and [they were saved here before any was run](eval/claims-audit-30.json). In 22 one side is right, in 4 both are wrong, and in 4 the right result is to refuse. [Every quote it found](eval/results/live-audit-30.json).
+
+An independent AI auditor also wrote the first 14. The AI that builds the app wrote the 16, and they're well-known facts, so they may be easier. The auditor's 14 have since been run again and all came out right, but we'd seen them by then.
 
 Before that, on saved pages: no wrong verdicts on 20 arguments it had never seen. On the 40 we tuned on, one of the last runs got one wrong. A page saying adults have "between 206 and 213 bones" was taken as proof of 212. A range that only allows an answer no longer counts. [Every run, and what changed](eval/PASS-MARK.md).
 
-**What this doesn't show:** these are small numbers, and none wrong in 16 could still be hiding a real rate of about one in six. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
+**What this doesn't show:** these are small numbers. None wrong in the latest 30 could still be hiding a real rate of about one in ten, and AIs wrote the questions. Two AI voices arguing into the microphone were heard and settled correctly. Two real people haven't tried it yet.
 
 </details>
 

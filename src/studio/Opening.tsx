@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { OPENER } from "../../shared/opener";
 import { useLine, useTalking } from "../voice";
 import type { Slots } from "./arrange";
@@ -6,6 +6,10 @@ import type { Beat, Side } from "./layout";
 import type { Studio as Room } from "./scene";
 import { sfx } from "./sfx";
 import { calm, Studio } from "./Studio";
+
+/** Upright screens, the same test the camera uses. */
+const upright = window.matchMedia("(max-aspect-ratio: 104/100)");
+const useUpright = () => useSyncExternalStore((f) => { upright.addEventListener("change", f); return () => upright.removeEventListener("change", f); }, () => upright.matches);
 
 /** The first screen: the host asks, you answer, the room reacts, the proof drops in. */
 export function Opening({ top, ways }: { top: ReactNode; ways: ReactNode }) {
@@ -45,9 +49,13 @@ export function Opening({ top, ways }: { top: ReactNode; ways: ReactNode }) {
 
   const answer = (s: Side) => { room.current?.buzz(s); setSide(s); };
   const again = () => { setSide(null); setBeat("ask"); setGo((n) => n + 1); requestAnimationFrame(() => first.current?.focus({ preventScroll: true })); };
+  const tall = useUpright();
+  // On a phone the podiums end up behind the buttons, so the answers sit above those instead.
   const button = (s: Side) => (
-    <button ref={(el) => { slots.current[s === "a" ? "plateA" : "plateB"] = el; if (s === "a") first.current = el; }} className={`plate ${s} ${side === s ? "picked" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => answer(s)}>{OPENER[s]}</button>
+    <button ref={(el) => { if (!tall) slots.current[s === "a" ? "plateA" : "plateB"] = el; if (s === "a") first.current = el; }} className={`${tall ? "btn" : "plate"} ${s} ${side === s ? "picked" : ""}`} aria-pressed={side === s} disabled={side !== null} onClick={() => answer(s)}>{OPENER[s]}</button>
   );
+
+  const answers = <div className="answers" role="group" aria-labelledby={side ? undefined : "opener"} aria-label={side ? OPENER.question : undefined}>{button("a")}{button("b")}</div>;
 
   return (
     <Studio mode="home" beat={beat} hostTalking={talking || mime} hostLook={beat === "proof" ? (right ? "cross" : "pleased") : null} gunge={told && !right ? "b" : ""} slots={slots} room={room}>
@@ -61,7 +69,7 @@ export function Opening({ top, ways }: { top: ReactNode; ways: ReactNode }) {
       <div className={`hostsays ${told ? "told" : ""}`} ref={(el) => { slots.current.bubble = el; }} aria-live="polite">
         {beat === "lock" ? <p>Let me look…</p> : told ? <p key={line}>{line}</p> : <><small>The internet asks</small><p id="opener">{OPENER.question}</p></>}
       </div>
-      <div role="group" aria-labelledby={side ? undefined : "opener"} aria-label={side ? OPENER.question : undefined}>{button("a")}{button("b")}</div>
+      {!tall && answers}
       <figure className="proofpage" tabIndex={-1} ref={(el) => { page.current = el; slots.current.page = el; }} aria-label="The proof">
         {beat === "proof" && <>
           <p className="stamp">{OPENER.aName}’s right. {OPENER.a}.</p>
@@ -69,7 +77,7 @@ export function Opening({ top, ways }: { top: ReactNode; ways: ReactNode }) {
           <figcaption><a href={proof.url} target="_blank" rel="noreferrer">{proof.site}</a><button className="plainlink" onClick={again}>Ask me again</button></figcaption>
         </>}
       </figure>
-      <div className="ways">{ways}</div>
+      <div className="ways">{tall && !side && answers}{ways}</div>
     </Studio>
   );
 }

@@ -51,7 +51,7 @@ function Join({ code, quiz }: { code: string; quiz: boolean }) {
 }
 
 function Playing({ room, mine }: { room: Room; mine: NonNullable<Mine> }) {
-  usePresence(api.presence, room.code, mine.playerId);
+  usePresence(api.presence, room.code, `${mine.playerId}|${playerKey()}`);
   const me = room.players.find((p) => p.id === mine.playerId);
   if (room.phase === "final") return <section className="wait"><FinalPhone room={room} mine={mine} /><Heckle code={room.code} /></section>;
   if (room.phase === "proof") return <><PhoneReveal room={room} mine={mine} /><Heckle code={room.code} /></>;

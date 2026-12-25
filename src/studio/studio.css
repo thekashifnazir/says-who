@@ -104,6 +104,8 @@
 }
 @media (max-width: 24rem) { .studio .top .brand { font-size: 1.05rem; } }
 @media (prefers-reduced-motion: reduce) { .studio.live canvas, .sign, .yell { transition: none; } }
+.ways .answers { flex-basis: 100%; display: flex; gap: 0.6rem; margin-bottom: 0.3rem; } .ways .answers .btn { font-family: var(--display); font-weight: 400; font-size: 1.5rem; min-height: 54px; } .ways .answers .a { background: #ff8a76; } .ways .answers .b { background: #a5dbff; }
+@media (max-width: 22rem) { .ways { gap: 0.45rem; padding: 0.6rem; } .ways .btn { font-size: 0.92rem; min-height: 44px; padding: 0.3rem 0.4rem; white-space: nowrap; } .ways .answers .btn { min-height: 46px; font-size: 1.3rem; } .studio.home .hostsays small { display: none; } }
 .ways { pointer-events: none; } .ways > * { pointer-events: auto; }
 .stage.studioed .btn:disabled { opacity: 1; background: #cfc27a; }
 .flat .proofpage .stamp { top: auto; bottom: -8cqh; }

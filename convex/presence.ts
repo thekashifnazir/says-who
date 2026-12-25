@@ -88,12 +88,12 @@ export const heartbeat = mutation({
   handler: async (ctx, { roomId, userId, sessionId, interval }) => {
     const room = await roomByCode(ctx, roomId);
     if (!room) throw new ConvexError("That room has closed.");
-    if (userId !== "host") {
-      const playerId = ctx.db.normalizeId("players", userId);
-      const player = playerId ? await ctx.db.get("players", playerId) : null;
-      if (player?.roomId !== room._id) throw new ConvexError("You're not in this room.");
-    }
-    return await presence.heartbeat(ctx, room.code, userId, sessionId, Math.max(5000, Math.min(interval, 60_000)));
+    // "Who I am, and the key that proves it". Only the first half is passed on for others to see.
+    const [who = "", secret = ""] = userId.split("|");
+    const playerId = ctx.db.normalizeId("players", who);
+    const known = who === "host" ? room.ownerKey === secret : (await asPlayer(ctx, room._id, secret))?._id === playerId && playerId !== null;
+    if (!known) throw new ConvexError("You're not in this room.");
+    return await presence.heartbeat(ctx, room.code, who, sessionId, Math.max(5000, Math.min(interval, 60_000)));
   },
 });
 

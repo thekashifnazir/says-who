@@ -16,12 +16,13 @@ async function send(type: "event" | "transaction" | "check_in", make: (id: strin
   const { username, host, pathname } = new URL(dsn);
   const id = hex(32);
   const lines = [{ event_id: id, sent_at: new Date().toISOString() }, { type }, make(id)];
-  await fetch(`https://${host}/api${pathname}/envelope/?sentry_version=7&sentry_key=${username}`, {
+  const sent = await fetch(`https://${host}/api${pathname}/envelope/?sentry_version=7&sentry_key=${username}`, {
     method: "POST",
     headers: { "Content-Type": "application/x-sentry-envelope" },
     signal: AbortSignal.timeout(10_000),
     body: lines.map((l) => JSON.stringify(l)).join("\n"),
   }).catch(() => null);
+  if (!sent?.ok) console.warn(`Sentry didn't take the ${type}: ${sent?.status ?? "no answer"}`);
 }
 
 /** How long each step of a real search took, as a trace, so a slow partner shows up. Times only, never the question. */

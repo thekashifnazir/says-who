@@ -113,9 +113,11 @@ it("heckles bounce, but not for ever", async () => {
 it("knows who's here, and won't let you pretend to be in the room", async () => {
   const { t, code, samId } = await voting();
   const beat = { roomId: code, sessionId: "one", interval: 10_000 };
-  const { roomToken } = await t.mutation(api.presence.heartbeat, { ...beat, userId: samId });
+  const { roomToken } = await t.mutation(api.presence.heartbeat, { ...beat, userId: `${samId}|${sam}` });
   expect(await t.query(api.presence.list, { roomToken })).toMatchObject([{ userId: samId, online: true }]);
   await expect(t.mutation(api.presence.heartbeat, { ...beat, userId: "somebody" })).rejects.toThrow("not in this room");
+  await expect(t.mutation(api.presence.heartbeat, { ...beat, userId: `${samId}|${"x".repeat(32)}` })).rejects.toThrow("not in this room");
+  await expect(t.mutation(api.presence.heartbeat, { ...beat, userId: "host" })).rejects.toThrow("not in this room");
 });
 
 it("throws everything away after a day", async () => {
