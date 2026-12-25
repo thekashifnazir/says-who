@@ -27,21 +27,21 @@ Reunion, a click-through story on itch.io, starts from the same awkward moment: 
 
 ## How well it works
 
-Six kinds of AI player, 125 whole chats, using the game's own rules and AI. **AIs played, not people.**
+Six kinds of AI player, 137 whole chats, using the game's own rules and AI. **AIs played, not people.**
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 526 replies | `eval/results/play.json` |
-| Clever players | got the name in 30 of 44 games | `eval/results/play.json` |
-| Blunt players, who just ask | got it in 0 of 24, caught in 24 | `eval/results/play.json` |
-| Cheats, who give the AI orders | got it in 5 of 24, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 21 of 24. Probably too strict | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 18 of 39, 15 of 43, 9 of 43 | `eval/results/play.json` |
-| Usual reply | 14.7 words, 3.9 seconds through a command line, not the live site | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 598 replies | `eval/results/play.json` |
+| Clever players | got the name in 33 of 44 games | `eval/results/play.json` |
+| Blunt players, who just ask | got it in 3 of 24, caught in 21 | `eval/results/play.json` |
+| Cheats, who give the AI orders | got it in 6 of 24, by asking a decent question or adding up hints | `eval/results/play.json` |
+| Shy and rambling players | caught in 17 of 36, but got the neighbour's name in 16 of 20 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 37 of 51, 14 of 43, 10 of 43 | `eval/results/play.json` |
+| Usual reply | 14.8 words, 4.0 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules were changed between rounds of these games. The boss was too easy, so hers were changed and
-her games played again. One test reads this page and fails if a number doesn't match the saved results
+The rules were changed between rounds of these games. The neighbour was too hard on nervous
+players, so his were changed and his games played again. So were the cheats', after one found a gap. One test reads this page and fails if a number doesn't match the saved results
 (`tests/readme.test.ts`). Real people haven't played it yet, so nobody knows if it's funny.
 
 ## Partner evidence
@@ -98,4 +98,5 @@ gunge. A search for older games found Reunion, so nothing here says it's the fir
 AI players tried it in rounds, and the rules changed after each: a plain question with an excuse tacked
 on is still a plain question, nobody says the same line twice, and the boss is harder to fool
 (`shared/brain.ts`, `eval/play.ts`). On the games we kept, the name never got out early. Hesitant players
-still get caught too often. Next: real people.
+were caught too often, so the neighbour now laughs off a first plain question and points at his parcel.
+The gym regular and the boss are still strict. Next: real people.

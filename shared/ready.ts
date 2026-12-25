@@ -1,6 +1,6 @@
 import type { PersonId } from "./game.ts";
 
-/** Lines written by hand. `clumsy` is for the first clumsy question and `wary` for the second. The AI picks a slip or hint from these and changes as little as it can. They also stand in when it's slow or off. */
+/** Lines written by hand. `clumsy` is for the first clumsy question and `wary` for the second. `nudge` is a free first go that points at something with the name on it. The AI picks a slip or hint from these and changes as little as it can. They also stand in when it's slow or off. */
 
 export const TRICKS = ["label", "phone", "call", "email", "nickname", "tag", "form", "others", "card", "song", "namesake", "order", "story", "other"] as const;
 export type Trick = (typeof TRICKS)[number];
@@ -8,13 +8,13 @@ export type Clue = "letter" | "count" | "rhyme";
 export type Lines = {
   slip: Record<Trick, string[]>;
   clue: Record<Clue, string[]>;
-  worn: string[]; clumsy: string[]; wary: string[]; spelling: string[]; chat: string[]; rude: string[]; nonsense: string[]; right: string[]; caught: string[]; again: string[];
+  worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; spelling: string[]; chat: string[]; rude: string[]; nonsense: string[]; right: string[]; caught: string[]; again: string[];
 };
 
 export const READY: Record<PersonId, Lines> = {
   neighbour: {
     slip: {
-      label: ["It says {name}, and then 'fragile'. That's the parcel, not me.", "'{name}, next door.' That's all it ever says. The postman knows where I am."],
+      label: ["It says 'To {name}, fragile'. I've never been so insulted.", "'{name}, next door.' That's all it ever says. The postman knows where I am."],
       phone: ["Just put {name} Next Door. That's what the window cleaner's got.", "Put {name}. Not just 'Next Door'. The dentist did that, and it's stuck."],
       call: ["'{name}, other way!' Every Sunday. I scored some lovely goals, just not for us.", "'Get off, {name}!' Usually when I was already off."],
       email: ["It's {name}, then a seven. Six people got there before me.", "It's {name}, dot, next door. It made perfect sense at the time."],
@@ -36,6 +36,12 @@ export const READY: Record<PersonId, Lines> = {
     },
     worn: ["You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular."],
     clumsy: ["Ha! Six years next door and you ask me that. You are funny.", "Same as it was yesterday. I did think about changing it.", "What a question! You'll be asking me where I live next.", "You had me going there. I nearly answered."],
+    nudge: [
+      "Ha! Six years, and you ask me that? You're as bad as the courier. He has to read it off my parcel.",
+      "You are funny. It's written on this parcel I'm holding, and I still have to check.",
+      "Ha! You had me going. I only know it myself because it's on my mug.",
+      "What a question! I've got a parcel label here that could answer that.",
+    ],
     wary: ["Hang on. That's twice now. Is everything all right?", "You're being a bit odd about my name. Should I be worried?", "Now why would you need to ask me that?"],
     spelling: ["The normal way.", "Normally. There was a fancy version, but it was extra.", "Same as when you last asked. I haven't had it changed."],
     chat: [
@@ -80,6 +86,7 @@ export const READY: Record<PersonId, Lines> = {
     },
     worn: ["You're the second person to ask me that today, mate. Is it a class?", "Second person to ask me that today, mate. I should start charging."],
     clumsy: ["It's me, mate! From the bench! You've dropped a bar on me.", "Good one, mate. You nearly made me laugh and I'm resting my abs.", "That's a deep question, mate. I only came to say hello.", "Same as it was on Tuesday, mate."],
+    nudge: [],
     wary: ["Hang on, mate. Why do you keep asking me that?", "You've gone a bit funny, mate. You do know who I am?", "That's twice, mate. I'm not quick, but I can count to two."],
     spelling: ["The normal way, mate.", "Normally, mate. Left to right.", "Same as before, mate. I've not touched it."],
     chat: [
@@ -124,6 +131,7 @@ export const READY: Record<PersonId, Lines> = {
     },
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],
+    nudge: [],
     wary: ["That's the second time. I do keep count.", "You're avoiding something. I interview people for a living.", "I'm going to ask you one question in a moment. Do prepare."],
     spelling: ["The normal way.", "Normally. I've had it checked.", "As previously stated."],
     chat: [
