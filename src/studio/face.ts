@@ -28,8 +28,10 @@ export const LOOKS = {
   awkward: { ...REST, open: 1.02, tilt: -0.9, brow: 0.5, smile: 0.12, width: 0.75, skew: 0.8, pupil: 0.85 },
 } satisfies Record<string, Look>;
 export type LookName = keyof typeof LOOKS;
+const PARTS = Object.keys(REST) as (keyof Look)[];
 
 const N = 22, M = 5; // points across, and down: enough down that a wide eye still wraps round the head
+const ACROSS = Array.from({ length: N + 1 }, (_, i) => -Math.cos((i / N) * Math.PI));
 class Shape {
   mesh: T.Mesh;
   private at = new Float32Array((N + 1) * (M + 1) * 3);
@@ -45,10 +47,11 @@ class Shape {
   }
   /** From x0 to x1, filled between two curves. */
   draw(x0: number, x1: number, top: (x: number, u: number) => number, bottom: (x: number, u: number) => number) {
-    for (let i = 0; i <= N; i++) {
-      const u = -Math.cos((i / N) * Math.PI), x = x0 + ((u + 1) / 2) * (x1 - x0); // closer together at the ends, so ends are round
+    const at = this.at;
+    for (let i = 0, n = 0; i <= N; i++) {
+      const u = ACROSS[i]!, x = x0 + ((u + 1) / 2) * (x1 - x0); // closer together at the ends, so ends are round
       const t = top(x, u), b = Math.min(t, bottom(x, u));
-      for (let j = 0; j <= M; j++) { const y = t + ((b - t) * j) / M; this.at.set([x, y, this.surf(x, y) + this.up], (i * (M + 1) + j) * 3); }
+      for (let j = 0; j <= M; j++) { const y = t + ((b - t) * j) / M; at[n++] = x; at[n++] = y; at[n++] = this.surf(x, y) + this.up; }
     }
     this.mesh.geometry.attributes.position!.needsUpdate = true;
   }
@@ -82,7 +85,7 @@ export class Face {
   /** `talk` is how far the mouth is open for the sound being made right now, 0 to 1. */
   update(dt: number, want: Look, talk: number, gx: number, gy: number, still = false, blinks = true) {
     const rate = still ? 1e4 : 11, n = this.now;
-    for (const k of Object.keys(n) as (keyof Look)[]) n[k] = ease(n[k], want[k], rate, dt);
+    for (const k of PARTS) n[k] = ease(n[k], want[k], rate, dt);
     this.gaze.x = ease(this.gaze.x, gx, still ? 1e4 : 9, dt);
     this.gaze.y = ease(this.gaze.y, gy, still ? 1e4 : 9, dt);
     if (!still) {

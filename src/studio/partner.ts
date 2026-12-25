@@ -1,7 +1,7 @@
 /** Your partner, coming up the path with the shopping. Hat down, scarf up, glasses steamed over: you never quite see who it is. */
 import * as T from "three";
 import type { Ending } from "../../shared/game";
-import { partnerZ, pathAt, type Plan } from "./layout";
+import { gnomeAt, partnerZ, pathAt, pats, strolled, type Plan } from "./layout";
 import { sfx } from "./sfx";
 import { ball, box, ease, flat, INK, part, put, squircle } from "./toys";
 
@@ -11,6 +11,8 @@ export class Partner {
   group = new T.Group();
   private body = new T.Group(); private head = new T.Group(); private feet: T.Mesh[] = []; private wave = new T.Group(); private bag = new T.Group();
   private at = -1; private beat = 0; private side = 0; private peek = 0; private up = 0;
+  /** Off the path, 0 to 1. Slipping: seconds since their feet went, and the next place it'll happen. */
+  private astray = 0; private skid = 9; private ice = 0; private late = false;
   constructor() {
     const coat = part(squircle(0.86, 1.15, 0.62, 2.7), COAT, { line: "thin", rim: 0.9 }); this.body.add(put(coat, 0, 1.55, 0));
     this.body.add(put(part(squircle(0.98, 0.5, 0.72, 3), COAT, { line: "thin", rim: 0.9 }), 0, 0.85, 0));
@@ -43,29 +45,48 @@ export class Partner {
   /** Back to the far end, without walking there. */
   reset() { this.at = -1; }
   update(t: number, dt: number, p: Plan, s: { /** They've heard shouting: hurry. */ rush?: boolean; partner: number; ending: Ending | null; since: number; open: boolean; still: boolean }) {
-    const jump = s.still || this.at < 0; // starts where they should be, then walks
+    const jump = s.still || this.at < 0, was = this.at; // starts where they should be, then walks
+    if (jump) { this.ice = 0.1 + Math.random() * 0.1; this.skid = 9; this.astray = 0; this.late = false; }
     this.at = jump ? s.partner : ease(this.at, s.partner, s.rush ? 4.5 : 1.6, dt);
-    const z = partnerZ(this.at), here = this.at > 0.985, x = pathAt(p, z) - (p.tall ? 0.28 : 0) * Math.max(0, this.at - 0.8) * 5; // on a phone they squeeze in to be seen
-    this.group.position.set(x, 0, z);
-    this.group.rotation.y = Math.atan2(-x * 0.6, 8 - z);
-    const frozen = s.ending === "wrong", going = s.open && !here && !s.ending && !s.still, near = Math.max(0, 1 - (-2.5 - z) / 26);
+    if (s.rush || s.partner - this.at > 0.06) this.late = true; // called early: no stopping for gnomes
+    const frozen = s.ending === "wrong", here = this.at > 0.985, going = s.open && !here && !s.ending && !s.still, z = partnerZ(s.still || this.late ? this.at : strolled(p, this.at));
+
+    // The gnome gets a pat on the hat. Over the snow to it, and back again after.
+    const [from, to] = pats(p), off = going && !this.late ? T.MathUtils.smoothstep(this.at, from - 0.035, from + 0.005) * (1 - T.MathUtils.smoothstep(this.at, to - 0.005, to + 0.03)) : 0, patting = off > 0.98;
+    this.astray = off ? off : ease(this.astray, 0, 6, dt); const [gx, gz] = gnomeAt(p);
+    const path = pathAt(p, z) - (p.tall ? 0.28 : 0) * Math.max(0, this.at - 0.8) * 5; // on a phone they squeeze in to be seen
+    const x = path + (gx + 1.2 - path) * this.astray, walking = going && !patting;
+    this.group.position.set(x, 0, z + (gz - 0.55 - z) * this.astray * (patting ? 1 : this.astray));
+    // Which way they're facing: at the door, at the gnome, or across the snow.
+    const across = this.astray > 0.02 && !patting ? (this.at < (from + to) / 2 ? -1 : 1) : patting ? -1.05 : 0;
+    this.group.rotation.y = s.still || !going ? Math.atan2(-x * 0.6, 8 - z) : ease(this.group.rotation.y, across ? across * 1.1 : Math.atan2(-x * 0.6, 8 - z), 6, dt);
+
+    // Ice. Both feet go, the arms go round, and nobody saw that.
+    if (going && !this.late && !this.astray && this.at > this.ice && was > 0 && Math.abs(this.at - from) > 0.08) { this.skid = 0; this.ice = this.at + 0.2 + Math.random() * 0.12; }
+    this.skid += dt; const slip = going && this.skid < 1.7 ? Math.sin(Math.min(1, this.skid / 0.25) * Math.PI / 2) * (1 - T.MathUtils.smoothstep(this.skid, 1.1, 1.7)) : 0, flail = Math.sin(this.skid * 15) * slip;
+
+    const near = Math.max(0, 1 - (-2.5 - z) / 26), hurry = going && this.at > 0.88 ? 1 : 0;
     // Little trudging steps: they'd look like they were floating if each one went the full distance.
-    if (going) this.beat += dt * (3.3 + near * 1.4);
-    const swing = Math.sin(this.beat), lift = (k: number) => (going ? Math.max(0, k) * 0.26 : 0), side = Math.sign(swing);
-    if (going && side !== this.side) { this.side = side; sfx.step(near); }
-    this.feet[0]!.position.y = 0.2 + lift(swing); this.feet[1]!.position.y = 0.2 + lift(-swing);
-    this.feet[0]!.position.z = 0.08 + (going ? -Math.cos(this.beat) * 0.22 : 0); this.feet[1]!.position.z = 0.08 + (going ? Math.cos(this.beat) * 0.22 : 0);
-    const glad = s.ending === "right", hello = glad || (here && !s.ending) || (going && Math.sin(t * 0.55) > 0.72) || (s.still && s.partner > 0.4 && !s.ending);
+    if (walking) this.beat += dt * (3.3 + near * 1.4 + hurry * 6 + (across ? 4 : 0) + slip * 14);
+    const swing = Math.sin(this.beat), step = walking ? 1 + hurry * 0.5 : 0, side = Math.sign(swing);
+    if (walking && side !== this.side) { this.side = side; sfx.step(near); }
+    const [l, r] = this.feet as [T.Mesh, T.Mesh];
+    l.position.y = 0.2 + Math.max(0, swing) * 0.26 * step + slip * 0.3; r.position.y = 0.2 + Math.max(0, -swing) * 0.26 * step + slip * 0.1;
+    l.position.z = 0.08 - Math.cos(this.beat) * 0.22 * step + slip * 0.55; r.position.z = 0.08 + Math.cos(this.beat) * 0.22 * step + slip * 0.35;
+    const glad = s.ending === "right", hello = glad || (here && !s.ending) || (walking && !across && !hurry && Math.sin(t * 0.75) > 0.55) || (s.still && s.partner > 0.4 && !s.ending);
     this.up = frozen ? this.up : ease(this.up, hello ? 1 : 0, s.still ? 1e4 : 7, dt);
     // Once they're here they go up on tiptoe and lean out to see who you're talking to.
     this.peek = ease(this.peek, here && !frozen ? 1 : 0, s.still ? 1e4 : 3, dt);
-    const idle = s.still || frozen ? 0 : 1;
-    this.body.position.y = (going ? Math.abs(Math.cos(this.beat)) * 0.1 : 0) + this.peek * (0.1 + Math.max(0, Math.sin(t * 2.2)) * 0.12 * idle) + (glad && idle ? Math.abs(Math.sin(t * 6)) * 0.25 : 0);
-    this.body.rotation.z = (going ? swing * 0.075 : 0) - this.peek * (0.1 + Math.sin(t * 1.1) * 0.05 * idle);
+    const idle = s.still || frozen ? 0 : 1, pat = patting ? Math.max(0, Math.sin(t * 7)) : 0;
+    this.body.position.y = Math.abs(Math.cos(this.beat)) * 0.1 * step + this.peek * (0.1 + Math.max(0, Math.sin(t * 2.2)) * 0.12 * idle) + (glad && idle ? Math.abs(Math.sin(t * 6)) * 0.25 : 0) - slip * 0.22 - (patting ? 0.12 : 0);
+    this.body.rotation.z = swing * 0.075 * step + flail * 0.3 - this.peek * (0.1 + Math.sin(t * 1.1) * 0.05 * idle);
+    this.body.rotation.x = s.still || frozen ? this.body.rotation.x : ease(this.body.rotation.x, patting ? 0.3 + pat * 0.06 : hurry * 0.2 - slip * 0.42, 10, dt);
     // Caught: they look at one of you, then the other, then the first one again.
-    const caught = s.ending === "caught"; this.head.rotation.y = ease(this.head.rotation.y, caught ? (s.still ? -0.5 : [0.35, -0.85, 0.35, -0.85][Math.min(3, Math.floor(Math.max(0, s.since - 0.7) / 0.45))]!) : 0, s.still ? 1e4 : 14, dt);
-    this.head.rotation.z = (going ? -swing * 0.05 : 0) + this.peek * 0.16;
-    this.wave.rotation.z = 0.24 + this.up * (2.35 + Math.sin(t * 11) * 0.28 * idle);
-    this.bag.rotation.z = going ? Math.sin(this.beat - 0.8) * 0.16 : 0;
+    const caught = s.ending === "caught"; this.head.rotation.y = ease(this.head.rotation.y, caught ? (s.still ? -0.5 : GLANCES[Math.min(3, Math.floor(Math.max(0, s.since - 0.7) / 0.45))]!) : 0, s.still ? 1e4 : 14, dt);
+    this.head.rotation.z = -swing * 0.05 * step - flail * 0.25 + this.peek * 0.16;
+    this.wave.rotation.z = 0.24 + this.up * (2.35 + Math.sin(t * 11) * 0.28 * idle) + slip * (1.7 + Math.sin(this.skid * 21) * 0.9);
+    this.wave.rotation.x = s.still || frozen ? this.wave.rotation.x : ease(this.wave.rotation.x, patting ? -1.8 + pat * 0.45 : 0, 12, dt);
+    this.bag.rotation.z = walking ? Math.sin(this.beat - 0.8) * (0.16 + hurry * 0.2) + flail * 0.9 : 0;
   }
 }
+const GLANCES = [0.35, -0.85, 0.35, -0.85];

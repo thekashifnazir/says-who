@@ -3,6 +3,7 @@ import * as T from "three";
 import type { Ending, Mood, PersonId } from "../../shared/game";
 import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";
 import { GUNGE } from "./gunge";
+import { newMove, Restless, WAYS, type Move, type Room } from "./moves";
 import { ball, box, CORAL, ease, flat, frontOf, INK, part, print, put, SKY, squircle, toy, WHITE, words, YELLOW } from "./toys";
 
 /* ---------------- arms ---------------- */
@@ -10,7 +11,7 @@ const HAND = ball(1, 20);
 class Limb {
   hand = new T.Group();
   private a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
-  private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3();
+  private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3(); private elbow = new T.Vector3();
   private long: number;
   constructor(parent: T.Object3D, o: { sleeve: number; skin: number; cuff: number; thick: number; fist: number }, private from: T.Vector3) {
     const geo = new T.CapsuleGeometry(o.thick, 1, 6, 16);
@@ -32,7 +33,7 @@ class Limb {
     const s = Math.sign(this.from.x), hand = this.hand.position.set(x, y, z);
     const slack = Math.max(0, 1.5 - hand.distanceTo(this.from));
     this.e.addVectors(this.from, hand).multiplyScalar(0.5).add(this.d.set(s * slack * 0.55, -slack * 0.6, -0.05));
-    const elbow = this.e.clone();
+    const elbow = this.elbow.copy(this.e);
     this.span(this.a, this.from, elbow); this.span(this.b, elbow, hand);
     this.cuff.position.lerpVectors(elbow, hand, 0.8);
     this.cuff.quaternion.copy(this.b.quaternion);
@@ -74,10 +75,11 @@ type Looks = {
   torso: T.Group; head: T.Group; face: Face; arms: [Limb, Limb]; rest: Pose;
   /** What they do with their hands when they're making a point, and when they've remembered whose parcel it is. */
   chat: Pose; clutch: Pose; headY: number;
-  extra?: (t: number, dt: number, s: Now) => void;
+  /** Gets flattened on the glass. */ nose: T.Object3D;
+  extra?: (t: number, dt: number, s: Now, m: Move) => void;
 };
-export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; knock: number; still: boolean; pointer: [number, number]; partner: number;
-  reading: boolean; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
+export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number;
+  reading: boolean; room: Room; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
 
 /** Holding something: it sits in the hand and can be tipped. */
 function hold(limb: Limb, thing: T.Group, x = 0, y = 0, z = 0) { limb.hand.add(put(thing, x, y, z)); return thing; }
@@ -103,7 +105,7 @@ function neighbour(): Looks {
     // Half a moustache each side.
     const m = part(squircle(0.25, 0.115, 0.13, 2.2), grey, { line: "thin" }); m.rotation.set(0, s * 0.35, s * -0.3); head.add(put(m, s * 0.2, -0.27, surf(s * 0.2, -0.27) + 0.03));
   }
-  head.add(put(part(squircle(0.19, 0.16, 0.17, 2.1), 0xff9a7c, { line: "thin" }), 0, -0.1, surf(0, -0.1) + 0.08));
+  const nose = part(squircle(0.19, 0.16, 0.17, 2.1), 0xff9a7c, { line: "thin" }); head.add(put(nose, 0, -0.1, surf(0, -0.1) + 0.08));
   // The paper hat out of a cracker. It's been on since lunch.
   const hat = new T.CylinderGeometry(0.66, 0.62, 0.42, 60, 1, true), hp = hat.attributes.position!;
   for (let i = 0; i < hp.count; i++) if (hp.getY(i) > 0) { const a = Math.atan2(hp.getX(i), hp.getZ(i)); hp.setY(i, 0.05 + 0.3 * Math.abs(((a / (Math.PI * 2)) * 10 + 10.5) % 1 * 2 - 1)); }
@@ -132,9 +134,9 @@ function neighbour(): Looks {
   const slogan = printed(print(256, 200, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 200); words(c, "No. 2", 128, 80, 92, "#ff6f57"); words(c, "NEIGHBOUR", 128, 158, 40); }));
   const wrap = new T.Mesh(new T.CylinderGeometry(0.274, 0.256, 0.4, 24, 1, true, -0.95, 1.9), slogan); mug.add(wrap);
   mug.rotation.y = -0.15; hold(arms[1], mug, -0.08, 0.26, 0.18);
-  return { torso, head, face, arms, headY: 2.82, rest: { lx: -0.62, ly: 0.72, lz: 0.98, rx: 0.86, ry: 1.12, rz: 0.92 }, chat: { lx: -0.6, ly: 0.78, lz: 1, rx: 1.02, ry: 1.45, rz: 0.9 }, clutch: { lx: -0.5, ly: 0.85, lz: 1.08, rx: 0.62, ry: 0.9, rz: 0.98 },
-    extra: (_t, dt, s) => { // the tea goes over while they stare
-      const tip = s.ending === "wrong" ? Math.min(1.25, s.since * 0.55) : s.ending === "right" ? -0.25 : 0; mug.rotation.z = ease(mug.rotation.z, -tip, s.still ? 1e4 : 6, dt);
+  return { torso, head, face, arms, nose, headY: 2.82, rest: { lx: -0.62, ly: 0.72, lz: 0.98, rx: 0.86, ry: 1.12, rz: 0.92 }, chat: { lx: -0.6, ly: 0.78, lz: 1, rx: 1.02, ry: 1.45, rz: 0.9 }, clutch: { lx: -0.5, ly: 0.85, lz: 1.08, rx: 0.62, ry: 0.9, rz: 0.98 },
+    extra: (_t, dt, s, m) => { // the tea goes over while they stare
+      const tip = s.ending === "wrong" ? Math.min(1.25, s.since * 0.55) : s.ending === "right" ? -0.25 : 0; mug.rotation.z = ease(mug.rotation.z, -tip, s.still ? 1e4 : 6, dt); mug.rotation.x = m.tip * -0.75;
     } };
 }
 
@@ -159,7 +161,7 @@ function gym(): Looks {
   const W = 0.84, H = 0.76, D = 0.74, surf = frontOf(W, H, D, 3.5);
   head.add(part(squircle(W, H, D, 3.5), skin));
   for (const s of [-1, 1]) head.add(put(part(ball(0.19, 20), skin, { line: "thin" }), s * 0.88, -0.06, 0));
-  head.add(put(part(squircle(0.2, 0.15, 0.15, 2.2), 0x8f4f30, { line: "thin" }), 0, -0.13, surf(0, -0.13) + 0.05));
+  const nose = part(squircle(0.2, 0.15, 0.15, 2.2), 0x8f4f30, { line: "thin" }); head.add(put(nose, 0, -0.13, surf(0, -0.13) + 0.05));
   // Hair on top, headband round it.
   const hair = 0x2a2140;
   head.add(put(part(squircle(0.8, 0.4, 0.7, 3.4), hair), 0, 0.86, -0.04));
@@ -181,9 +183,9 @@ function gym(): Looks {
   shaker.add(part(new T.CylinderGeometry(0.25, 0.21, 0.66, 28), 0xeef3ff), put(part(new T.CylinderGeometry(0.256, 0.225, 0.36, 28), 0xffb3c8, { line: "none" }), 0, -0.13, 0));
   shaker.add(put(part(new T.CylinderGeometry(0.27, 0.27, 0.16, 28), CORAL), 0, 0.38, 0), put(part(new T.CylinderGeometry(0.09, 0.11, 0.14, 16), CORAL, { line: "thin" }), 0.09, 0.5, 0));
   hold(arms[1], shaker, 0, 0.18, 0.2);
-  return { torso, head, face, arms, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
-    extra: (t, _dt, s) => { // can't stop training
-      const busy = s.still || s.ending || s.closed || s.mood === "suspicious" ? 0 : 1;
+  return { torso, head, face, arms, nose, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
+    extra: (t, _dt, s, m) => { // can't stop training
+      const busy = s.still || s.ending || s.closed || s.mood === "suspicious" ? 0 : 1 - m.lk;
       arms[0].hand.position.y += busy * Math.max(0, Math.sin(t * 3.1)) * 0.42; arms[0].hand.position.z -= busy * Math.max(0, Math.sin(t * 3.1)) * 0.12;
       shaker.rotation.z = busy * (Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 30) * 0.16 : 0) - (s.ending === "wrong" ? Math.min(1.4, s.since * 0.6) : 0);
     } };
@@ -237,8 +239,8 @@ function boss(): Looks {
   bag.add(put(part(new T.CylinderGeometry(0.15, 0.15, 0.5, 20), 0x1f7a55), 0.02, 0.5, 0), put(part(new T.CylinderGeometry(0.075, 0.12, 0.36, 18), 0x1f7a55), 0.02, 0.88, 0), put(part(new T.CylinderGeometry(0.09, 0.09, 0.2, 18), YELLOW, { line: "thin" }), 0.02, 1.05, 0));
   for (const [x, r] of [[-0.2, 0.3], [0.22, -0.35]] as const) { const p = part(squircle(0.17, 0.2, 0.12, 2), WHITE, { line: "thin" }); p.rotation.z = r; bag.add(put(p, x, 0.44, 0.03)); }
   hold(arms[0], bag, 0.02, 0.12, 0.27);
-  return { torso, head, face, arms, headY: 2.92, rest: { lx: -0.74, ly: 0.9, lz: 0.9, rx: 0.8, ry: 1.06, rz: 0.92 }, chat: { lx: -0.76, ly: 0.95, lz: 0.9, rx: 1.12, ry: 1.9, rz: 0.95 }, clutch: { lx: -0.14, ly: 0.95, lz: 0.95, rx: 0.42, ry: 1.2, rz: 1.25 },
-    extra: (t, dt, s) => { swing.rotation.z = s.still ? 0.06 : 0.05 + Math.sin(t * 1.9) * 0.045 + (s.talking ? Math.sin(t * 5) * 0.03 : 0); bag.rotation.z = ease(bag.rotation.z, s.ending === "wrong" ? 0.12 : s.ending === "right" ? -0.12 : 0.03, 5, dt); } };
+  return { torso, head, face, arms, nose, headY: 2.92, rest: { lx: -0.74, ly: 0.9, lz: 0.9, rx: 0.8, ry: 1.06, rz: 0.92 }, chat: { lx: -0.76, ly: 0.95, lz: 0.9, rx: 1.12, ry: 1.9, rz: 0.95 }, clutch: { lx: -0.14, ly: 0.95, lz: 0.95, rx: 0.42, ry: 1.2, rz: 1.25 },
+    extra: (t, dt, s, m) => { bag.rotation.y = ease(bag.rotation.y, m.tip * -1.25, s.still ? 1e4 : 7, dt); swing.rotation.z = s.still ? 0.06 : 0.05 + Math.sin(t * 1.9) * 0.045 + (s.talking ? Math.sin(t * 5) * 0.03 : 0); bag.rotation.z = ease(bag.rotation.z, s.ending === "wrong" ? 0.12 : s.ending === "right" ? -0.12 : 0.03, 5, dt); } };
 }
 
 /* ---------------- today's paper ---------------- */
@@ -262,7 +264,12 @@ const TUCK: Record<PersonId, { at: [number, number, number]; turn: [number, numb
 
 const MAKERS: Record<PersonId, () => Looks> = { neighbour, gym, boss };
 const UP_FRONT = new T.Vector3(-0.45, 0.36, 0.06), READ = new T.Euler(-0.32, -0.12, 0.05);
-const between = (a: Look, b: Look, k: number): Look => { const r = { ...a }; for (const q of Object.keys(r) as (keyof Look)[]) r[q] = a[q] + (b[q] - a[q]) * k; return r; };
+const PARTS = Object.keys(LOOKS.warm) as (keyof Look)[], HANDS = ["lx", "ly", "lz", "rx", "ry", "rz"] as const satisfies readonly (keyof Pose)[];
+/** Makes one face more like another, or exactly like it. Written over the top, so there's nothing to throw away. */
+function toward(a: Look, b: Look, k = 1) { for (const q of PARTS) a[q] += (b[q] - a[q]) * k; }
+function wear(a: Look, b: Look) { for (const q of PARTS) a[q] = b[q]; }
+const place = (p: Pose, lx: number, ly: number, lz: number, rx: number, ry: number, rz: number) => { p.lx = lx; p.ly = ly; p.lz = lz; p.rx = rx; p.ry = ry; p.rz = rz; };
+const CALM = newMove(), STILL_BODY = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, pitch: 0, hy: 0, hx: 0, hz: 0 }, BODY = Object.keys(STILL_BODY) as (keyof typeof STILL_BODY)[];
 
 export class Person {
   group = new T.Group();
@@ -271,14 +278,19 @@ export class Person {
   private l: Looks;
   private lean = new T.Group();
   private pose: Pose;
-  private body = { x: 0, y: 0, z: 0, yaw: 0, roll: 0, pitch: 0, hy: 0, hx: 0, hz: 0 };
+  private body = { ...STILL_BODY }; private b = { ...STILL_BODY };
+  private look: Look = { ...LOOKS.warm }; private want: Pose; private restless: Restless;
+  /** What they're up to, for the bits of it that aren't them: knocking, and eyes at the letterbox. */
+  get move() { return this.restless.move; }
+  /** Where they've got to, from where they started. */
+  get place() { return this.lean.position; }
   private flecks: T.Mesh[] = [];
   private paper = newspaper(); private lift = 0; private puff: T.Mesh;
   private a = new T.Vector3(); private q = new T.Quaternion(); private e = new T.Euler();
   private glance = { x: 0, until: 0, next: 3 };
   constructor(readonly id: PersonId) {
     const l = (this.l = MAKERS[id]());
-    this.pose = { ...l.rest };
+    this.pose = { ...l.rest }; this.want = { ...l.rest }; this.restless = new Restless(id);
     const legs = part(squircle(id === "gym" ? 0.84 : 0.97, 0.95, 0.6, 4), id === "gym" ? 0x2f4a9e : 0x2a3a78); this.lean.add(put(legs, 0, -0.42, -0.03));
     l.head.position.y = l.headY; l.torso.add(l.head);
     this.lean.add(l.torso); this.group.add(this.lean);
@@ -292,86 +304,104 @@ export class Person {
   fleck(k: number) { for (const [i, m] of this.flecks.entries()) { m.visible = k > 0; if (i === 1) m.scale.y = 0.3 + k; } }
 
   update(t: number, dt: number, s: Now) {
-    const { l } = this, { still, ending, since } = s, frozen = ending === "wrong", live = still || frozen ? 0 : 1, w = (f: number, o = 0) => Math.sin(t * f + o) * live;
+    const { l, look, want, b } = this, { still, ending, since, room } = s, frozen = ending === "wrong", live = still || frozen ? 0 : 1, w = (f: number, o = 0) => Math.sin(t * f + o) * live;
     const doubt = ending ? 0 : Math.min(1, Math.max(0, s.suspicion - 1) / 2), wonder = !ending && s.suspicion >= 1;
-    let look: Look = LOOKS[s.mood as LookName], gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, want: Pose = l.rest;
-    const b = { x: w(0.8) * 0.045, y: w(1.9) * 0.018, z: doubt * 0.8, yaw: w(0.5) * 0.05, roll: w(0.8) * -0.015, pitch: doubt * 0.09, hy: 0, hx: 0, hz: w(1.1) * 0.02 };
-    let quick = 9;
+    const m = still ? CALM : this.restless.step(dt, s), way = WAYS[this.id], sway = still || ending ? 1 : way.sway, loud = still || ending ? 1 : way.loud * (s.mood === "proud" || s.mood === "suspicious" ? 1.35 : 1);
+    let gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, quick = 9;
+    wear(look, LOOKS[s.mood as LookName]); Object.assign(want, l.rest);
+    b.x = w(0.8) * 0.045 * sway; b.y = w(1.9) * 0.018; b.z = doubt * 0.8; b.yaw = w(0.5) * 0.05 * sway; b.roll = w(0.8) * -0.015 * sway; b.pitch = doubt * 0.09; b.hy = b.hx = 0; b.hz = w(1.1) * 0.02 * sway;
     // One: a single eyebrow goes up. Two: the eyes narrow and they lean in. Three: more of both.
-    if (wonder && doubt === 0 && s.mood !== "suspicious") look = { ...look, happy: 0, brow: 0.05, tilt: 0, cock: 1, smile: Math.min(look.smile, 0.25), mouth: 0, width: Math.min(look.width, 0.8) };
-    if (doubt > 0) look = between({ ...look, happy: 0 }, LOOKS.suspicious, 0.7 + doubt * 0.3);
+    if (wonder && doubt === 0 && s.mood !== "suspicious") { look.happy = look.tilt = look.mouth = 0; look.brow = 0.05; look.cock = 1; look.smile = Math.min(look.smile, 0.25); look.width = Math.min(look.width, 0.8); }
+    if (doubt > 0) { look.happy = 0; toward(look, LOOKS.suspicious, 0.7 + doubt * 0.3); }
     if (s.mood === "suspicious") { b.z += 0.15; b.hx -= 0.04; }
     if (s.mood === "proud" && !wonder) { b.hx -= 0.08; b.pitch -= 0.07; b.y += 0.07; b.z += 0.12; }
     if (s.mood === "puzzled") b.hz += 0.13;
     if (s.mood === "hurt") { gy -= 0.5; b.hx += 0.1; }
     if (s.mood === "delighted") b.y += Math.abs(w(6)) * 0.07;
     const page = s.reading && !ending && !s.closed;
-    if (page) { look = LOOKS.reading; gx = still ? 0.1 : Math.sin(t * 2.6) * 0.3 + 0.1; gy = -0.95; b.hx += 0.16; b.hz -= 0.04; b.z += 0.05; }
+    if (page) { wear(look, LOOKS.reading); gx = still ? 0.1 : Math.sin(t * 2.6) * 0.3 + 0.1; gy = -0.95; b.hx += 0.16; b.hz -= 0.04; b.z += 0.05; }
     if (s.talking) {
       talk = still ? 0.6 : babble(t, 1);
-      const k = 0.6 + w(3.2) * 0.4, q = (n: keyof Pose) => l.rest[n] + (l.chat[n] - l.rest[n]) * k;
-      want = { lx: q("lx"), ly: q("ly"), lz: q("lz"), rx: q("rx"), ry: q("ry") + w(6.6) * 0.1, rz: q("rz") };
-      b.hz += w(3.3) * 0.055; b.hx += w(6.6) * 0.045; b.yaw += w(1.6) * 0.07;
-    } else if (s.listening && !ending) { b.hz += 0.2; b.hy += 0.12; b.z += 0.25; b.hx += 0.03; look = between(look, { ...look, open: look.open + 0.12, brow: look.brow + 0.35 }, 1); }
+      const k = 0.6 + w(3.2) * 0.4; for (const n of HANDS) want[n] += (l.chat[n] - l.rest[n]) * k;
+      want.ry += w(6.6) * 0.1 * loud; want.ly += w(5.1) * 0.1 * (loud - 1);
+      b.hz += w(3.3) * 0.055 * loud; b.hx += w(6.6) * 0.045 * loud; b.yaw += w(1.6) * 0.07 * loud;
+    } else if (s.listening && !ending) { b.hz += 0.2; b.hy += 0.12; b.z += 0.25; b.hx += 0.03; look.open += 0.12; look.brow += 0.35; }
     // Now and then they look past you into the house. More often once they've started to wonder.
     if (live && !ending && !s.closed && !s.talking) {
       const g = this.glance; g.next -= dt;
       if (g.next < 0) { g.x = Math.random() > 0.5 ? 1 : -1; g.until = t + 0.9 + doubt * 0.5; g.next = 5.5 - doubt * 3 + Math.random() * 3; }
-      if (t < g.until) { gx = g.x * 0.95; gy = 0.1; b.hy += g.x * (0.12 + doubt * 0.28); }
+      if (t < g.until && m.gaze < 0.1) { gx = g.x * 0.95; gy = 0.1; b.hy += g.x * (0.12 + doubt * 0.28); }
     }
-    if (page) want = { ...want, rx: 0.62, ry: 0.98 + w(1.9) * 0.02, rz: 1.2 };
+    if (page) { want.rx = 0.62; want.ry = 0.98 + w(1.9) * 0.02; want.rz = 1.2; }
     // Relief: shoulders up, a breath out you can see in the cold, and a smile.
     const eased = s.relief;
     if (eased < 1.7 && !ending && !s.closed && !page) {
       const breath = still ? 0 : eased < 0.45 ? Math.sin((eased / 0.45) * Math.PI / 2) : Math.max(-0.35, 1 - (eased - 0.45) * 3.2);
-      look = eased < 0.3 && !still ? { ...LOOKS.warm, open: 1.15, brow: 0.6, smile: 0.1, width: 0.6 } : LOOKS.relief; gx = gy = 0;
+      if (eased < 0.3 && !still) { wear(look, LOOKS.warm); look.open = 1.15; look.brow = 0.6; look.smile = 0.1; look.width = 0.6; } else wear(look, LOOKS.relief);
+      gx = gy = 0;
       b.y += breath * 0.09; b.hx -= breath * 0.07; b.z -= 0.1; if (!s.talking) talk = eased > 0.45 && eased < 0.8 ? 0.28 : 0;
     }
     const out = (eased - 0.45) / 1.1;
     this.puff.visible = !still && !ending && out > 0 && out < 1;
     if (this.puff.visible) { this.puff.position.set(0.12 + out * 0.35, -0.45 + out * 0.12, 0.95 + out * 0.5); this.puff.scale.setScalar(0.4 + out * 1.5); (this.puff.material as T.MeshBasicMaterial).opacity = 0.92 * (1 - out); }
-    if (s.closed) { want = { ...l.rest, rx: 0.42, ry: 2.35 - s.knock * 0.08, rz: 1.0 + s.knock * 0.22 }; b.z += s.knock * 0.03; look = LOOKS.warm; }
+    if (s.closed) { wear(look, LOOKS.warm); if (still) place(want, l.rest.lx, l.rest.ly, l.rest.lz, 0.42, 2.35, 1); }
+
+    // Whatever they're up to goes on top.
+    if (!still && !ending) {
+      b.x += m.x; b.y += m.y; b.z += m.z; b.yaw += m.yaw; b.roll += m.roll; b.pitch += m.pitch; b.hx += m.hx; b.hy += m.hy; b.hz += m.hz;
+      gx += (m.gx - gx) * m.gaze; gy += (m.gy - gy) * m.gaze; look.open += m.wide; look.brow += m.wide; look.pupil += m.press * 0.35;
+      want.lx += (m.lx - want.lx) * m.lk; want.ly += (m.ly - want.ly) * m.lk; want.lz += (m.lz - want.lz) * m.lk;
+      want.rx += (m.rx - want.rx) * m.rk; want.ry += (m.ry - want.ry) * m.rk; want.rz += (m.rz - want.rz) * m.rk;
+      quick = Math.max(quick, m.rate);
+      if (!s.closed) { // it's their head that has to stay in the gap, and tipping over moves that as well
+        const tipped = l.headY * Math.sin(b.roll), near = 1 - Math.max(0, b.z) * 0.12; b.x = Math.min(room.right * near, Math.max(-room.left * near, b.x - tipped)) + tipped;
+        const most = s.partner >= 1 ? Math.min(0.35, room.lean) : room.lean; // more buttons once your partner's here
+        if (b.z > most) { b.y *= most / b.z; b.z = most; } b.y = Math.max(s.partner >= 1 ? -0.05 : -0.14, Math.min(b.y, room.up) - Math.max(0, Math.abs(b.hz) - 0.1) * 0.35);
+      }
+    }
 
     if (ending === "right") {
       const jump = still ? 0.25 : Math.abs(Math.sin(since * 5.4)) * Math.max(0.12, Math.exp(-since * 0.45)), hug = still ? 0 : Math.min(1, Math.max(0, since - 1.7) * 1.6);
-      look = LOOKS.delighted; quick = 14; talk = still || since > 1.4 ? 0 : 0.6;
+      wear(look, LOOKS.delighted); quick = 14; talk = still || since > 1.4 ? 0 : 0.6;
       b.y = jump * 0.5; b.z = 0.2 + hug * 0.95; b.pitch = hug * 0.12; b.hz = w(5.4) * 0.08 + hug * 0.1; b.hx = -0.1;
-      const up = { lx: -0.98, ly: 3.75, lz: 0.4, rx: 1.12, ry: 3.6, rz: 0.4 }, wide = { lx: -1.42, ly: 1.95, lz: 1.35, rx: 1.42, ry: 1.95, rz: 1.35 };
-      want = Object.fromEntries((Object.keys(up) as (keyof Pose)[]).map((k) => [k, up[k] + (wide[k] - up[k]) * hug + (k.endsWith("y") ? w(10.8, k === "ly" ? 1 : 0) * 0.07 : 0)])) as Pose;
+      place(want, -0.98 - hug * 0.44, 3.75 - hug * 1.8 + w(10.8, 1) * 0.07, 0.4 + hug * 0.95, 1.12 + hug * 0.3, 3.6 - hug * 1.65 + w(10.8) * 0.07, 0.4 + hug * 0.95);
     } else if (frozen) {
       // Nothing moves. That's what's horrible about it. One slow blink, once the gunge has landed.
-      look = LOOKS.stare; gx = gy = 0; quick = 20; Object.assign(b, { x: 0, y: 0, z: 0.1, yaw: 0, roll: 0, pitch: 0.02, hy: 0, hx: 0.03, hz: 0 });
-      if (!still && since > 4.6 && since < 4.95) look = { ...look, lid: 1 };
+      wear(look, LOOKS.stare); gx = gy = 0; quick = 20; Object.assign(b, STILL_BODY); b.z = 0.1; b.pitch = 0.02; b.hx = 0.03;
+      if (!still && since > 4.6 && since < 4.95) look.lid = 1;
     } else if (ending === "caught") {
       // A slow turn of the head till they're looking right at you. Then hurt. Then they want their things back.
       if (!still && since < 1.15) {
-        const k = Math.min(1, since / 0.95); look = since < 0.75 ? LOOKS.dawning : LOOKS.stare; quick = 9;
+        const k = Math.min(1, since / 0.95); wear(look, since < 0.75 ? LOOKS.dawning : LOOKS.stare); quick = 9;
         b.yaw = 0.42 * (1 - k); b.hy = 0.62 * (1 - k * k); gx = 0.75 * (1 - k); gy = 0.15 * (1 - k); b.hx = 0.05; b.z = 0.12 * k;
       } else if (s.gone < 0) {
-        const snatch = still || since > 1.5; look = LOOKS.hurt; gx = 0; gy = snatch ? -0.1 : 0; b.hx = 0.12; b.hz = -0.09; quick = 15;
-        if (snatch) { b.yaw = 0.42; b.hy = -0.3; b.x = 0.06; b.z = -0.25; want = l.clutch; }
+        const snatch = still || since > 1.5; wear(look, LOOKS.hurt); gx = 0; gy = snatch ? -0.1 : 0; b.hx = 0.12; b.hz = -0.09; quick = 15;
+        if (snatch) { b.yaw = 0.42; b.hy = -0.3; b.x = 0.06; b.z = -0.25; Object.assign(want, l.clutch); }
       } else { // off down the path, in a stamping sort of way
-        look = LOOKS.hurt; want = l.clutch; quick = 9; b.yaw = Math.PI * 0.94; b.z = -Math.min(34, 0.4 + s.gone * 3 + s.gone ** 2 * 4); b.y = Math.abs(Math.sin(s.gone * 10)) * 0.2; b.roll = Math.sin(s.gone * 10) * 0.12; b.hx = 0.12;
+        wear(look, LOOKS.hurt); Object.assign(want, l.clutch); quick = 9; b.yaw = Math.PI * 0.94; b.z = -Math.min(34, 0.4 + s.gone * 3 + s.gone ** 2 * 4); b.y = Math.abs(Math.sin(s.gone * 10)) * 0.2; b.roll = Math.sin(s.gone * 10) * 0.12; b.hx = 0.12;
       }
     } else if (ending === "silent") {
       const turn = still ? 2 : since < 1.5 ? 0 : since < 3.1 ? 1 : 2; quick = 7;
-      look = turn === 1 ? LOOKS.dawning : LOOKS.awkward;
+      wear(look, turn === 1 ? LOOKS.dawning : LOOKS.awkward);
       if (turn === 0) { b.yaw = 0.5; b.hy = 0.85; gx = 0.9; } else if (turn === 1) { gx = 0; gy = 0; } else { b.hx = 0.24; b.hy = -0.16; gx = -0.35; gy = -0.95; b.hz = -0.06; b.x += w(1.3) * 0.06; }
     }
 
-    const rate = still ? 1e4 : quick, p = this.pose, a = this.body;
-    for (const k of Object.keys(p) as (keyof Pose)[]) p[k] = ease(p[k], want[k], rate, dt);
-    for (const k of Object.keys(a) as (keyof typeof a)[]) a[k] = ease(a[k], b[k], still ? 1e4 : ending ? quick : 8, dt);
+    const rate = still ? 1e4 : quick, p = this.pose, a = this.body, follow = still ? 1e4 : ending ? quick : Math.max(8, m.rate);
+    for (const k of HANDS) p[k] = ease(p[k], want[k], rate, dt);
+    for (const k of BODY) a[k] = ease(a[k], b[k], follow, dt);
+    if (s.closed && !still) { p.lz = Math.min(p.lz, 0.88 - a.z); p.rz = Math.min(p.rz, 0.92 - a.z); } // the door's in the way
     this.lean.position.set(a.x, a.y, a.z); this.lean.rotation.set(a.pitch, a.yaw, a.roll);
     l.head.rotation.set(a.hx - gy * 0.1, a.hy + gx * 0.22, a.hz); l.head.position.y = l.headY + w(1.9, -0.6) * 0.012;
+    // Up against the glass everything goes flat, the nose most of all.
+    l.head.scale.set(1 + m.press * 0.1, 1, 1 - m.press * 0.24); l.nose.scale.set(1 + m.press * 0.75, 1 + m.press * 0.35, 1 - m.press * 0.55);
     l.arms[0].reach(p.lx + w(1.9) * 0.01, p.ly + w(1.9, 0.4) * 0.02, p.lz); l.arms[1].reach(p.rx, p.ry + w(1.9, 0.9) * 0.02, p.rz);
-    l.extra?.(t, dt, s);
+    l.extra?.(t, dt, s, m);
     // The paper: out of the pocket and up in front. The mug or the shaker's behind it for now.
     this.lift = still ? (page ? 1 : 0) : ease(this.lift, page ? 1 : 0, 7, dt);
     const up = this.lift, tuck = TUCK[this.id], hand = l.arms[1].hand;
-    this.paper.position.set(...tuck.at).lerp(this.a.copy(hand.position).add(UP_FRONT), up); this.paper.position.z += Math.sin(up * Math.PI) * 0.35;
-    this.paper.quaternion.setFromEuler(this.e.set(...tuck.turn)).slerp(this.q.setFromEuler(READ), up); this.paper.scale.setScalar(tuck.size + (1 - tuck.size) * up);
-    for (const thing of hand.children.slice(1)) thing.visible = up < 0.6;
+    this.paper.position.fromArray(tuck.at).lerp(this.a.copy(hand.position).add(UP_FRONT), up); this.paper.position.z += Math.sin(up * Math.PI) * 0.35;
+    this.paper.quaternion.setFromEuler(this.e.set(tuck.turn[0], tuck.turn[1], tuck.turn[2])).slerp(this.q.setFromEuler(READ), up); this.paper.scale.setScalar(tuck.size + (1 - tuck.size) * up);
+    for (let i = 1; i < hand.children.length; i++) hand.children[i]!.visible = up < 0.6;
     l.face.update(dt, look, talk, gx, gy, still, !frozen && ending !== "caught");
   }
 }
