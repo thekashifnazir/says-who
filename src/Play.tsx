@@ -42,18 +42,21 @@ function useRoomAboveKeyboard() {
     const view = window.visualViewport;
     if (!view) return;
     const { style, dataset } = document.documentElement;
+    // The page's own height never follows the address bar (see index.html). Only a keyboard changes it, and only while it's up.
     const fit = () => {
       if (view.scale > 1.05) return; // they've pinched to look closer. Leave it be
-      const { width: w, height: h } = view, keyboard = matchMedia("(pointer: coarse)").matches && document.activeElement instanceof HTMLInputElement;
-      style.setProperty("--tall", `${Math.round(h)}px`);
-      dataset.room = h > 520 ? "" : keyboard && h <= 270 ? "tiny" : w >= 600 ? "wide" : keyboard ? "low" : "small";
+      const base = parseFloat(style.getPropertyValue("--vh")) || innerHeight, { width: w, height: now } = view;
+      const typing = matchMedia("(pointer: coarse)").matches && document.activeElement instanceof HTMLInputElement, keyboard = typing && (now < base - 100 || dataset.guess !== undefined);
+      const h = keyboard ? now : base, tall = `${Math.round(h)}px`, room = h > 520 ? "" : keyboard && h <= 270 ? "tiny" : w >= 600 ? "wide" : keyboard ? "low" : "small";
+      if (!keyboard) style.removeProperty("--tall"); else if (style.getPropertyValue("--tall") !== tall) style.setProperty("--tall", tall);
+      if (dataset.room !== room) dataset.room = room;
       if (keyboard && (view.offsetTop > 0 || scrollY > 0)) scrollTo(0, 0);
     };
     const soon = () => setTimeout(fit, 60);
     fit();
     view.addEventListener("resize", fit); view.addEventListener("scroll", fit);
-    addEventListener("focusin", soon); addEventListener("focusout", soon);
-    return () => { view.removeEventListener("resize", fit); view.removeEventListener("scroll", fit); removeEventListener("focusin", soon); removeEventListener("focusout", soon); style.removeProperty("--tall"); delete dataset.room; };
+    addEventListener("focusin", soon); addEventListener("focusout", soon); addEventListener("steady", fit);
+    return () => { view.removeEventListener("resize", fit); view.removeEventListener("scroll", fit); removeEventListener("focusin", soon); removeEventListener("focusout", soon); removeEventListener("steady", fit); style.removeProperty("--tall"); delete dataset.room; };
   }, []);
 }
 
