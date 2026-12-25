@@ -1,0 +1,38 @@
+/* The longer names win over style.css, whichever of the two arrives last.
+   What everybody else said: a crowd of speech bubbles, all aimed at one unimpressed face. */
+.street.crowd { container-type: inline-size; position: relative; overflow: hidden; padding: 0.9rem 0.5rem 0; gap: 0.7rem !important; }
+.street.crowd h2 { font-size: 1.5rem; }
+.street.crowd .shouts { position: relative; display: grid; justify-items: center; }
+.street.crowd ul { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: center; gap: 0.7rem 0; padding: 0 0.2rem; }
+.street.crowd li { position: relative; max-width: 100%; margin: 0 -0.2rem; font-size: var(--size); padding: 0.28em 0.62em 0.36em; background: var(--say, var(--paper)); border: var(--line); border-radius: 1.5em; line-height: 1.05; }
+.street.crowd li:nth-child(4n + 1) { --say: var(--logo); rotate: -3deg; }
+.street.crowd li:nth-child(4n + 2) { rotate: 3deg; translate: 0 -0.3rem; }
+.street.crowd li:nth-child(4n + 3) { --say: var(--sky); rotate: 2deg; translate: 0 0.25rem; }
+.street.crowd li:nth-child(4n + 4) { --say: var(--hot); rotate: -4deg; }
+.street.crowd li svg { position: absolute; left: calc(var(--tx, 50%) - 4px); top: calc(var(--ty, 100%) - 4px); width: 1.5rem; margin: -0.36rem 0 0 -0.75rem; overflow: visible; rotate: var(--aim, 0deg); transform-origin: 50% 0.36rem; fill: var(--say, var(--paper)); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.street.crowd li :is(b, small) { color: var(--ink); }
+.street.crowd small { display: block; margin: 0.1rem 0 0; font-size: 0.85rem; font-weight: 700; }
+.street.crowd img { display: block; width: auto; height: 11.5rem; margin-top: 1.1rem; }
+.street.crowd .hush { font: 400 1.35rem/1.15 var(--display); }
+/* The score, on a card held up in front of them. */
+.street.crowd .tally { position: absolute; z-index: 20; left: 50%; bottom: 0.45rem; translate: -50%; rotate: -2deg; white-space: nowrap; padding: 0.25rem 0.8rem 0.3rem; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 0.4rem; font-size: 1rem; font-weight: 700; }
+/* Room either side: the crowd closes in on them from both. */
+@container (min-width: 44rem) {
+  .street.crowd .shouts > ul, .street.crowd .shouts > img { grid-area: 2 / 1; }
+  .street.crowd ul { display: grid; grid-template-columns: minmax(0, 1fr) 12rem minmax(0, 1fr); align-content: center; gap: 0.35rem 0.5rem; width: 100%; padding-bottom: 0.9rem; }
+  .street.crowd li { font-size: calc(var(--size) * 1.2); }
+  .street.crowd li:nth-child(odd) { grid-column: 1; justify-self: end; }
+  .street.crowd li:nth-child(even) { grid-column: 3; justify-self: start; }
+  .street.crowd li:nth-child(4n + 3) { translate: calc(-1 * min(7.5rem, 50cqw - 20rem)) 0; }
+  .street.crowd li:nth-child(4n + 4) { translate: min(7rem, 50cqw - 20rem) 0; }
+  .street.crowd img { height: 14rem; margin: 0; }
+  .street.crowd .hush + img { margin-top: 0.8rem; }
+}
+/* They pop up one after another once you've scrolled to them, and it doesn't go down well. */
+@media (prefers-reduced-motion: no-preference) {
+  .street.crowd:not(.seen) li { opacity: 0; }
+  .street.crowd.seen li { animation: blurt 0.5s calc(var(--i) * 0.16s + 0.1s) cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+  .street.crowd.seen img { transform-origin: 50% 90%; animation: tut 1.1s 0.5s; }
+}
+@keyframes blurt { from { opacity: 0; transform: translateY(1.2rem) scale(0.3); } }
+@keyframes tut { 20%, 60% { transform: rotate(-3.5deg); } 40%, 80% { transform: rotate(3.5deg); } }
