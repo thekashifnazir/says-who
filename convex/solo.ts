@@ -51,7 +51,7 @@ export const start = mutation({
   handler: async (ctx, { key, name, against, ai, seen }) => {
     checkKey(key);
     const { ok } = await limits.limit(ctx, "playSolo");
-    if (!ok || !(await homeAllowed(ctx, "homeSolo"))) throw new ConvexError("Too many games today. Try again tomorrow.");
+    if (!ok || !(await homeAllowed(ctx, "houseSolo"))) throw new ConvexError("Too many games today. Try again tomorrow.");
     const rivalId = against ? ctx.db.normalizeId("games", against) : null;
     const rival = rivalId ? await ctx.db.get("games", rivalId) : null;
     const source = rival?.rivalId ? await ctx.db.get("games", rival.rivalId) : null;

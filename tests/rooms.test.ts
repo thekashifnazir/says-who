@@ -142,7 +142,7 @@ it("pays more the surer you are, and nothing if it can't be settled", () => {
 it("a rush on live rooms can't close the demo, and one room can't use everyone's checks", async () => {
   const t = start();
   for (let i = 0; i < 1000; i++) await t.mutation(api.rooms.create, { ownerKey, demo: false });
-  await expect(t.mutation(api.rooms.create, { ownerKey, demo: false })).rejects.toThrow("had enough");
+  await expect(t.mutation(api.rooms.create, { ownerKey, demo: false })).rejects.toThrow("Too many rooms");
   const code = await t.mutation(api.rooms.create, { ownerKey, demo: true });
   const got = await t.run(async (ctx) => {
     let ok = 0;

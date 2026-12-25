@@ -9,7 +9,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { presence } from "./lib/here.ts";
 import { checkKey, currentRound, newRound, proofToCome, roomByCode } from "./lib/host.ts";
-import { homeAllowed, limits, TOO_BUSY } from "./limits";
+import { homeAllowed, limits } from "./limits";
 import { lineup, standing } from "./lib/lineup.ts";
 import { aiPick, live, phase, result, search, survey, took, verdict, will } from "./schema";
 
@@ -23,7 +23,7 @@ export const create = mutation({
     checkKey(ownerKey);
     // Counted apart, so a rush on live rooms can never close the demo.
     const { ok } = await limits.limit(ctx, demo ? "createDemo" : "createRoom");
-    if (!ok || !(await homeAllowed(ctx, demo ? "homeDemo" : "homeRoom"))) throw new ConvexError(demo ? "Too many rooms open today. Try again tomorrow." : TOO_BUSY);
+    if (!ok || !(await homeAllowed(ctx, demo ? "houseDemo" : "houseRoom"))) throw new ConvexError("Too many rooms opened from here today. You can still play on your own.");
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       if (await roomByCode(ctx, code)) continue;

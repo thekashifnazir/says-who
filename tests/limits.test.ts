@@ -19,7 +19,7 @@ it("one connection with a script can't use up everybody's checks, and we hear ab
     const said = await from.mutation(api.argue.openVote, { code, ownerKey, ...typed });
     return { said, phase: (await t.query(api.rooms.view, { code }))!.phase };
   };
-  for (let i = 0; i < 20; i++) expect(await check("203.0.113.1")).toEqual({ said: null, phase: "vote" });
+  for (let i = 0; i < 40; i++) expect(await check("203.0.113.1")).toEqual({ said: null, phase: "vote" });
   expect(await check("203.0.113.1")).toEqual({ said: expect.stringContaining("had enough"), phase: "talk" }); // still free to call it opinion
   const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
   expect(jobs.filter((j) => j.name.startsWith("alerts"))).toHaveLength(1);
