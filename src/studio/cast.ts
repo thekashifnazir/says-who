@@ -112,7 +112,7 @@ function neighbour(): Looks {
   const edge = hat.clone(), ep = edge.attributes.position!;
   for (let i = 0; i < ep.count; i++) ep.setXYZ(i, ep.getX(i) * 0.985, ep.getY(i) + (ep.getY(i) > 0 ? 0.07 : 0), ep.getZ(i) * 0.985);
   const crown = part(hat, paper, { line: "none" }); crown.add(new T.Mesh(edge, flat(INK)));
-  crown.rotation.set(-0.1, 0, 0.13); crown.scale.z = 0.9; head.add(put(crown, 0.05, 0.75, -0.02));
+  crown.rotation.set(-0.1, 0, 0.13); crown.scale.z = 0.9; head.add(put(crown, 0.03, 0.89, -0.03));
   const face = new Face({ eyeX: 0.28, eyeY: 0.17, eyeW: 0.18, eyeH: 0.2, browY: 0.45, mouthY: -0.47, mouthW: 0.34, line: 0.058, bushy: 1.35, tongue: 0xff8f7d }, surf);
   head.add(face.group);
 
@@ -158,16 +158,16 @@ function gym(): Looks {
   const W = 0.84, H = 0.76, D = 0.74, surf = frontOf(W, H, D, 3.5);
   head.add(part(squircle(W, H, D, 3.5), skin));
   for (const s of [-1, 1]) head.add(put(part(ball(0.19, 20), skin, { line: "thin" }), s * 0.88, -0.06, 0));
-  head.add(put(part(squircle(0.2, 0.15, 0.15, 2.2), 0x8f4f30, { line: "thin" }), 0, -0.1, surf(0, -0.1) + 0.05));
+  head.add(put(part(squircle(0.2, 0.15, 0.15, 2.2), 0x8f4f30, { line: "thin" }), 0, -0.13, surf(0, -0.13) + 0.05));
   // Hair on top, headband round it.
   const hair = 0x2a2140;
-  head.add(put(part(squircle(0.8, 0.42, 0.7, 3.4), hair), 0, 0.74, -0.04));
+  head.add(put(part(squircle(0.8, 0.4, 0.7, 3.4), hair), 0, 0.86, -0.04));
   for (const [x, y, z, r] of [[-0.5, 1.06, 0.1, 0.24], [-0.17, 1.17, 0.2, 0.27], [0.2, 1.16, 0.18, 0.27], [0.52, 1.05, 0.08, 0.24], [0, 1.2, -0.25, 0.32]] as const) head.add(put(part(ball(r, 18), hair, { line: "thin" }), x, y, z));
-  head.add(put(part(squircle(0.885, 0.17, 0.79, 3.4), YELLOW), 0, 0.57, 0));
-  head.add(put(part(squircle(0.893, 0.045, 0.797, 3.4), CORAL, { line: "none" }), 0, 0.57, 0));
+  head.add(put(part(squircle(0.86, 0.16, 0.77, 3.4), YELLOW), 0, 0.72, 0));
+  head.add(put(part(squircle(0.868, 0.045, 0.777, 3.4), CORAL, { line: "none" }), 0, 0.72, 0));
   // Three drops of sweat, in December.
   for (const [x, y, r] of [[-0.66, 0.3, 0.06], [0.7, 0.24, 0.05]] as const) { const d = part(squircle(r, r * 1.6, r, 2), 0xd6f1ff, { line: "thin", cast: false }); head.add(put(d, x, y, surf(x, y) + 0.03)); }
-  const face = new Face({ eyeX: 0.31, eyeY: 0.13, eyeW: 0.19, eyeH: 0.19, browY: 0.36, mouthY: -0.4, mouthW: 0.44, line: 0.062, bushy: 1.2, tongue: 0xff8f7d }, surf);
+  const face = new Face({ eyeX: 0.31, eyeY: 0.09, eyeW: 0.19, eyeH: 0.19, browY: 0.335, mouthY: -0.4, mouthW: 0.44, line: 0.062, bushy: 1.2, tongue: 0xff8f7d }, surf);
   head.add(face.group);
 
   const make = (s: number) => new Limb(torso, { sleeve: skin, skin, cuff: s < 0 ? WHITE : INK, thick: 0.24, fist: 0.26 }, new T.Vector3(s * 1.08, 1.64, 0.05));
@@ -268,13 +268,15 @@ export class Person {
 
   update(t: number, dt: number, s: Now) {
     const { l } = this, { still, ending, since } = s, frozen = ending === "wrong", live = still || frozen ? 0 : 1, w = (f: number, o = 0) => Math.sin(t * f + o) * live;
-    const doubt = ending ? 0 : Math.min(1, s.suspicion / 3);
+    const doubt = ending ? 0 : Math.min(1, Math.max(0, s.suspicion - 1) / 2), wonder = !ending && s.suspicion >= 1;
     let look: Look = LOOKS[s.mood as LookName], gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, want: Pose = l.rest;
-    const b = { x: w(0.8) * 0.045, y: w(1.9) * 0.018, z: doubt * 0.55, yaw: w(0.5) * 0.05, roll: w(0.8) * -0.015, pitch: doubt * 0.09, hy: 0, hx: 0, hz: w(1.1) * 0.02 };
+    const b = { x: w(0.8) * 0.045, y: w(1.9) * 0.018, z: doubt * 0.8, yaw: w(0.5) * 0.05, roll: w(0.8) * -0.015, pitch: doubt * 0.09, hy: 0, hx: 0, hz: w(1.1) * 0.02 };
     let quick = 9;
-    if (doubt > 0) look = between(look, LOOKS.suspicious, doubt * 0.62);
+    // One: a single eyebrow goes up. Two: the eyes narrow and they lean in. Three: more of both.
+    if (wonder && doubt === 0 && s.mood !== "suspicious") look = { ...look, happy: 0, brow: 0.05, tilt: 0, cock: 1, smile: Math.min(look.smile, 0.25), mouth: 0, width: Math.min(look.width, 0.8) };
+    if (doubt > 0) look = between({ ...look, happy: 0 }, LOOKS.suspicious, 0.7 + doubt * 0.3);
     if (s.mood === "suspicious") { b.z += 0.15; b.hx -= 0.04; }
-    if (s.mood === "proud") b.hx -= 0.13;
+    if (s.mood === "proud" && !wonder) { b.hx -= 0.08; b.pitch -= 0.07; b.y += 0.07; b.z += 0.12; }
     if (s.mood === "puzzled") b.hz += 0.13;
     if (s.mood === "hurt") { gy -= 0.5; b.hx += 0.1; }
     if (s.mood === "delighted") b.y += Math.abs(w(6)) * 0.07;

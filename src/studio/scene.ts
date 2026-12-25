@@ -156,7 +156,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   }
 
   /* the clock: stops when nobody's looking, and turns the detail down if the phone is struggling */
-  let raf = 0, last = 0, on = false, slow = 0, count = 0, clock = 0, fps = 60, crawl = 0;
+  let raf = 0, last = 0, on = false, gone = false, slow = 0, count = 0, clock = 0, fps = 60, crawl = 0;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const real = now - last; last = now;
@@ -172,10 +172,13 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     }
   };
   resize();
+  // With motion off nothing's redrawn by itself, so do it once the lettering on the props has arrived.
+  const settle = () => { if (still) void document.fonts.load('40px "Bagel Fat One"').finally(() => setTimeout(() => { if (!gone) draw(0.016); }, 30)); };
+  settle();
   return {
     cue(c) {
       const was = cue; cue = c;
-      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); scene.add(who.group); }
+      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); scene.add(who.group); settle(); }
       if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { wait = 0.9; raps = told = 0; partner.reset(); squeaked = false; } }
       if (c.ending !== was.ending) {
         since = still ? 99 : 0; landed = false; bits.visible = false;
@@ -189,6 +192,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     resize,
     run(want) { if (still || want === on) return; on = want; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     stats: () => ({ fps, ratio, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),
-    dispose() { cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); gl.dispose(); },
+    dispose() { gone = true; cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); gl.dispose(); },
   };
 }

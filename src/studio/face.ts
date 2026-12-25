@@ -12,9 +12,9 @@ const REST: Look = { open: 1, lid: 0, happy: 0, pupil: 1, brow: 0, tilt: 0, cock
 export const LOOKS = {
   warm: { ...REST, brow: 0.35, smile: 0.95, width: 1.02, tilt: -0.15 },
   chatty: { ...REST, open: 1.08, brow: 0.6, smile: 0.8, mouth: 0.3, width: 0.95 },
-  proud: { ...REST, lid: 0.42, brow: 0.5, smile: 0.85, width: 0.95, skew: 0.35 },
+  proud: { ...REST, open: 1.12, brow: 0.75, smile: 1, mouth: 0.42, width: 1.12 },
   puzzled: { ...REST, open: 1.05, tilt: -0.5, cock: 1, smile: -0.3, width: 0.55, skew: 0.6 },
-  suspicious: { ...REST, lid: 0.52, tilt: 0.75, cock: 0.7, smile: -0.3, width: 0.62, skew: -0.5, pupil: 0.9 },
+  suspicious: { ...REST, lid: 0.52, tilt: 0.75, cock: 0.8, smile: -0.3, width: 0.62, skew: -0.5, pupil: 0.9 },
   hurt: { ...REST, open: 1.12, tilt: -1.7, brow: 0.45, smile: -0.95, width: 0.62, pupil: 1.2 },
   delighted: { ...REST, happy: 1, brow: 0.9, smile: 1, mouth: 0.95, width: 1.12 },
   /** The horrible silence. */
@@ -96,7 +96,7 @@ export class Face {
     [-1, 1].forEach((s, i) => {
       const w = b.eyeW * (0.9 + 0.1 * n.open), h = b.eyeH * n.open;
       const cx = s * b.eyeX, cy = b.eyeY;
-      const lidAt = cy + h * (1 - 2 * Math.max(n.lid * (1 - n.happy), shut * 0.96)) - (n.cock > 0.2 && s > 0 ? -h * 0.25 * n.cock * (1 - shut) : 0);
+      const lidAt = cy + h * (1 - 2 * Math.max(n.lid * (1 - n.happy), shut * 0.96));
       const arch = (x: number) => { const u = (x - cx) / w; return cy - h * 0.25 + h * 0.75 * (1 - u * u); };
       const t = b.line * 0.62;
       const mix = (a: number, c: number) => a + (c - a) * n.happy;
@@ -116,8 +116,8 @@ export class Face {
       this.lids[i]!.mesh.visible = lidded;
       if (lidded) this.lids[i]!.draw(cx - w * 1.22, cx + w * 1.22, (_, u) => lidAt + b.line * 0.5 * round(u), (_, u) => lidAt - b.line * 0.5 * round(u));
       // Brows: tilt goes down toward the nose when it's cross, up when it's worried.
-      const bw = b.eyeW * 1.35, by = b.browY + n.brow * b.eyeH * 0.55 + (s > 0 ? n.cock * b.eyeH * 0.5 : 0);
-      const lean = (x: number) => ((x - cx) / bw) * s * n.tilt * b.eyeH * 0.42 + (1 - ((x - cx) / bw) ** 2) * b.eyeH * (0.26 - 0.2 * Math.max(0, n.tilt));
+      const bw = b.eyeW * 1.35, by = b.browY + n.brow * b.eyeH * 0.55 + n.cock * b.eyeH * (s > 0 ? 0.62 : -0.04);
+      const lean = (x: number) => ((x - cx) / bw) * s * n.tilt * b.eyeH * 0.42 + (1 - ((x - cx) / bw) ** 2) * b.eyeH * (0.26 - 0.2 * Math.max(0, n.tilt) + (s > 0 ? 0.42 * n.cock : -0.16 * n.cock));
       const bt = b.line * 0.72 * (b.bushy ?? 1);
       this.brows[i]!.draw(cx - bw, cx + bw, (x, u) => by + lean(x) + bt * round(u), (x, u) => by + lean(x) - bt * round(u));
     });
