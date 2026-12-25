@@ -38,6 +38,7 @@ type Env = {
   readonly SENTRY_DSN: string | undefined;
   readonly SPARE_ASSEMBLYAI: string | undefined;
   readonly SPARE_FIRECRAWL: string | undefined;
+  readonly SUPERMEMORY_API_KEY: string | undefined;
 };
 
 /**

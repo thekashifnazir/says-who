@@ -17,6 +17,7 @@ import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
 import type * as lib_street from "../lib/street.js";
 import type * as limits from "../limits.js";
+import type * as memory from "../memory.js";
 import type * as news from "../news.js";
 import type * as presence from "../presence.js";
 import type * as voice from "../voice.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   "lib/outside": typeof lib_outside;
   "lib/street": typeof lib_street;
   limits: typeof limits;
+  memory: typeof memory;
   news: typeof news;
   presence: typeof presence;
   voice: typeof voice;

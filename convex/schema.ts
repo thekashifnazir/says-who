@@ -27,6 +27,7 @@ export default defineSchema({
     clues: v.optional(v.array(v.string())), // for the notepad: "Starts with M"
     tells: v.optional(v.array(v.string())), // what you said each time an eyebrow went up
     paper: v.optional(v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.id("_storage")) })), // today's story, in solo games
+    memories: v.optional(v.array(v.string())), // what they remember about this player. Never sent to a phone
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
@@ -55,6 +56,9 @@ export default defineSchema({
     pictures: v.optional(v.array(v.union(v.id("_storage"), v.null()))), // and so are these
     at: v.number(),
   }).index("by_day", ["day"]),
+
+  /** What Supermemory's holding for us, so it can be deleted there after a week. See memory.ts. */
+  visits: defineTable({ key: v.string(), person, code: v.string() }).index("by_key_and_person", ["key", "person"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })

@@ -16,6 +16,11 @@ export const limits = new RateLimiter(components.rateLimiter, {
   dayListen: { kind: "fixed window", rate: 1000, period: DAY },
   homeListen: { kind: "fixed window", rate: 250, period: DAY },
   browserListen: { kind: "token bucket", rate: 120, period: HOUR, capacity: 40 }, // five games in a row, with room to spare
+  // Supermemory's $5 a month: a memory's well under a fifth of a cent and a look is a two-thousandth, so a full month is about $2.50.
+  dayMemory: { kind: "fixed window", rate: 60, period: DAY },
+  playerMemory: { kind: "fixed window", rate: 10, period: DAY },
+  dayRecall: { kind: "fixed window", rate: 3000, period: DAY },
+  memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
 });
 

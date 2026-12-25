@@ -7,7 +7,7 @@ export const address = query({ args: {}, returns: v.union(v.string(), v.null()),
 
 export const failure = v.union(
   v.literal("reply-failed"), v.literal("replies-used-up"), v.literal("mic-pass-failed"), v.literal("mic-fell-back"),
-  v.literal("news-failed"),
+  v.literal("news-failed"), v.literal("memory-failed"),
 );
 
 const hex = (n: number) => crypto.randomUUID().replaceAll("-", "").slice(0, n);
