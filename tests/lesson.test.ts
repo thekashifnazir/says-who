@@ -33,7 +33,7 @@ describe("in your own words", () => {
   });
   it("nudges you once, then carries on whatever you say", () => {
     const once = said(asking, "Lovely weather tonight"); expect(once.step).toBe("ask"); expect(lineOf(once)).toBe("eh"); expect(tipOf(once)).toContain("parcel"); expect(tipOf(said(once, "What's your name?"))).toMatch(/^Too direct/);
-    const twice = said(once, "Banana"); expect(twice.step).toBe("clue"); expect(tipOf(twice)).toContain("Say you asked"); expect(lineOf(twice)).toBe("parcel"); expect(tipOf(press(twice))).toMatch(/^Hold the button/);
+    const twice = said(once, "Banana"); expect(twice.step).toBe("clue"); expect(tipOf(twice)).toContain("The parcel says"); expect(lineOf(twice)).toBe("parcel"); expect(tipOf(press(twice))).toMatch(/^Hold the button/);
   });
   it("hears his name however it's said, and the good guesses that aren't", () => {
     for (const w of ["This is Keith", "keith!", "This is my neighbour, Keef"]) expect(said(here, w).step, w).toBe("right");
