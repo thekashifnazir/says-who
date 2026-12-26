@@ -1,5 +1,4 @@
 import type { PersonId } from "./game.ts";
-import type { Cagey } from "./suggested.ts";
 
 /**
  * Lines written by hand. The AI writes its own slips and hints, to fit the exact question, and sees two of these for the style.
@@ -48,8 +47,6 @@ export type Lines = {
   guess: { no: string[][]; help: Record<"letter" | "start" | "count" | "last" | "rhyme", string>; tease: string[]; many: string[] };
   /** "Is it a long one or a short one?" */
   size: string;
-  /** Not today. There's a question that does work on the end. */
-  cagey: Record<Cagey, string>;
   /** Points them at something that does work. */
   tip: string[];
   /** "How's it spelt?" on its own only gets a joke, so say what would work. */
@@ -62,6 +59,8 @@ export type Lines = {
   ask: string[]; nod: string[]; kin: string[];
   /** The name's out, and they're still asking about it. */
   enough: string[];
+  /** They've got half of it and two other clues, so all that's left is to say it. */
+  nearly: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
   rude: string[]; nonsense: string[]; right: string[]; caught: string[]; again: string[];
 };
@@ -212,13 +211,13 @@ export const READY: Record<PersonId, Lines> = {
     rest: { rhyme: "That'd be telling! It sounds a bit like '{rhyme}', though, if that's any help.", last: "That'd be telling! It ends with a {last}, though. I'll give you that for nothing." },
     more: ["You'd like the rest, wouldn't you? Try me another way.", "That's all you're getting out of that one. Ask me about something else.", "Ooh, you nearly had the whole thing then. Come at it from the side."],
     ramble: ["You do go on. I like that. Most people only give me the weather.", "I got lost somewhere in the middle there, but I enjoyed the walk.", "That was a lot. Do you want to come round again and pick your favourite bit?", "I followed most of that. Was there a question in it?"],
-    cagey: {"introduce": "Oh, don't introduce me. I like to make an entrance.", "sign": "I'm not signing anything today. I've got butter on my hands.", "order": "I'm not discussing my order. It's complicated.", "email": "Not my email. I've forgotten the password and we're not speaking.", "nickname": "I'd rather not go into school. There was an incident with a recorder.", "song": "No singing today. Number nine's complained.", "home": "I'm not telling you what they shout at home. It's mostly about my slippers.", "spell": "I don't do spelling after four o'clock."},
     tip: ["Ask me {tip}.", "Try asking me {tip}.", "You could ask me {tip}."],
     reason: "If it's for a card or something, do say.",
     noRhyme: "I can't think of a thing that rhymes with it. I've tried, in the bath.",
     rhymeAgain: "It still sounds a bit like '{rhyme}'. I've not found a better one.",
     kinClue: {"letter": "Anything meant for me just gets a big {letter}. It's worked so far.", "count": "I only answer to my full name, all {count} letters. I like the exercise.", "last": "I only ever hear the end of my name. It ends with a {last}.", "rhyme": "I listen out for my name. It sounds a bit like '{rhyme}'.", "vowels": "I just listen for my name. It's got {vowels} in it, and I wait for them all."},
-    enough: ["You've got my name, you don't need the set.", "You've already had my name. Were you hoping for a spare?", "That's two goes at my name. I've only got the one.", "You know my name now. I'm all out of clues.", "I've told you my name. What are you doing, collecting them?", "You've had my name once tonight. It doesn't get any longer.", "My name again? Anybody would think you'd lost the first one.", "You've got it already! I can't make it any more my name than it is."],
+    enough: ["You've got my name! Go on, introduce us, I've done my hair.", "That's my name, and you've got it. Is that your partner? Introduce us!", "You know my name now. Go on, call them over!", "You've got it! I've been waiting six years for this. Introduce us!", "Never mind my name, here comes your partner. Off you go!", "You've got all of it. I'll stand up straight, you do the talking."],
+    nearly: ["You've nearly got it, you know. Go on, say it!", "You've got most of it there. Have a go, I won't bite.", "Ooh, you're so close. Just say it, and then introduce us!", "You've got plenty to go on now. Go on, what do you think it is?"],
     worn: [
       "You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular.",
       "Second person to ask me that today! The first one had a clipboard.",
@@ -400,13 +399,13 @@ export const READY: Record<PersonId, Lines> = {
     rest: { rhyme: "Can't give you the lot. It sounds a bit like '{rhyme}', though.", last: "Can't give you the lot. It ends with a {last}, though." },
     more: ["That's all that machine does. Try another one.", "You want the whole thing? You've got to work up to it.", "Can't give you the lot in one go. You'll strain something."],
     ramble: ["That was a long set. Get your breath back.", "I lost count in the middle of that. Go again, but shorter.", "That's a lot of words. I only came with the one ear warmed up.", "Was there a question in that? I was nodding for the exercise."],
-    cagey: {"introduce": "Don't introduce me. I like to be a surprise.", "sign": "Can't sign anything. It's arm day.", "order": "I'm not talking about my order. I'm trying to cut down.", "email": "Not my email. It's got a word in it I regret.", "nickname": "Not school. I was very small.", "song": "I'm not singing. Last time a window went.", "home": "What they shout at home stays at home.", "spell": "I don't do spelling. It's a rest day."},
     tip: ["Ask me {tip}.", "Try me on {tip}.", "Go for {tip}."],
     reason: "If it's for a list or something, just say.",
     noRhyme: "Nothing rhymes with it. I tried a whole treadmill's worth.",
     rhymeAgain: "Still sounds a bit like '{rhyme}'. That's the only one I've got.",
     kinClue: {"letter": "Anything for me just gets a big {letter}. Saves time.", "count": "I only turn round for my full name, all {count} letters.", "last": "I only catch the end of my name. It ends with a {last}.", "rhyme": "I listen out for my name. It sounds a bit like '{rhyme}'.", "vowels": "I listen for my name. It's got {vowels} in it."},
-    enough: ["You've got my name. There's no second set.", "You've had my name already. That's a full rep.", "My name again? I only brought the one.", "You know my name now. You've finished the course.", "I gave you my name. Did you put it down somewhere?", "That's my name done. No need for another lap.", "You've already got my name. I can't give you two."],
+    enough: ["You've got my name! Is that your partner? Go on, introduce us!", "You've got it. Go for it. I'll do my best handshake.", "That's my name, and it's yours to use. Introduce us!", "You know my name now. I'll stand here and look friendly.", "You've got it! One big lift, now. Introduce us!", "No more warming up. Your partner's coming. Off you go!"],
+    nearly: ["You've got most of it already. Go on, one big push!", "So close! Just say it. I believe in you.", "You've got enough there. Have a go, I'll cheer.", "That's plenty to lift it with. Go on, what do you reckon?"],
     worn: ["You're the second person to ask me that today. Is it a class?", "Second person to ask me that today. I should start charging.", "You're the second one today. Did you two come together?"],
     clumsy: ["It's me! From the bench! You've dropped a bar on me.", "Good one. You nearly made me laugh and I'm resting my abs.", "That's a deep question. I only came to say hello.", "Same as it was on Tuesday."],
     wary: ["Hang on. Why do you keep asking me that?", "You've gone a bit funny. You do know who I am?", "That's twice. I'm not quick, but I can count to two."],
@@ -566,13 +565,13 @@ export const READY: Record<PersonId, Lines> = {
     rest: { rhyme: "I'd call that need-to-know. It sounds a little like '{rhyme}'.", last: "I'd call that need-to-know. It ends with a {last}, if that helps." },
     more: ["You've had your share of that one. Do find another angle.", "The rest is by appointment. Try a different question.", "That would be giving it away. I don't give things away."],
     ramble: ["I stopped taking notes about halfway. Was there a question?", "That could have been an email.", "I'd suggest an agenda next time. What did you want to ask?", "You've covered a great deal. None of it was a question."],
-    cagey: {"introduce": "I shall introduce myself. I've prepared something.", "sign": "I don't sign things on doorsteps.", "order": "My order is between me and the kitchen.", "email": "I don't give out my email. People reply.", "nickname": "My schooldays are not on the agenda.", "song": "I don't sing. I've been asked not to.", "home": "What's shouted at home isn't minuted.", "spell": "I don't do spelling out of hours."},
     tip: ["You might ask {tip}.", "You may ask me {tip}.", "Try asking {tip}."],
     reason: "If it's for a form, you need only say.",
     noRhyme: "Nothing rhymes with it. I looked into it thoroughly.",
     rhymeAgain: "It continues to sound a bit like '{rhyme}'.",
     kinClue: {"letter": "Anything meant for me is marked with a {letter}. I insist on it.", "count": "I respond to my full name only. It has {count} letters.", "last": "I respond to my name, once it's finished. It ends with a {last}.", "rhyme": "I respond to my name. It sounds a little like '{rhyme}'.", "vowels": "I respond to my name. It has {vowels}, all pronounced."},
-    enough: ["You have my name. I don't issue duplicates.", "We've covered my name. It was the last item.", "You already have my name. Do look after it.", "My name again? I was quite clear the first time.", "You've been given my name once. That's the full allocation.", "I believe my name's been dealt with. I can't close it twice.", "You have it already. There's no advanced version."],
+    enough: ["You have my name. Your partner's on the path. Do introduce us.", "You've got it. I'm ready to be introduced whenever you are.", "My name's been covered. Next item, introductions.", "You have everything you need. Do go ahead and introduce me.", "You've got my name. I've straightened my coat. Proceed.", "That's settled, then. I believe I hear your partner. Introduce us."],
+    nearly: ["You have ample evidence. Do say it.", "You've very nearly got it. I'd commit, if I were you.", "That's sufficient to work with. Go on, say it.", "You're one good guess away. I'm waiting, politely."],
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why.", "You're the second today. Somebody's been talking, and I'll find out who."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],
     wary: ["That's the second time. I do keep count.", "You're avoiding something. I interview people for a living.", "I'm going to ask you one question in a moment. Do prepare."],

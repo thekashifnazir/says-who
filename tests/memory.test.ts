@@ -86,9 +86,8 @@ it("two rounds: the gym regular's heard, and what he brings up is what fits, tho
   expect(searches()[0]!.body).toMatchObject({ query: "What does the sticker on your locker say?", searchMode: "chunks", filter: { field: "from", operator: "neq", value: "gym" } });
   expect(said).toMatch(/your neighbour says you're very interested in parcels/i);
   expect(await g.door()).toMatchObject({ suspicion: 0, heard: 1 });
-  expect((await g.door()).clues ?? []).toEqual([]); // that trick needs one more go
-  await g.say("Fair enough. What does the sticker on your locker say, though?");
-  expect((await g.door()).clues).toHaveLength(1);
+  expect((await g.door()).clues).toHaveLength(1); // he's heard, and he answers all the same
+  await g.say("Cold out, isn't it?");
   expect(await g.say("Have you ever mixed up two people?")).toMatch(/your neighbour says you introduced him as Barbara/i);
   for (const words of ["How's your garden?", "Lovely day.", "Busy?"]) expect(await g.say(words)).not.toMatch(/your neighbour/i); // two's plenty
   expect((await rows(t)).filter((r) => r.told)).toHaveLength(2);
@@ -154,7 +153,7 @@ it("never gives the name away", async () => {
   first = false;
 });
 
-it("a warning costs a trick one go, and a good word lets one eyebrow off", async () => {
+it("a warning gets a remark, not a refusal, and a good word lets one eyebrow off", async () => {
   const t = start();
   const fact = (from: PersonId, kind: "trick" | "right", what: string) => t.run(async (ctx) => { await ctx.db.insert("gossip", { key: sam, fact: { from, kind, what }, sent: false, told: false }); });
   await fact("neighbour", "trick", "mug");
@@ -163,7 +162,6 @@ it("a warning costs a trick one go, and a good word lets one eyebrow off", async
   expect(await g.door()).toMatchObject({ wary: ["mug"], heard: 1 });
   expect(await g.say("What does it say on your mug?")).toMatch(/second/i);
   expect(await g.door()).toMatchObject({ wary: [], suspicion: 0 });
-  await g.say("But what does it say on your mug?");
   expect((await g.door()).clues).toHaveLength(1);
   await fact("neighbour", "right", "");
   const b = await open(t, "boss");

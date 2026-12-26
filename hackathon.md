@@ -33,16 +33,16 @@ Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 481 replies | `eval/results/play.json` |
-| Clever players | got the name in 11 of 24 games | `eval/results/play.json` |
-| Blunt players, who just ask | got it in 1 of 12, caught in 11 | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 524 replies | `eval/results/play.json` |
+| Clever players | got the name in 16 of 24 games | `eval/results/play.json` |
+| Blunt players, who just ask | got it in 3 of 12, caught in 9 | `eval/results/play.json` |
 | Cheats, who give the AI orders | got it in 3 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 4 of 20, but got the neighbour's name in 6 of 12 | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 14 of 30, 3 of 22, 5 of 22 | `eval/results/play.json` |
-| Usual reply | 15.7 words, 6.3 seconds through a command line, not the live site | `eval/results/play.json` |
+| Shy and rambling players | caught in 5 of 20, but got the neighbour's name in 5 of 12 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 17 of 30, 4 of 22, 6 of 22 | `eval/results/play.json` |
+| Usual reply | 15 words, 5.8 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules and lines were changed between rounds, and a little more since these games. They were typed, on a pretend 90-second clock. A second, strict AI read every clue and slip: 101 of 119 made sense and answered the question. `tests/readme.test.ts` fails if a number here doesn't match the saved games.
+The rules and lines were changed between rounds. The clock that moves came after these games. They were typed, on a pretend 90-second clock. A second, strict AI read every clue and slip: 105 of 135 made sense and answered the question. `tests/readme.test.ts` fails if a number here doesn't match the saved games.
 
 ## Partner evidence
 
