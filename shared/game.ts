@@ -53,4 +53,4 @@ export type GameView = {
 };
 
 /** A Christmas card for your mantelpiece. `called` is what you said, right or wrong. */
-export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number };
+export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number };

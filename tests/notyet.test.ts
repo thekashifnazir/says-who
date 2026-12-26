@@ -49,6 +49,24 @@ it("doesn't go back once the chat would have been over, and only you can", async
   expect((await view()).phase).toBe("introduce");
 });
 
+it("says how many seconds you had to spare, if you went early and got it right", async () => {
+  const play = async (how: "right" | "wrong", early: boolean) => {
+    const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam };
+    const name = await t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!.name!);
+    const pass = async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); };
+    await pass(20);
+    await t.mutation(api.games.ready, me);
+    await t.mutation(api.games.notYet, me); // it's the last time you said it that counts
+    if (early) { await pass(29); await t.mutation(api.games.ready, me); await pass(6); } else await pass(SECONDS - 20 + 1);
+    await t.mutation(api.games.introduce, { ...me, words: how === "right" ? name : "Zebedee" });
+    return (await t.query(api.games.card, { code }))!.spare;
+  };
+  const spare = await play("right", true);
+  expect([40, 41]).toContain(spare); // however long you then take to say it
+  expect(await play("wrong", true)).toBeUndefined();
+  expect(await play("right", false)).toBeUndefined();
+});
+
 it("a question isn't a name, and doesn't end it", async () => {
   const { view, ready, introduce } = await game();
   await ready();

@@ -29,6 +29,8 @@ export default defineSchema({
     endsAt: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
+    /** How many seconds that left. */
+    spare: v.optional(v.number()),
     twist: v.optional(twist),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES
@@ -62,6 +64,7 @@ export default defineSchema({
     message: v.string(),
     goes: v.number(),
     at: v.number(),
+    spare: v.optional(v.number()),
   })
     .index("by_key", ["key"])
     .index("by_code", ["code"]),

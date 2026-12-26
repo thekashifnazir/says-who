@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CardView } from "../shared/game";
 import { PEOPLE } from "../shared/people";
+import { toSpare } from "./best";
 import { inked, paint, parts, TALL, WIDE } from "./card";
 import { FRONTS } from "./cardart";
 import "./mantelpiece.css";
@@ -11,7 +12,7 @@ const BULBS = ["#ff6f57", "#ffe04a", "#83cdff", "#7ed321"];
 /** The whole card in words, for anybody who can't see it. */
 export function label(card: CardView): string {
   const { message, signature, note } = parts(card);
-  return `Christmas card from ${PEOPLE[card.person].title.toLowerCase()}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}`.trim();
+  return `Christmas card from ${PEOPLE[card.person].title.toLowerCase()}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
 }
 
 function Picture({ card, size }: { card: CardView; size: number }) {
@@ -79,7 +80,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
           <ul>
             {cards.map((card, i) => (
               <li key={card.code} data-who={card.person} style={{ rotate: `${LEAN[i % LEAN.length]}deg` }}>
-                <button type="button" aria-haspopup="dialog" aria-label={`${label(card)} See it big.`} onClick={() => setOpen(card)}><Picture card={card} size={0.5} /></button>
+                <button type="button" aria-haspopup="dialog" aria-label={`${label(card)} See it big.`} onClick={() => setOpen(card)}><Picture card={card} size={0.5} /></button>{card.spare && <small className="spared" aria-hidden="true">{toSpare(card.spare)}</small>}
               </li>
             ))}
           </ul>
