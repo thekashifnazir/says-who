@@ -132,9 +132,14 @@ const REMARKS: Record<PersonId, Record<Suggested, string[]>> = {
   },
 };
 
+/** What's on his mug and his parcel in the picture: "No. 2 Neighbour" on the front of one, and a big FRAGILE sticker on the other. */
+const NOT_IN_VIEW = /\b(on the side|front|My hand's in the way)\b/;
+/** So his name's somewhere you can't see. */
+export const ROUND_THE_BACK = "It's round the back, where only I look.";
+
 /** Every way this person might let that clue out. The gaps for the clue are still in. */
 export const waysToSay = (person: PersonId, ask: Suggested, clue: Told): string[] =>
-  ANSWERS[ask][clue].flatMap((a) => REMARKS[person][ask].map((r) => `${a} ${r}`));
+  ANSWERS[ask][clue].filter((a) => person !== "neighbour" || !NOT_IN_VIEW.test(a)).flatMap((a) => REMARKS[person][ask].map((r) => `${a} ${r}`));
 
 /** What tends to come out first today, so the same three questions don't go the same way twice. */
 const HABITS: Told[][] = [
