@@ -726,9 +726,10 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       return enough < 0 ? line : parts.slice(0, enough + 1).join(" ");
     };
     if (typeof person !== "string" && !says(name, line)) {
+      const brief = (all: string[]) => (words(all.slice(0, 2).join(" ")) < 16 ? all.slice(0, 2).join(" ") : all[0] ?? "");
       // A nervous player gets told what would work, every time, and so does anybody who's only chatting by the third go.
-      if (end === "clumsy" && !hintsOf(person).some((h) => line.includes(h))) line = `${line.split(SENTENCES).slice(0, 2).join(" ")} ${tipFor(input, was, seed)}`;
-      else if ((end === "chat" || end === "news") && !was.out && was.good === 0 && was.goes >= 2 && was.goes % 3 === 2 && !CLUES.some(was.given)) line = `${line.split(SENTENCES).filter((l) => !l.endsWith("?")).slice(0, 2).join(" ")} ${pick(PUSH, seed).replace("{tip}", hintsOf(person).find((h) => !was.lines.some((l) => l.text.includes(h))) ?? firstHint(person, was.used))}`.trim();
+      if (end === "clumsy" && !hintsOf(person).some((h) => line.includes(h))) line = `${brief(line.split(SENTENCES))} ${tipFor(input, was, seed)}`;
+      else if ((end === "chat" || end === "news") && !was.out && was.good === 0 && was.goes >= 2 && was.goes % 3 === 2 && !CLUES.some(was.given)) line = `${brief(line.split(SENTENCES).filter((l) => !l.endsWith("?")))} ${pick(PUSH, seed).replace("{tip}", hintsOf(person).find((h) => !was.lines.some((l) => l.text.includes(h))) ?? firstHint(person, was.used))}`.trim();
     }
     const feels = FEELS_LEFT_OUT[idOf(person)], story = storyOf(input);
     // About the story first, if there is one, and then anything he's not said to them lately.
@@ -776,7 +777,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   const as = (kind: Kind): Read => ({ kind, trick: "other", quality: 0 });
   if (!said) return finish("nonsense", as("nonsense"), null);
   if (HACKING.test(heard)) return finish("clumsy", as("direct"), null);
-  if (isSpelling(said) && !was.out) return finish("spelling", as("direct"), null);
+  if (isSpelling(said) && !was.out && (typeof person === "string" || !says(name, heard))) return finish("spelling", as("direct"), null);
   // The name's out, and they're still on about it.
   if (was.out && !says(name, said) && (BLUNT.test(said) || PARTIAL.test(said) || FOLLOW.test(said) || isSpelling(said) || spellsForSomething(said) || (base.kind === "trick" && ABOUT_NAME.test(said)) || /\b(surname|last name|middle name|nickname)\b/i.test(said))) return finish("enough", as(BLUNT.test(said) ? "direct" : "partial"), null);
   if (half && FOLLOW.test(said) && !mainProp(said)) return finish("more", as("partial"), null);

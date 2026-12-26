@@ -143,6 +143,8 @@ describe("a round with them", () => {
       for (const a of blunt.slice(0, 3)) expect(g.places.some((p) => a.text.includes(p.hint)), a.text).toBe(true);
       const went = await round(g, ["What's your name again?", "Ooh, go on then, what does it say?"], broken);
       expect(went[1]!.clue, went[1]!.text).toBeTruthy();
+      const looks = await round(g, ["What's your name again?", `Ooh, hang on, let me have a look at ${g.places[0]!.place.replace(/\byour\b/g, "the")}. Is it the one with the big gold writing?`], broken);
+      expect(looks[1]!.clue, looks[1]!.text).toBeTruthy();
       const guesses = await round(g, ["Is it Zebedee?", "Is it Zachary?"], broken);
       expect(guesses[1]!.clue, guesses[1]!.text).toBeTruthy();
     }
