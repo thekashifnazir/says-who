@@ -1,0 +1,18 @@
+/* The way out of a round: the logo, with a tab on it that says so. */
+.menu-tab { background: none; border: 0; padding: 0; cursor: pointer; gap: 0.45rem; line-height: 1; letter-spacing: 0.015em; }
+.menu-tab .bars { -webkit-text-stroke: 0; paint-order: normal; display: grid; justify-items: center; align-content: center; gap: 0.12rem; width: 46px; height: 44px; box-sizing: border-box; rotate: 2deg; font: 700 0.68rem/1 "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: 0; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 0.8rem; }
+.menu-tab svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.play .menu-tab { font-size: 1.04rem; }
+@media (max-width: 480px) { .play .menu-tab { font-size: 0.92rem; gap: 0.35rem; } .play .top:has(.menu-tab) { padding-inline: 0.5rem; } .menu-tab ~ .folded { font-size: 0.74rem; padding-inline: 0.35rem; } }
+@media (max-width: 405px) { .menu-tab ~ .folded span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.menu { border: 0; padding: 0; background: none; color: var(--on-board); width: min(21rem, calc(100% - 2rem)); margin: auto; }
+.menu::backdrop { background: #14213dcc; }
+.menu > div { background: var(--board); border: var(--line); border-radius: 1.4rem; padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.7rem; text-align: center; }
+.menu h2 { font-size: 1.8rem; color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; }
+.menu p { font-weight: 600; margin-bottom: 0.2rem; }
+.menu .btn { width: 100%; font: 400 1.2rem/1.1 var(--display); }
+.menu .btn.main { font-size: 1.45rem; padding-block: 0.8rem; }
+.menu .go-on { background: var(--hot); }
+[data-h~="squat"] .menu > div { grid-template-columns: 1fr 1fr; gap: 0.5rem 0.7rem; padding: 0.7rem 0.9rem 0.9rem; }
+[data-h~="squat"] .menu { width: min(30rem, calc(100% - 2rem)); }
+[data-h~="squat"] .menu :is(h2, p, .error) { grid-column: 1 / -1; margin: 0; }

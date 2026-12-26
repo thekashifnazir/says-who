@@ -57,6 +57,8 @@ export default defineSchema({
     memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
     /** The recordings for the line they've just said, in order, with a gap for each that's still being made. After the last line, it's what they say as it ends. */
     voice: v.optional(v.object({ line: v.number(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
+    /** Somebody ended it themselves: asked to be told, or just went. */
+    quit: v.optional(v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])

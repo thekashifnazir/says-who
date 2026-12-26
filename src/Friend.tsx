@@ -7,6 +7,7 @@ import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, 
 import { useClock } from "./clock";
 import { playerKey } from "./keys";
 import { pic } from "./pic";
+import { Menu } from "./Menu";
 import { useTheirVoice } from "./speak";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
@@ -89,7 +90,7 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
   useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null, reading: false });
   return (
     <section className="play hider">
-      <Top go={go} />
+      <Top go={go} menu={<Menu game={game} go={go} />} />
       <div className="tells">
         <div className="when"><Path left={left} partner={partner} here={here} whose="their" /><StillThere code={code} me="them" /></div>
         <div className="secret"><span>Your secret name</span><strong className={name && name.length > 7 ? "long" : ""}>{name}</strong><span>Don’t let them get it.</span></div>

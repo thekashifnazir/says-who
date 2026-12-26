@@ -75,8 +75,9 @@ export function Sound() {
   );
 }
 
-export const Top = ({ go, children }: { go: Go; children?: ReactNode }) => (
-  <header className="top"><a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>{children}<Sound /></header>
+/** `menu` takes the logo's place in a round, where there's something to lose by leaving. */
+export const Top = ({ go, menu, children }: { go: Go; menu?: ReactNode; children?: ReactNode }) => (
+  <header className="top">{menu ?? <a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>}{children}<Sound /></header>
 );
 
 const WORRY = ["Suspects nothing", "One eyebrow up", "One more and you’re rumbled", "You’re rumbled"];

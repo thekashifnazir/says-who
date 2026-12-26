@@ -98,3 +98,44 @@ it("a friend who's closed the tab is gone in about five seconds", async () => {
   while (gone < 20 && (await online())) { await pass(1000); gone++; if (gone % 2 === 0) await beat("you", sam); }
   expect(gone).toBeLessThanOrEqual(6);
 });
+
+it("giving up gets you his name and a card, once, and it's over for good", async () => {
+  const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam }, view = async (key = sam) => (await t.query(api.games.view, { code, key }))!;
+  const pass = async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); };
+  await expect(t.mutation(api.games.leave, { code, key: jo, tell: true })).rejects.toThrow("only watching");
+  await pass(10);
+  expect((await view()).name).toBeNull();
+  await t.mutation(api.games.leave, { ...me, tell: true });
+  const over = await view();
+  expect(over).toMatchObject({ phase: "over", endsAt: null, quit: { by: "you", told: true }, ending: { how: "silent", called: null } });
+  const card = (await t.query(api.games.card, { code }))!;
+  expect(card).toMatchObject({ how: "silent", called: null, name: over.name });
+  expect(card.message).toContain(`from ${over.name}`);
+  await t.mutation(api.games.leave, { ...me, tell: false });
+  await t.mutation(api.games.introduce, { ...me, words: over.name! }); // too late now
+  await t.action(api.games.say, { ...me, words: "Hello?" });
+  await pass(200);
+  expect(await view()).toMatchObject({ quit: { told: true }, ending: { how: "silent" }, lines: over.lines });
+  expect(await t.query(api.games.cards, { key: sam })).toHaveLength(1);
+});
+
+it("just going leaves no card or gossip, and nothing to come back to", async () => {
+  const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "gym" }), me = { code, key: sam };
+  await t.mutation(api.games.ready, me);
+  await t.mutation(api.games.leave, { ...me, tell: false });
+  await vi.advanceTimersByTimeAsync(300_000); await t.finishInProgressScheduledFunctions();
+  expect(await t.query(api.games.view, me)).toMatchObject({ phase: "over", quit: { by: "you", told: false }, rang: null });
+  expect(await t.query(api.games.cards, { key: sam })).toEqual([]);
+  expect(await t.run((ctx) => ctx.db.query("gossip").collect())).toEqual([]);
+  expect((await t.query(api.games.street, { person: "gym" })).played).toBe(0);
+});
+
+it("either friend can go, and the other one's told", async () => {
+  for (const [key, by] of [[sam, "you"], [jo, "them"]] as const) {
+    const t = start(), { code } = await t.mutation(api.games.invite, { key: sam, person: "boss" });
+    await t.mutation(api.games.leave, { code, key: sam, tell: false }); // nobody's there yet, so the link still works
+    await t.mutation(api.games.join, { code, key: jo });
+    await t.mutation(api.games.leave, { code, key, tell: by === "them" }); // only the one who's asking can give up
+    for (const who of [sam, jo]) expect(await t.query(api.games.view, { code, key: who })).toMatchObject({ phase: "over", quit: { by, told: false } });
+  }
+});

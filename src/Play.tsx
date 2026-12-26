@@ -13,6 +13,8 @@ import { Chats } from "./icons";
 import { hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
+import { Menu } from "./Menu";
+import { More } from "./More";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
@@ -105,7 +107,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
   return (
     <section className="play">
-      <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
+      <Top go={go} menu={<Menu game={game} go={go} />}>{game.paper && !here && <Paper story={game.paper} person={person} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} />}</div>
       {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} />}
       <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} />
@@ -159,7 +161,7 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
-function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang }; live: boolean; go: Go }) {
+function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
   const { code, person, role, name, ending } = game, how = ending?.how ?? "silent";
   const card = useQuery(api.games.card, { code });
@@ -178,8 +180,9 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
   const bubble = useArrive<HTMLDivElement>();
   const mine = role === "you", hid = role === "them", tell = tellingLine(game), next = nextUp(person);
   // They did say it. The signal went, and the clock on the server didn't know.
-  const lost = mine && how === "silent" ? named.get(code) : undefined;
-  const heading = lost ? "The signal went." : hid ? (how === "right" ? "They got it out of you." : "You kept it quiet!")
+  const lost = mine && how === "silent" && !game.quit ? named.get(code) : undefined;
+  const { quit } = game, other = quit && quit.by !== role && role !== "watcher";
+  const heading = quit ? (other ? (quit.told ? "They gave up!" : "Your friend’s gone home.") : quit.told ? "You gave up." : "That round’s over.") : lost ? "The signal went." : hid ? (how === "right" ? "They got it out of you." : "You kept it quiet!")
     : how === "right" ? "Best friends for life." : how === "wrong" ? `It’s not ${ending?.called ?? "that"}.` : how === "caught" ? "Rumbled!" : "You just… stood there.";
   if (!shown) return (
     <section className={`play ended ${how}`}>
@@ -187,7 +190,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
       <Bubble box={bubble} text={last} thinking={false} />
       <div className="gap" />
       {how === "caught" && <div className="stamp"><span aria-hidden="true">{[0, 1, 2].map((i) => <svg key={i} viewBox="0 0 24 14"><path d="M3 11Q12 -1 21 8" /></svg>)}</span><strong>Rumbled!</strong></div>}
-      {how !== "caught" && <p className="yours called">“This is… {ending?.called ?? lost ?? "er…"}”</p>}
+      {how !== "caught" && !quit && <p className="yours called">“This is… {ending?.called ?? lost ?? "er…"}”</p>}
     </section>
   );
   return (
@@ -215,6 +218,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
         {mine && !lost && <button className="btn" disabled={busy} onClick={() => answer(person)}>Same again</button>}
         <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
       </div>
+      <More />
     </section>
   );
 }
