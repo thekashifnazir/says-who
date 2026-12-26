@@ -20,12 +20,12 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("making somebody", () => {
   it("goes from what you said to a knock, a step at a time", async () => {
-    const t = start(), code = await forgot(t);
-    expect(await see(t, code)).toMatchObject({ mine: true, state: "making", topic: "ferrets", guest: null, steps: [{ step: "heard" }] });
+    const t = start(), code = await forgot(t, "My dentist. Really into kettles.");
+    expect(await see(t, code)).toMatchObject({ mine: true, state: "making", topic: "kettles", guest: null, steps: [{ step: "heard" }] });
     await later(t);
     const them = (await see(t, code))!;
     expect(them).toMatchObject({ state: "ready", standin: false, guest: { title: "Your plumber" } });
-    expect(them.steps.map((s) => s.step)).toEqual(["heard", "written", "dressed", "voiced", "knocking"]); // no Firecrawl here, so it doesn't say it looked
+    expect(them.steps.map((s) => s.step)).toEqual(["heard", "written", "dressed", "voiced", "knocking"]); // nobody's looked up kettles, and there's no Firecrawl here, so it doesn't say so
     expect(STEPS).toEqual(expect.arrayContaining(them.steps.map((s) => s.step)));
     expect(await t.run(async (ctx) => (await ctx.db.query("guests").first())?.words ?? "")).toBe("");
   });
@@ -52,7 +52,7 @@ describe("making somebody", () => {
     expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", standin: true });
     await t.mutation(internal.guests.written, { id, guest: good() });
     await t.mutation(internal.guests.looked, { id, fact: { text: "x", site: "x", url: "https://x.test" } });
-    expect(await see(t, "BCDFGHJK")).toMatchObject({ standin: true, fact: null, guest: { title: "Your dentist" } });
+    expect(await see(t, "BCDFGHJK")).toMatchObject({ standin: true, guest: { title: "Your dentist" } });
     expect(PATIENCE).toBe(30_000);
   });
 
@@ -109,10 +109,23 @@ describe("at the door", () => {
     await t.mutation(internal.guests.looked, { id, fact }); await t.mutation(internal.guests.written, { id, guest: good() }); await t.mutation(internal.guests.knock, { id });
     const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: "BCDFGHJK" });
     expect((await t.query(api.games.view, { code, key: sam }))!.paper).toEqual(fact);
-    // The next ferret fan has the same one, and nobody has to look it up again.
-    const next = await forgot(t, FERRETS, jo);
+  });
+
+  it("knows the common ones without looking, and only ever looks once for the others", async () => {
+    const t = start(), known = await forgot(t);
+    await later(t);
+    expect(await see(t, known)).toMatchObject({ fact: { text: "A group of ferrets is known as a business.", site: "en.wikipedia.org" } });
+    const fact = { text: "There's a museum of kettles in the north.", site: "bbc.co.uk", url: "https://www.bbc.co.uk/x" };
+    await t.mutation(internal.guests.remember, { topic: "kettles", fact });
+    const next = await forgot(t, "My plumber. Really into kettles.", jo);
     await later(t);
     expect(await see(t, next, jo)).toMatchObject({ fact });
+    // Looked, and there was nothing good, so it's not looked up again either.
+    await t.mutation(internal.guests.remember, { topic: "taxidermy" });
+    const id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJL", key: jo, words: "x", topic: "taxidermy", state: "making", steps: [], began: 0, until: Date.now() + 1e9 }));
+    expect(await t.query(internal.guests.about, { id })).toMatchObject({ known: null, looked: true });
+    vi.setSystemTime(Date.now() + 31 * 86_400_000); await t.mutation(internal.games.tidy, {});
+    expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
   });
 
   it("goes round to a friend once it's been sent, with a different name each time", async () => {

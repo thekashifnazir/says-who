@@ -2,6 +2,7 @@ import { cleanup, vResultValidator, vWorkflowId, WorkflowManager, type WorkflowI
 import { ConvexError, v, type Infer } from "convex/values";
 import { MAX_WORDS, type GuestSeen } from "../shared/game.ts";
 import type { Guest, GuestStep } from "../shared/guest.ts";
+import { knownFact } from "../shared/facts.ts";
 import { keenOn, makeGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { grim } from "../shared/smalltalk.ts";
 import { findTruth, SOUND } from "../shared/truth.ts";
@@ -48,6 +49,8 @@ export const make = making.define({ args: { id: v.id("guests"), /** Their connec
 const byCode = async (ctx: QueryCtx, code: string) => await ctx.db.query("guests").withIndex("by_code", (q) => q.eq("code", code.toUpperCase())).unique();
 /** Our own five live at 1 to 5. */
 const ours = (code: string): Guest | undefined => (/^[1-9]$/.test(code) ? READY_GUESTS[Number(code) - 1] : undefined);
+/** For one of ours, whose hobby we know all about. */
+const factFor = (g: Guest) => g.fact ?? knownFact(g.look.love ?? "") ?? undefined;
 /** Only what a phone can be told. */
 export const seen = ({ title, line, they, look }: Guest): GuestSeen => ({ title, line, they, look });
 
@@ -77,19 +80,19 @@ export const forgot = mutation({
   },
 });
 
-/** Somebody else who loves the same thing has had it looked up already, so it costs nothing. */
+/** What there is to go on. `looked` means there's no need to look: we know it already, or we've tried this month and there's nothing good. */
 export const about = internalQuery({
   args: { id: v.id("guests") },
-  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), known: v.union(s.truth, v.null()) })),
+  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), known: v.union(s.truth, v.null()), looked: v.boolean() })),
   handler: async (ctx, { id }) => {
     const g = await ctx.db.get("guests", id);
     if (g?.state !== "making" || !g.words) return null;
-    const same = g.topic ? await ctx.db.query("guests").withIndex("by_topic", (q) => q.eq("topic", g.topic)).order("desc").take(10) : [];
-    return { words: g.words, topic: g.topic, known: same.find((o) => o.fact)?.fact ?? null };
+    const ours = knownFact(g.topic), kept = ours || !g.topic ? null : await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", g.topic)).first();
+    return { words: g.words, topic: g.topic, known: ours ?? kept?.fact ?? null, looked: Boolean(ours ?? kept) };
   },
 });
 
-/** Firecrawl finds real pages about what they love, and Claude picks one cheerful thing. shared/truth.ts makes sure it's really on the page. */
+/** Firecrawl finds real pages about what they love, and Claude picks one cheerful thing. shared/truth.ts makes sure it's really on the page. Once for each thing, each month. */
 export const look = internalAction({
   args: { id: v.id("guests") },
   returns: v.null(),
@@ -97,11 +100,20 @@ export const look = internalAction({
     const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 700 });
     if (!g?.topic || grim(g.topic)) return null;
     let fact = g.known;
-    if (!fact) {
-      if (!ask || !canReadNews() || !(await limits.limit(ctx, "dayLook")).ok) return null;
+    if (!g.looked) {
+      if (!ask || !canReadNews() || !(await limits.limit(ctx, "dayLook")).ok || !(await limits.limit(ctx, "monthLook")).ok) return null;
       fact = await findTruth(await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), g.topic, ask);
+      await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...(fact ? { fact } : {}) }); // even if they've knocked by now, it's paid for
     }
     if (fact) await ctx.runMutation(internal.guests.looked, { id, fact });
+    return null;
+  },
+});
+export const remember = internalMutation({
+  args: { topic: v.string(), fact: v.optional(s.truth) },
+  returns: v.null(),
+  handler: async (ctx, { topic, fact }) => {
+    if (!(await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", topic)).first())) await ctx.db.insert("facts", { topic, ...(fact ? { fact } : {}), until: Date.now() + MONTH });
     return null;
   },
 });
@@ -178,7 +190,7 @@ export const speak = internalMutation({
 async function toTheDoor(ctx: MutationCtx, id: Id<"guests">) {
   const g = await unfinished(ctx, id);
   if (!g) return;
-  const mine = g.guest, guest = mine ?? nearest(g.words ?? ""), fact = mine ? g.fact : undefined; // what we looked up was about somebody else
+  const mine = g.guest, guest = mine ?? nearest(g.words ?? ""), fact = mine ? g.fact : factFor(guest); // what we looked up was about somebody else
   await ctx.db.patch("guests", id, { state: "ready", words: undefined, guest: { ...guest, voice: guest.voice || voiceFor(guest), ...(fact ? { fact } : {}) }, steps: ticked(g, "knocking"), ...(mine ? {} : { standin: true }) });
 }
 export const knock = internalMutation({ args: { id: v.id("guests") }, returns: v.null(), handler: async (ctx, { id }) => { await toTheDoor(ctx, id); return null; } });
@@ -235,7 +247,8 @@ export async function comeRound(ctx: MutationCtx, code: string, key: string): Pr
   const own = ours(code), g = own ? null : await byCode(ctx, code), them = own ?? g?.guest;
   if (!them || (g && (g.state !== "ready" || (g.key !== key && (!g.shared || g.hidden))))) throw new ConvexError(GONE);
   const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("desc").take(8);
-  return { guest: { ...them, voice: them.voice || voiceFor(them), name: nameFor(them, lately.flatMap((d) => d.name ?? [])) }, from: g?.code ?? code };
+  const fact = own ? factFor(own) : undefined;
+  return { guest: { ...them, ...(fact ? { fact } : {}), voice: them.voice || voiceFor(them), name: nameFor(them, lately.flatMap((d) => d.name ?? [])) }, from: g?.code ?? code };
 }
 
 /** Sends them round to a friend. They're kept for a month, and it's a new name every time. */
@@ -277,7 +290,8 @@ export const invited = internalQuery({
 
 /** The hourly clean-up. True if there's more. */
 export async function tidyGuests(ctx: MutationCtx): Promise<boolean> {
-  const old = await ctx.db.query("guests").withIndex("by_until", (q) => q.lt("until", Date.now())).take(25);
+  const old = await ctx.db.query("guests").withIndex("by_until", (q) => q.lt("until", Date.now())).take(25), stale = await ctx.db.query("facts").withIndex("by_until", (q) => q.lt("until", Date.now())).take(25);
   for (const g of old) await ctx.db.delete("guests", g._id);
-  return old.length === 25;
+  for (const f of stale) await ctx.db.delete("facts", f._id);
+  return old.length === 25 || stale.length === 25;
 }

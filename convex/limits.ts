@@ -10,11 +10,13 @@ import type { ActionCtx, MutationCtx } from "./_generated/server";
 export const limits = new RateLimiter(components.rateLimiter, {
   dayStart: { kind: "token bucket", rate: 150, period: HOUR, capacity: 1000 }, // it fills back up, so nobody can shut the door for a whole day
   homeStart: { kind: "fixed window", rate: 200, period: DAY },
-  // Making somebody up. A search is about four Firecrawl credits, so that has a smaller cap: without one, they still turn up, only without their true fact.
+  // Making somebody up. A search is about four Firecrawl credits. There are 1,000 a month and the paper has about half, so 110 is what's left.
+  // Without one, they still turn up, only without their true fact, and shared/facts.ts has the common ones for nothing.
   playerMake: { kind: "fixed window", rate: 5, period: DAY },
   homeMake: { kind: "fixed window", rate: 25, period: DAY },
   dayMake: { kind: "fixed window", rate: 200, period: DAY },
-  dayLook: { kind: "fixed window", rate: 60, period: DAY },
+  dayLook: { kind: "fixed window", rate: 8, period: DAY },
+  monthLook: { kind: "fixed window", rate: 110, period: 30 * DAY },
   dayReply: { kind: "fixed window", rate: 1500, period: DAY },
   homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
   // A microphone pass does a whole round, or two if the backup's needed. See voice.ts for what this doesn't stop.

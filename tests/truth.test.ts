@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { about, findTruth, isQuoted, isSound } from "../shared/truth";
-import type { Page } from "../shared/smalltalk";
+import { isInStory, namesSomebody, wrongWith, type Page } from "../shared/smalltalk";
+import { FACTS, knownFact } from "../shared/facts";
+import { READY_GUESTS } from "../shared/making";
 
 const url = "https://en.wikipedia.org/wiki/Ferret";
 const page: Page = { url, title: "Ferret", text: "# Ferret\n\nA group of ferrets is commonly known as a [business](https://x.test) of ferrets.[4]\n\nMany ferrets were killed in the war, which was very sad for everybody involved.\n\nNothing to do with anything, but long enough to be a paragraph." };
@@ -27,5 +29,19 @@ describe("one true thing", () => {
   it("only trusts the sites we chose", async () => {
     expect([url, "https://www.bbc.co.uk/x", "https://bbc.co.uk.evil.test/x", "http://www.bbc.co.uk/x", "nope"].map(isSound)).toEqual([true, true, false, false, false]);
     expect(await findTruth([{ ...page, url: "https://ferrets.test" }], "ferrets", says({ page: 1, quote, line: "A group of ferrets is known as a business." }))).toBeNull();
+  });
+});
+
+describe("the ones we know already", () => {
+  it.each(FACTS.map((f) => [f.text, f] as const))("%s", (text, f) => {
+    expect(wrongWith(text)).toBeNull();
+    expect(namesSomebody(text)).toBe(false);
+    expect(isInStory(text, `${f.page.replaceAll("_", " ")} ${f.quote}`)).toBe(true);
+  });
+  it("cover the five who are always in", () => { for (const g of READY_GUESTS) expect(knownFact(g.look.love!), g.title).not.toBeNull(); });
+  it("only match what they're really about", () => {
+    expect(knownFact("Old trains")?.text).toContain("railway");
+    expect(knownFact("racing pigeons")?.url).toBe("https://en.wikipedia.org/wiki/Homing_pigeon");
+    for (const no of ["train robberies", "", "cat burglars", "taxidermy"]) expect(knownFact(no), no).toBeNull();
   });
 });

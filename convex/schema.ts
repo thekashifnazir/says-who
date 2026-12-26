@@ -149,7 +149,7 @@ export default defineSchema({
     code: v.string(), // for the link
     key: v.string(), // whoever made them
     words: v.optional(v.string()), // what they said. Gone as soon as there's a knock
-    topic: v.string(), // only what they love, so the next ferret fan can have the same fact
+    topic: v.string(), // only what they love
     state: v.union(v.literal("making"), v.literal("ready"), v.literal("sorry")),
     steps: v.array(v.object({ step: guestStep, at: v.number() })), // each goes in when it's really happened
     began: v.number(),
@@ -163,8 +163,10 @@ export default defineSchema({
     until: v.number(),
   })
     .index("by_code", ["code"])
-    .index("by_topic", ["topic"])
     .index("by_until", ["until"]),
+
+  /** What Firecrawl found about something people love, for a month, so the next one who loves it costs nothing. No fact means we looked, and there wasn't a good one. */
+  facts: defineTable({ topic: v.string(), fact: v.optional(truth), until: v.number() }).index("by_topic", ["topic"]).index("by_until", ["until"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })
