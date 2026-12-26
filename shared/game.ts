@@ -7,6 +7,8 @@ export const MOODS = ["warm", "chatty", "proud", "puzzled", "suspicious", "hurt"
 export type Mood = (typeof MOODS)[number];
 
 export type PersonId = "neighbour" | "gym" | "boss";
+/** One of the three, or somebody you made up. */
+export type Who = PersonId | "guest";
 /** Anybody with a voice. Your partner's only ever on their way, till they aren't. */
 export type Speaker = PersonId | "partner";
 export type Line = { who: "you" | "them"; text: string; mood?: Mood };
