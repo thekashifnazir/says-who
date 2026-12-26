@@ -258,7 +258,7 @@ it("the right name, said the way people say it", async () => {
 it("the wrong name goes on the card, with nothing left unfilled", async () => {
   const { t, introduce, view, card } = await solo();
   await introduce("This is Zebedee");
-  expect((await view()).ending).toEqual({ how: "wrong", called: "Zebedee" });
+  expect((await view()).ending).toEqual({ how: "wrong", called: "Zebedee", shown: "Zebedee" });
   expect((await card())!.called).toBe("Zebedee");
   for (const c of await t.query(api.games.cards, { key: sam })) expect(c.message).not.toMatch(/[{}]/);
 });
