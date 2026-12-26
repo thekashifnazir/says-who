@@ -148,7 +148,7 @@ export function useWarm() {
 
 
 /** Three strikes and the door shuts. Always there, so you know there's something to lose. */
-export function Strikes({ level, why }: { level: number; /** What you did, in a word or two. */ why: string }) {
+export function Strikes({ level, why, he = "he" }: { he?: string; level: number; /** What you did, in a word or two. */ why: string }) {
   const was = useRef(level), [stamp, setStamp] = useState(0), [gone, setGone] = useState(false);
   useEffect(() => {
     const before = was.current; was.current = level;
@@ -161,7 +161,7 @@ export function Strikes({ level, why }: { level: number; /** What you did, in a 
     <>
       <p className={`strikes ${level === CAUGHT - 1 ? "close" : ""}`} role="img" aria-label={`${level} of ${CAUGHT} strikes`}>{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 20 20" className={i < level ? "on" : ""}><path d="M4 4l12 12M16 4L4 16" /></svg>)}</p>
       {stamp > 0 && <div key={stamp} className="struck" role="alert"><b>{stamp >= CAUGHT ? "Strike three!" : stamp === 2 ? "Strike two!" : "Strike one!"}</b><span>{why}{stamp === 2 ? " One more and the door shuts." : ""}</span></div>}
-      {gone && <div className="struck off" role="status"><b>One strike gone!</b></div>}
+      {gone && <div className="struck off" role="status"><b>One strike gone!</b><span>Chatting about the paper calmed {he === "he" ? "him" : "her"} down.</span></div>}
     </>
   );
 }

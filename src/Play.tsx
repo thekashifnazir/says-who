@@ -155,7 +155,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
     <section className="play">
       <Top go={go} menu={<Menu game={game} go={go} button={corner} known={role === "you" && !here && !turns.has("know") ? gotIt : undefined} tucked={[
         ...(solo && !here ? [{ icon: <Bulb />, words: "Give me a hint", onClick: ask }] : []), { icon: <Chats />, words: "Chat so far", onClick: () => setOpen("chat") }, ...(paper && !here ? [{ icon: <News />, words: "The Firecrawl Times", onClick: openPaper }] : []),
-      ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && !here && <Strikes level={game.suspicion} why={slip.current} />}</Clock></Top>
+      ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && !here && <Strikes level={game.suspicion} why={slip.current} he={he} />}</Clock></Top>
       {open === "paper" && paper && <Paper story={paper} he={he} onClose={() => setOpen("")} />}
       {open === "chat" && <Sheet className="before" label="Chat so far" onClose={() => setOpen("")}><h2>Chat so far</h2><ol>{game.lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol></Sheet>}
       {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} lit={lit?.text === theirs?.text ? lit?.at : undefined} />}
