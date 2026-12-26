@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { saying, type GameView, type Mood } from "../shared/game";
+import { saying, type GameView, type Mood, type PersonId } from "../shared/game";
+import { pic } from "./pic";
 import { isListening } from "./listen";
 import { hush, metered, mumble, speakers, takeOver, type Talker, unmeter } from "./mumble";
 
@@ -25,7 +26,7 @@ function fetched(url: string, audio: AudioContext): Promise<AudioBuffer> {
     had = fetch(url).then(async (r) => { if (!r.ok) throw new Error("No recording"); return await audio.decodeAudioData(await r.arrayBuffer()); });
     sounds.set(url, had);
     had.catch(() => sounds.delete(url));
-    if (sounds.size > 24) sounds.delete(sounds.keys().next().value!);
+    if (sounds.size > 40) sounds.delete(sounds.keys().next().value!);
   }
   return had;
 }
@@ -75,6 +76,8 @@ const spoken = new Set<string>();
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
 export async function speak(game: { code: string; person: Talker; mode: GameView["mode"] }, line: number, text: string, mood: Mood, loud = 1, soon = SOON): Promise<void> {
   const { code, person } = game, on = speakers();
+  lines++;
+  if (umming) await umming; // he finishes his "Ooh…" first. It's under a second
   hush();
   if (isListening()) return;
   // With the sound off there's nothing to fetch, but the mouth still moves.
@@ -117,6 +120,29 @@ export async function speak(game: { code: string; person: Talker; mode: GameView
   }
   if (!stopped) await Promise.race([over, new Promise((yes) => setTimeout(yes, (at - GAP - audio.currentTime) * 1000 + 60))]);
   finished();
+}
+
+const UMS = 4;
+let lines = 0; // how many he's said, so a late "Ooh…" can't talk over one
+let umming: Promise<void> | null = null, lastUm = -1;
+const umUrl = (person: PersonId, which: number | "long") => pic(`/ums/${person}-${which}.mp3`);
+/** Fetched before they're wanted, because a late "Ooh…" is worse than none. */
+export function readyUms(person: PersonId) { const on = speakers(); if (on) for (const n of [0, 1, 2, 3, "long"] as const) void fetched(umUrl(person, n), on.audio).catch(() => {}); }
+/** "Ooh…" "Well now…" Something to fill the quiet while he's thinking, in his own voice. Never the same one twice running. It has none of the answer in it. */
+export function um(person: PersonId, long = false): void {
+  const on = speakers();
+  if (!on || umming) return;
+  const before = lines; let n = Math.floor(Math.random() * UMS); if (n === lastUm) n = (n + 1) % UMS;
+  if (!long) lastUm = n;
+  void fetched(umUrl(person, long ? "long" : n), on.audio).then((buffer) => {
+    if (umming || isListening() || lines !== before) return;
+    let quit = () => {}; const { audio, out } = on, over = new Promise<void>((yes) => { quit = yes; });
+    const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) }, source = new AudioBufferSourceNode(audio, { buffer });
+    const { started, finished } = takeOver(() => { unmeter(mine); fade.gain.setTargetAtTime(0, audio.currentTime, 0.015); setTimeout(() => { source.stop(); node.disconnect(); }, 90); quit(); }, person);
+    source.connect(new GainNode(audio, { gain: evenOut(buffer.getChannelData(0)) * 0.9 })).connect(fade); fade.connect(node).connect(out);
+    metered(mine); started(); source.start();
+    umming = Promise.race([over, new Promise<void>((yes) => setTimeout(yes, buffer.duration * 1000 + 40))]).then(() => { umming = null; finished(); });
+  }, () => {});
 }
 
 /** Says each new line once. Give it the whole game each time it changes. `onSaid` hears which line it was once they've stopped, however that came about. */

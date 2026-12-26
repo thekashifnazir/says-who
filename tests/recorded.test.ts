@@ -24,3 +24,5 @@ it("the five who are always ready can say hello without anything being made", ()
   expect(new Set(READY_VOICES).size).toBe(READY_GUESTS.length);
   for (const g of READY_GUESTS) { const all = library(g.voice as CastId), has = (x: string) => all.find((p) => p.text === x); for (const l of [...g.openers, ...g.hellos]) expect(plan(l, has).every((p) => "got" in p), l).toBe(true); }
 });
+
+it("the little noises they make while they think are all there", () => { for (const p of ["neighbour", "gym", "boss"]) for (const n of [0, 1, 2, 3, "long"]) expect(existsSync(`public/ums/${p}-${n}.mp3`), `${p} ${n}`).toBe(true); });

@@ -964,6 +964,8 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     if (!got) break;
     // It took ordinary chat for a trick, so if none of what it wrote will do, it needs telling.
     const mistook = got.kind === "trick" && !forced && !hasRoute(said) && !placesName(got) && !FOLLOW.test(said) && !PARTIAL.test(said);
+    // Telling him something isn't asking him anything. "I've been fixing my gutter" once got a real player "It begins with a V".
+    if (mistook && !/\?/.test(heard) && !asksSomething(said)) read ??= isNews(input) ? as("news") : as("chat");
     read ??= readOf(got, base, forced, said, was.nudge);
     const clue = clueFor(read), outcome = right ? "right" : outcomeOf(read, input, was, clue);
     if (outcome === "same" || outcome === "more" || outcome === "nudge" || outcome === "warned" || outcome === "enough") return finish(outcome, read, null); // these teach the game, so they're always the handwritten ones

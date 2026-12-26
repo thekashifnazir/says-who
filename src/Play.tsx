@@ -28,7 +28,7 @@ import { Notepad, Paper, Peek, Real, Sheet, Street, useHint } from "./Notes";
 import { GAP, gave, GENTLY, isGreen, TIPS, useArrivals, useTip } from "./arrive";
 import { Remember } from "./Remember";
 import { Ring, type Rang } from "./Ring";
-import { useTheirVoice } from "./speak";
+import { useTheirVoice, readyUms, um } from "./speak";
 import { useAsking, useBothLastWords, usePause } from "./partner";
 import { coming } from "./studio/coming";
 import { Share } from "./Share";
@@ -128,6 +128,13 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   useScene({ look: "game", person, ...bodyOf(game.guest), open: true, mood: fell ? (fell === "warm" ? "delighted" : "hurt") : theirs?.mood ?? "warm", talking, listening: listening && !fell, suspicion: fell ? 0 : game.suspicion, partner, ending: null, reading, tonight: game.tonight, thinking: pondering });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const waiting = thinking || listening, heard = game.heard ?? null, notes = clues.length + (heard ? 1 : 0), green = useState(() => solo && isGreen(code))[0];
+  // A quick answer needs no "Ooh…", so he waits to see. If it's a slow one, he says so.
+  useEffect(() => { if (solo && person !== "guest") readyUms(person); }, [solo, person]);
+  useEffect(() => {
+    if (!pondering || person === "guest") return;
+    const soon = setTimeout(() => um(person), UM_AFTER), later = setTimeout(() => um(person, true), UM_AGAIN);
+    return () => { clearTimeout(soon); clearTimeout(later); };
+  }, [pondering, person]);
   // What you said stays till he's answered it, and a moment longer.
   const [answered, setAnswered] = useState(false), count = useRef(game.lines.length);
   useEffect(() => {
@@ -189,6 +196,7 @@ export const Bubble = ({ text, thinking, box, by, lit }: { by?: "partner"; text:
   : <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}<p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : lit ? <>{text.slice(0, lit[0])}<mark>{text.slice(...lit)}</mark>{text.slice(lit[1])}</> : text}</p></div>
 );
 
+const UM_AFTER = 450, UM_AGAIN = 2800; // milliseconds of thinking
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
