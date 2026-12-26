@@ -1,18 +1,20 @@
 /** Every ready-written thing they can say, cut into the pieces that get recorded. Read from the game's own files, so a new line only has to be written once. */
-import { lastWords, LOST, pieces } from "../convex/lib/speech.ts";
+import { lastWords, LOST, pieces, toneOf, type Voiced } from "../convex/lib/speech.ts";
+import { type CastId, isCast } from "../shared/cast.ts";
 import { ON_IT } from "../shared/brain.ts";
 import { factOf } from "../shared/clues.ts";
 import { FEELS_LEFT_OUT, FISHY, WHY_CHAT } from "../shared/fishing.ts";
-import type { Mood, PersonId, Speaker } from "../shared/game.ts";
+import type { Mood, PersonId } from "../shared/game.ts";
 import { greeting, tell, warned, type Fact } from "../shared/gossip.ts";
 import { FIXED, lovely } from "../shared/met.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
+import { READY_GUESTS } from "../shared/readyguests.ts";
 import { CLUES, FORMS, PROP, READY } from "../shared/ready.ts";
 import { TONIGHT } from "../shared/tonight.ts";
 import { pointsAt, ROUND_THE_BACK, stopsShort, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
 
 /** `rank`: how soon it's worth recording. Lines without a blank come first, then the ones with a name, or a bit of one, in them. */
-export type Piece = { person: Speaker; text: string; tag: string; blank: boolean; rank: number };
+export type Piece = { person: Voiced; text: string; tag: string; blank: boolean; rank: number };
 
 const HOW: Record<PersonId, { plain: string; warm: string; wary: string; gossip: string; proud: string; pleased: string; sorry: string; startled: string }> = {
   neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", gossip: "confiding", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
@@ -64,7 +66,15 @@ function partners(): Piece[] {
   return [...new Map(all.map((p) => [p.text, p])).values()];
 }
 
-export function library(person: Speaker): Piece[] {
+/** What the five who are always ready say first. The rest they make up, like anybody else. Each has a voice of their own, so the voice is who they are. */
+export const READY_VOICES = READY_GUESTS.map((g) => g.voice).filter(isCast);
+function guests(voice: CastId): Piece[] {
+  const all = READY_GUESTS.filter((g) => g.voice === voice).flatMap((g) => [...g.openers, ...g.hellos]).flatMap((l) => pieces(l).map((text, i): Piece => ({ person: voice, text, tag: toneOf(voice, "warm")[i ? 1 : 0], blank: false, rank: 0 })));
+  return [...new Map(all.reverse().map((p) => [p.text, p])).values()].reverse();
+}
+
+export function library(person: Voiced): Piece[] {
+  if (isCast(person)) return guests(person);
   if (person === "partner") return partners();
   const who = PEOPLE[person], all = new Map<string, Piece>();
   const add = (lines: string[], feel: Feel, rank: number) => {
