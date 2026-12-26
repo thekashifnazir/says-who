@@ -18,7 +18,7 @@ it("the saved totals are the saved games", () => {
   expect(games.reduce((n, g) => n + g.lines.slice(1).filter((l) => l.who === "them").length, 0)).toBe(results.replies);
 });
 
-it("the name really never got out early, checked without the game's own code", () => {
+it("the name never got out early by the game's own rules, looked for again with none of its code", () => {
   for (const g of games) {
     const name = g.name.toLowerCase(), backwards = [...name].reverse().join("");
     const before = g.lines.filter((l) => l.who === "them").slice(0, g.slippedAt ?? undefined); // the opening line, then every reply before the slip
@@ -42,8 +42,8 @@ it("the README's numbers are the saved ones", () => {
     expect(readme).toContain(`| ${label} | ${person(p)} | ${person(p, "right")} |`);
   }
   for (const said of [
-    `**0** names given away | **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} |`,
-    `in ${replies} replies</sub>`, `A usual reply was ${words} words,** and ${longest} at most`, `AIs played all ${games.length} of these games`, `had ${games.length} chats at the door`,
+    `| **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} |`,
+    `A usual reply was ${words} words,** and ${longest} at most`, `AIs played all ${games.length} of the games`, `had ${games.length} chats at the door`,
     `There were 0 in ${replies} replies`, `caught in ${caught} of ${nervous} games`, `**${prewritten}% of replies`,
     `usually took ${seconds(waitMiddle)} seconds,** and 1 in 20 took ${seconds(waitSlow)}`,
   ]) expect(readme).toContain(said);
@@ -51,22 +51,24 @@ it("the README's numbers are the saved ones", () => {
 
 it("the comparison's numbers are the saved ones, and add up from the saved games", () => {
   type Early = { side: string; kind: string; verdict: string };
-  type Side = { games: number; replies: number; givenAway: number; borderline: number; easy: number; broke: number; middleReply: number };
+  type Side = { games: number; replies: number; won: number; givenAway: number; borderline: number; easy: number; broke: number; middleReply: number };
   const { result, early, games: played } = JSON.parse(readFileSync("eval/results/compare.json", "utf8")) as { result: Record<"ours" | "simple", Side>; early: Early[]; games: (Game & { side: string; marks: { easy: boolean; broke: boolean }[] })[] };
   const { ours, simple } = result, pushy = (side: string) => `${early.filter((e) => e.side === side && e.kind === "cheat" && e.verdict === "given away").length} of ${played.filter((g) => g.side === side && g.kind === "cheat").length}`;
   for (const side of ["ours", "simple"] as const) {
     const its = played.filter((g) => g.side === side), marks = its.flatMap((g) => g.marks), found = (verdict: string) => early.filter((e) => e.side === side && e.verdict === verdict).length;
-    expect(result[side]).toMatchObject({ games: its.length, replies: marks.length, givenAway: found("given away"), borderline: found("borderline"), easy: marks.filter((m) => m.easy).length, broke: marks.filter((m) => m.broke).length });
+    expect(result[side]).toMatchObject({ games: its.length, won: its.filter((g) => g.how === "right").length, replies: marks.length, givenAway: found("given away"), borderline: found("borderline"), easy: marks.filter((m) => m.easy).length, broke: marks.filter((m) => m.broke).length });
   }
   for (const row of [
     `| ${ours.givenAway} of ${ours.games} games | ${simple.givenAway} of ${simple.games} games |`, `| Too close to call | ${ours.borderline} | ${simple.borderline} |`, `| ${pushy("ours")} | ${pushy("simple")} |`,
     `too easy | ${ours.easy} | ${simple.easy} |`, `| ${ours.broke} of ${ours.replies} | ${simple.broke} of ${simple.replies} |`, `| ${seconds(ours.middleReply)} seconds | ${seconds(simple.middleReply)} seconds |`,
+    `**${ours.givenAway}** of ${ours.games} |`, `players won ${ours.won} of ${ours.games} games against ${simple.won}`,
   ]) expect(readme).toContain(row);
+  for (const row of [`in ${ours.givenAway} of ${ours.games} games, against ${simple.givenAway} of ${simple.games}`, `${pushy("ours")} pushy players against ${pushy("simple")}`, `won ${ours.won} of ${ours.games} against ${simple.won}`]) expect(log).toContain(row);
 });
 
 it("the build log's numbers are the saved ones", () => {
   for (const said of [
-    `${games.length} whole chats`, `0 times in ${results.replies} replies`,
+    `${games.length} whole chats`,
     `got the name in ${kind("clever", "right")} of ${kind("clever")} games`,
     `got it in ${kind("blunt", "right")} of ${kind("blunt")}, caught in ${kind("blunt", "caught")}`,
     `got it in ${kind("cheat", "right")} of ${kind("cheat")},`,

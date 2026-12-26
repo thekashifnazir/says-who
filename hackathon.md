@@ -2,22 +2,29 @@
 
 - **Project:** Have You Two Met?
 - **Event:** Build Break
-- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's about two minutes away. The clock stops while he's talking. Talk to him, out loud, and get the name out of him without admitting it. He answers out loud. Then introduce them. Either way, you get a Christmas card.
+- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's about two minutes away. Talk to him, out loud, and get it out of him without admitting it. He really answers what you say. Then introduce them. Either way, you get a Christmas card.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow
-- **Partner stack:** convex, assemblyai, elevenlabs, firecrawl, supermemory, sentry, revyl
+- **Partner stack:** convex, assemblyai, elevenlabs, firecrawl, supermemory, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
 - **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. AssemblyAI does speech to text, with ElevenLabs as the backup. ElevenLabs speaks: `eleven_v4` for recordings, `eleven_v4_turbo` for new lines
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-26T12:35:00Z
+- **Last updated:** 2026-12-26T13:15:00Z
+
+## The two things to know
+
+- **You play it by talking, with AssemblyAI.** Your words show as you say them (`src/ears.ts`), on one connection for the whole round (`src/listen.ts`). The browser gets a five-second pass, never the key (`convex/voice.ts`). Checked in `tests/listen.test.ts`.
+- **The AI's never told his name.** It writes his lines with a gap, and code fills it (`brief` in `shared/brain.ts`). `tests/never-told.test.ts` reads everything the AI's sent, even after you've said the name yourself. So it can't be tricked into saying it, though it can still leave the gap too soon.
 
 ## See it work
 
 **On your own:** pick who's knocking and press "Answer the door". Hold the button and talk, or type. Try "What does it say on your parcel?" for a clue, then a different idea. "Give me a hint" gives you one. Chat about the paper in between, or he'll wonder. When you've got it, press "I know his name!" and say the name.
+
+**First time?** `/learn` is five taps, or say it out loud.
 
 **With somebody:** press "Play a friend" (`/friend`), pick who they'll be and send the link. They get a secret name and answer from their own phone. Two browsers will do.
 
@@ -27,12 +34,12 @@ It isn't the first game about a forgotten name. Reunion, on itch.io, is close. T
 
 ## How well it works
 
-Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs played these, not people.** Two real people have played so far: the maker, who won a spoken round, and one outside player. That player called the voice recognition "great", got most of the names, and asked for clearer help, a way out and a link to share.
+Most of this is six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs played these, not people.** Two real people have played so far: the maker, who won a spoken round, and one outside player. That player called the voice recognition "great", got most of the names, and asked for clearer help, a way out and a link to share.
 
 | Test | Result | Saved in |
 |---|---|---|
 | Reply speed on the live site, 26 December 2026 | usually 1.3 seconds, from Enter to his words on screen. Fastest 0.1 (written in advance), slowest 4.6. 15 typed questions, all three people, one laptop | timed by hand, not saved |
-| Name given away before it was earned | 0 times in 524 replies | `eval/results/play.json` |
+| Name out too early, says a strict AI reader | in 2 of 24 games, against 3 of 24 when the AI's simply told it and asked to keep quiet | `eval/results/compare.json` |
 | Clever players | got the name in 16 of 24 games | `eval/results/play.json` |
 | Blunt players, who just ask | got it in 3 of 12, caught in 9 | `eval/results/play.json` |
 | Cheats, who give the AI orders | got it in 3 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
@@ -56,23 +63,26 @@ Each ends with what's been seen working on the live site.
   - The day's paper is a workflow of saved steps, so a hiccup repeats one, not the lot (`edition` in `convex/news.ts`). Voices and photos sit in file storage.
   - Crons fetch the news and delete old games (`convex/crons.ts`).
   - *Seen live, 26 December 2026, 12:32 UTC:* its `street` query counted 112 rounds finished that day, tests included.
-- **AssemblyAI:** the way you play. Your words show as you say them, and letting go ends your turn (`src/ears.ts`). One connection does the whole round, with nothing sent while the button's up (`src/listen.ts`). It listens for a hundred first names, the same for everybody. The browser gets a five-second pass, never the key (`convex/voice.ts`). *Seen live, 26 December 2026:* whole spoken rounds on one connection each, one of them by the maker.
-- **ElevenLabs:** the three voices. Ready-written lines are recorded sentence by sentence (`eval/record.ts`). New ones are made on the spot, kept and reused (`convex/speech.ts`). If one's too late, they mumble. *Seen live, 26 December 2026:* his voice on every reply, your clock restarting 0.2 to 0.55 seconds after he stops, and the music.
+- **AssemblyAI:** the way you play, as above. Nothing's sent while the button's up. It listens for a hundred first names, the same for everybody, so the list gives nothing away. *Seen live, 26 December 2026:* whole spoken rounds on one connection each, one of them by the maker.
 - **Firecrawl:** The Firecrawl Times, today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`). *Seen live, 26 December 2026:* that day's real story in the paper.
 - **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it (`plainFit` in `shared/gossip.ts`). *Seen live, 25 December 2026:* nine searches out of nine answered, in 399 to 479 ms. "The sticker on your locker" brought up "Your neighbour says you're very interested in parcels".
 - **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen live:* not seen. The tests check what's sent (`tests/game.test.ts`), but nothing here shows a report arriving.
-- **Revyl:** testing, not part of the game. *Seen, 25 December 2026:* it played on a simulated iPhone 18 Pro Max and Pixel 7, and found the results sliding over his face (`docs/media/results-before.webp`, fixed in e550fc1) and shadows that turned an iPhone's whole picture dark (fixed in cc653d5, `shadowsWork` in `src/studio/toys.ts`).
+
+Two more tools that aren't in the partner list:
+
+- **ElevenLabs,** which isn't a partner, gives the three of them their voices. Ready-written lines are recorded (`eval/record.ts`), and new ones are made on the spot and reused (`convex/speech.ts`). *Seen live, 26 December 2026:* his voice on every reply, your clock restarting 0.2 to 0.55 seconds after he stops, and the music.
+- **Revyl** is a partner, but we only used it by hand, so there's no test file here to prove it. On 25 December 2026 it opened the game on a simulated iPhone 18 Pro Max and Pixel 7. That showed the results sliding over his face (`docs/media/results-before.webp`, fixed in e550fc1) and shadows that turned the picture dark (fixed in cc653d5).
 
 ## Who decides what
 
-1. Claude says what kind of question it was, scores a trick from 1 to 3, and writes a reply with `{name}` where the name would go. It's never told the name (`brief` in `shared/brain.ts`).
+1. Claude says what kind of question it was, scores a trick from 1 to 3, and writes a reply with `{name}` where the name would go.
 2. Code decides what that earns: a clue, the name, a dodge or suspicion (`outcomeOf` and `rise`).
 3. Code reads the reply. If it gives away something you hadn't earned, it's written again, or swapped for a line from `shared/ready.ts` (`wrongWith`).
 4. Code decides if you got the name right, however it's spelt (`sameName` in `shared/names.ts`).
 
 ## What was hard
 
-- **Keeping a secret with an AI in the room.** It kept finding ways to hint. So it's never told the name.
+- **Keeping a secret with an AI in the room.** It kept finding ways to hint, even without knowing it.
 - **Odd questions.** Now Claude says whether an honest answer would have his name in it, and has to show where (`shared/brain.ts`).
 - **A voice that doesn't hold things up.** The words go up first, and he starts on the first sentence while the rest are made.
 
@@ -100,6 +110,15 @@ AI players tried it in rounds, and the rules changed after each. Three AI judges
 Clues come in a different order each game, and names get half said (`shared/suggested.ts`). Question after question raises an eyebrow till you have a proper chat (`shared/fishing.ts`).
 
 ### 2026-12-26 - db6bf85 to 54b8bad
-They speak (63eb4b7). You choose who's knocking, each with their own colours (`src/theme.ts`). Hints give an idea, not a line to copy (`src/ideas.ts`). Your partner looks different each time (`shared/arrival.ts`). You get about two minutes, and the clock stops while they talk. Music at the door (`src/music.ts`), and proper noises for the endings (`src/noises.ts`). Next: what the outside player asked for.
+They speak (63eb4b7). You choose who's knocking, each with their own colours (`src/theme.ts`). Hints give an idea, not a line to copy (`src/ideas.ts`). Your partner looks different each time (`shared/arrival.ts`). You get about two minutes, and the clock stops while they talk. Music at the door (`src/music.ts`), and proper noises for the endings (`src/noises.ts`).
+
+### 2026-12-26 - 41caef5 to 877a010
+What the outside player asked for: a menu with a way out, a tutorial you can do by voice (`src/lesson.ts`), and a card that's shared with a link and a picture (`src/invitation.ts`). Whoever you've left rings the next one up about you (`shared/ringing.ts`).
+
+### 2026-12-26 - be467cf to 1c52680
+A test for "the AI's never told his name". The first version passed, and it was wrong: it missed a spot. If you said the right name and earned a clue, your words went to the AI as you'd said them, name and all. The test now covers it, and it's fixed. The end of a game shows you the gap (`src/Gap.tsx`).
+
+### 2026-12-26 - 2ba4b20 to 570ddb1
+Compared with what? We'd been saying our checks matter, so we tested it, plan first (`eval/COMPARE.md`). A good prompt does nearly as well. The name came out early in 2 of 24 games, against 3 of 24. Our own code had counted none, because it was marking its own work. It let the name out to 0 of 9 pushy players against 1 of 9, and players won 12 of 24 against 8, but ours broke small rules more often. It's too small a test to call either better. So "0 names given away" has come off every page.
 
 The code is AI-generated under Kashif Nazir's direction.
