@@ -6,6 +6,7 @@ import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECOND
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
+import { nextFront } from "../shared/fronts.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
 import { callFor, rings, seedFrom } from "../shared/ringing.ts";
 import { internal } from "./_generated/api";
@@ -99,13 +100,15 @@ const move = (ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "introduce",
 /** Whole seconds they've got to spare, if there are any. */
 const spareOf = (door: Doc<"doors">) => { const left = Math.floor(leftOf(door) / 1000); return left > 0 ? left : undefined; };
 
+const LATELY = 60; // cards, looking back for the pictures they've had
 /** However it went, there's a card. */
 async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, gaveUp = false) {
   const name = door.name ?? "", { cards } = PEOPLE[door.person];
   const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
   const shown = politely(called), message = pick(gaveUp ? QUIT_CARDS[door.person] : cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called } });
-  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  const had = (await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", door.you)).order("desc").take(LATELY)).filter((c) => c.person === door.person).map((c) => c.front ?? 0);
+  await ctx.db.insert("cards", { front: nextFront(door.person, had, Math.random), key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten
@@ -428,13 +431,17 @@ export const twist = internalMutation({
   },
 });
 
-const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), extra: v.optional(v.number()) });
-const showCard = ({ code, person, name, called, how, message, goes, at, spare, extra }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(extra ? { extra } : {}) });
+const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), extra: v.optional(v.number()), front: v.optional(v.number()) });
+const showCard = ({ code, person, name, called, how, message, goes, at, spare, extra, front }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(extra ? { extra } : {}), ...(front ? { front } : {}) });
 
 export const cards = query({
   args: { key: v.string() },
   returns: v.array(vCard),
-  handler: async (ctx, { key }) => (await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(12)).map(showCard),
+  handler: async (ctx, { key }) => {
+    // One of each picture, the newest, so the shelf's a collection.
+    const all = await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(LATELY), got = new Set<string>();
+    return all.filter(({ person, front = 0 }) => !got.has(`${person} ${front}`) && got.add(`${person} ${front}`)).map(showCard);
+  },
 });
 
 export const card = query({

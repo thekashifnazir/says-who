@@ -3,24 +3,24 @@ import type { Ending, PersonId } from "../shared/game";
 /** The pictures on the front of the Christmas cards. Each fills 1080 x 720, and the snow runs down into the white of the card. */
 
 export const INK = "#14213d";
-const WHITE = "#fff", CORAL = "#ff6f57", SKY = "#83cdff", YELLOW = "#ffe04a", GREEN = "#2f9e5b", BLUE = "#2742a6", BROWN = "#a9683c", TAN = "#e8b27a", PUD = "#6b3a26";
-type C = CanvasRenderingContext2D;
-type Path = (c: C) => void;
+export const WHITE = "#fff", CORAL = "#ff6f57", SKY = "#83cdff", YELLOW = "#ffe04a", GREEN = "#2f9e5b", BLUE = "#2742a6", BROWN = "#a9683c", TAN = "#e8b27a", PUD = "#6b3a26";
+export type C = CanvasRenderingContext2D;
+export type Path = (c: C) => void;
 
-function shape(c: C, fill: string | null, path: Path, line = 11) {
+export function shape(c: C, fill: string | null, path: Path, line = 11) {
   c.beginPath();
   path(c);
   if (fill) { c.fillStyle = fill; c.fill(); }
   if (line) { c.lineWidth = line; c.strokeStyle = INK; c.lineJoin = c.lineCap = "round"; c.stroke(); }
 }
-const dot = (c: C, x: number, y: number, r: number, fill = INK, line = 0) => shape(c, fill, (p) => p.arc(x, y, r, 0, 7), line);
-const poly = (...xy: number[]): Path => (c) => { for (let i = 0; i < xy.length; i += 2) c.lineTo(xy[i]!, xy[i + 1]!); c.closePath(); };
-const box = (x: number, y: number, w: number, h: number, r: number): Path => (c) => c.roundRect(x, y, w, h, r);
-const oval = (x: number, y: number, rx: number, ry: number, turn = 0): Path => (c) => c.ellipse(x, y, rx, ry, turn, 0, 7);
-const at = (c: C, x: number, y: number, turn: number, draw: () => void, size = 1) => { c.save(); c.translate(x, y); c.rotate(turn); c.scale(size, size); draw(); c.restore(); };
+export const dot = (c: C, x: number, y: number, r: number, fill = INK, line = 0) => shape(c, fill, (p) => p.arc(x, y, r, 0, 7), line);
+export const poly = (...xy: number[]): Path => (c) => { for (let i = 0; i < xy.length; i += 2) c.lineTo(xy[i]!, xy[i + 1]!); c.closePath(); };
+export const box = (x: number, y: number, w: number, h: number, r: number): Path => (c) => c.roundRect(x, y, w, h, r);
+export const oval = (x: number, y: number, rx: number, ry: number, turn = 0): Path => (c) => c.ellipse(x, y, rx, ry, turn, 0, 7);
+export const at = (c: C, x: number, y: number, turn: number, draw: () => void, size = 1) => { c.save(); c.translate(x, y); c.rotate(turn); c.scale(size, size); draw(); c.restore(); };
 
 /** How they took it. Two eyes and a mouth, on whatever's got a face. */
-function face(c: C, x: number, y: number, how: Ending, gap = 46, mouthY: number | null = 62, size = 1) {
+export function face(c: C, x: number, y: number, how: Ending, gap = 46, mouthY: number | null = 62, size = 1) {
   at(c, x, y, 0, () => {
     for (const side of [-1, 1]) {
       const ex = side * gap;
@@ -40,20 +40,20 @@ function face(c: C, x: number, y: number, how: Ending, gap = 46, mouthY: number 
   }, size);
 }
 
-function hat(c: C, x: number, y: number, turn: number, size: number) {
+export function hat(c: C, x: number, y: number, turn: number, size: number) {
   at(c, x, y, turn, () => {
     shape(c, CORAL, (p) => { p.moveTo(-92, 0); p.quadraticCurveTo(-60, -150, 50, -158); p.quadraticCurveTo(120, -150, 142, -62); p.quadraticCurveTo(96, -104, 70, -84); p.quadraticCurveTo(92, -40, 92, 0); p.closePath(); });
     dot(c, 144, -48, 27, WHITE, 11);
     shape(c, WHITE, box(-112, -20, 224, 48, 24));
   }, size);
 }
-function holly(c: C, x: number, y: number, size: number) {
+export function holly(c: C, x: number, y: number, size: number) {
   at(c, x, y, 0, () => {
     for (const side of [-1, 1]) at(c, side * 34, -6, side * 0.35, () => shape(c, GREEN, (p) => { p.moveTo(-42, 0); p.quadraticCurveTo(-24, -8, -20, -24); p.quadraticCurveTo(0, -10, 20, -24); p.quadraticCurveTo(26, -8, 44, 0); p.quadraticCurveTo(26, 8, 20, 24); p.quadraticCurveTo(0, 10, -20, 24); p.quadraticCurveTo(-24, 8, -42, 0); }, 9));
     dot(c, -10, 6, 13, CORAL, 8); dot(c, 13, 8, 13, CORAL, 8); dot(c, 1, -12, 13, CORAL, 8);
   }, size);
 }
-function sky(c: C, colour: string, ground: [number, number, number]) {
+export function sky(c: C, colour: string, ground: [number, number, number]) {
   c.fillStyle = colour;
   c.fillRect(0, 0, 1080, 760);
   // Snow in the same places every time, and none on the title.
@@ -187,8 +187,5 @@ function marking(c: C, how: Ending) {
   });
 }
 
-export const FRONTS: Record<PersonId, { title: string; draw: (c: C, how: Ending) => void; /** For anybody who can't see it. */ says: string }> = {
-  neighbour: { title: "Merry Binmas", draw: bin, says: "A wheelie bin in a Santa hat, next to a decorated traffic cone" },
-  gym: { title: "Merry Liftmas", draw: lift, says: "A reindeer lifting a bar with a Christmas pudding on each end" },
-  boss: { title: "Season’s Regards", draw: marking, says: "A robin with a clipboard, giving a snowman marks out of ten" },
-};
+/** The first card from each of them. The rest come along when there's a card to draw: see cardmore.ts. */
+export const FIRST: Record<PersonId, (c: C, how: Ending) => void> = { neighbour: bin, gym: lift, boss: marking };

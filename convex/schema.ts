@@ -81,6 +81,7 @@ export default defineSchema({
     at: v.number(),
     spare: v.optional(v.number()),
     extra: v.optional(v.number()), // how much longer than usual they were given
+    front: v.optional(v.number()), // which picture, from shared/fronts.ts. Older cards all have the first
   })
     .index("by_key", ["key"])
     .index("by_code", ["code"]),

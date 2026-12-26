@@ -1,6 +1,7 @@
 import { TITLE } from "../shared/title";
 import type { CardView } from "../shared/game";
-import { FRONTS, INK } from "./cardart";
+import { FRONTS } from "../shared/fronts";
+import { FIRST, INK } from "./cardart";
 
 export const WIDE = 1080, TALL = 1350;
 const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif', PLAIN = '"Bricolage Grotesque Variable", system-ui, sans-serif';
@@ -87,8 +88,9 @@ export function layout(card: Pick<CardView, "message" | "name" | "called" | "how
 
 const font = (part: keyof typeof THICK, size: number) => `${THICK[part]} ${size}px ${SERIF}`;
 
-/** Fonts have to be here before a canvas can use them. */
-export const inked = () => Promise.all([font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))).catch(() => {});
+let drawn: typeof import("./cardmore").DRAW | null = null;
+/** Fonts have to be here before a canvas can use them, and so do the rest of the pictures. */
+export const inked = () => Promise.all([import("./cardmore").then((m) => { drawn = m.DRAW; }), ...[font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))]).catch(() => {});
 
 export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   canvas.width = WIDE * size;
@@ -98,8 +100,8 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   c.scale(size, size);
   c.fillStyle = "#fff";
   c.fillRect(0, 0, WIDE, TALL);
-  const front = FRONTS[card.person];
-  front.draw(c, card.how);
+  const picture = drawn?.[card.person][card.front ?? 0], front = FRONTS[card.person][picture ? (card.front ?? 0) : 0]!; // if the others won't load, there's always the first
+  (picture ?? FIRST[card.person])(c, card.how);
 
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
   let big = 132;

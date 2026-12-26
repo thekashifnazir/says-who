@@ -39,3 +39,4 @@
 }
 /* The heading says it already. */
 .result .mantel .spared { display: none; }
+.collected { margin: 0.5rem 0 0; text-align: center; font-weight: 700; }

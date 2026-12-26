@@ -384,13 +384,14 @@ it("gives a link a good title, and only names names once it's over", async () =>
   expect(await page(`${code}?card`)).toMatch(/url=https?:\/\/[^/"]*\/"/); // a stranger gets the front door
 });
 
-it("keeps the newest twelve cards, and throws everything away after a week", async () => {
+it("shows one card of each picture, and throws everything away after a week", async () => {
   const t = start();
   for (let i = 0; i < 14; i++) await (await solo(t)).introduce("This is Zebedee");
   await friends(t);
   await t.run((ctx) => ctx.db.insert("news", { day: "2026-12-18", lines: ["x"], sources: [], at: 0 }));
   const cards = await t.query(api.games.cards, { key: sam });
-  expect(cards).toHaveLength(12);
+  expect(cards).toHaveLength(5); // all five of his, however many rounds it was
+  expect(new Set(cards.map((c) => c.front ?? 0)).size).toBe(5);
   const count = () => t.run(async (ctx) => (await Promise.all([ctx.db.query("doors").collect(), ctx.db.query("cards").collect(), ctx.db.query("news").collect()])).map((l) => l.length));
   await t.mutation(internal.games.tidy, {});
   expect(await count()).toEqual([15, 14, 1]);
