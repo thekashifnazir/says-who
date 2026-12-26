@@ -27,6 +27,7 @@ import { useAsking, useBothLastWords, usePause } from "./partner";
 import { coming } from "./studio/coming";
 import { Share } from "./Share";
 import { TalkBox } from "./Talk";
+import { LONG } from "./patience";
 import { aboutPaper, CLOSED, nextUp, tellingLine, WHO, type Go } from "./types";
 
 /**
@@ -61,12 +62,19 @@ export function PlayGame({ code, go }: { code: string; go: Go }) {
   const game = useQuery(api.games.view, { code, key: playerKey() }), live = useRef(false);
   useRoomAboveKeyboard();
   if (game && game.phase !== "over") live.current = true;
-  if (game === undefined) return <Quiet go={go} guess><p aria-busy="true">Knock knock…</p></Quiet>;
+  if (game === undefined) return <Quiet go={go} guess><Waiting /></Quiet>;
   if (!game) return <Quiet go={go}><h1>Nobody’s home.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Quiet>;
   if (game.phase === "waiting") return <SendLink game={game} go={go} />;
   if (game.phase === "over") return <Over game={game} live={live.current} go={go} />;
   if (game.role === "them") return <Hider game={game} go={go} />;
   return <Doorstep game={game} go={go} />;
+}
+
+/** Usually over in a blink. If it isn't, they're told, and there's something to press. */
+function Waiting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), LONG); return () => clearTimeout(t); }, []);
+  return slow ? <><p role="alert">This is taking a while. That’s us, not you.</p><button className="btn main" onClick={() => location.reload()}>Try again</button></> : <p aria-busy="true">Knock knock…</p>;
 }
 
 function Quiet({ go, guess, children }: { go: Go; guess?: true; children: React.ReactNode }) {

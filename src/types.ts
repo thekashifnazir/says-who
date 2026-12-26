@@ -1,3 +1,4 @@
+import { TooSlow } from "./patience";
 import { ConvexError } from "convex/values";
 import type { Ending, GameView, Mood, PersonId } from "../shared/game";
 
@@ -27,6 +28,7 @@ export const nextUp = (person: PersonId): PersonId => PEOPLE_IDS[(PEOPLE_IDS.ind
 
 export function sayError(error: unknown): string {
   if (error instanceof ConvexError && typeof error.data === "string") return error.data;
+  if (error instanceof TooSlow) return "Nobody’s come to the door. That’s us, not you. Try again.";
   return "That didn’t work. Try again.";
 }
 

@@ -79,7 +79,7 @@ function load(o: Outfit): { g: T.Group; at: [number, number, number]; /** The ar
     for (const [x, c, s] of [[-0.12, 0xb9d4ff, 1], [0.3, FUR, 0.8]] as const) {
       const b = new T.Group(); for (const z of [-0.14, 0.14]) b.add(put(part(new T.TorusGeometry(0.17, 0.028, 6, 16, PI), INK, BARE), 0, -0.08, z));
       b.add(put(part(box(0.74, 0.8, 0.44, 0.08), c, THIN), 0, -0.48, 0), put(part(box(0.76, 0.18, 0.46, 0.04), x < 0 ? CORAL : GREEN, BARE), 0, -0.52, 0));
-      b.scale.setScalar(s); b.add(); add(put(b, x, 0, x < 0 ? 0.06 : -0.2));
+      b.scale.setScalar(s); add(put(b, x, 0, x < 0 ? 0.06 : -0.2));
     }
     const loaf = part(new T.CapsuleGeometry(0.1, 0.75, 6, 12), 0xe9ab5c, THIN); loaf.rotation.z = 0.3; add(put(loaf, -0.34, 0.12, 0.04));
     for (const [x, r] of [[-0.02, -0.1], [0.1, -0.4]] as const) { const l = part(squircle(0.08, 0.36, 0.06, 2), GREEN, THIN); l.rotation.z = r; add(put(l, x, 0.08, 0.06)); }
