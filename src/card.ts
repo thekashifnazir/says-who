@@ -21,7 +21,7 @@ export const THICK = { message: 500, signature: 700, note: 700, pause: 500, aske
 const curly = (s: string) => s.replace(/(^|[\s(])'/g, "$1‘").replace(/'/g, "’").replace(/(^|[\s(])"/g, "$1“").replace(/"/g, "”");
 
 /** The message comes with its own "Love from Keith" on the end. That part's written bigger. */
-type Written = Pick<CardView, "message" | "name" | "called" | "how" | "pause" | "asked"> & Partial<Pick<AnyCard, "person">>;
+type Written = Pick<CardView, "message" | "name" | "called" | "how" | "pause" | "asked" | "first"> & Partial<Pick<AnyCard, "person">>;
 export function parts(card: Written): { message: string; signature: string; note: string; pause: string; asked: string; under: string } {
   const text = curly(card.message.replace(/\s+/g, " ").trim());
   const signed = /(?:^|[.!?)…]\s+)((?:love|regards|yours)\b[^.!?]*\bfrom\s.*)$/i.exec(text);
@@ -29,7 +29,7 @@ export function parts(card: Written): { message: string; signature: string; note
   const wrong = card.how === "wrong" && !!card.called;
   return {
     message,
-    signature: signed?.[1] ?? (wrong ? `Love from ${card.called}, apparently` : `Love from ${card.name}`),
+    signature: card.first ? `Love from ${curly(card.first)}. No, ${curly(wrong ? card.called! : card.name)}. Apparently.` : signed?.[1] ?? (wrong ? `Love from ${card.called}, apparently` : `Love from ${card.name}`),
     note: wrong ? `It’s ${card.name}.` : "",
     pause: pauseNote(card.pause),
     asked: card.asked ? `“${card.asked}”` : "", // exactly as it was on their screen
@@ -38,8 +38,8 @@ export function parts(card: Written): { message: string; signature: string; note
 }
 
 type Token = { text: string; crossed: boolean };
-function tokens(text: string, crossOut: string): Token[] {
-  const at = crossOut ? text.toLowerCase().lastIndexOf(crossOut.toLowerCase()) : -1;
+function tokens(text: string, crossOut: string, last = true): Token[] {
+  const low = text.toLowerCase(), out = crossOut.toLowerCase(), at = out ? (last ? low.lastIndexOf(out) : low.indexOf(out, low.indexOf("from ") + 5)) : -1;
   const split = (s: string, crossed: boolean) => s.split(/(?<=\s)/).filter((w) => w.trim()).map((w) => ({ text: w.trim(), crossed }));
   if (at < 0) return split(text, false);
   const end = at + crossOut.length, tail = /^\S*/.exec(text.slice(end))![0];
@@ -52,6 +52,8 @@ const sticks = (t: Token) => /^[,.!?;:)…]/.test(t.text);
 export function layout(card: Written, measure: Measure): Word[] {
   const { message, signature, note, pause, asked, under: ours } = parts(card);
   const crossed = note ? curly(card.called!).replace(/\s+/g, " ").trim() : "";
+  // The one they started with goes too: "Love from Barry. No, Brian. Apparently."
+  const at = card.first ? signature.indexOf(". No, ") + 2 : 0, signed = [...tokens(signature.slice(0, at), at ? curly(card.first!) : "", false), ...tokens(signature.slice(at), crossed)];
   const across = ROOM.right - ROOM.left, down = ROOM.bottom - ROOM.top;
   const block = (list: Token[], part: Word["part"], size: number, leading: number, top: number) => {
     const wide = (t: string) => measure(t, size, THICK[part]), space = wide("n n") - wide("nn");
@@ -82,7 +84,7 @@ export function layout(card: Written, measure: Measure): Word[] {
     let words = tokens(message, "").map(cut);
     if (trim < 99 && words.length > 40) words = [...words.slice(0, 40), { text: "…", crossed: false }];
     const a = block(words, "message", 64 * scale, 1.2, 0);
-    const b = block(tokens(signature, crossed).map(cut).slice(0, trim < 99 ? 14 : 99), "signature", sign, 1.06, a.tall + (a.tall ? 34 * scale : 0));
+    const b = block(signed.map(cut).slice(0, trim < 99 ? 14 : 99), "signature", sign, 1.06, a.tall + (a.tall ? 34 * scale : 0));
     const under = a.tall + (a.tall ? 34 * scale : 0) + b.tall + 14 * scale;
     const n = block(note ? [{ text: note, crossed: false }] : [], "note", 66 * scale, 1, under);
     const down = n.tall ? under + n.tall + 6 * scale : under, p = block(pause ? [{ text: pause, crossed: false }] : [], "pause", 46 * scale, 1, down);

@@ -4,6 +4,7 @@ import { PATIENCE } from "../convex/guests";
 import { STEPS } from "../shared/guest";
 import { knownQuiz } from "../shared/facts";
 import * as making from "../shared/making";
+import { themOf } from "../src/types";
 import { rows } from "../src/rows";
 import { jo, sam, start } from "./helpers";
 
@@ -160,6 +161,14 @@ describe("at the door", () => {
     expect(JSON.stringify(await see(t, from))).not.toContain(quiz.fib);
   });
 
+  it("remembers what guests have said to you lately, whoever they were", async () => {
+    const t = start(), rounds = () => t.run((ctx) => ctx.db.query("doors").collect());
+    for (const guest of ["1", "2"]) await t.mutation(api.games.start, { key: sam, person: "guest", guest });
+    const [first, second] = await rounds();
+    expect(first!.past).toEqual([]);
+    expect(second!.past).toEqual([first!.lines[0]!.text]);
+  });
+
   it("goes round to a friend once it's been sent, with a different name each time", async () => {
     const t = start(), from = await made(t);
     expect(await see(t, from, jo)).toBeNull();
@@ -197,6 +206,10 @@ describe("at the door", () => {
 });
 
 describe("what the screen says", () => {
+  it("has words for anybody, even with hardly anything to go on", () => {
+    expect(themOf({ person: "guest", guest: { title: "Your postie", line: "", they: "they" } })).toMatchObject({ the: "your postie", he: "they", hes: "they’re" });
+    for (const guest of [null, undefined, { title: "", line: "", they: "she" as const }]) expect(themOf({ person: "guest", guest }).the).toBe("somebody");
+  });
   const at = (...steps: (typeof STEPS)[number][]) => rows({ topic: "ferrets", steps: steps.map((step) => ({ step })), guest: null, fact: null });
   it("only ticks what's happened", () => {
     expect(at("heard").map((r) => [r.step, r.done])).toEqual([["heard", true], ["looked", false], ["written", false]]);

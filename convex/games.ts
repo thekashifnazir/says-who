@@ -4,9 +4,9 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
 import { answer, type Answer, nameIn, opener, openerFor, sameName, says } from "../shared/brain.ts";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SAVE_SECONDS, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
-import { asksInstead } from "../shared/names.ts";
+import { asksInstead, changedTo, knownNames } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
 import { nextFront, sort } from "../shared/fronts.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
@@ -22,7 +22,7 @@ import { presence } from "./lib/here.ts";
 import { comeRound, seen, tidyGuests } from "./guests";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
-import { called as nowCalled, count } from "./lib/street.ts";
+import { called as nowCalled, count, ordinary } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
 import { aloud, politely } from "./lib/polite.ts";
 import { quotes } from "./lib/quote.ts";
@@ -83,7 +83,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   const used = lately.map((d) => d.name), names = (guest || person === "guest" ? [guest?.name ?? ""] : PEOPLE[person].names).filter((n) => !rang || safe(rang.fact, n)), fresh = names.filter((n) => !used.includes(n)), name = pick(fresh.length ? fresh : names);
   const memories = alone ? grudge(lately.find((d) => d._id !== door._id && d.mode === "solo" && d.person === person && d.from === door.from), name) : [];
   // Their last few rounds together, so tonight's something else, and nothing's said twice.
-  const rounds = alone && person !== "guest" ? (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(30)).filter((d) => d._id !== door._id && d.mode === "solo" && d.person === person).slice(0, 12) : [], recent = rounds.slice(0, 3);
+  const rounds = alone ? (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(30)).filter((d) => d._id !== door._id && d.mode === "solo" && d.person === person).slice(0, 12) : [], recent = rounds.slice(0, 3);
   const tonight = alone && person !== "guest" ? pickTonight(person, recent.map((d) => d.tonight), Math.random()) : undefined, past = recent.flatMap((d) => d.lines.filter((l) => l.who === "them").map((l) => l.text));
   // Otherwise, now and then the first thing they say is what somebody else said about you.
   const [gossip] = rang ? [{ ...rang.fact, id: rang.gossip }] : alone && person !== "guest" && Math.random() < GOSSIPS_FIRST ? await heardBy(ctx, door.you, person, name) : [];
@@ -93,7 +93,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   for (let i = 0; gossip && i < 20 && past.some((l) => l.startsWith(text)); i++) text = hello();
   if (gossip && tonight) text = `${text} ${tonight.brief}`;
   const lines = alone ? [{ who: "them" as const, text, mood: "warm" as const }] : [];
-  await ctx.db.patch("doors", door._id, { them, lines, name, memories, ...(tonight ? { tonight: tonight.id, past } : {}), ...(paper ? { paper } : {}), ...(gossip ? after(door, gossip) : {}), ...(rang ? { heard: 0 } : {}) }); // the call's extra, so there's still as much for Supermemory to choose
+  await ctx.db.patch("doors", door._id, { them, lines, name, memories, ...(alone ? { past } : {}), ...(tonight ? { tonight: tonight.id } : {}), ...(paper ? { paper } : {}), ...(gossip ? after(door, gossip) : {}), ...(rang ? { heard: 0 } : {}) }); // the call's extra, so there's still as much for Supermemory to choose
   if (gossip) await tellOnce(ctx, gossip.id);
   if (caller && rang) await ctx.db.patch("doors", caller._id, { rang: { ...rang, told: true } });
   // Everybody's first game's a slow one. The clock starts when they've finished saying hello.
@@ -148,14 +148,15 @@ async function newest(ctx: MutationCtx, door: Doc<"doors">, from: string[]): Pro
 }
 
 /** However it went, there's a card. */
-async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, { gaveUp = false, pause }: { gaveUp?: boolean; pause?: number } = {}) {
+async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, { gaveUp = false, pause, first }: { gaveUp?: boolean; pause?: number; /** What they said before his face fell, if it isn't what they ended up with. */ first?: string } = {}) {
   const { person, guest, name = "" } = door, cards = person === "guest" ? guest!.cards : PEOPLE[person].cards;
-  const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
+  const left = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
+  const spare = first && left ? Math.floor(left / 2) || undefined : left; // saved by his face, so it's worth half
   const shown = politely(called), message = (await newest(ctx, door, gaveUp ? (person === "guest" ? guest!.cards.caught : QUIT_CARDS[person]) : cards[how])).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
-  await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, past: undefined, ending: { how, called }, aside: undefined, timed: undefined }); // the copy of the past is only for while they're talking
+  await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, past: undefined, ending: { how, called, ...(first ? { first } : {}) }, fall: undefined, aside: undefined, timed: undefined }); // the copy of the past is only for while they're talking
   await ctx.runMutation(clock.stop, { key: door._id });
   const had = (await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", door.you)).order("desc").take(LATELY)).filter((c) => c.person === door.person).map((c) => c.front ?? 0);
-  await ctx.db.insert("cards", { front: nextFront(person, had, Math.random), key: door.you, code: door.code, person, ...(guest ? { guest: seen(guest) } : {}), name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  await ctx.db.insert("cards", { front: nextFront(person, had, Math.random), key: door.you, code: door.code, person, ...(guest ? { guest: seen(guest) } : {}), name, called: shown, ...(first ? { first: politely(first)! } : {}), how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   // Whatever you called him, your partner believes you. If you gave up, they never got here. What's said between friends is never sent to be spoken.
   if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
@@ -164,7 +165,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   await offerPair(ctx, door);
   if (person === "guest") return await goodbye(); // the street and the phone are only for the three who live round here
   await count(ctx, person, how, called);
-  const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten
+  const kept = await keep(ctx, door, gaveUp ? "caught" : how, called, first); // they do know you'd forgotten
   if (kept) await ctx.db.patch("doors", door._id, { rang: { to: rings(person), fact: kept.fact, gossip: kept.id } });
   await goodbye();
 }
@@ -213,7 +214,7 @@ export const join = mutation({
 const vView = v.object({
   code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.who, guest: v.union(s.guestSeen, v.null()), /** Where to send a friend for them. */ from: v.union(v.string(), v.null()),
   endsAt: v.union(v.number(), v.null()), resumes: v.union(v.number(), v.null()), setAt: v.union(v.number(), v.null()), total: v.number(), grace: v.boolean(), /** When the chat would have ended, if they've gone early. */ before: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), tonight: v.union(v.string(), v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
-  name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()), /** What the card says, which anybody could see. */ shown: v.union(v.string(), v.null()) })), joined: v.boolean(),
+  name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()), /** What the card says, which anybody could see. */ shown: v.union(v.string(), v.null()), first: v.optional(v.string()) })), /** How he took the name they've started to say. */ fell: v.union(v.literal("warm"), v.literal("cold"), v.null()), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), /** They let your last one go. */ spared: v.boolean(), tells: v.array(v.string()),
   quit: v.union(v.null(), v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
   /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string(), /** Something you really said. */ quote: v.union(v.string(), v.null()) })),
@@ -239,11 +240,12 @@ export const view = query({
     const best = mine && phase === "over" ? quotes(door.lines, name) : null;
     return {
       code: door.code, mode, role, phase, person, guest: door.guest ? seen(door.guest) : null, from: mine ? (door.from ?? null) : null, suspicion, lines, goes,
-      endsAt: door.endsAt ?? null, resumes: door.resumes ?? null, setAt: door.setAt ?? null, total: door.total ?? SECONDS, grace: Boolean(door.grace), before: phase === "introduce" ? (door.before ?? null) : null, twist: door.twist ?? null, tonight: byId(door.tonight)?.id ?? null,
+      endsAt: door.endsAt ?? null, resumes: door.resumes ?? null, setAt: door.setAt ?? null, total: door.total ?? SECONDS, grace: Boolean(door.grace), before: phase === "introduce" && !door.fall ? (door.before ?? null) : null, twist: door.twist ?? null, tonight: byId(door.tonight)?.id ?? null,
       thinking: door.thinking !== undefined,
       name: role === "them" || phase === "over" ? (door.name ?? null) : null,
       heard: mode === "solo" && slip ? name : null, // the line that says it is already on your screen
-      ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called), shown: politely(door.ending.called) } : null,
+      ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called), shown: politely(door.ending.called), ...(door.ending.first ? { first: mine ? door.ending.first : politely(door.ending.first)! } : {}) } : null,
+      fell: phase === "introduce" && door.fall ? (door.fall.warm ? "warm" : "cold") : null,
       joined: door.them !== undefined,
       clues: role === "them" ? [] : (door.clues ?? []),
       wondering: !door.ending && Boolean(door.wondering),
@@ -405,26 +407,56 @@ export const notYet = mutation({
   returns: v.null(),
   handler: async (ctx, { code, key }) => {
     const door = await mine(ctx, code, key, "you"), before = (door.before ?? 0) - Math.max(0, (door.resumes ?? 0) - Date.now()); // cut your partner off, and the rest of the question isn't yours
-    if (!during(door, "introduce") || before <= Date.now()) return null;
+    if (!during(door, "introduce") || door.fall || before <= Date.now()) return null; // once you've seen his face, there's no going back to ask
     await setClock(ctx, door, "door", before - Date.now(), 0, { phase: "door", before: undefined, spare: undefined, aside: undefined, busy: undefined, grace: undefined });
     return null;
   },
 });
 
-/** "This is..." One go, and it's over. */
+const known = (name: string) => knownNames(name).length > 0 || ordinary(name) !== null;
+/** His face falls, and they've a few seconds to save it. */
+const falls = (ctx: MutationCtx, door: Doc<"doors">, first: string, again: boolean) =>
+  setClock(ctx, door, "introduce", SAVE_SECONDS * 1000, 0, { fall: { first, warm: false, again, since: door.fall?.since ?? door.setAt ?? Date.now() } });
+
+/**
+ * They're halfway through "This is Barry", and he's heard the name. All a phone's ever told is whether he lit up or his face fell.
+ * Once a round, on their own, and only once it's time to say it, so it can't be used to go through a list.
+ */
+export const started = mutation({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.union(v.literal("warm"), v.literal("cold"), v.null()),
+  handler: async (ctx, { code, key, words }) => {
+    const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS);
+    if (door.mode !== "solo" || !during(door, "introduce") || door.fall || (door.resumes ?? 0) > Date.now() || asksInstead(said)) return null;
+    const first = trimTo(nameIn(said), 30);
+    if (!first) return null;
+    if (!sameName(first, door.name ?? "")) { await falls(ctx, door, first, false); return "cold"; }
+    await ctx.db.patch("doors", door._id, { fall: { first, warm: true, again: false, since: door.setAt ?? Date.now() } });
+    return "warm";
+  },
+});
+
+/** "This is..." One go, and it's over, unless his face has fallen and they've not had their go at saving it. True if it's over. */
 export const introduce = mutation({
-  args: { code: v.string(), key: v.string(), words: v.string(), /** Seconds between your partner's question and the first sound out of you. Only a joke for the card. */ pause: v.optional(v.number()) },
-  returns: v.null(),
-  handler: async (ctx, { code, key, words, pause = 0 }) => {
+  args: { code: v.string(), key: v.string(), words: v.string(), /** Seconds between your partner's question and the first sound out of you. Only a joke for the card. */ pause: v.optional(v.number()), /** Nobody could see his face while they were still typing it, so they get the same chance after. */ typed: v.optional(v.boolean()) },
+  returns: v.boolean(),
+  handler: async (ctx, { code, key, words, pause = 0, typed = false }) => {
     const door = await mine(ctx, code, key, "you");
-    if (!during(door, "door", "introduce")) return null;
+    if (!during(door, "door", "introduce")) return true;
     if (asksInstead(words)) throw new ConvexError("Just the name!");
     // It can't have been longer than they've had, whatever the phone says.
-    const stood = door.phase === "introduce" && pause >= PAUSE_FROM && pause <= (Date.now() - (door.setAt ?? 0)) / 1000 + 1 ? Math.floor(pause) : undefined;
-    const called = trimTo(nameIn(trimTo(words, MAX_WORDS)), 30);
+    const stood = door.phase === "introduce" && pause >= PAUSE_FROM && pause <= (Date.now() - (door.fall?.since ?? door.setAt ?? 0)) / 1000 + 1 ? Math.floor(pause) : undefined;
+    const { fall } = door, said = trimTo(words, MAX_WORDS), right = (name: string) => sameName(name, door.name ?? "");
+    const second = fall ? trimTo(changedTo(said, fall.first, known), 30) : "";
+    const called = second || (fall?.warm ? fall.first : trimTo(nameIn(said), 30)); // once he's lit up, a last-second mishearing can't undo it
     if (!called) throw new ConvexError("Nobody caught that. Say the name again.");
-    await finish(ctx, door, sameName(called, door.name ?? "") ? "right" : "wrong", called, { pause: stood });
-    return null;
+    const same = !fall || sameName(called, fall.first);
+    // Let go before they could see it, or the microphone's changed its mind about what it heard. They get their go now.
+    if (!right(called) && (fall ? !fall.warm && !fall.again && !second : typed && door.mode === "solo" && door.phase === "introduce")) { await falls(ctx, door, called, true); return false; }
+    // If the first name isn't in what they said in the end, they never said it. It was misheard, and that isn't held against them.
+    const first = fall && !same && (fall.again || second) ? fall.first : undefined;
+    await finish(ctx, door, right(called) ? "right" : "wrong", called, { pause: stood, first });
+    return true;
   },
 });
 
@@ -469,6 +501,7 @@ async function ranOut(ctx: MutationCtx, door: Doc<"doors">) {
   if (door.phase === "door") await arrive(ctx, door, NAME_SECONDS);
   // Never in the middle of a word. The phone says they're still going, but it's decided here, and it's only the once.
   else if (!door.grace && Date.now() - (door.busy ?? 0) <= MID) await setClock(ctx, door, "introduce", MID_WORD * 1000, 0, { grace: true });
+  else if (door.fall) await finish(ctx, door, door.fall.warm ? "right" : "wrong", door.fall.first); // they did say something
   else await finish(ctx, door, "silent");
 }
 
@@ -529,8 +562,8 @@ export const twist = internalMutation({
   },
 });
 
-const vCard = v.object({ code: v.string(), person: s.who, guest: v.optional(s.guestSeen), name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), pause: v.optional(v.number()), extra: v.optional(v.number()), front: v.optional(v.number()) });
-const showCard = ({ code, person, guest, name, called, how, message, goes, at, spare, pause, extra, front }: Doc<"cards">): CardView => ({ code, person, ...(guest ? { guest } : {}), name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(pause ? { pause } : {}), ...(extra ? { extra } : {}), ...(front ? { front } : {}) });
+const vCard = v.object({ code: v.string(), person: s.who, guest: v.optional(s.guestSeen), name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), first: v.optional(v.string()), pause: v.optional(v.number()), extra: v.optional(v.number()), front: v.optional(v.number()) });
+const showCard = ({ code, person, guest, name, called, how, message, goes, at, spare, first, pause, extra, front }: Doc<"cards">): CardView => ({ code, person, ...(guest ? { guest } : {}), name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(first ? { first } : {}), ...(pause ? { pause } : {}), ...(extra ? { extra } : {}), ...(front ? { front } : {}) });
 
 export const cards = query({
   args: { key: v.string() },
@@ -574,7 +607,7 @@ export const preview = internalQuery({
     const door = await doorByCode(ctx, code);
     if (door?.ending) {
       const { how } = door.ending, called = politely(door.ending.called);
-      if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: `They got the name right. It was close. ${GO}`, how };
+      if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: `${door.ending.first ? "They got the name right, second go." : "They got the name right. It was close."} ${GO}`, how };
       if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}. ${GO}`, how };
       return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: `${how === "caught" ? "They noticed." : door.quit ? "They gave up, and asked." : "There was a very long silence."} ${GO}`, how };
     }

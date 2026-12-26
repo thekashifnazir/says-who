@@ -6,16 +6,17 @@ import { INK } from "./cardart";
 import { hub, woken } from "./mumble";
 import { lens } from "./studio/lens";
 import { COLOURS } from "./theme";
+import { begun, fitToShow } from "./falls";
 
 /**
- * A clip of how it ended, made on the player's own phone while it happens: "Have you two met?", the name, the gunge or the
+ * A clip of how it ended, made on the player's own phone while it happens: "Have you two met?", his face if it falls, the name, the gunge or the
  * cheer, what your partner says, then the card. Nothing's sent anywhere. The microphone has its own AudioContext (listen.ts), and only the
  * game's own noises go through hub(), so the player's voice can't be in it.
  *
  * It's a bonus, so the ending always comes first. If the pictures slow down at all, it's thrown away and there's no button.
  */
 export const W = 720, H = 1280;
-const FPS = 30, BITS = 3_200_000, CARD = 2600; // milliseconds of card at the end
+const FPS = 30, BITS = 3_200_000, CARD = 2600, FALL = 1900; // milliseconds of card at the end, and of his face falling
 const LONGEST = 20_000; // of filming. Nobody's sharing more than that
 const SMOOTH = 45, KEEPS = 0.85; // it has to be running well before we start, and stay that way
 
@@ -27,8 +28,8 @@ export function format(can: (type: string) => boolean, phone: boolean): string |
 /** Is this a quick enough phone, running well enough, to do both? */
 export const quickEnough = (fps: number, cores = 8, memory = 8) => fps >= SMOOTH && cores >= 4 && memory >= 4;
 
-/** What's written over the picture: who's talking, and what you called them. */
-export type Words = { by: "him" | "partner"; text: string; called?: string } | null;
+/** What's written over the picture: who's talking, and what you said. */
+export type Words = { by: "him" | "partner"; text: string; said?: string } | null;
 
 /* ---------- Drawing ---------- */
 
@@ -60,7 +61,7 @@ function address(c: C, y: number) {
 function letter(c: C, words: Words) {
   c.clearRect(0, 0, W, H);
   title(c, 92); address(c, 150);
-  if (!words) return;
+  if (!words?.text) return caption(c, words?.said);
   const partner = words.by === "partner", text = words.text.replaceAll("...", "…").replaceAll("'", "’");
   let size = 50, lines: string[] = [];
   do { c.font = `700 ${size}px ${PLAIN}`; lines = wrap(text, W - 150, (t) => c.measureText(t).width); size -= 3; } while (lines.length > 4 && size > 26);
@@ -70,8 +71,12 @@ function letter(c: C, words: Words) {
   c.fillStyle = INK;
   lines.forEach((l, i) => c.fillText(l, W / 2, y + 22 + (partner ? 34 : 0) + step * (i + 0.78)));
   if (partner) { c.font = `700 25px ${PLAIN}`; c.fillText("Your partner", W / 2, y + 36); }
-  if (words.called) {
-    const said = `“This is… ${words.called}”`;
+  caption(c, words.said);
+}
+/** What you said, across the bottom. */
+function caption(c: C, said?: string) {
+  if (said) {
+    c.strokeStyle = INK; c.lineWidth = 8;
     let big = 60;
     do c.font = `400 ${big--}px ${DISPLAY}`; while (c.measureText(said).width > W - 110);
     const w = c.measureText(said).width + 60;
@@ -87,7 +92,7 @@ export function crop(w: number, h: number): [x: number, y: number, w: number, h:
 
 /* ---------- Filming ---------- */
 
-type Film = { code: string; page: string; type: string; rec: MediaRecorder; bits: Blob[]; c: C; over: C; tap: MediaStreamAudioDestinationNode | null; hub: AudioNode | null; from: number; drew: number; counting: number; count: number; fps: number; timer: number; stuck: number; card: boolean; dropped: boolean };
+type Film = { code: string; page: string; type: string; rec: MediaRecorder; bits: Blob[]; c: C; over: C; tap: MediaStreamAudioDestinationNode | null; hub: AudioNode | null; from: number; drew: number; counting: number; count: number; fps: number; timer: number; stuck: number; card: boolean; fell: boolean; dropped: boolean };
 let film: Film | null = null;
 const made = new Map<string, File>(), watchers = new Set<() => void>();
 const tellThem = () => { for (const w of watchers) w(); };
@@ -117,7 +122,7 @@ function start(code: string, page: string): Film | null {
     const c = sheet(), over = sheet(), stream = c.canvas.captureStream(FPS), audio = woken(), tap = audio?.createMediaStreamDestination() ?? null, from = audio && hub(audio);
     if (tap && from) { from.connect(tap); stream.addTrack(tap.stream.getAudioTracks()[0]!); }
     const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: BITS, audioBitsPerSecond: 128_000 });
-    const now: Film = { code, page, type, rec, bits: [], c, over, tap, hub: from, from: performance.now(), drew: 0, counting: 0, count: 0, fps: lens.fps, timer: 0, stuck: 0, card: false, dropped: false };
+    const now: Film = { code, page, type, rec, bits: [], c, over, tap, hub: from, from: performance.now(), drew: 0, counting: 0, count: 0, fps: lens.fps, timer: 0, stuck: 0, card: false, fell: false, dropped: false };
     rec.ondataavailable = (e) => { if (e.data.size) now.bits.push(e.data); };
     rec.onerror = () => { if (film === now) cut(); };
     rec.onstop = () => {
@@ -185,9 +190,23 @@ export function useFilmAsking(game: GameView, asking: boolean) {
   useEffect(() => { if (!here) return; return () => { const was = film; setTimeout(() => { if (was && film === was && was.rec.state === "paused") cut(); }, 1500); }; }, [here]);
 }
 
-type Told = { live: boolean; how: Ending; his: string; turn: "his" | "theirs"; shown: boolean; card: CardView | null | undefined; called: string | null };
+/** And then the best bit: his face, as he hears the wrong name. Then it waits again, unless they've saved it already. */
+export function useFilmFall(game: GameView) {
+  const { code, fell, role } = game, cold = fell === "cold" && role === "you";
+  useEffect(() => {
+    const now = film;
+    if (!cold || now?.code !== code || now.fell) return;
+    now.fell = true;
+    const name = fitToShow(begun.get(code) ?? "");
+    say(now, { by: "him", text: "", said: name ? `“This is… ${name}…”` : "“This is…”" }); roll(now);
+    const t = setTimeout(() => { if (film === now && now.rec.state === "recording") now.rec.pause(); }, FALL);
+    return () => clearTimeout(t); // the ending's started, and carries on filming
+  }, [cold]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+type Told = { live: boolean; how: Ending; his: string; turn: "his" | "theirs"; shown: boolean; card: CardView | null | undefined; called: string | null; /** They changed it when his face fell. */ changed?: boolean };
 /** The ending, and then the card. Gives back the clip, once there is one. */
-export function useFilmEnding(game: GameView & { quit?: unknown }, { live, how, his, turn, shown, card, called }: Told): File | null {
+export function useFilmEnding(game: GameView & { quit?: unknown }, { live, how, his, turn, shown, card, called, changed }: Told): File | null {
   const { code, person, role, mode, quit } = game, mine = live && role === "you" && mode === "solo" && !quit, theirs = game.aside?.line === 1 ? game.aside.text : "", now = useRef<Film | null>(null), here = useRef(false);
   useEffect(() => {
     if (!mine) return;
@@ -199,8 +218,8 @@ export function useFilmEnding(game: GameView & { quit?: unknown }, { live, how, 
   useEffect(() => {
     const on = now.current;
     if (!on || film !== on || shown) return;
-    const said = how === "caught" ? undefined : called ?? "er…";
-    say(on, turn === "theirs" && theirs ? { by: "partner", text: theirs, called: said } : { by: "him", text: his, called: said });
+    const said = how === "caught" ? undefined : changed ? `“…I mean ${called}!”` : `“This is… ${called ?? "er…"}”`;
+    say(on, turn === "theirs" && theirs ? { by: "partner", text: theirs, said } : { by: "him", text: his, said });
   }, [turn, theirs, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (now.current && film === now.current && shown && card && !now.current.card) void showCard(now.current, card).catch(cut); }, [shown, card]);
   return useSyncExternalStore((w) => { watchers.add(w); return () => { watchers.delete(w); }; }, () => made.get(code) ?? null, () => null);

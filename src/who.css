@@ -60,3 +60,14 @@
 }
 /* The front page hangs trouble above the sheet. This sheet scrolls, so there it'd be cut off and nobody would see it. */
 .forget .sheet > .error { position: static; translate: none; transform: none; width: 100%; max-width: 25rem; margin: 0; text-align: center; font-size: 0.95rem; }
+/* With a keyboard up, the door makes way: the box, the examples and "Go" all stay above it, and the rest's a scroll away. */
+:is([data-room="low"], [data-room="tiny"]) .on-home:has(.forget) { --screen: var(--tall, 100svh); --sheet: min(calc(var(--tall, 100svh) - 3.2rem), 17rem); }
+:is([data-room="low"], [data-room="tiny"]) .forget { height: var(--tall, 100svh); padding-top: 0; }
+:is([data-room="low"], [data-room="tiny"]) .forget .logo { display: none; }
+[data-room="low"] .forget .five { margin-top: 0.3rem; }
+[data-room="tiny"] .on-home:has(.forget) { --sheet: 0rem; }
+[data-room="tiny"] .forget .top, [data-room="tiny"] .forget .five, [data-room="tiny"] .forget .sheet > p:not(.error) { display: none; }
+[data-room="tiny"] .forget { justify-content: flex-end; padding-bottom: 0.4rem; }
+[data-room="tiny"] .forget .sheet { width: min(100% - 1rem, 34rem); height: auto; max-height: 100%; padding-block: 0.4rem; margin: 0 auto; }
+[data-room="tiny"] .like, [data-room="tiny"] .forget .talkbox { max-width: none; }
+[data-room="tiny"] .like .chip { display: flex; gap: 0.3rem; justify-content: center; align-items: center; }

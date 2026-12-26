@@ -4,8 +4,9 @@ import { api } from "../convex/_generated/api";
 import { PARTNER, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, toSpare } from "./best";
-import { useFilmAsking, useFilmEnding } from "./clip";
+import { useFilmAsking, useFilmEnding, useFilmFall } from "./clip";
 import { nameTime, useClock } from "./clock";
+import { begun, useHisFace } from "./falls";
 import { Counting, Pad, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
@@ -32,7 +33,7 @@ import { True } from "./True";
 import { TalkBox } from "./Talk";
 import { LONG } from "./patience";
 import { SendRound } from "./SendRound";
-import { aboutPaper, bodyOf, CLOSED, homeOf, nextUp, tellingLine, themOf, WHO, type Go } from "./types";
+import { aboutPaper, bodyOf, capital, CLOSED, homeOf, nextUp, tellingLine, themOf, WHO, type Go } from "./types";
 
 /**
  * How much room there is. A phone's keyboard covers the page without changing its size, so ask what can really be seen.
@@ -106,11 +107,11 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
   const bubble = useArrive<HTMLDivElement>(), asking = here && stopped, title = useArrive<HTMLHeadingElement>(here && !asking), pause = usePause(here, listening, stirs);
-  const name = async (words: string) => {
+  const { fell = null } = game, live = useHisFace(game, here && solo && !asking);
+  const name = async (words: string, typed = false) => {
     const stood = pause.seconds();
-    cool(); // the microphone's done, and a phone plays everything quietly while it's open
-    named.set(code, words);
-    const worked = await naming.run(() => introduce({ code, key, words, pause: stood }));
+    named.set(code, words); if (!fell) begun.set(code, words);
+    const worked = await naming.run(async () => { if (await introduce({ code, key, words, pause: stood, typed })) cool(); }); // the microphone's done, and a phone plays everything quietly while it's open
     if (!worked) named.delete(code);
     return worked;
   };
@@ -120,8 +121,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   // The clock waits for them, and starts the moment they stop. If this doesn't get through, it starts by itself a bit later.
   useTheirVoice(game, solo ? (line) => { if (coming.stopped) void finished({ code, key, line }).catch(() => {}); } : undefined);
   useAsking(game, () => { pause.asked(); if (role === "you") void finished({ code, key, line: PARTNER }).catch(() => {}); });
-  useFilmAsking(game, asking);
-  useScene({ look: "game", person, ...bodyOf(game.guest), open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading, tonight: game.tonight });
+  useFilmAsking(game, asking); useFilmFall(game);
+  useScene({ look: "game", person, ...bodyOf(game.guest), open: true, mood: fell ? (fell === "warm" ? "delighted" : "hurt") : theirs?.mood ?? "warm", talking, listening: listening && !fell, suspicion: fell ? 0 : game.suspicion, partner, ending: null, reading, tonight: game.tonight });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
   return (
@@ -135,7 +136,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
       <div className="controls">
         <Signal />
         {here ? naming.error : chat.error || naming.error}
-        {here && !asking && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}<Counting left={left} grace={game.grace} /></h1>}
+        {here && !asking && <h1 ref={title} tabIndex={-1} className={`this ${fell ?? ""}`} aria-live="assertive">{role !== "you" ? "Time’s up. What’ll they say?" : fell === "cold" ? <><span className="sr">{capital(his)} face has fallen. </span>“…I mean…”</> : fell ? "Yes! That’s it!" : "“This is…”"}<Counting left={left} grace={game.grace} /></h1>}
         {here && <Pad clues={clues} heard={game.heard} />}
         {solo && <Peek game={game} away={here} talking={talking} busy={stirs} waiting={thinking || listening} button={folded} onCome={setSettling} />}
         {!here && (solo
@@ -144,8 +145,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
           : said)}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : (
-            <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
-              label={here ? `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : `${his[0]!.toUpperCase()}${his.slice(1)} name`}
+            <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
+              label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${his[0]!.toUpperCase()}${his.slice(1)} name`}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : asking ? "Your partner’s here…" : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
               {!here && <><Before lines={game.lines} title="Chat so far" />
@@ -197,7 +198,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
   const [seen, setSeen] = useState(false); // the picture's had its moment
   useEffect(() => { const t = setTimeout(() => setSeen(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useEffect(() => { if (seen && over) setShown(true); }, [seen, over]);
-  const clip = useFilmEnding(game, { live, how, his: last, turn, shown, card, called: ending?.shown ?? null });
+  const clip = useFilmEnding(game, { live, how, his: last, turn, shown, card, called: ending?.shown ?? null, changed: Boolean(ending?.first) });
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
   const bubble = useArrive<HTMLDivElement>();
@@ -205,22 +206,23 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
   // They did say it. The signal went, and the clock on the server didn't know.
   const lost = mine && how === "silent" && !game.quit ? named.get(code) : undefined;
   const { quit } = game, other = quit && quit.by !== role && role !== "watcher";
+  const first = ending?.first, saved = how === "right" && Boolean(first);
   const heading = quit ? (other ? (quit.told ? "They gave up!" : "Your friend’s gone home.") : quit.told ? "You gave up." : "That round’s over.") : lost ? "The signal went." : hid ? (how === "right" ? "They got it out of you." : "You kept it quiet!")
-    : how === "right" ? "Best friends for life." : how === "wrong" ? `It’s not ${ending?.called ?? "that"}.` : how === "caught" ? "Rumbled!" : "You just… stood there.";
+    : saved ? "That was close." : how === "right" ? "Best friends for life." : how === "wrong" ? `It’s not ${ending?.called ?? "that"}.` : how === "caught" ? "Rumbled!" : "You just… stood there.";
   if (!shown) return (
     <section className={`play ended ${how}`}>
       <Top go={go} />
       {turn === "theirs" ? <Bubble by="partner" box={bubble} text={game.aside?.text ?? ""} thinking={false} /> : <Bubble box={bubble} text={last} thinking={false} />}
       <div className="gap" />
       {how === "caught" && <div className="stamp"><span aria-hidden="true">{[0, 1, 2].map((i) => <svg key={i} viewBox="0 0 24 14"><path d="M3 11Q12 -1 21 8" /></svg>)}</span><strong>Rumbled!</strong></div>}
-      {how !== "caught" && !quit && <p className="yours called">“This is… {ending?.called ?? lost ?? "er…"}”</p>}
+      {how !== "caught" && !quit && <p className="yours called">“This is… {first && <>{first}… I mean </>}{ending?.called ?? lost ?? "er…"}”</p>}
     </section>
   );
   return (
     <section className={`result ${how}`}>
       <Top go={go} />
       <h1 ref={title} tabIndex={-1}>{heading}</h1>
-      {card?.spare && <p className="spare">With {toSpare(card.spare)}.{record && <> <b>{record}</b></>}</p>}
+      {card?.spare && <p className="spare">With {toSpare(card.spare)}.{saved && ` Halved, for starting with ${first}.`}{record && <> <b>{record}</b></>}</p>}
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
@@ -241,7 +243,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
         <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
       </>}>
         <dl className="names">
-          {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{ending?.called || lost || "Nothing"}</dd></div>}
+          {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{first && `${first}, then `}{ending?.called || lost || "Nothing"}</dd></div>}
           <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
         </dl>
         {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}

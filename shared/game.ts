@@ -29,6 +29,8 @@ export const LAST = 10; // and for the last ten of those, everybody's staring at
 /** What the phone calls your partner's line, when it says they've finished. */
 export const PARTNER = -1;
 export const MID_WORD = 5; // once, if you're halfway through saying it
+/** To save it, once his face has fallen: "I mean..." */
+export const SAVE_SECONDS = 8;
 export const CAUGHT = 3; // three clumsy questions and they've worked it out
 export const MAX_WORDS = 240; // letters in one go
 
@@ -76,7 +78,10 @@ export type GameView = {
   goes: number;
   /** Only sent to a friend playing the neighbour, and to everybody once it's over. */
   name: string | null;
-  ending: { how: Ending; called: string | null; /** The same, if it's fit for a card. */ shown: string | null } | null;
+  /** `first`: the name they started with, if they changed it when his face fell. */
+  ending: { how: Ending; called: string | null; /** The same, if it's fit for a card. */ shown: string | null; first?: string } | null;
+  /** They've said a name, but it isn't final. warm: he's lit up. cold: his face has fallen, and there's one go at saving it. */
+  fell?: "warm" | "cold" | null;
   /** What you've worked out so far, for the notepad: "Starts with M", "6 letters". Only sent to you and to watchers. */
   clues?: string[];
   /** They've noticed you only ever ask about their things. A proper chat puts it right. */
@@ -92,4 +97,4 @@ export type GameView = {
 };
 
 /** A Christmas card for your mantelpiece. `called` is what you said, right or wrong. */
-export type CardView = { code: string; person: Who; guest?: GuestSeen; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** Which of their cards it is: see fronts.ts. */ front?: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How many seconds you stood there before you said a name, if it was long enough to notice. */ pause?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number; /** Something they really asked. Only on their own results, never saved with the card or sent with its link. */ asked?: string };
+export type CardView = { code: string; person: Who; guest?: GuestSeen; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** Which of their cards it is: see fronts.ts. */ front?: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** What you called them to begin with, if you changed your mind when their face fell. */ first?: string; /** How many seconds you stood there before you said a name, if it was long enough to notice. */ pause?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number; /** Something they really asked. Only on their own results, never saved with the card or sent with its link. */ asked?: string };

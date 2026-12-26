@@ -21,18 +21,18 @@ export type Scene = {
 export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null, reading: false };
 
 /** How the screens talk about each person. The names they could have stay on the server. */
-export const WHO: Record<PersonId, { title: string; the: string; about: string; /** On the front page: a short name, what they're like, and how it stands between you. */ short: string; line: string; pitch: string; he: "he" | "she"; his: "his" | "her" }> = {
-  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", short: "Neighbour", line: "Chatty. Start here.", pitch: "You forgot his name. Act normal.", he: "he", his: "his" },
-  gym: { title: "The gym regular", the: "the gym regular", about: "Enormous. Sincere. Took up reading this week.", short: "Gym regular", line: "Enormous. Sincere.", pitch: "You forgot his name. Act normal.", he: "he", his: "his" },
-  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", short: "Partner’s boss", line: "Hard. Notices everything.", pitch: "You forgot her name. Act normal.", he: "she", his: "her" },
+export const WHO: Record<PersonId, { title: string; the: string; about: string; /** On the front page: a short name, what they're like, and how it stands between you. */ short: string; line: string; pitch: string; he: "he" | "she"; his: "his" | "her"; His: "His" | "Her" }> = {
+  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", short: "Neighbour", line: "Chatty. Start here.", pitch: "You forgot his name. Act normal.", he: "he", his: "his", His: "His" },
+  gym: { title: "The gym regular", the: "the gym regular", about: "Enormous. Sincere. Took up reading this week.", short: "Gym regular", line: "Enormous. Sincere.", pitch: "You forgot his name. Act normal.", he: "he", his: "his", His: "His" },
+  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", short: "Partner’s boss", line: "Hard. Notices everything.", pitch: "You forgot her name. Act normal.", he: "she", his: "her", His: "Her" },
 };
 /** The same for whoever it is, with the little words for them. Some people you make up are "they". */
 export type Them = { title: string; the: string; he: "he" | "she" | "they"; his: "his" | "her" | "their"; him: "him" | "her" | "them"; hes: "he’s" | "she’s" | "they’re" };
 const WORDS = { he: { he: "he", his: "his", him: "him", hes: "he’s" }, she: { he: "she", his: "her", him: "her", hes: "she’s" }, they: { he: "they", his: "their", him: "them", hes: "they’re" } } as const;
 export function themOf({ person, guest }: { person: Who; guest?: Omit<GuestSeen, "look"> | null }): Them {
   if (person !== "guest") return { title: WHO[person].title, the: WHO[person].the, ...WORDS[WHO[person].he] };
-  const title = guest?.title ?? "Somebody";
-  return { title, the: title[0]!.toLowerCase() + title.slice(1), ...WORDS[guest?.they ?? "they"] };
+  const title = guest?.title || "Somebody";
+  return { title, the: title.charAt(0).toLowerCase() + title.slice(1), ...WORDS[guest?.they ?? "they"] };
 }
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Whose cards a visitor borrows, till they've got their own. */

@@ -7,7 +7,7 @@ import { idOf, personOf, type Caller } from "./who.ts";
 
 type Prop = Exclude<Trick, "other">;
 /** One thing somebody noticed about you. It's one of the three, unless it says Who. `what` is the wrong name, the kind of excuse, the story or the thing they own. */
-export type Fact<W extends Who = PersonId> = { from: W; /** Who that was, if it's somebody made up. */ guest?: { title: string; they: "he" | "she" | "they" }; kind: "called" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
+export type Fact<W extends Who = PersonId> = { from: W; /** Who that was, if it's somebody made up. */ guest?: { title: string; they: "he" | "she" | "they" }; kind: "called" | "close" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
 export type Gossip<W extends Who = PersonId> = Fact<W> & { id: string; /** It's about the very thing they've just said. */ fits?: boolean };
 
 /** Good gossip buys a little goodwill. */
@@ -39,13 +39,14 @@ function topic(story: string, yours: string[]): string | null {
 }
 
 /** The two or three things worth repeating from one game, best first. `called` has to be off the list of ordinary names. */
-type Played<C extends Caller> = { person: C; lines: Line[]; story: string | null; how: Ending; called: string | null };
+type Played<C extends Caller> = { person: C; lines: Line[]; story: string | null; how: Ending; called: string | null; /** What they said to begin with, if they saved it. */ first?: string | null };
 export function factsOf(game: Played<PersonId>): Fact[];
 export function factsOf(game: Played<Caller>): Fact<Who>[];
 export function factsOf(game: Played<Caller>): Fact<Who>[] {
   const { person, how, called } = game, from = idOf(person), who = typeof person === "string" ? { from } : { from, guest: { title: person.title, they: person.they } }, yours = game.lines.filter((l) => l.who === "you").map((l) => l.text), out: Fact<Who>[] = [];
   if (how === "silent" && !yours.length) return []; // they wandered off
-  if (how !== "wrong") out.push({ ...who, kind: how, what: "" });
+  if (how === "right" && game.first) out.push({ ...who, kind: "close", what: game.first });
+  else if (how !== "wrong") out.push({ ...who, kind: how, what: "" });
   else if (called) out.push({ ...who, kind: "called", what: called });
   const tried = yours.map(mainProp).filter((p) => p !== undefined);
   const often = (p: Prop) => tried.filter((t) => t === p).length;
@@ -63,6 +64,7 @@ export function noteFor(fact: Fact<Who>): string {
   const { kind, what } = fact, who = inNote(fact);
   switch (kind) {
     case "called": return `They introduced ${who} by the wrong name, ${what}.`;
+    case "close": return `They nearly called ${who} ${what}, then got the name right.`;
     case "right": return `They remembered the name of ${who} in the end.`;
     case "caught": return `They were found out by ${who} for forgetting the name.`;
     case "silent": return `They went quiet and said nothing when it was time to introduce ${who}.`;
@@ -89,6 +91,7 @@ function clause({ from, guest, kind, what }: Fact<Who>): string {
   const they = from === "guest" ? guest?.they ?? "they" : personOf(from).they;
   switch (kind) {
     case "called": return `you introduced ${HIM[they]} as ${what}`;
+    case "close": return `you nearly called ${HIM[they]} ${what}`;
     case "right": return `you got ${HIS[they]} name right in the end`;
     case "caught": return `you forgot ${HIS[they]} name, and it showed`;
     case "silent": return `you just pointed at ${HIM[they]} and said nothing`;

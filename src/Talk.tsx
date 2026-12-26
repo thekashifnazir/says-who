@@ -16,11 +16,11 @@ const tidy = (text: string) => text.replace(/^Speaker \w+: /gm, "").replace(/\s+
 type Turn = { gone: AbortController; line: Listening | null; heard: string; done: boolean; sending: boolean };
 
 /** The microphone, one turn at a time. It keeps what you say while it's still connecting. */
-function useEars(said: (words: string) => void, refused: (why: string) => void) {
+function useEars(said: (words: string) => void, refused: (why: string) => void, live?: (words: string) => void) {
   const hear = useAction(api.voice.hear);
   const [ears, setEars] = useState<"off" | "opening" | "on" | "closing">("off"), [text, setText] = useState("");
-  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused });
-  latest.current = { said, refused };
+  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused, live });
+  latest.current = { said, refused, live };
   const off = () => { turn.current = null; setEars("off"); setText(""); };
   const finish = async () => {
     const t = turn.current;
@@ -38,7 +38,7 @@ function useEars(said: (words: string) => void, refused: (why: string) => void) 
     const t: Turn = (turn.current = { gone: new AbortController(), line: null, heard: "", done: false, sending: false });
     hush(); setText(""); setEars("opening");
     try {
-      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current === t) setText(tidy(w)); }, () => void finish(), t.gone.signal);
+      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current !== t) return; setText(tidy(w)); latest.current.live?.(tidy(w)); }, () => void finish(), t.gone.signal);
       if (turn.current !== t) return void line.stop();
       t.line = line;
       if (t.done) return void finish();
@@ -60,7 +60,11 @@ const BEAT = 900; // milliseconds after the time runs out when keys don't count,
 const HOLD = 350; // milliseconds. Any quicker and it was a tap
 const QUIET = 2500; // milliseconds without a new word, after a tap, and it's sent for them
 type TalkProps = {
-  onSay: (words: string) => Promise<boolean>;
+  onSay: (words: string, typed?: boolean) => Promise<boolean>;
+  /** The words so far, while they're still holding the button. */
+  onLive?: (words: string) => void;
+  /** They've got one more go, so whoever's typing gets their place back. */
+  more?: boolean;
   label: string; placeholder: string; send: string;
   /** Not your turn yet, and why. */
   wait?: string;
@@ -82,10 +86,10 @@ type TalkProps = {
   children?: ReactNode;
 };
 /** Hold to talk, tap to talk, press Space to talk, or type. */
-export function TalkBox({ onSay, label, placeholder, send, wait, both = false, chose = false, hurry, onCut, onListening, begin, onTyping, onStir, children }: TalkProps) {
+export function TalkBox({ onSay, onLive, more = false, label, placeholder, send, wait, both = false, chose = false, hurry, onCut, onListening, begin, onTyping, onStir, children }: TalkProps) {
   const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
   useEffect(() => { mic.refused = false; }, []); // said once is enough
-  const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(both);
+  const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(both), typedLast = useRef(false);
   const swap = (to: boolean) => { cancel(); if (to) cool(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
   useEffect(() => { onTyping?.(typing); }, [typing]); // eslint-disable-line react-hooks/exhaustive-deps
   // Never on top of their own words. It has to happen inside the tap, or a phone won't bring its keyboard up.
@@ -98,8 +102,9 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
   }, [begin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
   const { ears, text, start, finish, cancel } = useEars(
-    (words) => { if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
+    (words) => { typedLast.current = false; if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
     (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true); setNote(why); } },
+    onLive,
   );
   // Time's up. It's the same box, so whoever's typing keeps their place and their keyboard.
   useLayoutEffect(() => {
@@ -110,6 +115,7 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
     if (draft.trim() && !only) onCut?.(draft.trim());
     setDraft(""); setNote("");
   }, [both]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (more && typedLast.current) box.current?.focus(); }, [more]);
   const live = ears === "opening" || ears === "on", [tapped, setTapped] = useState(false);
   // They tapped rather than held, so there's nothing to let go of. Once they've gone quiet, it's sent.
   useEffect(() => { if (!tapped || ears !== "on" || !text) return; const t = setTimeout(() => void finish(), QUIET); return () => clearTimeout(t); }, [tapped, ears, text]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,7 +146,8 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
     const words = draft.trim(), asked = both;
     if (!words || only || wait || performance.now() < deaf.current) return;
     setNote(""); setDraft("");
-    if (!(await onSay(words)) && part.current === asked) setDraft((now) => now || words);
+    typedLast.current = true;
+    if (!(await onSay(words, true)) && part.current === asked) setDraft((now) => now || words);
   };
   const late = hurry !== undefined && hurry <= 1;
   useEffect(() => { if (!late) return; if (live) void finish(); else if (draft.trim()) void submit(); }, [late]); // eslint-disable-line react-hooks/exhaustive-deps

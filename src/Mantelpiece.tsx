@@ -14,17 +14,17 @@ const says = ({ person, guest, front = 0 }: AnyCard) => (guest ? guestSays(guest
 /** The whole card in words, for anybody who can't see it. */
 export function label(card: AnyCard): string {
   const { message, signature, note, asked, under } = parts(card);
-  return `Christmas card from ${themOf(card).the}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${asked ? ` You asked: ${asked} ${under}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
+  return `Christmas card from ${themOf(card).the}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${card.first && !note ? ` ${card.first} is crossed out.` : ""}${note ? ` ${card.first ? `${card.first} and ${card.called} are` : `${card.called} is`} crossed out. ${note}` : ""}${asked ? ` You asked: ${asked} ${under}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
 }
 
 function Picture({ card, size }: { card: AnyCard; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { code, message, how, name, called, person, front, pause, asked, guest } = card;
+  const { code, message, how, name, called, person, front, pause, asked, guest, first } = card;
   useEffect(() => {
     let gone = false;
     void inked(person).then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
     return () => { gone = true; };
-  }, [code, message, how, name, called, person, front, pause, asked, JSON.stringify(guest), size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, message, how, name, called, person, front, pause, asked, first, JSON.stringify(guest), size]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} width={WIDE * size} height={TALL * size} aria-hidden="true" />;
 }
 
