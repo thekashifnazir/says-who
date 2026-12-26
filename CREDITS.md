@@ -6,9 +6,9 @@
 
 **Their voices** were designed with ElevenLabs from a written description. Nobody's voice is copied. If one can't be made in time, you hear a mumble made in your browser.
 
-**The doorstep** is drawn live with [three.js](https://threejs.org) (MIT licence). The set, the characters, the cards and the sound effects are made in code. There are no bought or downloaded models.
+**The doorstep** is drawn live with [three.js](https://threejs.org) (MIT licence). The set, the characters, the cards and the smaller sound effects are made in code. There are no bought or downloaded models.
 
-**The music** was made with ElevenLabs.
+**The music**, a tune for each person at the door and a few more, **and the noises** when it ends were made with ElevenLabs.
 
 **The small talk** comes from real stories on BBC News, Newsround and the Met Office, put into new words. The stories, and the photos of their pages, belong to their owners, who have nothing to do with this game.
 

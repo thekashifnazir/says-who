@@ -102,6 +102,6 @@ AI players tried it in rounds, and the rules changed after each. Three AI judges
 Everybody at the door learned to move. Clues come in a different order each game, and names get half said (`shared/suggested.ts`). Question after question raises an eyebrow till you have a proper chat (`shared/fishing.ts`). The old game's tables came out of the code.
 
 ### 2026-12-26 - db6bf85 to a1cb333
-They speak (63eb4b7). "Give me a hint" gives an idea, not a line to copy (`src/ideas.ts`). You choose who's knocking, each with their own colours (`src/theme.ts`). Your partner looks different each time, and the clock can move (`shared/arrival.ts`). Quiet music on the front page and the results, never at the door (`src/music.ts`). Next: real people.
+They speak (63eb4b7). "Give me a hint" gives an idea, not a line to copy (`src/ideas.ts`). You choose who's knocking, each with their own colours (`src/theme.ts`). Your partner looks different each time, and the clock can move (`shared/arrival.ts`). Quiet music on the front page and the results. Later, a tune for each person at the door, which drops while they talk and stops while your microphone's on (`src/music.ts`), and proper noises for the endings (`src/noises.ts`). Next: real people.
 
 The code is AI-generated under Kashif Nazir's direction.

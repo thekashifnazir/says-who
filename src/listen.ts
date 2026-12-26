@@ -27,6 +27,10 @@ let line: Promise<Line> | null = null;
 let busy = false;
 /** Is the button down? They keep quiet while it is. */
 export const isListening = () => busy;
+const watchers = new Set<() => void>();
+/** For the music, which stops dead while the microphone's on. */
+export const whenListening = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
+const setBusy = (now: boolean) => { busy = now; for (const w of watchers) w(); };
 let leaving = false; // the page was hidden halfway through a go, so close up after it
 let idle: ReturnType<typeof setTimeout> | undefined;
 
@@ -131,13 +135,13 @@ if (typeof document !== "undefined") document.addEventListener("visibilitychange
 /** One go at talking: from pressing the button to letting go. `left` is for leaving the page: it lets go of everything. */
 export async function listen(getPass: GetPass, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {
   if (busy) throw new Error("Already listening.");
-  busy = true;
+  setBusy(true);
   clearTimeout(idle);
   hush(); // or it hears them instead of you
   let over = false;
   let heard = 0;
   let using: Mic | null = null;
-  const finish = () => { if (over) return; over = true; busy = false; using?.off(); left.removeEventListener("abort", leave); };
+  const finish = () => { if (over) return; over = true; setBusy(false); using?.off(); left.removeEventListener("abort", leave); };
   let gone: (error: Error) => void = () => {};
   const quit = new Promise<never>((_, no) => (gone = no));
   quit.catch(() => {});

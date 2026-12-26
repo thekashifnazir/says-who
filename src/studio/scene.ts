@@ -168,7 +168,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     if (Math.abs(fx - faceX) + Math.abs(fy - faceY) > 1) { faceX = fx; faceY = fy; onFace(fx, fy); }
 
     const goo = ending === "wrong" ? since - STARE : -1;
-    if (goo > 0.12 && !landed) { landed = true; if (!still) sfx.splat(); }
+    if (goo > 0.12 && !landed) { landed = true; sfx.splat(); }
     who.fleck(ending === "wrong" && (still || goo > 0.3) ? Math.min(1, still ? 1 : (goo - 0.3) * 0.6) : 0);
     gunge.update(still && ending === "wrong" ? 9 : goo, W, H, [x, y - H * 0.055], still);
   }
@@ -240,7 +240,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
         // With motion off there's no swing and no shake: you see their face, and then you see the door.
         if (still && c.ending === "caught") cut = window.setTimeout(() => { if (!gone) { since = SLAM + 0.55; draw(0); draw(0.001); sfx.slam(); } }, 2300); landed = false; bits.visible = false;
         if (c.ending === "right") pop();
-        if (!still && c.ending && c.ending !== "silent") sfx[c.ending]();
       }
       if (c.partner < was.partner - 0.3) { partner.reset(); squeaked = false; }
       if (still) draw(0.016);

@@ -14,7 +14,8 @@ import { hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
-import { useMusic } from "./music";
+import { useMusic, useRoundMusic } from "./music";
+import { useEnding } from "./noises";
 import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { coming } from "./studio/coming";
@@ -87,6 +88,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
   const bubble = useArrive<HTMLDivElement>(), title = useArrive<HTMLHeadingElement>(here);
   const name = async (words: string) => {
+    cool(); // the microphone's done, and a phone plays everything quietly while it's open
     named.set(code, words);
     const worked = await naming.run(() => introduce({ code, key, words }));
     if (!worked) named.delete(code);
@@ -98,6 +100,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   // The clock waits for them, and starts the moment they stop. If this doesn't get through, it starts by itself a bit later.
   useTheirVoice(game, solo ? (line) => { if (coming.stopped) void finished({ code, key, line }).catch(() => {}); } : undefined);
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
+  useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
   return (
     <section className="play">
@@ -153,7 +156,7 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
 }
 
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
-const ENDING_SECONDS = { right: 3.2, wrong: 4.6, caught: 3.8, silent: 3.2 } as const;
+const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
 function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live: boolean; go: Go }) {
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
@@ -164,6 +167,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
   useEffect(() => { cool(); hasPlayed(); }, []);
+  useEnding(how, live, spare ? spare - extra : undefined);
   useLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
   useMusic(shown && !talking && !busy ? "card" : null);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { saying, type GameView, type Mood } from "../shared/game";
 import { isListening } from "./listen";
+import { HIS_TURN } from "./noises";
 import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 
 /** Their real voice. The words are on the screen already, so if it isn't here soon they mumble that line instead. */
@@ -15,6 +16,7 @@ export type Talk = GameView & { voice?: Voice };
 export const SOON = 5000; // milliseconds he'll wait for his voice while it's being made. It's nearly always here in one or two
 const NEXT = 6000; // and for his next sentence, because half a line's worse than a pause
 const GAP = 0.22; // seconds between one sentence and the next
+const LAST_LOUD = 1.7; // his last words have a brass band to beat
 const LOUD = 0.11; // how loud a clip's made, near enough, whoever recorded it
 
 const sounds = new Map<string, Promise<AudioBuffer>>();
@@ -70,7 +72,7 @@ function sentence(code: string, line: number, at: number, audio: AudioContext, m
 const spoken = new Set<string>();
 
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
-export async function speak(game: Talk, line: number, text: string, mood: Mood): Promise<void> {
+export async function speak(game: Talk, line: number, text: string, mood: Mood, loud = 1): Promise<void> {
   const { code, person } = game, on = speakers();
   hush();
   if (isListening()) return;
@@ -104,7 +106,7 @@ export async function speak(game: Talk, line: number, text: string, mood: Mood):
   let at = audio.currentTime + 0.03;
   for (let n = 0, buffer: AudioBuffer | null | "end" = first; buffer && buffer !== "end" && !stopped; ) {
     const source = new AudioBufferSourceNode(audio, { buffer });
-    source.connect(new GainNode(audio, { gain: evenOut(buffer.getChannelData(0)) })).connect(fade);
+    source.connect(new GainNode(audio, { gain: evenOut(buffer.getChannelData(0)) * loud })).connect(fade);
     at = Math.max(at, audio.currentTime + 0.02);
     source.start(at);
     sources.push(source);
@@ -134,7 +136,8 @@ export function useLastWords(game: Talk, live: boolean, text: string, mood: Mood
   const { code, lines, voice, ending } = game;
   useEffect(() => heard(code, voice), [code, voice]);
   useEffect(() => {
-    if (live) void speak(game, ending?.how === "caught" ? lines.length - 1 : lines.length, text, mood);
-    return hush;
+    if (!live || !ending) return;
+    const timer = setTimeout(() => void speak(game, ending.how === "caught" ? lines.length - 1 : lines.length, text, mood, LAST_LOUD), HIS_TURN[ending.how]);
+    return () => { clearTimeout(timer); hush(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }

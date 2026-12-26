@@ -140,10 +140,21 @@ function hiss(audio: BaseAudioContext): AudioBuffer {
 }
 
 export const VOLUME = 0.55;
-/** The last thing before the speakers: turns down anything that jumps out. */
+const lids = new WeakMap<BaseAudioContext, AudioNode>();
+/** Where him and a brass band meet. Both at once would crackle, so nothing gets past this any louder than a phone can play. */
+export function lid(audio: BaseAudioContext): AudioNode {
+  let had = lids.get(audio);
+  if (!had) {
+    had = new DynamicsCompressorNode(audio, { threshold: -4, knee: 0, ratio: 20, attack: 0.001, release: 0.08 });
+    had.connect(new GainNode(audio, { gain: 0.74 })).connect(audio.destination); // browsers turn everything up a bit after squashing it
+    lids.set(audio, had);
+  }
+  return had;
+}
+/** Turns down anything that jumps out. */
 export function speaker(audio: BaseAudioContext): GainNode {
   const knob = new GainNode(audio, { gain: VOLUME });
-  knob.connect(new DynamicsCompressorNode(audio, { threshold: -16, knee: 10, ratio: 5, attack: 0.004, release: 0.12 })).connect(audio.destination);
+  knob.connect(new DynamicsCompressorNode(audio, { threshold: -16, knee: 10, ratio: 5, attack: 0.004, release: 0.12 })).connect(lid(audio));
   return knob;
 }
 
@@ -170,6 +181,10 @@ let talking = false;
 let stopNow: (() => void) | null = null;
 const watchers = new Set<() => void>();
 const setTalking = (now: boolean) => { if (talking !== now) { talking = now; for (const w of watchers) w(); } };
+
+/** For anything that has to get out of their way. */
+export const isTalking = () => talking;
+export const whenTalking = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 
 /** Says it, near enough. Finishes when they do. With the sound off the mouth still moves. */
 export function mumble(text: string, person: PersonId, mood: Mood): Promise<void> {

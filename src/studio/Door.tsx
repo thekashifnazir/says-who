@@ -101,6 +101,13 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
     return () => { clearTimeout(first); clearInterval(more); waits.forEach(clearTimeout); };
   }, [state, open]);
 
+  // Nor any gunge to land or door to shut, but you still hear it.
+  useEffect(() => {
+    if (state !== "flat" || (ending !== "wrong" && ending !== "caught")) return;
+    const timer = setTimeout(() => void import("./sfx").then(({ sfx }) => (ending === "wrong" ? sfx.splat() : sfx.slam())).catch(() => {}), ending === "wrong" ? 1200 : 2450);
+    return () => clearTimeout(timer);
+  }, [state, ending]);
+
   useEffect(() => { live.current?.cue(latest.current); }, [person, open, mood, talking, listening, suspicion, partner, ending, reading, state]);
 
   return (
