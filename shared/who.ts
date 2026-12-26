@@ -4,7 +4,7 @@ import type { PersonId, Who } from "./game.ts";
 import type { Guest } from "./guest.ts";
 import { GUEST_NAMES } from "./guestnames.ts";
 import { PEOPLE, type Person } from "./people.ts";
-import { propsIn, shares, type Prop } from "./tricks.ts";
+import { shares, type Prop } from "./tricks.ts";
 
 /** One of the three by id, or a guest, whole. */
 export type Caller = PersonId | Guest;
@@ -42,11 +42,13 @@ const AFTER_IT: Record<Guest["places"][number]["trick"], RegExp> = {
 };
 export function placeIn(said: string, who: Caller): Spot | undefined {
   if (typeof who === "string" || /\bmy (name|badge|parcel|mug)\b/i.test(said) || !/\?|\b(read|what|who|whose|how|sign)\b/i.test(said)) return undefined;
+  // Only the bit that's asking. A label mentioned on the way isn't a question about one.
+  said = said.split(/(?<=[.?!])\s+/).filter((l) => /\?|\b(read|what|whose|how do|sign)\b/i.test(l)).at(-1) ?? said;
   const love = loveOf(who), fits = who.places.map((p, i) => {
     if (!AFTER_IT[p.trick].test(said)) return { i, n: 0 };
     // Word for word, and what they love counts for less, because it's in most of them.
     const words = [...new Set(`${p.place} ${p.hint}`.toLowerCase().match(/[a-z]{4,}/g) ?? [])].filter((w) => !SAYING.test(w));
-    return { i, n: words.reduce((n, w) => n + (shares(w, said) || propsIn(w).some((x) => propsIn(said).includes(x) && x !== "call" && x !== "form") ? (shares(w, love) ? 1 : 2) : 0), 0) };
+    return { i, n: words.reduce((n, w) => n + (shares(w, said) ? (shares(w, love) ? 1 : 2) : 0), 0) };
   }).sort((a, b) => b.n - a.n);
   return fits[0]?.n ? `place${fits[0].i}` : undefined;
 }
