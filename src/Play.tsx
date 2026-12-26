@@ -1,8 +1,9 @@
 import { useAction, useMutation, useQuery } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { NAME_SECONDS, type CardView, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
+import { against, toSpare } from "./best";
 import { drawCard } from "./card";
 import { useClock } from "./clock";
 import { Hider, SendLink, StillThere } from "./Friend";
@@ -153,7 +154,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
   const { code, person, role, name, ending } = game, how = ending?.how ?? "silent";
   const card = useQuery(api.games.card, { code });
-  const { answer, busy, error } = useStart(go);
+  const { answer, busy, error } = useStart(go), spare = card?.spare, record = useMemo(() => (role === "you" && spare ? against(person, code, spare) : ""), [role, person, code, spare]);
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
   useEffect(() => cool(), []);
@@ -182,6 +183,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
     <section className={`result ${how}`}>
       <Top go={go} />
       <h1 ref={title} tabIndex={-1}>{heading}</h1>
+      {card?.spare && <p className="spare">With {toSpare(card.spare)}.{record && <> <b>{record}</b></>}</p>}
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
