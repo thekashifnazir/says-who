@@ -1,6 +1,7 @@
 /**
  * Is Supermemory worth having? The same thirty situations, by meaning and by our plain word match, marked on whether the right note came up first.
- * The situations and the pass mark (0.5, the one the game uses) were settled before the first run.
+ * The situations and the first bar, 0.5, were settled before the only run. It always found something at 0.5, fitting or not, so the game
+ * now uses 0.6. That was picked afterwards from these same answers, so its marks are kinder than a fresh thirty would be.
  *
  *   node eval/remember.ts add superrag     puts the notes in, in test spaces, on the practice copy
  *   node eval/remember.ts ready superrag   how many can be found yet
@@ -13,7 +14,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { plainFit } from "../shared/gossip.ts";
 import { SITUATIONS, STREETS } from "./situations.ts";
 
-const FILE = new URL("./results/remember.json", import.meta.url), MARK = 0.5;
+const FILE = new URL("./results/remember.json", import.meta.url), BARS = { "": 0.5, " at 0.6": 0.6 };
 type Answer = { said: string; ms: number; found: { fact: string | null; alike: number; text?: string }[] };
 type Saved = { when?: string; answers: Record<string, Answer[]>; marks?: unknown; deleted?: Record<string, unknown> };
 const saved: Saved = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { answers: {} };
@@ -23,7 +24,7 @@ const run = (name: string, args: object) => JSON.parse(execFileSync("npx", ["con
 
 export function score(answers: Record<string, Answer[]>) {
   const picks: Record<string, (i: number) => string | null> = { "word match": (i) => STREETS[SITUATIONS[i]!.street].find((f) => plainFit(f, SITUATIONS[i]!.said))?.what ?? null };
-  for (const [way, all] of Object.entries(answers)) picks[way] = (i) => all[i]!.found.find((f) => f.alike >= MARK && f.fact)?.fact ?? null;
+  for (const [way, all] of Object.entries(answers)) for (const [at, bar] of Object.entries(BARS)) picks[way + at] = (i) => all[i]!.found.find((f) => f.alike >= bar && f.fact)?.fact ?? null;
   return Object.fromEntries(Object.entries(picks).map(([way, pick]) => {
     const right = SITUATIONS.map(({ want }, i) => pick(i) === want), of = (how: string) => SITUATIONS.filter((s, i) => s.how === how && right[i]).length;
     const waits = (answers[way] ?? []).map((a) => a.ms).sort((a, b) => a - b);

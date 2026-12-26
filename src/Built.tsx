@@ -111,7 +111,7 @@ heard:
         <Tool name="Supermemory" job="Picks the gossip." look="yellow" art={WHISPER}>
           <p>A question about a locker sticker brought up parcels, because it matches meaning. On 25 December 2026, all nine searches took under half a second.</p>
           <Code why="“who” is whoever’s at the door. The filter leaves out what they said themselves, so nobody passes on their own gossip.">{`{ query: said, searchMode: "chunks",
-  limit: 5, threshold: 0.5,
+  limit: 8, threshold: 0.6,
   filter: { field: "from",
     operator: "neq", value: who } }`}</Code>
         </Tool>

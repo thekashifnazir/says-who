@@ -326,7 +326,7 @@ export const heard = internalMutation({
     // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
     await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion });
     const { person, guest, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
-    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, door, name, said), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
+    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, door, name, [...lines.filter((l) => l.who === "you").map((l) => l.text), said]), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
   },
 });
 

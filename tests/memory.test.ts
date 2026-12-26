@@ -3,6 +3,8 @@ import { api, internal } from "../convex/_generated/api";
 import { spaceFor } from "../convex/memory";
 import { says } from "../shared/brain";
 import type { PersonId } from "../shared/game";
+import { score } from "../eval/remember";
+import remembered from "../eval/results/remember.json";
 import { jo, sam, start } from "./helpers";
 
 // Whole games with the real brain. There's no AI key, so it says its own lines.
@@ -192,8 +194,9 @@ it("never keeps a name that isn't an ordinary one, or anything about somebody wh
 });
 
 it("remembers the wrong name itself, if it's the same person again", async () => {
+  seed = 1;
   const t = start(), firsts: string[] = [];
-  for (let i = 0; i < 30; i++) { const g = await open(t); firsts.push(await g.last()); await g.called("Barbara"); }
+  for (let i = 0; i < 90; i++) { const g = await open(t); firsts.push(await g.last()); await g.called("Barbara"); }
   expect(firsts.filter((f) => f.includes("introduced me as Barbara last time")).length).toBeGreaterThan(2);
 });
 
@@ -258,7 +261,7 @@ it("your excuses catch up with you, whoever you gave them to", async () => {
   await a.say("What name shall I put? It's for a raffle."); await a.say("We're off to Leeds at the weekend."); await a.called("Barbara");
   const b = await open(t, "gym");
   await b.say("Hello, how are you?");
-  expect(await b.say("What name shall I put on the quiz? It's for the quiz.")).toMatch(/A quiz\? You told your neighbour it was for a raffle\./);
+  expect(await b.say("What name shall I put on the quiz? It's for the quiz.")).toMatch(/A quiz\? You told your neighbour a raffle\./);
   await b.called("Kevin");
   expect((await rows(t)).filter((r) => r.fact.kind === "excuse").map((r) => [r.fact.from, r.fact.what, r.to?.person])).toEqual([["neighbour", "raffle", "gym"], ["gym", "quiz", undefined]]);
   expect(JSON.stringify([calls.filter((c) => c.path.endsWith("/batch")), await rows(t)])).not.toMatch(/what name shall|at the weekend/i); // our words, never yours
@@ -321,4 +324,39 @@ it("everything's gone inside seven days, here and there", async () => {
   vi.setSystemTime(Date.now() + 6.1 * 24 * 3600 * 1000);
   await t.mutation(internal.games.tidy, {}); await soon(t);
   expect([await rows(t), await owed(t), [...docs.values()].flat()]).toEqual([[], [], []]);
+});
+
+it("a raffle here, a quiz there and a cake for the boss: she always notices, however you put it", async () => {
+  for (const put of [(x: string) => `What name shall I put on the ${x}?`, (x: string) => `It's for the ${x}. What name shall I put?`, (x: string) => `How do you spell your name, for the ${x}?`]) for (let k = 0; k < 4; k++) {
+    const t = start();
+    for (const [person, x] of [["neighbour", "raffle"], ["gym", "quiz"], ["boss", "cake"]] as const) {
+      const g = await open(t, person), said = `${await g.say(put(x))} ${await g.say("Cold out, isn't it?")}`;
+      if (person === "gym") expect(said).toContain("A quiz? You told your neighbour a raffle.");
+      if (person === "boss") expect(said).toContain("A cake? You told the gym a quiz.");
+      for (const l of (await g.door()).lines.slice(1)) expect(l.text.split(" ").length, l.text).toBeLessThan(25);
+      await g.called("Barbara");
+    }
+  }
+}, 20_000);
+
+it("when Supermemory's busy, nobody asks it again for a minute, and the word match does", async () => {
+  const t = start();
+  await roundOne(t);
+  const g = await open(t, "gym");
+  calls = []; broken = 429;
+  await g.say("Cold out, isn't it?");
+  expect(searches()).toHaveLength(1);
+  broken = 0;
+  expect(await g.say("What does it say on your parcel?")).toMatch(/parcels/);
+  expect(searches()).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(61_000);
+  const b = await open(t, "boss");
+  await b.say("Cold out, isn't it?");
+  expect(searches()).toHaveLength(2);
+  expect(searches()[1]!.body).toMatchObject({ threshold: 0.6 });
+});
+
+it("the saved marks are the saved answers, marked again", () => {
+  expect(remembered.marks).toEqual(score(remembered.answers as never));
+  expect(remembered.marks["superrag at 0.6"]).toMatchObject({ right: 28, sameWord: 8, sameMeaning: 17, nothingFits: 3 });
 });

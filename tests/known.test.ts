@@ -44,11 +44,11 @@ const same = (a: Fact<Who>, b: Fact<Who>) => a.from === b.from && a.guest?.title
 
 it("notices when your stories don't match", () => {
   const two = [f("gym", "excuse", "quiz"), f("neighbour", "excuse", "raffle")];
-  expect(tell("boss", clashes(two, "", same)[0]!, 0, [])).toBe("A man from your gym says it's for a quiz. Your neighbour says a raffle. Which is it?");
-  expect(tell("boss", clashes(two.slice(1), "What name do I put on the form? It's for the form.", same)[0]!, 0, [])).toBe("A form? You told your neighbour it was for a raffle. Which is it?");
-  expect(tell("neighbour", clashes([f("boss", "loves", "sprouts"), f("guest", "hates", "sprouts", "Your dentist")], "", same)[0]!, 0, [])).toBe("Your partner's boss says you love sprouts. Your dentist says you hate them. Which is it?");
-  expect(clashes([f("gym", "excuse", "quiz"), f("gym", "excuse", "raffle")], "", same)).toEqual([]); // he'd not argue with himself
-  expect(clashes([f("gym", "excuse", "quiz"), f("neighbour", "excuse", "quiz")], "It's for the quiz, what name?", same)).toEqual([]);
+  expect(tell("boss", clashes(two, [], same)[0]!, 0, [])).toBe("The gym says a quiz. Your neighbour says a raffle. Which is it?");
+  expect(tell("boss", clashes(two.slice(1), ["What name do I put on the form? It's for the form."], same)[0]!, 0, [])).toBe("A form? You told your neighbour a raffle. Which is it?");
+  expect(tell("neighbour", clashes([f("boss", "loves", "sprouts"), f("guest", "hates", "sprouts", "Your dentist")], [], same)[0]!, 0, [])).toBe("Your partner's boss says you love sprouts. Your dentist says you hate them. Which is it?");
+  expect(clashes([f("gym", "excuse", "quiz"), f("gym", "excuse", "raffle")], [], same)).toEqual([]); // he'd not argue with himself
+  expect(clashes([f("gym", "excuse", "quiz"), f("neighbour", "excuse", "quiz")], ["It's for the quiz, what name?"], same)).toEqual([]);
 });
 
 it("asks after your business as if it's theirs, short enough to follow", () => {

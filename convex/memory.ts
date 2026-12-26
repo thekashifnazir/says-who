@@ -29,6 +29,8 @@ import { noticed, who } from "./schema";
  */
 const KEPT = 6 * 24 * 60 * 60 * 1000; // we say a week, and this leaves a day for a delete that has to be tried again
 const WAIT = 1500; // it holds up an answer
+/** How alike it has to be. In our thirty tries nothing right was under 0.605, and at 0.5 it always found something, whether it fitted or not. See eval/remember.ts. */
+export const BAR = 0.6;
 
 /** One space for each player. It's made from their key, and can't be turned back into it. */
 export async function spaceFor(key: string): Promise<string> {
@@ -103,7 +105,7 @@ export const owe = internalMutation({
 
 const same = (a: Fact<Who>, b: Fact<Who>) => a.from === b.from && a.guest?.title === b.guest?.title;
 /** What this person could have heard: from anybody else, not told yet, and no help with today's name. Newest first, but if your stories don't match, that comes before anything. */
-export async function heardBy(ctx: MutationCtx, door: Pick<Doc<"doors">, "_id" | "you" | "person" | "guest">, name: string, said = "") {
+export async function heardBy(ctx: MutationCtx, door: Pick<Doc<"doors">, "_id" | "you" | "person" | "guest">, name: string, said: string[] = []) {
   const them = { from: door.person, guest: door.guest, kind: "right", what: "" } as const;
   const rows = await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", door.you)).order("desc").take(40);
   const all = rows.filter((r) => !same(r.fact, them) && safe(r.fact, name)).map((r) => ({ id: r._id, sent: r.sent, old: Date.now() - r._creationTime > 20 * 60 * 60 * 1000, row: r, ...r.fact }));
@@ -111,7 +113,7 @@ export async function heardBy(ctx: MutationCtx, door: Pick<Doc<"doors">, "_id" |
   type Told = (typeof all)[number] & Pick<Gossip<Who>, "clash">;
   const fresh = all.filter((g) => !g.row.told && !old.has(g.what));
   // An excuse that's been passed on already still catches you out with somebody new.
-  const caught = clashes(all.filter((g) => g.row.to?.door !== door._id), said, same).filter((g) => !g.clash?.from && safe(g, name)), two: Told[] = caught.length ? caught : clashes(fresh, "", same).filter((g) => safe(g, name));
+  const caught = clashes(all.filter((g) => g.row.to?.door !== door._id), said, same).filter((g) => !g.clash?.from && safe(g, name)), two: Told[] = caught.length ? caught : clashes(fresh, [], same).filter((g) => safe(g, name));
   const rest: Told[] = fresh.filter((g) => !two.some((t) => t.id === g.id));
   return [...two, ...rest].slice(0, 8).map(({ row: _, ...g }) => g);
 }
@@ -127,14 +129,15 @@ export async function tellOnce(ctx: MutationCtx, id: Id<"gossip">, door: Doc<"do
 
 /** Which facts fit what they've just said, best first, by meaning. Null if there's no telling, and the plain match has to do. */
 export async function fitting(ctx: ActionCtx, key: string, who: Who, said: string): Promise<string[] | null> {
-  if (!env.SUPERMEMORY_API_KEY || !(await limits.limit(ctx, "dayRecall")).ok) return null;
+  if (!env.SUPERMEMORY_API_KEY || !(await limits.check(ctx, "memoryBusy")).ok || !(await limits.limit(ctx, "dayRecall")).ok) return null;
   const from = Date.now();
   try {
-    const body = { query: said, searchMode: "chunks", limit: 8, threshold: 0.5, ...(who === "guest" ? {} : { filter: { field: "from", operator: "neq", value: who } }) }; // one person you made up can hear about you from another
+    const body = { query: said, searchMode: "chunks", limit: 8, threshold: BAR, ...(who === "guest" ? {} : { filter: { field: "from", operator: "neq", value: who } }) }; // one person you made up can hear about you from another
     const got = (await supermemory(`${await spaceFor(key)}/search`, "POST", body, WAIT)) as { results?: { metadata?: { fact?: unknown } }[] } | null;
     console.info(`Supermemory took ${Date.now() - from}ms and found ${got?.results?.length ?? 0}`);
     return (got?.results ?? []).map((r) => r.metadata?.fact).filter((id) => typeof id === "string");
   } catch (error) {
+    if (/answered 429/.test(String(error))) await limits.limit(ctx, "memoryBusy"); // too many at once, so nobody asks for a minute, and the plain match does
     await trouble(ctx, error);
     return null;
   }
