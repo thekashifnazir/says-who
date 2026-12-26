@@ -1,4 +1,5 @@
 import { TITLE } from "../shared/title.ts";
+import { createFunctionHandle } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
@@ -8,10 +9,11 @@ import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
 import { callFor, rings, seedFrom } from "../shared/ringing.ts";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import type { vPart } from "./alerts";
+import type { Clock } from "./components/pausableClock/time.ts";
 import { presence } from "./lib/here.ts";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
@@ -83,14 +85,21 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
 /** What's left of their own time, in milliseconds. It doesn't go down while the clock's stopped. */
 const leftOf = ({ endsAt = 0, resumes = 0 }: Doc<"doors">) => endsAt - Math.max(Date.now(), resumes);
 
-/**
- * Sets the clock: `left` milliseconds, starting in `wait` milliseconds. There's only ever one that counts. Any older one's message
- * finds the end isn't when it thought, and does nothing. Even a stopped clock has an end, so no game can be left hanging.
- */
+const clock = components.pausableClock.lib;
+/** The door keeps a copy of its clock, saved in the same go, so a phone's `view` has only the one thing to read. */
+const copied = ({ endsAt, from, setAt }: Clock): Partial<Doc<"doors">> => ({ endsAt: endsAt ?? undefined, resumes: from !== null && from > setAt ? from : undefined, setAt, timed: true });
+
+/** Starts the clock again: `left` milliseconds, from `wait` milliseconds from now. There's one for each door, so any older one's gone. */
 async function setClock(ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "introduce", left: number, wait = 0, more: Partial<Doc<"doors">> = {}) {
-  const now = Date.now(), starts = Math.round(now + wait), endsAt = Math.round(starts + left);
-  await ctx.db.patch("doors", door._id, { ...more, endsAt, resumes: wait ? starts : undefined, setAt: now });
-  await ctx.scheduler.runAt(endsAt, internal.games.timeUp, { doorId: door._id, phase, endsAt });
+  const set = await ctx.runMutation(clock.start, { key: door._id, seconds: left / 1000, onDone: await createFunctionHandle(internal.games.rung), ...(wait ? { at: Date.now() + wait } : {}) });
+  await ctx.db.patch("doors", door._id, { ...more, phase, ...copied(set) });
+}
+
+/** Stops it, lets it go or moves it. A round from before the clock was a component hands its time over first. */
+async function change(ctx: MutationCtx, door: Doc<"doors">, how: () => Promise<Clock | null>, more: Partial<Doc<"doors">> = {}) {
+  if (!door.timed) await setClock(ctx, door, "door", leftOf(door), Math.max(0, (door.resumes ?? 0) - Date.now()));
+  const set = await how();
+  if (set) await ctx.db.patch("doors", door._id, { ...more, ...copied(set) }); // otherwise the time's up, and it's about to say so
 }
 
 /** The next part, with its own clock. The clock's here, not on anybody's phone. */
@@ -105,6 +114,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
   const shown = politely(called), message = pick(gaveUp ? QUIT_CARDS[door.person] : cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called } });
+  await ctx.runMutation(clock.stop, { key: door._id });
   await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
@@ -251,7 +261,7 @@ export const heard = internalMutation({
     // The rest is their time, not yours. The clock stops here, and answered() says when it starts again. If that somehow never
     // comes, it starts by itself.
     const left = leftOf(door);
-    await setClock(ctx, door, "door", left, PATIENCE + SPEAKING);
+    await change(ctx, door, () => ctx.runMutation(clock.hold, { key: door._id, atMost: (PATIENCE + SPEAKING) / 1000 }));
     // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
     await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion });
     const { person, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
@@ -285,7 +295,7 @@ export const answered = internalMutation({
     });
     await voice(ctx, { doorId, person: door.person, line: lines.length - 1, text, mood, whose });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
-    else await setClock(ctx, door, "door", leftOf(door), waitFor(text) * 1000);
+    else await change(ctx, door, () => ctx.runMutation(clock.resume, { key: doorId, at: Date.now() + waitFor(text) * 1000 }));
     return null;
   },
 });
@@ -297,7 +307,7 @@ export const finished = mutation({
   handler: async (ctx, { code, key, line }) => {
     const door = await mine(ctx, code, key, "you");
     if (door.phase !== "door" || door.thinking !== undefined || line !== door.lines.length - 1 || (door.resumes ?? 0) <= Date.now()) return null;
-    await setClock(ctx, door, "door", leftOf(door));
+    await change(ctx, door, () => ctx.runMutation(clock.resume, { key: door._id }));
     return null;
   },
 });
@@ -325,7 +335,6 @@ export const ready = mutation({
     // If they were still talking, you've cut them off, so your time starts now.
     const before = Date.now() + leftOf(door);
     await ctx.db.patch("doors", door._id, { before, spare: spareOf(door) });
-    if (before !== door.endsAt) await ctx.scheduler.runAt(before, internal.games.timeUp, { doorId: door._id, phase: "door", endsAt: before });
     await move(ctx, door, "introduce", Math.max(NAME_SECONDS, leftOf(door) / 1000)); // being quick never costs you time to think
     return null;
   },
@@ -333,7 +342,6 @@ export const ready = mutation({
 
 /**
  * "Not yet!" Back to chatting, with the clock where it would have been anyway, so there's never any time to be gained.
- * That clock's own message is still on its way. It's ignored while they're introducing, and counts again after this.
  */
 export const notYet = mutation({
   args: { code: v.string(), key: v.string() },
@@ -341,7 +349,7 @@ export const notYet = mutation({
   handler: async (ctx, { code, key }) => {
     const door = await mine(ctx, code, key, "you"), { before } = door;
     if (!during(door, "introduce") || !before || before <= Date.now()) return null;
-    await ctx.db.patch("doors", door._id, { phase: "door", endsAt: before, resumes: undefined, setAt: Date.now(), before: undefined, spare: undefined });
+    await setClock(ctx, door, "door", before - Date.now(), 0, { before: undefined, spare: undefined });
     return null;
   },
 });
@@ -377,6 +385,7 @@ export const leave = mutation({
     if (door.phase !== "door" && door.phase !== "introduce") return null;
     const told = tell && by === "you";
     await ctx.db.patch("doors", door._id, { quit: { by, told } });
+    await ctx.runMutation(clock.stop, { key: door._id });
     if (told) await finish(ctx, door, "silent", null, true);
     else await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how: "silent", called: null } });
     return null;
@@ -394,17 +403,32 @@ export const stillGoing = mutation({
   },
 });
 
-/** The clock. If they've already moved on, there's nothing to do. */
+/** What happens when the clock runs out. */
+async function ranOut(ctx: MutationCtx, door: Doc<"doors">) {
+  if (door.phase === "door") await move(ctx, door, "introduce", NAME_SECONDS);
+  // Never in the middle of a word. The phone says they're still going, but it's decided here, and it's only the once.
+  else if (!door.grace && Date.now() - (door.busy ?? 0) <= MID) await setClock(ctx, door, "introduce", MID_WORD * 1000, 0, { grace: true });
+  else await finish(ctx, door, "silent");
+}
+
+/** The clock's component calls this when the time's up. */
+export const rung = internalMutation({
+  args: { key: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { key }) => {
+    const id = ctx.db.normalizeId("doors", key), door = id && (await ctx.db.get("doors", id));
+    if (door?.phase === "door" || door?.phase === "introduce") await ranOut(ctx, door);
+    return null;
+  },
+});
+
+/** The same, for rounds that began before the clock was a component. Their jobs were booked with these arguments. It can go once they have. */
 export const timeUp = internalMutation({
   args: { doorId: v.id("doors"), phase: v.union(v.literal("door"), v.literal("introduce")), /** Which clock this is. If the time's been moved since, there's a newer one. */ endsAt: v.optional(v.number()) },
   returns: v.null(),
   handler: async (ctx, { doorId, phase, endsAt }) => {
     const door = await ctx.db.get("doors", doorId);
-    if (door?.phase !== phase || (endsAt !== undefined && door.endsAt !== endsAt)) return null;
-    if (phase === "door") await move(ctx, door, "introduce", NAME_SECONDS);
-    // Never in the middle of a word. The phone says they're still going, but it's decided here, and it's only the once.
-    else if (!door.grace && Date.now() - (door.busy ?? 0) <= MID) await setClock(ctx, door, "introduce", MID_WORD * 1000, 0, { grace: true });
-    else await finish(ctx, door, "silent");
+    if (door?.phase === phase && !door.timed && (endsAt === undefined || door.endsAt === endsAt)) await ranOut(ctx, door);
     return null;
   },
 });
@@ -421,7 +445,7 @@ export const twist = internalMutation({
     // Their time's been stopped since this was booked, or it's stopped now. Come back later.
     const wait = Math.max(due - at, 0) * 1000 + still;
     if (wait > 50 || door.thinking !== undefined) { await ctx.scheduler.runAfter(door.thinking !== undefined ? 1000 : wait, internal.games.twist, { doorId, kind, due }); return null; }
-    await setClock(ctx, door, "door", left + seconds * 1000, 0, { twist: { at: Math.round(at * 10) / 10, seconds, kind } });
+    await change(ctx, door, () => ctx.runMutation(clock.add, { key: doorId, seconds }), { twist: { at: Math.round(at * 10) / 10, seconds, kind } });
     return null;
   },
 });

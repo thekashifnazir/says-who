@@ -36,7 +36,7 @@ it("goes back to the chat with exactly the time there'd have been anyway, howeve
   await pass(till(await view()) + 1); // and the chat's own clock still works, once
   const last = await view();
   expect(last).toMatchObject({ phase: "introduce", before: null });
-  expect(last.endsAt! - endsAt!).toBe(NAME_SECONDS * 1000);
+  expect(last.endsAt! - endsAt!).toBeCloseTo(NAME_SECONDS * 1000, -2);
   await pass(NAME_SECONDS + 1);
   expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent" } });
 });

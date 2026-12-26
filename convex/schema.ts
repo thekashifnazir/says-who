@@ -31,6 +31,7 @@ export default defineSchema({
     resumes: v.optional(v.number()),
     /** When the clock was last set, and how many seconds they were given for the chat. */
     setAt: v.optional(v.number()),
+    timed: v.optional(v.boolean()), // the clock's in the component, and those three are a copy. Not on rounds from before it was
     total: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
