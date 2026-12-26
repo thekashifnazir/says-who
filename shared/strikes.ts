@@ -1,6 +1,5 @@
 import { type Answer, type Asked, fitsClues } from "./brain.ts";
 import { factOf, noteOf } from "./clues.ts";
-import { saysFishy } from "./fishing.ts";
 import { CAUGHT } from "./game.ts";
 import { guessed, sameName, says } from "./names.ts";
 import { READY } from "./ready.ts";
@@ -17,7 +16,7 @@ export function wrongName(said: string, name: string, known: (word: string) => b
 
 /**
  * Three strikes and the door shuts, by rules anybody can say back: asking his name straight out is one, and calling him the wrong
- * name's another. At the harder doors, so is question after question with no chat. Real players said there was no danger in it,
+ * name's another. So is question after question with no chat, at every door: that's what the paper's for. Real players said there was no danger in it,
  * because the first ask was free, and so were most wrong names. Chatting about the paper still takes one away.
  */
 export function strikes(asked: Asked, got: Answer, known: (word: string) => boolean): Answer {
@@ -35,7 +34,7 @@ export function strikes(asked: Asked, got: Answer, known: (word: string) => bool
     return { ...got, free: undefined, suspicion: was, mood: "proud", text: `${wrong}? Good guess, I'll give you that. But no, it's ${start}...`, clue: noteOf("start", name, person)! };
   }
   const struck = wrong !== null || (BLUNT.test(asked.said) && !got.clue);
-  const suspicion = struck ? Math.min(CAUGHT, Math.max(was + 1, got.suspicion)) : got.suspicion > was && person !== "gym" && person !== "boss" && saysFishy(person, got.text) ? was : got.suspicion;
+  const suspicion = struck ? Math.min(CAUGHT, Math.max(was + 1, got.suspicion)) : got.suspicion;
   if (!struck) return { ...got, suspicion };
   const lost = typeof person === "string" ? READY[person].caught : ["You don't know my name, do you? And I came all this way."];
   // If he took it for a hello, he hasn't noticed he's been called the wrong thing. He has now.

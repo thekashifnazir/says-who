@@ -145,13 +145,18 @@ export function TalkBox({ onSay, onLive, more = false, label, placeholder, send,
     return () => { removeEventListener("keydown", on); removeEventListener("keyup", off); };
   }, [talks, typing]);
 
+  const queued = useRef(false);
   const submit = async () => {
     const words = draft.trim(), asked = stage;
-    if (!words || only || wait || performance.now() < deaf.current) return;
+    // Sent while somebody else was still talking? It goes as soon as they've finished. It used to do nothing, and leave you stood there.
+    if (words && !only && wait) { queued.current = true; return; }
+    if (!words || only || performance.now() < deaf.current) return;
+    queued.current = false;
     setNote(""); setDraft("");
     typedLast.current = true;
     if (!(await onSay(words, true)) && part.current === asked) setDraft((now) => now || words);
   };
+  useEffect(() => { if (!wait && queued.current) { queued.current = false; const t = setTimeout(() => void submit(), Math.max(0, deaf.current - performance.now()) + 20); return () => clearTimeout(t); } }, [wait]); // eslint-disable-line react-hooks/exhaustive-deps
   const late = hurry !== undefined && hurry <= 1;
   useEffect(() => { if (!late) return; if (live) void finish(); else if (draft.trim()) void submit(); }, [late]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -173,8 +178,8 @@ export function TalkBox({ onSay, onLive, more = false, label, placeholder, send,
       )}
       {!talks || both ? (
         <form className={`typebox ${both ? "" : "one"}`} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onKeyDown={() => { typed.current = performance.now(); }} onChange={(e) => { if (performance.now() > deaf.current) setDraft(e.target.value); onStir?.(); }} />
-          {both || draft.trim() ? <button className="btn main" disabled={!draft.trim() || only || Boolean(wait)}>{wait && !both && wait !== NO_SIGNAL ? "Wait…" : send}</button>
+          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onKeyDown={() => { typed.current = performance.now(); }} onChange={(e) => { queued.current = false; if (performance.now() > deaf.current) setDraft(e.target.value); onStir?.(); }} />
+          {both || draft.trim() ? <button className="btn main" disabled={!draft.trim() || only} aria-disabled={Boolean(wait)}>{wait && !both && wait !== NO_SIGNAL ? "Wait…" : send}</button>
             : <button type="button" className="swap" aria-label="Use my voice" title="Use my voice" onClick={() => swap(false)}><Voice /></button>}
         </form>
       ) : null}

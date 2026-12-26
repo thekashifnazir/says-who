@@ -359,13 +359,13 @@ export const answered = internalMutation({
     await voice(ctx, { doorId, person: door.person, voiceId: door.guest?.voice, line: lines.length - 1, text, mood, whose, trace });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
     // You've called him by his right name, out loud. That's the game: nobody should have to press a button and say it again.
-    else if (gap?.by === "you" && door.mode === "solo") await ctx.scheduler.runAfter(Math.min(waitFor(text), 2.4) * 1000, internal.games.gotIt, { doorId });
+    else if (gap && door.mode === "solo") await ctx.scheduler.runAfter((gap.by === "you" ? Math.min(waitFor(text), 2.4) : waitFor(text) + 1.2) * 1000, internal.games.gotIt, { doorId });
     else await change(ctx, door, () => ctx.runMutation(clock.resume, { key: doorId, at: Date.now() + waitFor(text) * 1000 }));
     return null;
   },
 });
 
-/** He's finished being delighted that you knew. Your partner's timing is perfect. */
+/** You've got it, whether you said it or he let it slip. Your partner's timing is perfect, so nobody has to press anything. */
 export const gotIt = internalMutation({
   args: { doorId: v.id("doors") },
   returns: v.null(),

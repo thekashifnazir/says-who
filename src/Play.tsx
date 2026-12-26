@@ -13,7 +13,7 @@ import { LANDS, Note, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
 import { Again, Bulb, Chats, News, Else, Pair } from "./icons";
-import { hasForgotten, hasPlayed, playerKey } from "./keys";
+import { hasPlayed, playerKey } from "./keys";
 import { tookToHear, cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
@@ -212,7 +212,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
   const bubble = useArrive<HTMLDivElement>();
-  const mine = role === "you", hid = role === "them", tell = tellingLine(game), made = person === "guest", next = made ? "neighbour" : nextUp(person), ask = mine && !made && !hasForgotten(); // everybody should see it after their first round
+  const mine = role === "you", hid = role === "them", tell = tellingLine(game), made = person === "guest", next = made ? "neighbour" : nextUp(person), retry = mine && !made && how !== "right"; // lost? The big button's another go at the same door, not somewhere else
   // They did say it. The signal went, and the clock on the server didn't know.
   const lost = mine && how === "silent" && !game.quit ? named.get(code) : undefined;
   const { quit } = game, other = quit && quit.by !== role && role !== "watcher";
@@ -237,7 +237,8 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
-        {(ask || (mine && made)) && !lost ? <button className="btn main huge" onClick={() => go("/who")}>{made ? "Make up another" : "Make up your own"}</button>
+        {mine && made && !lost ? <button className="btn main huge" onClick={() => go("/who")}>Make up another</button>
+        : retry && !lost ? <button className="btn main huge" disabled={busy} onClick={() => answer(person, game.from ?? undefined)}>{busy ? "Coming…" : `Try ${themOf(game).him} again`}</button>
         : <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour", lost ? game.from ?? undefined : undefined)}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>}
         {card && !lost && <Share card={card} mine={mine} clip={clip} dare={sender ? { code: game.from!, the: themOf(game).the, took: time } : null} />}
         {game.rang && person !== "guest" && !lost && <Ring from={person} rang={game.rang} good={how === "right"} />}
@@ -246,8 +247,9 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
       {mine && game.mode === "solo" && !lost && <True code={code} />}
       <Signal />{error}
       <Went buttons={<>
-        {mine && !lost && <Small icon={<Again />} disabled={busy} onClick={() => answer(person, game.from ?? undefined)}>Same again</Small>}
+        {mine && !lost && !retry && <Small icon={<Again />} disabled={busy} onClick={() => answer(person, game.from ?? undefined)}>Same again</Small>}
         {mine && !lost && <Small icon={<Else />} onClick={() => go("/")}>Somebody else</Small>}
+        {mine && !lost && !made && <Small icon={<Bulb />} onClick={() => go("/who")}>Make up your own</Small>}
         <Small icon={<Pair />} onClick={() => go("/friend")}>Play a friend</Small>
       </>}>
         <dl className="names">
