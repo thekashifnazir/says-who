@@ -32,6 +32,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
   homeSpeech: { kind: "fixed window", rate: 40_000, period: DAY }, // about 60 games
   speechCapAlert: { kind: "fixed window", rate: 1, period: DAY },
   speechAlert: { kind: "fixed window", rate: 1, period: DAY },
+  /** Used once when Supermemory says there are too many, and then it's left alone for a minute. */
+  memoryBusy: { kind: "token bucket", rate: 1, period: 60 * 1000, capacity: 1 },
   memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
 });

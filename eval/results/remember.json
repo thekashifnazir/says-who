@@ -1270,6 +1270,26 @@
      "got": "phone"
     }
    ]
+  },
+  "superrag at 0.6": {
+   "right": 28,
+   "of": 30,
+   "sameWord": 8,
+   "sameMeaning": 17,
+   "nothingFits": 3,
+   "wrongNote": 1,
+   "missed": [
+    {
+     "said": "Have you been up the Eiffel Tower?",
+     "want": "Paris",
+     "got": null
+    },
+    {
+     "said": "Is that a new coat?",
+     "want": null,
+     "got": "Paris"
+    }
+   ]
   }
  },
  "when": "2026-12-26T15:31:00.692Z",

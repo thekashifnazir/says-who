@@ -207,7 +207,7 @@ const CHATTY: readonly Outcome[] = ["chat", "news", "clue", "clumsy", "worn"];
 /** What to bring up now, if anything. Straight away if it fits, and by the second answer whatever happens, so nobody misses out. */
 function gossipFor(input: Asked, was: { goes: number }): Gossip<Who> | null {
   const heard = input.heard ?? 0, fresh = (input.gossip ?? []).filter((g) => (g.from !== input.person && (g.from !== "guest" || typeof input.person === "string" || g.guest?.title !== input.person.title)) && safe(g, input.name));
-  if (heard >= MOST_GOSSIP) return null;
+  if (heard >= MOST_GOSSIP) return heard === MOST_GOSSIP ? fresh.find((g) => g.clash) ?? null : null; // there's always room for "Which is it?"
   const fits = fresh.find((g) => g.fits);
   if (fits) return heard && was.goes < 2 ? null : fits;
   return !heard && was.goes > 0 ? fresh[0] ?? null : null;
@@ -761,10 +761,10 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       const start = hints.length ? short() : short().split(SENTENCES).find((l) => gives(clue!, l, name, person)) ?? short();
       line = `${start} ${hints.length ? pick(hints, seed) : [...left].sort((x, y) => words(x) - words(y))[0]!}`;
     }
-    else if (gossip && CHATTY.includes(end) && !says(name, line)) { // the name coming out has the doorstep to itself
+    else if (gossip && (CHATTY.includes(end) || (gossip.clash && (end === "near" || end === "same" || end === "told"))) && !says(name, line)) { // the name coming out has the doorstep to itself
       // His own joke goes if there isn't room for both. If it's still too long to follow out loud, it waits for the next go.
       const more = tell(person, gossip, seed, was.lines), brief = gossip.clash ? more : more.split(SENTENCES)[0]!; // half a contradiction isn't one
-      const both = [[line, more], [short(), more], [line, brief], [short(), brief], [line.split(SENTENCES)[0]!, brief]].map((l) => l.join(" ")).find((l) => words(l) <= BY_EAR && (end !== "clue" || gives(clue!, l, name, person)));
+      const both = [[line, more], [short(), more], [line, brief], [short(), brief], [line.split(SENTENCES)[0]!, brief], ...(gossip.clash ? [...line.split(SENTENCES).map((l) => [l, brief]), ...(end === "clue" ? [] : [[brief]])] : [])].map((l) => l.join(" ")).find((l) => words(l) <= BY_EAR && (end !== "clue" || gives(clue!, l, name, person)));
       if (both) { line = both; told = gossip.id; }
     }
     // The AI's words, gap and all, if it's still his line that lets the name out.

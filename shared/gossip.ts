@@ -134,13 +134,13 @@ const WHICH: Record<Who, string[]> = {
   neighbour: ["Which is it?", "They can't both be right."], gym: ["Which is it?", "Pick one."],
   boss: ["Which is it?", "I'd like that cleared up."], guest: ["Which is it?", "I'm all confused."],
 };
-/** Your stories don't match: "Your neighbour says a raffle. A man from your gym says a quiz. Which is it?" */
+/** Your stories don't match: "Your neighbour says a raffle. The gym says a quiz. Which is it?" Kept short, so there's room for it after an answer. */
 function whichIsIt(person: Caller, fact: Fact<Who>, clash: NonNullable<Gossip<Who>["clash"]>, seed: number): string {
-  const end = pick(WHICH[idOf(person)], seed), who = capital(source(person, fact));
+  const end = pick(WHICH[idOf(person)], seed), brief = (f: Fact<Who>) => (f.from === "gym" ? "the gym" : source(person, f)), who = brief(fact), other = clash.from && capital(brief({ ...clash, from: clash.from }));
   if (!isKnown(fact.kind)) return "";
-  if (fact.kind === "excuse") return clash.from ? `${who} says it's for ${withA(fact.what)}. ${capital(source(person, { ...clash, from: clash.from }))} says ${withA(clash.what)}. ${end}` : `${capital(withA(clash.what))}? You told ${source(person, fact)} it was for ${withA(fact.what)}. ${end}`;
+  if (fact.kind === "excuse") return other ? `${capital(who)} says ${withA(fact.what)}. ${other} says ${withA(clash.what)}. ${end}` : `${capital(withA(clash.what))}? You told ${who} ${withA(fact.what)}. ${end}`;
   const said = slipClause({ kind: fact.kind, what: fact.what });
-  return clash.from ? `${who} says ${said}. ${capital(source(person, { ...clash, from: clash.from }))} says you ${clash.kind === "loves" ? "love" : "hate"} ${/s$/.test(fact.what) ? "them" : "it"}. ${end}` : `Funny, ${source(person, fact)} says ${said}. ${end}`;
+  return other ? `${capital(who)} says ${said}. ${other} says you ${clash.kind === "loves" ? "love" : "hate"} ${/s$/.test(fact.what) ? "them" : "it"}. ${end}` : `Funny, ${who} says ${said}. ${end}`;
 }
 
 /** One line for the street's file on you, as whoever noticed it would put it. */
@@ -186,8 +186,8 @@ export const plainFit = (fact: Fact<Who>, said: string) =>
 const hasWord = (what: string, said: string) => new RegExp(`(?<!\\p{L})${what.replace(/^the /, "").replace(/s$/, "")}(?:s|es)?(?!\\p{L})`, "iu").test(said);
 
 /** Where your stories don't match, best first: something you've only just said, then two of them comparing notes. */
-export function clashes<F extends Fact<Who>>(facts: F[], said: string, same: (a: Fact<Who>, b: Fact<Who>) => boolean): (F & Pick<Gossip<Who>, "clash">)[] {
-  const now = slipsIn(said).flatMap((s) => facts.filter((f) => disagree(f, s)).slice(0, 1).map((f) => ({ ...f, clash: s })));
+export function clashes<F extends Fact<Who>>(facts: F[], /** Everything you've said at this door, newest last. */ said: string[], same: (a: Fact<Who>, b: Fact<Who>) => boolean): (F & Pick<Gossip<Who>, "clash">)[] {
+  const now = said.toReversed().flatMap(slipsIn).flatMap((s) => facts.filter((f) => disagree(f, s)).slice(0, 1).map((f) => ({ ...f, clash: s })));
   if (now.length) return now;
   return facts.flatMap((f, i) => { const other = facts.slice(i + 1).find((g) => isKnown(g.kind) && !same(f, g) && disagree(f, g)); return other ? [{ ...f, clash: { from: other.from, ...(other.guest ? { guest: other.guest } : {}), kind: other.kind as Known, what: other.what } }] : []; }).slice(0, 1);
 }
