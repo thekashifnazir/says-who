@@ -87,7 +87,7 @@ console.log(`To do: ${sum(todo)}. ${todo.filter((p) => existsSync(path(p.hash)))
 
 let stop = "", filedNow = 0, bad = 0, trouble = 0;
 process.on("SIGINT", () => { stop = "Stopped."; });
-const CROWD = 12;
+const CROWD = on("prod") ? 30 : 12;
 let turn: Promise<unknown> = Promise.resolve();
 /** One lot at a time, and the server does four at once. */
 const queued = <T>(work: () => Promise<T>): Promise<T> => { const mine = turn.then(work); turn = mine.catch(() => {}); return mine; };
@@ -113,7 +113,12 @@ async function crowd(jobs: Job[]) {
   }
   bad += need.length;
   const ready = jobs.filter((p) => existsSync(path(p.hash)));
-  for (let i = 0; i < ready.length; i += 6) await server("speech:add", { clips: ready.slice(i, i + 6).map((p) => ({ person: p.person, hash: p.hash, sound: readFileSync(path(p.hash)).toString("base64") })) });
+  const clips = ready.map((p) => ({ person: p.person, hash: p.hash, sound: readFileSync(path(p.hash)).toString("base64") }));
+  while (clips.length) { // a command can only be so long
+    let size = 0, n = 0;
+    while (n < clips.length && (n === 0 || size + clips[n]!.sound.length < 600_000)) size += clips[n++]!.sound.length;
+    await server("speech:add", { clips: clips.splice(0, n) });
+  }
   filedNow += ready.length;
 }
 const began = Date.now();

@@ -142,10 +142,10 @@ export const add = internalAction({
   args: { clips: v.array(v.object({ person, hash: v.string(), sound: v.string() })) },
   returns: v.null(),
   handler: async (ctx, { clips }) => {
-    for (const { person, hash, sound } of clips) {
+    await Promise.all(clips.map(async ({ person, hash, sound }) => {
       const file = await ctx.storage.store(new Blob([Uint8Array.from(atob(sound), (c) => c.charCodeAt(0))], { type: "audio/mpeg" }));
       await ctx.runMutation(internal.speech.keep, { person, hash, file });
-    }
+    }));
     return null;
   },
 });
