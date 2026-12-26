@@ -66,22 +66,24 @@ ${READY_GUESTS.slice(0, 2).map((g) => shown(g, keys, withCards)).join("\n\n")}
 
 ${LAST}
 JSON only: ${json}`;
+/** "Your loaf's ready" is about baking, and code can't know that by itself. */
+const WORDS = `"words": eight single words that plainly belong to the hobby, as "loaf", "oven" and "dough" do to baking. Nothing that could be about anything else.
+`;
 export const MAKE_WHO = piece(`"no": normally "". If who they are is really family, a partner, a child, somebody famous or named, or not a person, put "family" or "famous". If what they love is cruel, sexual, illegal, religious or political, put "unkind". Then leave the rest out.
 "manner": 30 to 45 words to the actor. Start with the word you're given for how they talk. Then how they treat the job and the hobby, and what they do when they're pleased. It says "you", as in the examples.
 "look": hat, face, top, holds and pet from the lists, to suit the job and the hobby. A pet only if they love that animal. topColour, 0 to 7.
 "places": four places where their own name would be written, called out or signed. "trick" is "label" if it's written there, "call" if people shout it, "sign" if they sign it. "place" is said to them, with "your". "hint" is said by them, with "my", and carries on from "Ask me". The first two are about the hobby and have its name in them, and the second's a "call". No parcels, mugs or phones.`, ["manner", "places"], `{"no":"","manner":"","look":{"hat":"","face":"","top":"","holds":"","pet":"","topColour":0},"places":[{"place":"","trick":"","hint":""}]}`);
-export const MAKE_HELLO = piece(`"hellos": three, 2 to 5 words each, the way only they'd say it.
-"openers": five first lines at the door, 12 to 24 words each: a quick hello, why they've come, and the turn. Each one names the hobby, or the main thing in it: the bird, the truck, the shield. In this order:
- 1 the player was once polite about the hobby, and they've taken it to heart. 2 the player left something behind, and they've used it for the hobby. 3 something to do with the hobby has ended up at the player's house. 4 they've done the player a favour nobody asked for, with the hobby's things or the job's. 5 any other reason, and it's a tiny emergency.
-"bits": two odd things about them, 8 to 16 words each. The first's about the job, and the second's nothing to do with the job or the hobby.`, ["hellos", "openers", "bits"], `{"hellos":[],"openers":[],"bits":[]}`);
+export const MAKE_HELLO = piece(`${WORDS}"hellos": three, 2 to 5 words each, the way only they'd say it.
+"openers": five first lines at the door, 12 to 24 words each: a quick hello, why they've come, and the turn. Each one names the hobby, or the main thing in it: the bird, the truck, the shield. You're given a SHAPE for each, in order. Follow its idea in your own words, and start all five differently.
+"bits": two odd things about them, 8 to 16 words each. The first's about the job, and the second's nothing to do with the job or the hobby.`, ["hellos", "openers", "bits"], `{"words":[],"hellos":[],"openers":[],"bits":[]}`);
 export const MAKE_BITS = piece(`"bits": ten things about them, 8 to 16 words each, all different subjects, in this order:
  1 the hobby, and they've gone too far with it at home. 2 the job, using something from the hobby. 3 the hobby, using something from the job. 4 a competition or a certificate. 5 something nice they've misunderstood.
  6 the job, and a small thing they're very strict about. 7 something they did once, and other people are still dealing with it. 8 a secret at work. 9 nothing to do with either: a habit at home. 10 nothing to do with either: something in their coat or their car.`, ["bits"], `{"bits":[]}`);
-export const MAKE_CARDS = piece(`"cards": notes through the player's door afterwards, 6 to 18 words each, about whether they got MY name right. It's my name, on my things, never theirs on anything, so call it "it" and don't say "your name". Each is a different joke, and every one names the hobby, or the main thing in it: the bird, the truck, the shield. It has to sound natural. No hello and no sign-off.
+export const MAKE_CARDS = piece(`${WORDS}"cards": notes through the player's door afterwards, 6 to 18 words each, about whether they got MY name right. It's my name, on my things, never theirs on anything, so call it "it" and don't say "your name". Each is a different joke, and every one names the hobby, or the main thing in it: the bird, the truck, the shield. It has to sound natural. No hello and no sign-off.
  "right", three: you got my name right, so here's who I told, what I've given you, and how I got carried away.
  "wrong", three: you got it wrong. How long I've been good to you, with a number. What of mine I've changed to what they called me, and how that went. What I did when I got home.
  "caught", two: I found out you didn't know it. Where it's been written all along. What this would be in my line of work, or in the hobby.
- "silent", two: you just stood there and said nothing. What takes less time than that, in my job. What I got done while I waited.`, [], `{"cards":{"right":[],"wrong":[],"caught":[],"silent":[]}}`, true);
+ "silent", two: you just stood there and said nothing. What takes less time than that, in my job. What I got done while I waited.`, [], `{"words":[],"cards":{"right":[],"wrong":[],"caught":[],"silent":[]}}`, true);
 
 const wordsIn = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 const tidy = (s: unknown) => (typeof s === "string" ? s : "").replace(/[’‘]/g, "'").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”*_#]/g, "").replace(/…/g, "...").replace(/\s+/g, " ").trim();
@@ -98,6 +100,8 @@ const some = <T extends string>(from: readonly T[], got: unknown, or: T): T => f
 const row = (o: unknown) => (typeof o === "object" && o !== null ? o : {}) as Record<string, unknown>;
 
 const chosen = <T>(from: readonly T[], chance: () => number): T => from[Math.min(from.length - 1, Math.floor(chance() * from.length))]!;
+
+const shuffled = <T>(from: readonly T[], chance: () => number): T[] => { const left = [...from]; return from.map(() => left.splice(Math.min(left.length - 1, Math.floor(chance() * left.length)), 1)[0]!); };
 
 /** A name they've not had lately, and that isn't already in something they say. */
 export function nameFor(guest: Pick<Guest, "they"> & Partial<Guest>, used: string[] = [], chance: () => number = Math.random): string {
@@ -131,7 +135,7 @@ export function dressed(wrote: Record<string, unknown>, { guest: ours, love }: R
     const all = [...new Set(list(from).map(tidy).filter(Boolean))], good = all.filter((s) => { const yes = ok(s); if (!yes) thrown.push(s); return yes; }).slice(0, most);
     return good.length >= least ? good : [...good, ...spare.slice(0, least - good.length)];
   };
-  const about = (s: string) => mentions(love, s), end = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
+  const kin = list(wrote.words).map(tidy).filter((w) => /^[a-z]{3,14}$/i.test(w)).slice(0, 20), about = (s: string) => mentions(love, s) || kin.some((w) => new RegExp(`\\b${w}(s|es)?\\b`, "i").test(s)), end = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
   // Cards go in as they are on the mantelpiece, so the sign-off's always right.
   const signed = (how: keyof Guest["cards"], least: number) => pick(cards[how], (s) => fine(s, 4, 24) && !/\blove from\b|\bapparently$|\byour (first )?name\b/i.test(s), ours.cards[how], least, 3)
     .map((s) => `${end(s)} Love from ${how === "wrong" ? "{called}, apparently" : "{name}"}`);
@@ -149,7 +153,7 @@ export function dressed(wrote: Record<string, unknown>, { guest: ours, love }: R
     manner: wordsIn(manner) >= 10 && wordsIn(manner) <= 80 && !sour(manner) && !named(manner) ? manner : ours.manner,
     bits: pick(wrote.bits, (s) => !/^you\b/i.test(s) && fine(s, 5, 30), ours.bits, 8, 12).map((s) => s.replace(/[.!]$/, "")),
     hellos: pick(wrote.hellos, (s) => fine(s, 1, 8), ours.hellos, 3, 3).map((s) => (/[.!?]$/.test(s) ? s : `${s}!`)),
-    openers: pick(wrote.openers, (s) => fine(s, 8, 32) && about(s), ours.openers, 3, 5).map(end),
+    openers: pick(wrote.openers, (s) => fine(s, 8, 32) && about(s), ours.openers, 2, 5).map(end),
     places,
     cards: { right: signed("right", 2), wrong: signed("wrong", 2), caught: signed("caught", 1), silent: signed("silent", 1) },
   };
@@ -161,10 +165,18 @@ const WAYS = [
   "treats every small thing as an emergency, very calmly", "strict about one tiny rule, and easy about everything else", "remembers every kind word anybody's ever said, and when", "has a system for everything, and it nearly works",
   "loves an announcement", "is sure they're in the way, and stays for hours", "takes everything exactly as it was said", "is quietly certain they're about to be discovered",
 ];
+/** Why they've knocked. Five by chance for each person, or everybody turns up having taken something to heart. */
+export const SHAPES = [
+  "the player was once polite about the hobby, and they've acted on it", "the player left something behind, and it's been put to use in the hobby", "something of theirs from the hobby has ended up at the player's house", "they've done the player a favour nobody asked for, with the tools of the job",
+  "a tiny emergency, told very calmly", "they need to borrow one odd, exact thing, and won't say why at first", "they're returning something the player didn't know was missing", "they've got something on them, or with them, that needs explaining before the player asks",
+  "they want the player to settle an argument about the hobby", "they've brought a present, and there's one thing wrong with it", "they were only passing, and it's plain that they weren't", "they've got good news about the hobby, and nobody else was in",
+  "they're practising something on people's doorsteps, and the player's next", "they've come to warn the player about something harmless", "they're selling a ticket to something very small", "they've noticed one thing about the player's house, and it's to do with the job",
+];
 /** What Claude's told about them. */
 export function askFor({ title, line, they }: Pick<Guest, "title" | "line" | "they">, love: string, chance: () => number = Math.random): string {
   const temper = chosen(they === "they" ? [...TEMPERS.she, ...TEMPERS.he] : TEMPERS[they], chance);
   return `WHO, as the player puts it: ${title}\nWHAT THE PLAYER SAID ABOUT THEM: ${line}\nTHE HOBBY: ${love}\nTHEY ARE: ${they}\nHOW THEY TALK: ${temper}\nWHAT THEY'RE LIKE: ${chosen(WAYS, chance)}. That's behind two or three of the lines, and you never say it outright
+SHAPES, for the openers: ${shuffled(SHAPES, chance).slice(0, 5).map((l, i) => `${i + 1} ${l}`).join(". ")}.
 LISTS. hat: ${HATS.join(", ")}. face: ${FACES.join(", ")}. top: ${TOPS.join(", ")}. holds: ${HOLDS.join(", ")}. pet: ${PETS.join(", ")}.`;
 }
 
@@ -173,7 +185,7 @@ export async function written(about: string, ask: AskModel, pieces = [MAKE_WHO, 
   // Now and then it forgets a comma, and it's quick, so it gets a second go.
   const got = (await Promise.allSettled(pieces.map(async (system) => readJson(await ask(system, about)) ?? readJson(await ask(system, about))))).map((h) => (h.status === "fulfilled" ? h.value : null));
   if (got.every((g) => !g)) throw new Error("Nothing to read");
-  return { ...Object.assign({}, ...got), bits: got.flatMap((g) => list(g?.bits)) };
+  return { ...Object.assign({}, ...got), bits: got.flatMap((g) => list(g?.bits)), words: got.flatMap((g) => list(g?.words)) };
 }
 
 /** Claude's a better judge of a line than a writer of one, so it's asked which to leave out. If it's slow or no help, they all stay. */
@@ -185,7 +197,7 @@ export async function edited(guest: Guest, about: string, ask: AskModel, wait = 
   const { bits, openers, cards } = guest, groups = { bits, openers, ...cards }, least = { bits: 7, openers: 3, right: 2, wrong: 2, caught: 1, silent: 1 };
   const listed = Object.entries(groups).map(([k, lines]) => `${k}\n${lines.map((l, i) => `${i + 1}. ${l.replace(/ Love from .*$/, "")}`).join("\n")}`).join("\n\n");
   let timer: ReturnType<typeof setTimeout>;
-  const said = await Promise.race([ask(MAKE_CUT, `${about.split("\nLISTS")[0]}\n\n${listed}`).then(readJson, () => null), new Promise<null>((yes) => { timer = setTimeout(() => yes(null), wait); })]).finally(() => clearTimeout(timer));
+  const said = await Promise.race([ask(MAKE_CUT, `${about.split("\nSHAPES")[0]}\n\n${listed}`).then(readJson, () => null), new Promise<null>((yes) => { timer = setTimeout(() => yes(null), wait); })]).finally(() => clearTimeout(timer));
   const keep = (k: keyof typeof least) => { const out = list(said?.[k]).map(Number).slice(0, Math.max(0, groups[k].length - least[k])); return groups[k].filter((_, i) => !out.includes(i + 1)); };
   return { ...guest, bits: keep("bits"), openers: keep("openers"), cards: { right: keep("right"), wrong: keep("wrong"), caught: keep("caught"), silent: keep("silent") } };
 }

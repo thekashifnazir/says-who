@@ -9,7 +9,7 @@ const SPELLINGS = [
   "callum calum kallum", "rhys reece reese rees rhees", "connor conor conner konnor", "diego deigo", "wayne wain wayn", "danny danni dannie dani",
   "femi femmy phemi femmi", "tyrone tyron tairone", "gareth garath garreth", "bruno broono", "margaret margret margarette margareth",
   "deborah debra debora", "helen hellen helin", "sunita suneeta sunitha", "monique moneek monik", "bridget brigit bridgette brigitte bridgit",
-  "philippa phillipa philipa filippa phillippa", "carmen karmen", "beatrice beatriz beatris", "siobhan shivaun shevaun chevonne shivon shavon shevonne siobahn shivorn",
+  "philippa phillipa philipa filippa phillippa", "carmen karmen carman", "beatrice beatriz beatris", "siobhan shivaun shevaun chevonne shivon shavon shevonne siobahn shivorn",
   "geraldine jeraldine", "leila layla laila leyla", "parveen parvin perveen", "thandi tandy tandi thandie tandie", "soraya suraya zoraya",
   "geoff jeff geof", "stephen steven stephan", "sean shaun shawn", "ann anne", "niamh neve neeve", "john jon", "catherine katherine kathryn katharine cathryn", "hugh hugh huw",
   "tamsin tamzin", "paulette paulet", "colette collette", "noreen norene norine", "nadine nadeen nadene", "rukhsana ruksana ruxana", "jules jools", "frankie franky franki", "charlie charley", "billie billy", "morgan morgen", "jordan jordon", "casey kasey kaycee", "noor nour nur",

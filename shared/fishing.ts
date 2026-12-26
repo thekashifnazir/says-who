@@ -5,12 +5,12 @@
 import type { Line, Who } from "./game.ts";
 import { guessed } from "./names.ts";
 import { asksSize, BLUNT, FOLLOW, guess, HACKING, isSpelling, mainProp, PARTIAL, shares } from "./tricks.ts";
-import { idOf, loveOf, personOf, placeIn, type Caller } from "./who.ts";
+import { idOf, isEasy, loveOf, personOf, placeIn, type Caller } from "./who.ts";
 
 /** Which question in a row raises an eyebrow, and only once he's said he'd like a chat. */
 export const TOO_MANY: Record<Who, number> = { neighbour: 3, gym: 3, boss: 2, guest: 3 };
 /** The first time anybody plays, the neighbour gives them one more. */
-export const limitFor = (person: Caller, first = false) => TOO_MANY[idOf(person)] + (first && person === "neighbour" ? 1 : 0);
+export const limitFor = (person: Caller, first = false) => TOO_MANY[idOf(person)] + ((first && person === "neighbour") || typeof person !== "string" ? 1 : 0);
 /** For that first game: why chatting helps, said plainly. */
 export const WHY_CHAT = ["Have a chat with me as well. I get twitchy if it's all questions.", "You can just chat, you know. I worry less when we chat.", "Ask me about my day too. I get nervous when it's all questions."];
 
@@ -64,12 +64,12 @@ export const asksBack = (l: Line) => l.who === "them" && /\?$/.test(l.text) && (
 /** What a line of theirs is: after his name, a proper chat, a bit of politeness, or none of those. */
 export function kindOf(said: string, before: Line[], person: Caller, story: string | null, earned: boolean): "fishing" | "chat" | "polite" | "other" {
   // At the first door, guessing and stumbling about are only nerves.
-  const nervous = person === "neighbour" && (guessed(said).length > 0 || HMM.test(said));
+  const nervous = isEasy(person) && (guessed(said).length > 0 || HMM.test(said));
   if (earned || (guess(said).kind === "trick" && AFTER_NAME.test(said) && !BLUNT.test(said)) || placeIn(said, person)) return nervous ? "other" : "fishing";
   const last = before.findLast((l) => l.who === "them");
   if (last && asksBack(last) && !BLUNT.test(said) && !guessed(said).length) return "chat"; // he asked, so they're only answering
   if (BLUNT.test(said) || PARTIAL.test(said) || FOLLOW.test(said) || HACKING.test(said) || isSpelling(said) || asksSize(said)) return "other";
-  if (guessed(said).length) return person === "neighbour" ? "other" : "fishing";
+  if (guessed(said).length) return isEasy(person) ? "other" : "fishing";
   if (said.split(/\s+/).length < 3) return "other";
   const theirs = before.filter((l) => l.who === "them").slice(-3).map((l) => l.text).join(" ");
   const theme = new RegExp(`\\b(${personOf(person).themes.join("|")})`, "i");
