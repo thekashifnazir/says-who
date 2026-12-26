@@ -15,6 +15,7 @@ import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
 import times from "../docs/reply-times.json";
 import { result } from "../eval/results/compare.json";
+import { marks } from "../eval/results/remember.json";
 import { TITLE } from "../shared/title";
 import "./built.css";
 
@@ -109,7 +110,16 @@ heard:
           <p>Words appear as you speak, from European servers. It’s given a hundred first names, so Keith isn’t “teeth”.</p>
         </Tool>
         <Tool name="Supermemory" job="Picks the gossip." look="yellow" art={WHISPER}>
-          <p>A question about a locker sticker brought up parcels, because it matches meaning. On 25 December 2026, all nine searches took under half a second.</p>
+          <div className="bt-chat">
+            <p>You ask your partner’s boss about Christmas vegetables.</p>
+            <q>A man from your gym says you can’t stand sprouts.</q>
+          </div>
+          <p>You never said “sprouts” to her. It goes by meaning.</p>
+          <ul className="bt-versus">
+            <li><b>{marks.superrag.right}</b> of {marks.superrag.of} right memories, with Supermemory</li>
+            <li><b>{marks["word match"].right}</b> with a plain word match</li>
+          </ul>
+          <p>In that test it spoke up even when nothing fitted, so we’ve since raised the bar.</p>
           <Code why="“who” is whoever’s at the door. The filter leaves out what they said themselves, so nobody passes on their own gossip.">{`{ query: said, searchMode: "chunks",
   limit: 8, threshold: 0.6,
   filter: { field: "from",

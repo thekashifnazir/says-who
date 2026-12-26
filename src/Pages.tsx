@@ -23,7 +23,7 @@ export const Privacy = () => (
       <li><strong>They gossip about you.</strong> We keep short notes on how each game went and a few things you let slip: an excuse, a pet, something you love or can’t stand, a trip. They’re picked off our own lists and written in our words, never yours. If what you said looks private or sad, or it’s about somebody else, we leave it out, though a computer can miss things. Supermemory has the same notes under a scrambled ID, and what you say is sent to it to find the one that fits.</li>
       <li><strong>Make them forget.</strong> <a href="/street">What the street knows about you</a> shows every note. One button deletes them all, here straight away and at Supermemory as soon as it answers. Otherwise we delete them within a week.</li>
       <li><strong>Got the name wrong?</strong> If you said an ordinary first name, it’s counted on the street’s board, and nobody can see it was you.</li>
-      <li><strong>Our copies go in about a week:</strong> chats, cards and notes. Claude (Anthropic), AssemblyAI, ElevenLabs and Supermemory keep theirs for as long as their own rules say.</li>
+      <li><strong>Our copies go in about a week:</strong> chats, cards and notes. Claude (Anthropic), AssemblyAI and ElevenLabs keep theirs for as long as their own rules say.</li>
       <li><strong>Your internet connection.</strong> We keep a scrambled number for it, so nobody can use up everybody’s turns.</li>
       <li><strong>If something breaks,</strong> Sentry gets a report, with what you said left out.</li>
       <li><strong>The news photos</strong> belong to the sites they came from, and link back to them.</li>
