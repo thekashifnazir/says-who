@@ -121,17 +121,8 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 /* The game: what's happening at the top, their words, their face, then yours. */
 .play { height: var(--tall, var(--vh, 100svh)); gap: 0.5rem; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 .play .top { padding: 0 0.6rem 0 0.75rem; margin-bottom: -0.5rem; }
-.play .brand { font-size: 1.16rem; white-space: nowrap; }
 .play .knock .huge { font-size: 1.55rem; padding: 0.9rem 1.5rem; white-space: nowrap; }
 .tells { width: calc(100% - 1.5rem); max-width: 40rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1rem; padding: 0.25rem 0.7rem; text-align: left; }
-.path { flex: 1 1 auto; min-width: 0; }
-.path p { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; line-height: 1.1; }
-.path b { flex: none; white-space: nowrap; font: 400 1.6rem/1 var(--display); min-width: 2ch; font-variant-numeric: tabular-nums; }
-.path.near b { color: #c02c14; }
-.path svg { display: block; width: 100%; max-width: 15rem; height: auto; }
-.path g { fill: #b4bdd8; }
-.path g.done { fill: #2742a6; }
-.path .doorway { fill: var(--hall-door); stroke: var(--ink); stroke-width: 2; }
 .worry { flex: none; width: 7.2rem; text-align: center; font-size: 0.85rem; font-weight: 700; line-height: 1.1; }
 .worry span { display: flex; justify-content: center; gap: 0.2rem; margin-bottom: 0.15rem; }
 .worry svg { width: 1.8rem; fill: none; stroke: #b4bdd8; stroke-width: 4; stroke-linecap: round; }
@@ -145,7 +136,6 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 @keyframes down { 0%, 25% { stroke: var(--brow); transform: translateY(-7px) scale(1.35); } 60% { stroke: #2fa84f; transform: translateY(4px); } 100% { transform: none; } }
 /* Torn off a pad and tucked under the clock. */
 .notepad { width: calc(100% - 3rem); max-width: 37rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 1.75rem; padding: 0.1rem 0.7rem; background: #fff6c9 linear-gradient(90deg, #ff6f5700 0 1.9rem, #ff6f5799 1.9rem calc(1.9rem + 2px), #ff6f5700 calc(1.9rem + 2px)); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.2rem 0.2rem 0.7rem 0.7rem; font: italic 700 0.95rem/1.15 "Source Serif 4 Variable", Georgia, serif; }
-.play > .notepad { margin-top: calc(-0.5rem - 3px); }
 .notepad > svg { width: 1.05rem; flex: none; margin-right: auto; margin-left: -0.15rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; }
 .notepad ul { list-style: none; margin: 0 auto 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4rem; min-width: 0; }
 .notepad li { max-width: 100%; animation: land 0.55s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
@@ -155,10 +145,6 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .notepad.big { width: auto; max-width: 100%; font-size: 1.2rem; padding: 0.3rem 1rem; border-radius: 0.3rem; transform: rotate(-1.2deg); }
 .notepad.big > svg { margin: 0 0.4rem 0 -0.4rem; }
 @keyframes land { from { transform: scale(2) rotate(-8deg); opacity: 0; } }
-.folded { font: inherit; white-space: nowrap; text-align: left; font-size: 0.8rem; font-weight: 700; line-height: 1; color: var(--ink); background: #f4f1e8; border: 3px solid var(--ink); border-radius: 0.5rem; min-height: 44px; padding: 0 0.5rem; margin: 0 auto; display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
-.folded svg { width: 1.7rem; flex: none; fill: #fff; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.folded .fold { fill: none; }
-.folded.wave { animation: wave 0.5s 4; }
 @keyframes wave { 25% { transform: rotate(-4deg) scale(1.06); } 75% { transform: rotate(4deg) scale(1.06); } }
 .paper { color: var(--ink); background: #f4f1e8; border: var(--line); border-radius: 0.4rem; padding: 0; width: min(26rem, calc(100% - 1.5rem)); text-align: center; }
 /* The paper putting its head round the door. */
@@ -304,7 +290,6 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .waiting { font-weight: 700; background: var(--panel); color: var(--on-panel); border-radius: 0.8rem; padding: 0.3rem 0.9rem; }
 .hider .tells { padding: 0; align-items: stretch; gap: 0; overflow: hidden; }
 .when { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.5rem; display: grid; align-content: center; gap: 0.2rem; }
-.when .path p { font-size: 0.78rem; }
 .when .there { justify-self: start; background: none; padding: 0; font-size: 0.75rem; }
 .when .there.gone { background: var(--hot); padding: 0 0.4rem; }
 .secret { flex: 1.25 1 0; min-width: 0; background: var(--panel); color: var(--on-panel); border-left: var(--line); padding: 0.25rem 0.5rem 0.35rem; text-align: center; font-weight: 700; font-size: 0.78rem; line-height: 1.2; }
@@ -349,7 +334,6 @@ main:has(> .back) { padding-top: 0; }
   .knocks b:last-child { right: 14%; top: 66%; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; padding: 0.6rem 1.4rem; }
   .steps li + li { border: 0; }
-    .folded br { display: none; }
   .bubble:is(.long, .vast, .epic) { font-size: 1rem; max-width: 40rem; }
   .faces { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
   .pick { text-align: center; }
@@ -366,7 +350,7 @@ main:has(> .back) { padding-top: 0; }
 /* A short phone, so the bubble keeps off their eyebrows. */
 @media (max-width: 799px) { [data-h~="short"] .bubble { font-size: 1.05rem; line-height: 1.2; padding: 0.4rem 0.9rem 0.5rem; } [data-h~="short"] .bubble.long { font-size: 0.96rem; } }
 /* The keyboard's up. Drop everything but the clock, the bubble and the box. */
-:is([data-room="low"], [data-room="tiny"]) :is(.play .top, .path svg, .worry span, .hider .quiet, .dodges, .secret span, .when .there) { display: none; }
+:is([data-room="low"], [data-room="tiny"]) :is(.play .top:not(.round), .dodges, .secret span) { display: none; }
 :is([data-room="low"], [data-room="tiny"]) .play { gap: 0.3rem; }
 :is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .bubble { font-size: 1rem; padding: 0.3rem 0.8rem; }
 [data-room="tiny"] :is(.yours, .notepad, .both .talk) { display: none; }
@@ -382,11 +366,9 @@ main:has(> .back) { padding-top: 0; }
 [data-room="wide"] .play:not(.ended) > * { margin: 0; width: auto; grid-column: 1; }
 [data-room="wide"] .play:not(.ended) > .top { grid-column: 1 / -1; padding: 0; }
 [data-room="wide"] .play:not(.ended) > .gap { display: none; }
-[data-room="wide"] .play > .notepad { margin-top: calc(-0.35rem - 3px); }
 [data-room="wide"] .play:not(.ended) > :is(.controls, .knock) { grid-column: 3; grid-row: 2 / 6; align-self: end; padding: 0; gap: 0.35rem; }
 [data-room="wide"] .play > .there { grid-column: 3; grid-row: 2; }
 [data-room="wide"] .play:not(.ended) .bubble::after { left: auto; right: -0.75rem; bottom: calc(50% - 0.55rem); transform: rotate(-45deg); }
-[data-room="wide"] .play .path svg { max-width: 9rem; }
 [data-room="wide"] .play .worry { width: 5.6rem; font-size: 0.78rem; }
 [data-room="wide"] .play .worry svg { width: 1.4rem; }
 [data-room="wide"] .talk { min-height: 60px; font-size: 1.15rem; }
@@ -402,17 +384,9 @@ main:has(> .back) { padding-top: 0; }
 @media (min-width: 1000px) {
   :root:not([data-h~="squat"]) .play > .top { position: absolute; inset: 0 0 auto; margin: 0; }
   :root:not([data-h~="squat"]) .play > .top + * { margin-top: 0.5rem; }
-  :root:not([data-h~="squat"]) .top .folded { margin: 0.4rem 0.8rem 0 auto; }
-  :root:not([data-h~="squat"]) .play > .notepad { position: absolute; left: 1rem; top: 4rem; margin: 0; width: 13.5rem; align-items: flex-start; padding: 0.6rem 0.8rem; border-radius: 0.3rem; font-size: 1.15rem; transform: rotate(-1.5deg); }
-  :root:not([data-h~="squat"]) .play > .notepad ul { display: grid; gap: 0.2rem; margin: 0 auto 0 1.2rem; text-align: left; }
-  :root:not([data-h~="squat"]) .play > .notepad li::after { content: none !important; }
-  :root:not([data-h~="squat"]) .play > .notepad li { overflow-wrap: anywhere; }
-  :root:not([data-h~="squat"]) .play > .notepad .none { margin-left: 1.2rem; text-align: left; font-size: 0.95rem; }
 }
 /* The narrowest phones. */
 @media (max-width: 374px) {
-  .folded { padding: 0 0.6rem; }
-  .folded span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .play .knock .huge { white-space: normal; }
   .secret strong, .secret .long { font-size: 1.5rem; white-space: nowrap; }
   .worry { width: 6rem; font-size: 0.78rem; }

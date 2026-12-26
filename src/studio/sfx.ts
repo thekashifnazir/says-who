@@ -32,6 +32,8 @@ export const sfx = {
   open() { const c = out(); if (!c) return; note(c, 900, 0, 0.04, 0.08, "square", 500); note(c, 300, 0.05, 0.08, 0.16, "sine", 130); noise(c, 0.1, 0.5, 0.1, 300, 1100); note(c, 310, 0.16, 0.36, 0.022, "sawtooth", 470); note(c, 100, 0.62, 0.16, 0.2, "sine", 55); },
   /** Boots on snow. `near` is 0 at the gate to 1 on the step. */
   step(near: number) { const c = out(); if (!c) return; const k = 0.012 + near * near * 0.11; noise(c, 0, 0.13, k, 900 + near * 500, 420); note(c, 95, 0, 0.09, k * 1.3, "sine", 52); },
+  /** A clue: a pop, and two bright notes on top. */
+  clue() { const c = out(); if (!c) return; note(c, 300, 0, 0.09, 0.2, "sine", 720); note(c, 1047, 0.07, 0.22, 0.1); note(c, 1568, 0.17, 0.4, 0.09); },
   gate() { const c = out(); if (!c) return; note(c, 520, 0, 0.45, 0.014, "sawtooth", 760); note(c, 740, 0.4, 0.3, 0.01, "sawtooth", 560); },
   /** The front door, in your face. The letterbox carries on after it. */
   slam() { if (recorded("slam")) return; const c = out(); if (!c) return; note(c, 130, 0, 0.5, 0.5, "sine", 34); note(c, 70, 0, 0.7, 0.35, "triangle", 30); noise(c, 0, 0.28, 0.5, 900, 120); for (const [at, k] of [[0.13, 0.07], [0.22, 0.05], [0.29, 0.03]] as const) note(c, 1250, at, 0.07, k, "square", 900); },

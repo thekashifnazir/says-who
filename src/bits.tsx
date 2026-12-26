@@ -4,7 +4,7 @@ import { CAUGHT, LAST } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { mic, prefersTyping } from "./keys";
 import { warm } from "./listen";
-import { Stopped, Twisted } from "./Twisted";
+import { Twisted } from "./Twisted";
 import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
 
@@ -75,13 +75,13 @@ export function Sound() {
   );
 }
 
-/** `menu` takes the logo's place in a round, where there's something to lose by leaving. */
-export const Top = ({ go, menu, children }: { go: Go; menu?: ReactNode; children?: ReactNode }) => (
-  <header className="top">{menu ?? <a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>}{children}<Sound /></header>
-);
+/** In a round there's only what's on the left, and the menu. The sound's in there too. */
+export const Top = ({ go, menu, children }: { go: Go; menu?: ReactNode; children?: ReactNode }) => (menu ? <header className="top round">{children}{menu}</header> : (
+  <header className="top"><a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>{children}<Sound /></header>
+));
 
 const WORRY = ["Suspects nothing", "One eyebrow up", "One more and you’re rumbled", "You’re rumbled"];
-/** Three marks, and the same thing in words. */
+/** Three marks, and the same thing in words. His own eyebrows do most of the work, so it's only here while one's up, or has just gone down. */
 export function Suspicion({ level, wondering = false, spared = false, he = "he" }: { level: number; wondering?: boolean; /** They let your last one go. */ spared?: boolean; he?: string }) {
   const was = useRef(level), [fell, setFell] = useState<number | null>(null); // the eyebrow that's just come down
   useEffect(() => {
@@ -99,26 +99,23 @@ export function Suspicion({ level, wondering = false, spared = false, he = "he" 
     const t = setTimeout(() => setFree(false), 5000);
     return () => clearTimeout(t);
   }, [spared]);
+  if (level < 1 && fell === null && !free) return null;
   return (
-    <p className={`worry ${level === CAUGHT - 1 && fell === null ? "close" : ""}`} aria-live="polite">
+    <p className={`worry pop ${level === CAUGHT - 1 && fell === null ? "close" : ""}`} aria-live="polite">
       <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : free && i === level ? "twitch" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
       {fell !== null ? <em>Calming down</em> : free ? `${he === "he" ? "He" : "She"} let that one go` : wondering && level < 2 ? "Wondering why you ask" : WORRY[Math.min(level, CAUGHT)]}
     </p>
   );
 }
 
-/** Your partner, coming up the path. One pair of feet at a time. */
-export function Path({ left, partner, here, whose = "your" }: { left: number; partner: number; here: boolean; whose?: "your" | "their" }) {
-  const arrived = `${whose === "your" ? "Your" : "Their"} partner’s here`;
-  const steps = 9, taken = here ? steps : Math.floor(partner * steps);
-  const call = here ? (left > LAST ? `${arrived}. Take your time.` : "Ten seconds.") : left > 0 && left <= 10 ? "Ten seconds." : left > 10 && left <= 30 ? "Thirty seconds." : left > 30 && left <= 60 ? `A minute till ${whose} partner’s here.` : "";
+/** Just the seconds. Your partner coming up the path is the rest of the clock. A pause sign on it means it's waiting for whoever's talking. */
+export function Clock({ left, stopped = false, here = false, whose = "your", children }: { left: number; stopped?: boolean; /** Your partner's arrived, so it only shows at the very end. */ here?: boolean; whose?: "your" | "their"; children?: ReactNode }) {
+  const arrived = `${whose === "your" ? "Your" : "Their"} partner’s here`, quiet = here && left > LAST;
+  const call = here ? (quiet ? `${arrived}. Take your time.` : "Ten seconds.") : left > 0 && left <= 10 ? "Ten seconds." : left > 10 && left <= 30 ? "Thirty seconds." : left > 30 && left <= 60 ? `A minute till ${whose} partner’s here.` : "";
   return (
-    <div className={`path ${left <= (here ? LAST : 15) ? "near" : ""}`}>
-      <p>{(!here || left <= LAST) && <b role="timer" aria-live="off" aria-label={`${left} seconds left`}>{left}</b>}{!here && <Stopped />}<span>{here ? arrived : `seconds till ${whose} partner’s here`}</span></p>
-      <svg viewBox="0 0 200 22" aria-hidden="true">
-        {Array.from({ length: steps }, (_, i) => <g key={i} className={i < taken ? "done" : ""} transform={`translate(${6 + i * 19} ${i % 2 ? 15 : 7})`}><ellipse cx="7" cy="0" rx="5.500" ry="3.400" /><circle cx="-1" cy="0" r="2.200" /></g>)}
-        <path className="doorway" d="M182 21V4q0-3 3-3h10q3 0 3 3v17z" />
-      </svg>
+    <div className={`clock ${left <= (here ? LAST : 15) ? "near" : ""} ${quiet ? "quiet" : ""}`}>
+      {!quiet && <b role="timer" aria-live="off" aria-label={`${left} seconds left${stopped ? ", stopped while they talk" : ""}`}>{stopped && <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 2v8M8.500 2v8" /></svg>}{left}</b>}
+      {children}
       <span className="sr" aria-live="polite">{call}</span>
       <Twisted />
     </div>

@@ -22,9 +22,9 @@ export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, m
 
 /** How the screens talk about each person. The names they could have stay on the server. */
 export const WHO: Record<PersonId, { title: string; the: string; about: string; /** On the front page: a short name, what they're like, and how it stands between you. */ short: string; line: string; pitch: string; he: "he" | "she"; his: "his" | "her"; His: "His" | "Her" }> = {
-  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", short: "Neighbour", line: "Chatty. Start here.", pitch: "You forgot his name. Act normal.", he: "he", his: "his", His: "His" },
-  gym: { title: "The gym regular", the: "the gym regular", about: "Enormous. Sincere. Took up reading this week.", short: "Gym regular", line: "Enormous. Sincere.", pitch: "You forgot his name. Act normal.", he: "he", his: "his", His: "His" },
-  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", short: "Partner’s boss", line: "Hard. Notices everything.", pitch: "You forgot her name. Act normal.", he: "she", his: "her", His: "Her" },
+  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", short: "Neighbour", line: "Chatty. Start here.", pitch: "You’ve forgotten his name. Find it out without asking.", he: "he", his: "his", His: "His" },
+  gym: { title: "The gym regular", the: "the gym regular", about: "Enormous. Sincere. Took up reading this week.", short: "Gym regular", line: "Enormous. Sincere.", pitch: "You’ve forgotten his name. Find it out without asking.", he: "he", his: "his", His: "His" },
+  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", short: "Partner’s boss", line: "Hard. Notices everything.", pitch: "You’ve forgotten her name. Find it out without asking.", he: "she", his: "her", His: "Her" },
 };
 /** The same for whoever it is, with the little words for them. Some people you make up are "they". */
 export type Them = { title: string; the: string; he: "he" | "she" | "they"; his: "his" | "her" | "their"; him: "him" | "her" | "them"; hes: "he’s" | "she’s" | "they’re" };

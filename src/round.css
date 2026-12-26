@@ -1,73 +1,64 @@
 /*
- * The buttons in a round. Talking or typing is the main thing. "I know his name!" is how you win, so it's the coral one.
- * The other two are small and white, and the hint button belongs to the bubble beside it.
+ * A round: him, what he says, the seconds, the menu and one big way to answer. Everything else turns up when it's needed,
+ * one thing at a time, and goes again. What's passing (what you said, a tip, the paper, a hint) all goes in one place.
  */
 .icon { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.quiet { width: 100%; max-width: 27rem; display: flex; justify-content: center; align-items: stretch; gap: 0.45rem; margin-top: 0.3rem; }
-.quiet:empty { display: none; }
 .chip { font: inherit; font-size: 0.84rem; font-weight: 700; line-height: 1.05; text-align: left; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 0.9rem; box-shadow: 0 3px 0 var(--ink); min-height: 46px; padding: 0.2rem 0.55rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer; }
 .chip:hover { filter: brightness(1.04); }
 .chip:active { transform: translateY(3px); box-shadow: none; }
 .chip:disabled { background: var(--off); color: var(--on-off); }
-.quiet .chip { flex: 0 1 auto; }
 .chip span { width: min-content; }
-.quiet .know { flex: 1 1 auto; max-width: 13rem; background: #ff6f57; font: 400 1.12rem/1 var(--display); white-space: nowrap; padding-inline: 0.5rem; }
-/* They've let it slip, so this is the thing to press. */
-.know.ready { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--main); animation: ready 1.4s ease-in-out 4; }
-@keyframes ready { 50% { transform: scale(1.06); } }
+/* So you see it come. */
+.pop { animation: pop 0.42s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
 
-/* What to try next, or what you just said, and the button that asks for another idea. */
-.ideas { width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
-.ideas .now { flex: 1; min-width: 0; display: flex; justify-content: flex-end; } /* so the button stays put, whether there's an idea beside it or not */
-.idea { position: relative; font: inherit; font-size: 0.95rem; line-height: 1.2; text-align: left; text-wrap: balance; color: var(--ink); background: #fff6c9; border: 3px solid var(--ink); border-radius: 0.9rem; padding: 0.3rem 0.8rem; min-height: 46px; align-content: center; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
-.idea::after { content: ""; position: absolute; right: -0.55rem; top: calc(50% - 0.4rem); width: 0.7rem; height: 0.7rem; background: inherit; border: solid var(--ink); border-width: 3px 3px 0 0; transform: rotate(45deg); }
-.idea :is(b, span) { display: block; }
+.play .top.round { padding: 0.5rem 0.6rem 0; margin: 0; align-items: flex-start; gap: 0.6rem; }
+.clock { display: flex; align-items: center; gap: 0.5rem; min-height: 46px; box-sizing: border-box; padding: 0.1rem 0.75rem; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 1rem; }
+.clock.quiet:not(:has(.worry, .twisted)) { visibility: hidden; }
+.clock b { display: inline-flex; align-items: center; gap: 0.25rem; font: 400 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.clock b svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: #2742a6; stroke-width: 2.6; stroke-linecap: round; }
+.clock.near b { color: #c02c14; }
+.clock .worry { width: auto; max-width: 8.4rem; padding-left: 0.55rem; border-left: 3px solid #c9d1ea; text-align: left; font-size: 0.8rem; }
+.clock .worry span { justify-content: flex-start; margin: 0; }
+.clock .worry svg { width: 1.45rem; }
+
+/* One way to answer. The other way's a small button on the end of it. */
+.say { position: relative; width: 100%; max-width: 26rem; }
+.say .talk { width: 100%; max-width: none; min-height: 72px; font-size: 1.45rem; padding-inline: 1rem 3.4rem; }
+.swap { position: absolute; right: 0.6rem; top: calc(50% - 22px); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; color: var(--ink); background: #ffffff8c; border: 0; border-radius: 50%; cursor: pointer; }
+.swap:hover { background: #fff; }
+.swap .icon { width: 1.5rem; height: 1.5rem; }
+.typebox.one { position: relative; max-width: 30rem; }
+.typebox.one input { min-height: 60px; }
+.typebox.one:has(.swap) input { padding-right: 3.6rem; }
+.typebox.one .swap { background: var(--main); }
+/* They're new. Nobody could miss it. */
+.say.nudge .talk { box-shadow: 0 4px 0 var(--ink), 0 0 0 0 var(--main); animation: here 1.5s ease-out infinite; }
+@keyframes here { 0% { box-shadow: 0 4px 0 var(--ink), 0 0 0 0 #ffe04acc; } 70%, 100% { box-shadow: 0 4px 0 var(--ink), 0 0 0 20px #ffe04a00; } }
+
+/* What's passing. */
+.idea { font: inherit; font-size: 0.98rem; line-height: 1.2; text-align: center; text-wrap: balance; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 0.9rem; box-shadow: 0 3px 0 var(--ink); padding: 0.35rem 0.9rem; min-height: 46px; max-width: 100%; cursor: pointer; }
+.idea:active { transform: translateY(3px); box-shadow: none; }
+.idea :is(em, b, span) { display: block; }
+.idea em { font: 400 0.92rem/1.2 var(--display); color: #2742a6; }
 .idea .icon { width: 0.95rem; height: 0.95rem; margin-right: 0.3rem; vertical-align: -0.12rem; display: inline-block; }
-/* This one does something: it starts the sentence for you. */
-button.idea { box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
-button.idea:active { transform: translateY(3px); box-shadow: none; }
-.idea.got { background: var(--main); }
-.chip.hint { flex: none; background: #fff6c9; }
-.hint .lit { fill: var(--main); }
-@media (max-width: 480px) { .ideas { gap: 0.6rem; } .idea { font-size: 0.86rem; padding: 0.2rem 0.55rem; } }
-@media (max-width: 385px) { .ideas { gap: 0.5rem; } .idea { font-size: 0.78rem; padding-inline: 0.4rem; letter-spacing: -0.005em; } .ideas .hint { font-size: 0.74rem; padding-inline: 0.3rem; } .chip { font-size: 0.78rem; padding-inline: 0.42rem; gap: 0.28rem; } .quiet { gap: 0.35rem; } .quiet .know { font-size: 1.02rem; padding-inline: 0.3rem; } .icon { width: 1.2rem; height: 1.2rem; } }
-
-/* A phone on its side: the same row in a narrow column. */
-[data-room="wide"] .quiet { gap: 0.3rem; margin-top: 0.1rem; }
-[data-room="wide"] .chip { font-size: 0.72rem; padding-inline: 0.35rem; gap: 0.22rem; min-height: 44px; }
-[data-room="wide"] .chip .icon { width: 1.1rem; height: 1.1rem; }
-[data-room="wide"] .quiet .know { font-size: 0.92rem; padding-inline: 0.25rem; }
-
-/*
- * The keyboard's up. Two rows and no more: chat, hint, the idea and "I know" on top, then voice, the box and "Say it".
- * The wrappers step aside so everything can share one grid, and the small ones are only their drawings.
- */
-[data-room="low"] .controls:has(.know) { grid-template-columns: 44px 44px minmax(0, 1fr) auto; gap: 0.6rem 0.4rem; justify-items: stretch; align-items: center; }
-[data-room="tiny"] .controls:has(.know) { grid-template-columns: 44px 44px minmax(0, 1fr) auto auto; gap: 0.4rem; justify-items: stretch; align-items: center; max-width: 46rem; }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) :is(.talkbox, .quiet, .ideas, .typebox) { display: contents; }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) > :is(.error, .peek), :is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .talkbox > .error { grid-column: 1 / -1; justify-self: center; }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .chip { min-height: 44px; padding: 0; }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .chip:not(.know) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .know { font-size: 0.88rem; white-space: normal; padding: 0 0.4rem; text-align: center; }
-[data-room="low"] .controls:has(.know) .chat { grid-area: 1 / 1; }
-[data-room="low"] .controls:has(.know) .hint { grid-area: 1 / 2; }
-[data-room="low"] .controls:has(.know) .now { grid-area: 1 / 3; align-self: center; }
-[data-room="low"] .controls:has(.know) .know { grid-area: 1 / 4; width: 5.4rem; }
-[data-room="low"] .controls:has(.know) .swap { grid-area: 2 / 1; }
-[data-room="low"] .controls:has(.know) .typebox input { grid-area: 2 / 2 / auto / 4; width: 100%; box-sizing: border-box; }
-[data-room="low"] .controls:has(.know) .typebox .btn { grid-area: 2 / 4; width: 5.4rem; padding-inline: 0.3rem; }
-[data-room="low"] .controls:has(.know) .idea { width: 100%; padding-block: 0.1rem; line-height: 1.08; min-height: 44px; }
-[data-room="low"] .controls:has(.know) .idea :is(span, .icon) { display: none; }
-[data-room="low"] .controls:has(.know) .idea::after { right: auto; left: -0.52rem; border-width: 0 0 3px 3px; }
-[data-room="low"] .controls:has(.know) .yours { font-size: 0.8rem; line-height: 1.1; padding: 0.2rem 0.4rem; }
-[data-room="low"] .controls:has(.peek) :is(.ideas *, .chat, .know) { display: none; }
-[data-room="low"] .controls:has(.peek) .peek { grid-row: 1; }
-/* Sideways as well, so it's one long row, and "I know" is at the far end of it. */
-[data-room="tiny"] .controls:has(.know) :is(.now, .hint) { display: none; }
-[data-room="tiny"] .controls:has(.know) .swap { grid-area: 1 / 1; }
-[data-room="tiny"] .controls:has(.know) .chat { grid-area: 1 / 2; }
-[data-room="tiny"] .controls:has(.know) .typebox input { grid-area: 1 / 3; }
-[data-room="tiny"] .controls:has(.know) .typebox .btn { grid-area: 1 / 4; }
-[data-room="tiny"] .controls:has(.know) .know { grid-area: 1 / 5; width: 6rem; margin-left: 0.6rem; }
-@media (prefers-reduced-motion: reduce) { .know.ready, .idea { animation: none; } }
-:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) > .yours { display: none; }
+.tell { position: relative; margin: 0; padding: 0.35rem 1rem 0.4rem; font: 400 1.15rem/1.15 var(--display); color: var(--ink); background: var(--other); border: 3px solid var(--ink); border-radius: 0.9rem; }
+.tell.know { width: auto; min-height: 0; }
+.tell:is(.know, .name, .clue)::after { content: ""; position: absolute; left: calc(50% - 0.4rem); bottom: -0.55rem; width: 0.7rem; height: 0.7rem; background: inherit; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.tell.know::after { left: auto; right: 1.4rem; } .tell.know { justify-self: end; }
+.yours.cut { animation: gone 0.4s 4s forwards; }
+@keyframes gone { to { opacity: 0; visibility: hidden; } }
+.notyet.link { min-height: 44px; margin: -0.3rem 0; } .notyet.past { display: none; }
+@media (prefers-reduced-motion: reduce) { .pop, .say.nudge .talk { animation: none; } .say.nudge .talk { box-shadow: 0 4px 0 var(--ink), 0 0 0 5px var(--main); } }
+@media (max-width: 385px) { .say .talk { font-size: 1.28rem; padding-inline: 0.5rem 3.2rem; } .idea { font-size: 0.9rem; } .tell { font-size: 1.05rem; } }
+/* On its side. */
+[data-room="wide"] .say .talk { min-height: 60px; font-size: 1.12rem; padding-inline: 0.6rem 3.2rem; } [data-room="wide"] .idea { font-size: 0.84rem; padding: 0.2rem 0.6rem; } [data-room="wide"] .tell { font-size: 0.98rem; }
+/* The keyboard's up, so there's his face, the note and the box. What's passing keeps to one line. */
+:is([data-room="low"], [data-room="tiny"]) .play .top.round { padding-top: 0.3rem; margin-bottom: -0.2rem; }
+:is([data-room="low"], [data-room="tiny"]) .idea { min-height: 40px; padding-block: 0.1rem; } :is([data-room="low"], [data-room="tiny"]) .idea :is(em, span) { display: none; }
+:is([data-room="low"], [data-room="tiny"]) .typebox.one input { min-height: 50px; }
+[data-room="tiny"] .controls { grid-template-columns: auto minmax(0, 1fr); align-items: center; max-width: 46rem; }
+[data-room="tiny"] .controls > :not(.home, .talkbox, .error) { display: none; }
+[data-room="tiny"] .controls:not(:has(.note:not(.bare))) .talkbox { grid-column: 1 / -1; }
+[data-room="tiny"] .play .top.round { position: absolute; inset: 0 0 auto; }
+@media (min-width: 800px) { :root:not([data-h~="squat"]) .play > .top.round { position: absolute; inset: 0 0 auto; padding: 0.8rem 1rem 0; } }

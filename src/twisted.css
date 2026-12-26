@@ -1,25 +1,12 @@
-/* The clock's moved, and why. */
-.path { position: relative; }
-.twisted { position: absolute; z-index: 1; inset: -0.1rem -0.3rem -0.1rem 2.4rem; display: grid; align-content: center; padding: 0 0.6rem; border: 3px solid #14213d; border-radius: 0.7rem; color: #14213d; font-size: 0.88rem; font-weight: 700; line-height: 1.12; text-wrap: balance; animation: twisted 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+/* The clock's moved, and why. It's in the clock, for as long as it's news. */
+.twisted { display: block; padding: 0.15rem 0.55rem; border-radius: 0.6rem; color: #14213d; font-size: 0.85rem; font-weight: 700; line-height: 1.1; text-wrap: balance; text-align: left; animation: twisted 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
 .twisted.good { background: #83cdff; }
 .twisted.bad { background: #ff6f57; }
-.path:has(.twisted) b { animation: jump 0.45s 2; }
-/* Where the clock's squeezed, it borrows the room next door, or all of its own. */
-@media (max-width: 799px) { .tells { position: relative; } .path { position: static; } .twisted { inset: 0.15rem 0.2rem 0.15rem 3.1rem; } }
-:is([data-room="low"], [data-room="tiny"]) .twisted { padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.02; }
-[data-room="wide"] .tells, .when { position: relative; }
-[data-room="wide"] .path, .when .path { position: static; }
-[data-room="wide"] .twisted { inset: 0.15rem 0.2rem 0.15rem 3.1rem; }
-.when .twisted, [data-room="wide"] .when .twisted { inset: 0.15rem; font-size: 0.8rem; }
+.clock:has(.twisted) b { animation: jump 0.45s 2; }
+.clock:has(.twisted) .worry { display: none; }
 @keyframes twisted { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
 @keyframes jump { 40% { transform: scale(1.35); } }
-@media (prefers-reduced-motion: reduce) { .twisted, .path:has(.twisted) b { animation: none; } }
-[data-room="wide"] .when .twisted { padding: 0 0.3rem; font-size: 0.72rem; line-height: 1.05; }
-/* The clock's stopped. Same two lines as the words it stands in for, so nothing jumps. */
-.stopped { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.05rem 0.45rem 0.05rem 0.3rem; margin: -0.05rem 0; border-radius: 0.5rem; background: #83cdff; color: #14213d; font-style: normal; font-weight: 700; }
-.stopped + span { display: none; }
-[data-room="wide"] .stopped { font-size: 0.78rem; line-height: 1.05; padding-right: 0.25rem; }
-.stopped svg { flex: none; display: inline-block; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .twisted, .clock:has(.twisted) b { animation: none; } }
 /* Your partner, talking. They're behind him, to the right, so that's where it points. */
 .bubble.partner { background: #ffe3ef; padding-top: 0.35rem; }
 .bubble.partner small { display: block; font: 400 0.92rem/1.1 var(--display); color: #a3275f; }

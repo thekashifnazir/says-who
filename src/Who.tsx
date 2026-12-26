@@ -113,7 +113,7 @@ function AtTheDoor({ them, live, go, onReported }: { them: Them; live: boolean; 
         {!here ? <ol className="ticks" aria-live="polite">{rows({ ...them, steps, fact: steps.some((s) => s.step === "looked") ? them.fact : null }).map((r) => (
           <li key={r.step} className={`${r.done ? "done" : "now"} ${r.fact ? "true" : ""}`}>{r.fact && <b>True!</b>}{r.text}{r.fact && <small>{r.fact.site}</small>}</li>
         ))}</ol> : <>
-          <p className="intro">{!mine && code.length > 1 && <span className="dare">A friend’s dared you. {best ? `They got the name in ${secs(best)}.` : ""} </span>}{standin && <span>Yours got lost on the way, so here’s somebody close. </span>}{guest?.line} You’ve forgotten {words.his} name. Act normal.</p>
+          <p className="intro">{!mine && code.length > 1 && <span className="dare">A friend’s dared you. {best ? `They got the name in ${secs(best)}.` : ""} </span>}{standin && <span>Yours got lost on the way, so here’s somebody close. </span>}{guest?.line} You’ve forgotten {words.his} name. Find it out without asking.</p>
           <Signal />{error}{job.error}
           <button type="button" className="btn main huge" disabled={busy} onClick={() => answer("guest", code)}>{busy ? "Coming…" : "Answer the door"}</button>
           {mine ? <button type="button" className="link" onClick={() => go("/who")}>Somebody else</button>
