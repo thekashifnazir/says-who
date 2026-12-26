@@ -7,6 +7,7 @@ import { Knocks, useKnocks, useStart } from "./Home";
 import { forgetting, playerKey } from "./keys";
 import { useMusic } from "./music";
 import { useRoomAboveKeyboard } from "./Play";
+import { Portrait } from "./Portrait";
 import { rows } from "./rows";
 import { TalkBox } from "./Talk";
 import { bodyOf, CLOSED, themOf, type Go } from "./types";
@@ -50,7 +51,7 @@ function Ask({ go }: { go: Go }) {
           <Signal />{error}{start.error}
           <TalkBox both label="Hold and say who" placeholder="My dentist. Ferrets." send="Go" wait={offline ? NO_SIGNAL : busy ? "One second…" : undefined} onSay={ask} />
           <div className="like" role="group" aria-label="Try one of these">{LIKE.map(([says, asks]) => <button key={says} type="button" className="chip" disabled={off} onClick={() => void ask(asks)}>{says.split(/(?<=\.) /).map((s) => <span key={s}>{s}</span>)}</button>)}</div>
-          {five && <div className="five"><h2>Or somebody who’s here now</h2><ul>{five.map(({ code, guest }) => <li key={code}><button type="button" className="btn" disabled={off} onClick={() => start.answer("guest", code)}><b>{guest.title}</b><span>{guest.line}</span></button></li>)}</ul></div>}
+          {five && <div className="five"><h2>Or somebody who’s here now</h2><ul>{five.map(({ code, guest }) => <li key={code}><button type="button" className="btn" disabled={off} onClick={() => start.answer("guest", code)}><Portrait look={guest.look} they={guest.they} size={32} /><span><b>{guest.title}</b>{guest.line.replace(/^Really into (.)/, (_, c: string) => c.toUpperCase())}</span></button></li>)}</ul></div>}
         </>}
       </div>
     </section>

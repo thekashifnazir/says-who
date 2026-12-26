@@ -120,7 +120,7 @@ export const write = internalAction({
   args: { id: v.id("guests") },
   returns: v.null(),
   handler: async (ctx, { id }): Promise<null> => {
-    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 2500, wait: 13_000 });
+    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 6000, wait: 20_000 });
     if (!g) return null;
     try {
       const guest = await makeGuest(g.words, ask ?? (() => Promise.reject(new Error("No AI to ask"))));

@@ -18,8 +18,11 @@
 .five h2 { font-size: 1rem; margin-bottom: 0.4rem; }
 .five ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
 .five li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.five .btn { width: 100%; min-height: 48px; padding: 0.2rem 0.4rem; border-width: 3px; display: grid; font-size: 0.86rem; line-height: 1.12; }
-.five .btn span { font-weight: 500; font-size: 0.76rem; }
+.five .btn { width: 100%; min-height: 48px; padding: 0.2rem 0.4rem; border-width: 3px; display: flex; align-items: center; gap: 0.4rem; text-align: left; font-size: 0.74rem; line-height: 1.1; }
+.five canvas { flex: none; border: 2px solid var(--ink); }
+.five li:last-child .btn { justify-content: center; }
+.five .btn span { font-weight: 500; }
+.five .btn b { display: block; font-size: 0.84rem; }
 .instead { display: grid; gap: 1rem; justify-items: center; align-content: center; flex: 1; width: 100%; }
 .sheet .instead p { font-size: 1.25rem; }
 .forget.here .huge { flex: 0 0 auto; min-height: 64px; width: 100%; max-width: 25rem; }
@@ -52,6 +55,6 @@
   [data-h~="squat"] .forget .typebox .btn { padding-inline: 0.6rem; }
   [data-h~="squat"] .like .chip { font-size: 0.7rem; min-height: 44px; }
   [data-h~="squat"] .five { position: fixed; right: 0.7rem; top: 3.6rem; width: clamp(12rem, 27vw, 16rem); background: var(--page); border: var(--line); border-radius: 1.2rem; padding: 0.5rem; }
-  [data-h~="squat"] .five ul { grid-template-columns: 1fr; gap: 0.35rem; }
-  [data-h~="squat"] .five .btn { min-height: 44px; }
+  [data-h~="squat"] .five ul { grid-template-columns: 1fr; gap: 0.3rem; } [data-h~="squat"] .five h2 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  [data-h~="squat"] .five .btn { min-height: 44px; padding-block: 0; }
 }
