@@ -21,7 +21,7 @@ export function Gap({ person, name, gap, go }: { person: PersonId; name: string;
     <section ref={box} className={`never${full ? " full" : ""}`}>
       <h2>{he === "she" ? "She" : "He"} never knew it either.</h2>
       {parts && <p className="wrote"><span className="sr">What the AI wrote, with the gap filled in:</span>“{parts.map((p, i) => <span key={i}>{i > 0 && <b className="blank"><i>{name}</i></b>}{p}</span>)}”</p>}
-      <p>The AI playing {him} was never told {his} name{parts ? `. It wrote that line with a gap, and our code filled it.` : gap.by === "us" ? `. The line that let it slip was one of ours.` : gap.by === "you" ? `. You were the first to say it.` : `, so it couldn’t tell you.`}{gap.thrown > 0 && ` Our checks threw out ${gap.thrown === 1 ? "one" : gap.thrown} of its lines, too.`}</p>
+      <p>The AI playing {him} was never told {his} name{parts ? `. It wrote that line with a gap, and our code filled it.` : gap.by === "us" ? `. The line that let it slip was one of ours.` : gap.by === "you" ? `. You were the first to say it.` : `, only which clue to give.`}{gap.thrown > 0 && ` Our checks threw out ${gap.thrown === 1 ? "one" : gap.thrown} of its lines, too.`}</p>
       <a href="/built" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/built"); }}>How it’s built</a>
     </section>
   );

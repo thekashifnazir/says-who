@@ -12,5 +12,5 @@ export function More() {
   }, []);
   if (!on) return null;
   const down = () => scrollBy({ top: innerHeight * 0.78, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  return <button type="button" className="more" onClick={down}>More below<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></button>;
+  return <button type="button" className="more" onClick={down}><span>More below</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></button>;
 }

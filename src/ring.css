@@ -50,5 +50,7 @@
 .more { position: fixed; z-index: 25; left: 50%; bottom: max(0.45rem, env(safe-area-inset-bottom)); translate: -50%; font: inherit; font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 1.4rem; box-shadow: 0 3px 0 var(--ink), 0 0 0.8rem 0.3rem var(--page); cursor: pointer; white-space: nowrap; animation: ring-in 0.4s both; }
 .more svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; animation: down-you-go 1.2s ease-in-out 5; }
 @media (min-width: 800px) { .more { left: 75%; } }
+/* On a phone it's only the arrow, in the corner, so it's never on top of Share. */
+@media (max-width: 799px) { .more { left: auto; right: 0.7rem; translate: none; width: 44px; padding: 0; justify-content: center; } .more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }  }
 @keyframes down-you-go { 50% { transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .ring, .ring svg, .more, .more svg { animation: none; } }
