@@ -2,7 +2,7 @@
 
 - **Project:** Have You Two Met?
 - **Event:** Build Break
-- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's about 90 seconds away. Talk to him, out loud, and get the name out of him without admitting it. He answers out loud. Then introduce them. Either way, you get a Christmas card.
+- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's about two minutes away. The clock stops while he's talking. Talk to him, out loud, and get the name out of him without admitting it. He answers out loud. Then introduce them. Either way, you get a Christmas card.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
@@ -17,7 +17,7 @@
 
 ## See it work
 
-**On your own:** pick who's knocking and press "Answer the door". Hold the button and talk, or type. Try "What does it say on your parcel?" for a clue, then a different idea. "Stuck?" gives you one. Chat about the paper in between, or he'll wonder. When you've got it, press "I've got it" and say the name.
+**On your own:** pick who's knocking and press "Answer the door". Hold the button and talk, or type. Try "What does it say on your parcel?" for a clue, then a different idea. "Give me a hint" gives you one. Chat about the paper in between, or he'll wonder. When you've got it, press "I know his name!" and say the name.
 
 **With somebody:** press "Play a friend" (`/friend`), pick who they'll be and send the link. They get a secret name and answer from their own phone. Two browsers will do.
 
@@ -42,7 +42,7 @@ Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs
 | Usual reply | 15 words, 5.8 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
-The rules and lines were changed between rounds. The clock that moves came after these games. They were typed, on a pretend 90-second clock. A second, strict AI read every clue and slip: 105 of 135 made sense and answered the question. `tests/readme.test.ts` fails if a number here doesn't match the saved games.
+The rules and lines were changed between rounds. The clock that moves came after these games. They were typed, on a pretend 90-second clock. It's about two minutes now. A second, strict AI read every clue and slip: 105 of 135 made sense and answered the question. `tests/readme.test.ts` fails if a number here doesn't match the saved games.
 
 ## Partner evidence
 
@@ -56,7 +56,7 @@ The rules and lines were changed between rounds. The clock that moves came after
   - Crons fetch the news and delete old games (`convex/crons.ts`). Limits by connection and by day share it out (`convex/limits.ts`).
 - **AssemblyAI:** the way you play. Your words show as you say them, and letting go ends your turn (`src/ears.ts`). One connection does the whole round, with nothing sent while the button's up (`src/listen.ts`). It's given a hundred first names to listen for, the same for everybody, so the list gives nothing away. The browser gets a five-second pass, never the key (`convex/voice.ts`).
 - **ElevenLabs:** the three voices. Ready-written lines are recorded sentence by sentence (`eval/record.ts`). New ones are made on the spot, kept and reused (`convex/speech.ts`). If one's too late, they mumble. A friend's own words are never sent (`tests/speech.test.ts`).
-- **Firecrawl:** today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`).
+- **Firecrawl:** The Firecrawl Times, today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`).
 - **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). On the live site on 25 December 2026, nine searches out of nine answered, in 399 to 479 ms. "The sticker on your locker" brought up "Your neighbour says you're very interested in parcels". If it's slow or off, a word match does it (`plainFit` in `shared/gossip.ts`).
 - **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`).
 - **Revyl:** played it on a simulated iPhone 18 Pro Max and Pixel 7. It found the results sliding over his face (`docs/media/results-before.webp`, fixed in e550fc1) and shadows that turned an iPhone's whole picture dark (fixed in cc653d5, `shadowsWork` in `src/studio/toys.ts`).
@@ -102,6 +102,6 @@ AI players tried it in rounds, and the rules changed after each. Three AI judges
 Everybody at the door learned to move. Clues come in a different order each game, and names get half said (`shared/suggested.ts`). Question after question raises an eyebrow till you have a proper chat (`shared/fishing.ts`). The old game's tables came out of the code.
 
 ### 2026-12-26 - db6bf85 to a1cb333
-They speak (63eb4b7). "Stuck?" gives an idea, not a line to copy (`src/ideas.ts`). You choose who's knocking, each with their own colours (`src/theme.ts`). Your partner looks different each time, and the clock can move (`shared/arrival.ts`). Quiet music on the front page and the results, never at the door (`src/music.ts`). Next: real people.
+They speak (63eb4b7). "Give me a hint" gives an idea, not a line to copy (`src/ideas.ts`). You choose who's knocking, each with their own colours (`src/theme.ts`). Your partner looks different each time, and the clock can move (`shared/arrival.ts`). Quiet music on the front page and the results, never at the door (`src/music.ts`). Next: real people.
 
 The code is AI-generated under Kashif Nazir's direction.

@@ -2,7 +2,7 @@
 
 # 🚪 Have You Two Met?
 
-**You’ve known him six years. What’s his name?<br>Your partner’s about 90 seconds away, and you’ll have to introduce them.**
+**You’ve known him six years. What’s his name?<br>Your partner’s about two minutes away, and you’ll have to introduce them.**
 
 _Built for Build Break, December 2026_
 
@@ -22,7 +22,7 @@ _Built for Build Break, December 2026_
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. The front door, with KNOCK KNOCK! across it and three people to choose from. The neighbour looking anywhere but at you: “Put me down as Des... hold on, my slipper’s come off.” The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Desmond."></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. The front door, with KNOCK KNOCK! across it and three people to choose from. The neighbour, nearly saying it: “Just put Des... wait, was that my gate?” The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Desmond."></a>
   <br>
   <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Answer the door</b></a>. No sign-up. Talk, or type if you’d rather. They answer out loud.</sub>
 </p>
@@ -42,9 +42,9 @@ _Built for Build Break, December 2026_
 | Do this | You’ll see |
 |---|---|
 | [Answer the door](https://enchanted-avocet-117.eu-west-1.convex.site) | Ask what’s on his parcel label, and a clue goes on your notepad |
-| Tap “Stuck?” | An idea, like “Where’s his name written down?”, not a question to copy |
+| Tap “Give me a hint” | An idea, like “Where’s his name written down?”, not a question to copy |
 | Ask three clever questions in a row, or two at the boss’s | You still get your clue, but an eyebrow goes up |
-| Chat about today’s paper | The eyebrow comes back down |
+| Chat about the story in The Firecrawl Times | The eyebrow comes back down |
 | Get it wrong on purpose | Green gunge, then a card from somebody who isn’t called that |
 | [Play a friend](https://enchanted-avocet-117.eu-west-1.convex.site/friend) | They hide the name, on their own phone. Two browsers will do |
 
@@ -68,11 +68,11 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | Part | What happens |
 |---|---|
 | **They knock** | The door opens and they talk first. Your partner starts up the path |
-| **You chat** | Hold the button and talk, or type. You’ve got about 90 seconds |
+| **You chat** | Hold the button and talk, or type. You’ve got about two minutes. The clock stops while he’s talking |
 | **A clever question** | If the honest answer has their name in it, it’s a good one, however daft. It usually earns a clue: a letter, how long it is, what it sounds like |
 | **A few more** | They let the name slip, sometimes after stopping halfway through it |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
-| **“This is…”** | You get 15 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
+| **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
 | **The card** | It goes on your mantelpiece, and you can share it as a picture |
 
 ### Pick who’s knocking
@@ -92,7 +92,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **Your partner** | A new coat, hat and walk each time |
 | **The clock** | In up to two rounds in three, they’re held up or they hurry: 5 to 8 seconds either way |
 | **The gossip** | The three of them talk about you, so your best trick might not work twice |
-| **The paper** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
+| **The Firecrawl Times** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
 
 **With a friend,** you send a link. They get a secret name and play the person at your door. The clock starts when they turn up. Anybody else with the link can watch. In these games nobody’s words are read out.
 
@@ -246,7 +246,7 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 - **28% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer. In some others we wrote the clue and the AI wrote the joke after it.
 - **We checked the chat by itself too.** Sixty lines of small talk, forty of them about real or saved news stories. The same strict AI said all 60 replies answered what was said, and that 53 made sense. [Every line](eval/results/chat.json), from [`eval/chat.ts`](eval/chat.ts).
 - **Replies usually took 5.8 seconds,** and 1 in 20 took 8.7 or more. That’s through a command line on one computer, not the live site.
-- **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The AI players could see today’s paper, and the notepad saying when somebody’s wondering. Nobody had been warned about a trick, or gossiped about.
+- **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The game’s kinder now: about two minutes, and the clock stops while he’s talking. The AI players could see The Firecrawl Times, and the notepad saying when somebody’s wondering. Nobody had been warned about a trick, or gossiped about.
 
 [Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
 

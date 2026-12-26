@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { GameView, Mood } from "../shared/game";
+import { saying, type GameView, type Mood } from "../shared/game";
 import { isListening } from "./listen";
 import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 
@@ -75,7 +75,8 @@ export async function speak(game: Talk, line: number, text: string, mood: Mood):
   hush();
   if (isListening()) return;
   // With the sound off there's nothing to fetch, but the mouth still moves.
-  const instead = async () => { if (!spoken.has(code) || !on) await mumble(text, person, mood); };
+  // With no voice for this one, it's only there to read, so it takes as long as saying it would have.
+  const instead = async () => { if (!spoken.has(code) || !on) await mumble(text, person, mood); else await new Promise((yes) => setTimeout(yes, saying(text) * 1000)); };
   if (!on || game.mode === "friend" || latest?.code !== code) return await instead();
   const { audio, out } = on;
   let stopped = false, stop = () => {};
@@ -115,15 +116,16 @@ export async function speak(game: Talk, line: number, text: string, mood: Mood):
   finished();
 }
 
-/** Says each new line once. Give it the whole game each time it changes. */
-export function useTheirVoice(game: Talk) {
-  const { code, lines, voice } = game, count = lines.filter((l) => l.who === "them").length, said = useRef(0);
+/** Says each new line once. Give it the whole game each time it changes. `onSaid` hears which line it was once they've stopped, however that came about. */
+export function useTheirVoice(game: Talk, onSaid?: (line: number) => void) {
+  const { code, lines, voice } = game, count = lines.filter((l) => l.who === "them").length, said = useRef(0), tell = useRef(onSaid);
+  tell.current = onSaid;
   useEffect(() => heard(code, voice), [code, voice]);
   useEffect(() => {
     if (count <= said.current) return;
     said.current = count;
     const at = lines.findLastIndex((l) => l.who === "them"), line = lines[at]!;
-    void speak(game, at, line.text, line.mood ?? "warm");
+    void speak(game, at, line.text, line.mood ?? "warm").then(() => tell.current?.(at));
   }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 

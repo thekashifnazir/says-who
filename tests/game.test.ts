@@ -4,7 +4,7 @@ import { MAX_GOES } from "../convex/games";
 import { household } from "../convex/limits";
 import { politely } from "../convex/lib/polite";
 import { answer } from "../shared/brain";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, saying, type Mood } from "../shared/game";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, waitFor, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
 import { dayOf } from "../shared/smalltalk";
 import { jo, sam, start, till } from "./helpers";
@@ -49,7 +49,7 @@ async function friends(t = start()) {
 it("opens the door with them talking and the clock running", async () => {
   const { view, t, code } = await solo();
   const now = await view();
-  expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, total: FIRST_SECONDS, endsAt: inAbout(FIRST_SECONDS + saying(now.lines[0]!.text)) });
+  expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, total: FIRST_SECONDS, endsAt: inAbout(FIRST_SECONDS + waitFor(now.lines[0]!.text)) });
   expect(now.lines).toHaveLength(1);
   expect(PEOPLE.neighbour.openers).toContain(now.lines[0]!.text);
   expect(PEOPLE.neighbour.names).toContain(await secret(t, code));

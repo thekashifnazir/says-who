@@ -35,16 +35,16 @@ describe("what moves the clock", () => {
     for (const { c, t } of some) {
       expect(t!.at).toBeGreaterThanOrEqual(TWIST_FROM); expect(t!.at).toBeLessThan(TWIST_TO);
       expect(plans(c).map((p) => p.does)).not.toContain(TWISTS[t!.kind].does);
-      if (t!.kind === "gate") expect(t!.at).toBeLessThan(35);
+      if (t!.kind === "gate") expect(t!.at).toBeLessThan(46);
     }
   });
   it("says why, and by how much", () => {
-    for (const kind of KINDS) expect(news({ kind, seconds: TWISTS[kind].seconds, at: 30 }, "ABC")).toMatch(TWISTS[kind].seconds > 0 ? /^They’ve .+\. \d more seconds!$/ : /^They’re .+! \d fewer\.$/);
+    for (const kind of KINDS) expect(news({ kind, seconds: TWISTS[kind].seconds, at: 30 }, "ABC")).toMatch(TWISTS[kind].seconds > 0 ? /^They’ve .+\. \d+ more seconds!$/ : /^They’re .+! \d+ fewer\.$/);
   });
   it("never sends them back down the path", () => {
     for (const kind of KINDS) {
-      const { seconds } = TWISTS[kind], twist = { at: 40, seconds, kind }; let was = along(51, null);
-      for (let left = 50 + seconds; left >= 0; left--) { const now = along(left, twist); expect(now).toBeGreaterThanOrEqual(was); was = now; }
+      const { seconds } = TWISTS[kind], twist = { at: 50, seconds, kind }; let was = along(71, null);
+      for (let left = 70 + seconds; left >= 0; left--) { const now = along(left, twist); expect(now).toBeGreaterThanOrEqual(was); was = now; }
       expect(was).toBe(1);
     }
   });
@@ -64,9 +64,9 @@ describe("the server's clock", () => {
   }
 
   for (const kind of KINDS) it(`moves the end once for "${kind}", and your partner arrives then and not before or after`, async () => {
-    const { seconds } = TWISTS[kind], { pass, view } = await round({ at: 30, kind }), first = (await view()).endsAt!;
-    await pass(29); expect(await view()).toMatchObject({ twist: null, endsAt: first });
-    await pass(2); expect(await view()).toMatchObject({ endsAt: first + seconds * 1000, twist: { kind, seconds, at: expect.closeTo(30, 0) } });
+    const { seconds } = TWISTS[kind], { pass, view } = await round({ at: 35, kind }), first = (await view()).endsAt!;
+    await pass(34); expect(await view()).toMatchObject({ twist: null, endsAt: first });
+    await pass(2); expect(await view()).toMatchObject({ endsAt: first + seconds * 1000, twist: { kind, seconds, at: expect.closeTo(35, 0) } });
     await pass(till(await view()) - 1); expect((await view()).phase).toBe("door");
     await pass(1.6); const here = await view(); expect(here.phase).toBe("introduce");
     await pass(NAME_SECONDS - 3); expect(await view()).toMatchObject({ phase: "introduce", endsAt: here.endsAt }); // the old clock's been and gone
@@ -74,26 +74,26 @@ describe("the server's clock", () => {
   });
 
   it("can't happen twice", async () => {
-    const { t, pass, view, door } = await round({ at: 30, kind: "dropped" });
-    await pass(31); const { endsAt, twist } = await view();
+    const { t, pass, view, door } = await round({ at: 35, kind: "dropped" });
+    await pass(36); const { endsAt, twist } = await view();
     await t.mutation(internal.games.twist, { doorId: (await door())._id, kind: "gnome" });
     expect(await view()).toMatchObject({ endsAt, twist });
   });
 
   it("the old clock can't end it early", async () => {
-    const { t, pass, view, door } = await round({ at: 30, kind: "dropped" }), old = (await view()).endsAt!;
-    await pass(31);
+    const { t, pass, view, door } = await round({ at: 35, kind: "dropped" }), old = (await view()).endsAt!;
+    await pass(36);
     await t.mutation(internal.games.timeUp, { doorId: (await door())._id, phase: "door", endsAt: old });
     expect((await view()).phase).toBe("door");
   });
 
   it("waits while an answer's being thought of, and lets it go if that takes too long", async () => {
-    const { t, pass, view, door } = await round({ at: 30, kind: "dropped" }), think = async (thinking?: number) => { const { _id } = await door(); await t.run((ctx) => ctx.db.patch("doors", _id, { thinking })); };
-    await think(1); await pass(34); expect((await view()).twist).toBeNull();
+    const { t, pass, view, door } = await round({ at: 35, kind: "dropped" }), think = async (thinking?: number) => { const { _id } = await door(); await t.run((ctx) => ctx.db.patch("doors", _id, { thinking })); };
+    await think(1); await pass(39); expect((await view()).twist).toBeNull();
     await think(); await pass(2); expect((await view()).twist).toMatchObject({ kind: "dropped" });
 
-    const late = await round({ at: 54, kind: "dropped" }), { _id } = await late.door();
-    await late.t.run((ctx) => ctx.db.patch("doors", _id, { thinking: 1 })); await late.pass(60);
+    const late = await round({ at: 72, kind: "dropped" }), { _id } = await late.door();
+    await late.t.run((ctx) => ctx.db.patch("doors", _id, { thinking: 1 })); await late.pass(78);
     await late.t.run((ctx) => ctx.db.patch("doors", _id, { thinking: undefined })); await late.pass(5);
     expect((await late.view()).twist).toBeNull();
   });
@@ -102,8 +102,8 @@ describe("the server's clock", () => {
     const near = await round(null), id = (await near.door())._id;
     await near.t.run((ctx) => ctx.db.patch("doors", id, { endsAt: Date.now() + (TWIST_CLEAR - 1) * 1000 }));
     await near.t.mutation(internal.games.twist, { doorId: id, kind: "dropped" }); expect((await near.view()).twist).toBeNull();
-    const early = await round({ at: 30, kind: "dropped" });
-    await early.pass(25); await early.ready(); await early.pass(6);
+    const early = await round({ at: 35, kind: "dropped" });
+    await early.pass(25); await early.ready(); await early.pass(12);
     expect(await early.view()).toMatchObject({ phase: "introduce", twist: null });
     await early.pass(till(await early.view()) + 1); expect((await early.view()).phase).toBe("over");
   });

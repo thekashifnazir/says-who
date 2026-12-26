@@ -1,0 +1,73 @@
+/*
+ * The buttons in a round. Talking or typing is the main thing. "I know his name!" is how you win, so it's the coral one.
+ * The other two are small and white, and the hint button belongs to the bubble beside it.
+ */
+.icon { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.quiet { width: 100%; max-width: 27rem; display: flex; justify-content: center; align-items: stretch; gap: 0.45rem; margin-top: 0.3rem; }
+.quiet:empty { display: none; }
+.chip { font: inherit; font-size: 0.84rem; font-weight: 700; line-height: 1.05; text-align: left; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 0.9rem; box-shadow: 0 3px 0 var(--ink); min-height: 46px; padding: 0.2rem 0.55rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer; }
+.chip:hover { filter: brightness(1.04); }
+.chip:active { transform: translateY(3px); box-shadow: none; }
+.chip:disabled { background: var(--off); color: var(--on-off); }
+.quiet .chip { flex: 0 1 auto; }
+.chip span { width: min-content; }
+.quiet .know { flex: 1 1 auto; max-width: 13rem; background: #ff6f57; font: 400 1.12rem/1 var(--display); white-space: nowrap; padding-inline: 0.5rem; }
+/* They've let it slip, so this is the thing to press. */
+.know.ready { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--main); animation: ready 1.4s ease-in-out 4; }
+@keyframes ready { 50% { transform: scale(1.06); } }
+
+/* What to try next, or what you just said, and the button that asks for another idea. */
+.ideas { width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
+.ideas .now { min-width: 0; }
+.idea { position: relative; font: inherit; font-size: 0.95rem; line-height: 1.2; text-align: left; text-wrap: balance; color: var(--ink); background: #fff6c9; border: 3px solid var(--ink); border-radius: 0.9rem; padding: 0.3rem 0.8rem; min-height: 46px; align-content: center; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.idea::after { content: ""; position: absolute; right: -0.55rem; top: calc(50% - 0.4rem); width: 0.7rem; height: 0.7rem; background: inherit; border: solid var(--ink); border-width: 3px 3px 0 0; transform: rotate(45deg); }
+.idea :is(b, span) { display: block; }
+.idea .icon { width: 0.95rem; height: 0.95rem; margin-right: 0.3rem; vertical-align: -0.12rem; display: inline-block; }
+/* This one does something: it starts the sentence for you. */
+button.idea { box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+button.idea:active { transform: translateY(3px); box-shadow: none; }
+.idea.got { background: var(--main); }
+.hint { flex: none; background: #fff6c9; }
+.hint .lit { fill: var(--main); }
+@media (max-width: 480px) { .ideas { gap: 0.6rem; } .idea { font-size: 0.86rem; padding: 0.2rem 0.55rem; } }
+@media (max-width: 385px) { .ideas { gap: 0.5rem; } .idea { font-size: 0.78rem; padding-inline: 0.4rem; letter-spacing: -0.005em; } .ideas .hint { font-size: 0.74rem; padding-inline: 0.3rem; } .chip { font-size: 0.78rem; padding-inline: 0.42rem; gap: 0.28rem; } .quiet { gap: 0.35rem; } .quiet .know { font-size: 1.02rem; padding-inline: 0.3rem; } .icon { width: 1.2rem; height: 1.2rem; } }
+
+/* A phone on its side: the same row in a narrow column. */
+[data-room="wide"] .quiet { gap: 0.3rem; margin-top: 0.1rem; }
+[data-room="wide"] .chip { font-size: 0.72rem; padding-inline: 0.35rem; gap: 0.22rem; min-height: 44px; }
+[data-room="wide"] .chip .icon { width: 1.1rem; height: 1.1rem; }
+[data-room="wide"] .quiet .know { font-size: 0.92rem; padding-inline: 0.25rem; }
+
+/*
+ * The keyboard's up. Two rows and no more: chat, hint, the idea and "I know" on top, then voice, the box and "Say it".
+ * The wrappers step aside so everything can share one grid, and the small ones are only their drawings.
+ */
+[data-room="low"] .controls:has(.know) { grid-template-columns: 44px 44px minmax(0, 1fr) auto; gap: 0.6rem 0.4rem; justify-items: stretch; align-items: center; }
+[data-room="tiny"] .controls:has(.know) { grid-template-columns: 44px 44px minmax(0, 1fr) auto auto; gap: 0.4rem; justify-items: stretch; align-items: center; max-width: 46rem; }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) :is(.talkbox, .quiet, .ideas, .typebox) { display: contents; }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) > :is(.error, .peek), :is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .talkbox > .error { grid-column: 1 / -1; justify-self: center; }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .chip { min-height: 44px; padding: 0; }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .chip:not(.know) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) .know { font-size: 0.88rem; white-space: normal; padding: 0 0.4rem; text-align: center; }
+[data-room="low"] .controls:has(.know) .chat { grid-area: 1 / 1; }
+[data-room="low"] .controls:has(.know) .hint { grid-area: 1 / 2; }
+[data-room="low"] .controls:has(.know) .now { grid-area: 1 / 3; align-self: center; }
+[data-room="low"] .controls:has(.know) .know { grid-area: 1 / 4; width: 5.4rem; }
+[data-room="low"] .controls:has(.know) .swap { grid-area: 2 / 1; }
+[data-room="low"] .controls:has(.know) .typebox input { grid-area: 2 / 2 / auto / 4; width: 100%; box-sizing: border-box; }
+[data-room="low"] .controls:has(.know) .typebox .btn { grid-area: 2 / 4; width: 5.4rem; padding-inline: 0.3rem; }
+[data-room="low"] .controls:has(.know) .idea { width: 100%; padding-block: 0.1rem; line-height: 1.08; min-height: 44px; }
+[data-room="low"] .controls:has(.know) .idea :is(span, .icon) { display: none; }
+[data-room="low"] .controls:has(.know) .idea::after { right: auto; left: -0.52rem; border-width: 0 0 3px 3px; }
+[data-room="low"] .controls:has(.know) .yours { font-size: 0.8rem; line-height: 1.1; padding: 0.2rem 0.4rem; }
+[data-room="low"] .controls:has(.peek) :is(.ideas *, .chat, .know) { display: none; }
+[data-room="low"] .controls:has(.peek) .peek { grid-row: 1; }
+/* Sideways as well, so it's one long row, and "I know" is at the far end of it. */
+[data-room="tiny"] .controls:has(.know) :is(.now, .hint) { display: none; }
+[data-room="tiny"] .controls:has(.know) .swap { grid-area: 1 / 1; }
+[data-room="tiny"] .controls:has(.know) .chat { grid-area: 1 / 2; }
+[data-room="tiny"] .controls:has(.know) .typebox input { grid-area: 1 / 3; }
+[data-room="tiny"] .controls:has(.know) .typebox .btn { grid-area: 1 / 4; }
+[data-room="tiny"] .controls:has(.know) .know { grid-area: 1 / 5; width: 6rem; margin-left: 0.6rem; }
+@media (prefers-reduced-motion: reduce) { .know.ready, .idea { animation: none; } }
+:is([data-room="low"], [data-room="tiny"]) .controls:has(.know) > .yours { display: none; }

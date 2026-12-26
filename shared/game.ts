@@ -14,8 +14,8 @@ export type Phase = "waiting" | "door" | "introduce" | "over";
 export type Ending = "right" | "wrong" | "caught" | "silent";
 
 /** Till your partner reaches the door, give or take (see arrival.ts). It's your own time: it stops while they're thinking or talking. */
-export const SECONDS = 90;
-export const FIRST_SECONDS = 120; // your first game ever
+export const SECONDS = 120;
+export const FIRST_SECONDS = 150; // your first game ever
 export const FRIEND_SECONDS = 150; // a friend's typing their answers, so the clock can't tell when they're talking
 export const NAME_SECONDS = 30; // to say "this is...", or whatever time you had left if that's more
 export const LAST = 10; // and for the last ten of those, everybody's staring at you
@@ -23,8 +23,14 @@ export const MID_WORD = 5; // once, if you're halfway through saying it
 export const CAUGHT = 3; // three clumsy questions and they've worked it out
 export const MAX_WORDS = 240; // letters in one go
 
-/** About how long it takes them to say something, in seconds. The clock waits that long after an answer. */
+/** About how long it takes them to say something, in seconds. */
 export const saying = (text: string) => Math.min(8, Math.max(1.5, (text.match(/[\p{L}\p{N}]+(['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0) / 2.6 + 0.5));
+
+/**
+ * How long the clock waits for that, if the phone never says they've finished. It does, nearly always, and then the clock starts
+ * there and then. The extra's for a recording that's slow to arrive.
+ */
+export const waitFor = (text: string) => saying(text) + 4.5;
 
 /** What one phone is sent. The name isn't in it until it's over, unless you're the one hiding it. */
 export type GameView = {
@@ -69,4 +75,4 @@ export type GameView = {
 };
 
 /** A Christmas card for your mantelpiece. `called` is what you said, right or wrong. */
-export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number };
+export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number };

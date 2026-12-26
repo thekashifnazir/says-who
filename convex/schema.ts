@@ -72,6 +72,7 @@ export default defineSchema({
     goes: v.number(),
     at: v.number(),
     spare: v.optional(v.number()),
+    extra: v.optional(v.number()), // how much longer than usual they were given
   })
     .index("by_key", ["key"])
     .index("by_code", ["code"]),

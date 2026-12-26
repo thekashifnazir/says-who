@@ -2,7 +2,7 @@ import { TITLE } from "../shared/title.ts";
 import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, saying, SECONDS, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
 import { greeting, isGood, plainFit, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
@@ -69,7 +69,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   // Everybody's first game's a slow one. The clock starts when they've finished saying hello.
   const total = !alone ? FRIEND_SECONDS : lately.length === 1 ? FIRST_SECONDS : SECONDS;
   await ctx.db.patch("doors", door._id, { total });
-  await move(ctx, door, "door", total, alone ? saying(text) : 0);
+  await move(ctx, door, "door", total, alone ? waitFor(text) : 0);
   const turn = draw(door.code, Math.random);
   if (turn) await ctx.scheduler.runAfter(turn.at * 1000, internal.games.twist, { doorId: door._id, kind: turn.kind, due: turn.at });
   if (alone) await voice(ctx, { doorId: door._id, person: door.person, line: 0, text, mood: "warm", whose: await connection(ctx) });
@@ -100,7 +100,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
   const shown = politely(called), message = pick(cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called } });
-  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare });
+  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
   await keep(ctx, door, how, called);
@@ -271,7 +271,19 @@ export const answered = internalMutation({
     });
     await voice(ctx, { doorId, person: door.person, line: lines.length - 1, text, mood, whose });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
-    else await setClock(ctx, door, "door", leftOf(door), saying(text) * 1000);
+    else await setClock(ctx, door, "door", leftOf(door), waitFor(text) * 1000);
+    return null;
+  },
+});
+
+/** They've finished saying it, so the clock starts now. `line` is which one, so news of an old line can't cut a newer one short. It can only ever start it sooner. */
+export const finished = mutation({
+  args: { code: v.string(), key: v.string(), line: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { code, key, line }) => {
+    const door = await mine(ctx, code, key, "you");
+    if (door.phase !== "door" || door.thinking !== undefined || line !== door.lines.length - 1 || (door.resumes ?? 0) <= Date.now()) return null;
+    await setClock(ctx, door, "door", leftOf(door));
     return null;
   },
 });
@@ -378,8 +390,8 @@ export const twist = internalMutation({
   },
 });
 
-const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()) });
-const showCard = ({ code, person, name, called, how, message, goes, at, spare }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}) });
+const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), extra: v.optional(v.number()) });
+const showCard = ({ code, person, name, called, how, message, goes, at, spare, extra }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(extra ? { extra } : {}) });
 
 export const cards = query({
   args: { key: v.string() },
@@ -423,7 +435,7 @@ export const preview = internalQuery({
       return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: how === "caught" ? "They noticed." : "There was a very long silence." };
     }
     if (door?.mode === "friend") return { title: FORGOTTEN[door.person], text: door.phase === "waiting" ? "Open the door, get a secret name, and give nothing away for two and a half minutes." : "It's happening right now. Come and watch." };
-    return { title: TITLE, text: "You've known him six years. You've got about 90 seconds to find out his name without asking." };
+    return { title: TITLE, text: "You've known him six years. You've got about two minutes to find out his name without asking." };
   },
 });
 

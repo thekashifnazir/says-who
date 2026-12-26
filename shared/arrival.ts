@@ -44,19 +44,19 @@ export function plans(code: string): Plan[] {
 
 /** What moves the clock, once in about two rounds out of three. */
 export const TWISTS = {
-  dropped: { seconds: 8, does: "drop" }, gnome: { seconds: 6, does: "gnome" }, gate: { seconds: 7, does: "gate" }, dancing: { seconds: 6, does: "dance" },
-  running: { seconds: -7, does: "hurry" }, sliding: { seconds: -5, does: "slide" },
+  dropped: { seconds: 10, does: "drop" }, gnome: { seconds: 8, does: "gnome" }, gate: { seconds: 9, does: "gate" }, dancing: { seconds: 8, does: "dance" },
+  running: { seconds: -5, does: "hurry" }, sliding: { seconds: -4, does: "slide" },
 } as const satisfies Record<string, { seconds: number; does: Doing }>;
 export type TwistKind = keyof typeof TWISTS;
 /** `at` is how many seconds in it happened, so it doesn't matter whose clock's wrong. */
 export type Twist = { at: number; seconds: number; kind: TwistKind };
-export const TWIST_FROM = 25, TWIST_TO = 55, /** Never this close to the end. */ TWIST_CLEAR = 15;
+export const TWIST_FROM = 33, TWIST_TO = 73, /** Never this close to the end. */ TWIST_CLEAR = 15;
 
 /** What happens this round, if anything: two in three, and one in three of those is bad news. Never something they're doing anyway. */
 export function draw(code: string, roll: () => number): { at: number; kind: TwistKind } | null {
   if (roll() >= 2 / 3) return null;
   const at = TWIST_FROM + roll() * (TWIST_TO - TWIST_FROM), bad = roll() < 1 / 3, busy = plans(code).map((p) => p.does);
-  const could = (Object.keys(TWISTS) as TwistKind[]).filter((k) => TWISTS[k].seconds < 0 === bad && !busy.includes(TWISTS[k].does) && (k !== "gate" || at < 35));
+  const could = (Object.keys(TWISTS) as TwistKind[]).filter((k) => TWISTS[k].seconds < 0 === bad && !busy.includes(TWISTS[k].does) && (k !== "gate" || at < 46));
   return could.length ? { at, kind: from(could, roll) } : null;
 }
 

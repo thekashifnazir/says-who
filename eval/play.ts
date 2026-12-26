@@ -7,13 +7,13 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
 import { streak } from "../shared/fishing.ts";
-import { CAUGHT, SECONDS, type Line, type PersonId } from "../shared/game.ts";
+import { CAUGHT, FIRST_SECONDS, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 
 const OUT = new URL("./results/", import.meta.url).pathname;
 const AT_ONCE = 8;
-/** The real clock, near enough: the time it takes to say it, at two and a half words a second, and two seconds for a reply. */
-const SECONDS_A_WORD = 0.4, SECONDS_A_REPLY = 2;
+/** The real clock, near enough: the time it takes to say it, at two and a half words a second. It's stopped while they answer. The saved games were played on an older one: 90 seconds, and two more for each reply. */
+const SECONDS_A_WORD = 0.4, MOST_GOES = 30;
 const PAPERS = ["Have you heard about the tortoise that turned up after a year, two gardens away?", "A village has knitted a scarf as long as its high street.", "A seagull's been arriving at the same chip shop at ten every morning."];
 const SMALLTALK = ["A lost tortoise turned up after a year, two gardens away.", "A village has built the world's longest scarf.", "It's meant to be the mildest Boxing Day in ten years."];
 
@@ -66,8 +66,8 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
   const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? "\n\nNote on your notepad: They're wondering. Chat about the paper, or their day." : "") + `\n\nToday's paper: ${paper.text}`;
-  let left = SECONDS;
-  while (left > 0) {
+  let left = person === "neighbour" ? FIRST_SECONDS : SECONDS; // he's the first door, as below
+  while (left > 0 && g.goes < MOST_GOES) {
     const said = (await claude(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
@@ -79,7 +79,7 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
       g.waits.push(Date.now() - from);
       return text;
     }, [20_000, 20_000]); // the command line's slower to start than the real thing
-    left -= said.split(/\s+/).length * SECONDS_A_WORD + SECONDS_A_REPLY;
+    left -= said.split(/\s+/).length * SECONDS_A_WORD;
     g.goes++;
     g.replies++;
     const plain = wrote.replace(/\\"/g, '"').replace(/’/g, "'");

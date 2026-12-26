@@ -30,7 +30,7 @@ export const STEPS: Record<Step, Scene> = {
   second: { line: "coach", tip: "Another clue! But that’s too many questions in a row. Chat for a second.", taps: [{ say: "What’s in the paper today?", to: "calm" }], clues: [K, TEETH], partner: 0.52 },
   calm: { line: "paper", tip: "He’s calmed down. Now put your clues together.", taps: [{ say: "So, who is he?", to: "guess" }], clues: [K, TEETH], partner: 0.7, reading: true },
   guess: { line: "paper", tip: "Starts with K. Sounds like teeth. So he’s…", taps: [], clues: [K, TEETH], partner: 0.8 },
-  right: { line: "keith", tip: "That’s the whole game. Now do it for real, with about 90 seconds on the clock.", taps: [], clues: [K, TEETH], partner: 1 },
+  right: { line: "keith", tip: "That’s the whole game. Now do it for real, with about two minutes on the clock. It stops while he’s talking.", taps: [], clues: [K, TEETH], partner: 1 },
 };
 export const NAMES: Name[] = ["Kevin", "Keith", "Kenneth"];
 /** Why it isn't that one. */
