@@ -134,7 +134,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   }, [game.lines.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const said = !here && yours && (game.lines.at(-1)?.who === "you" || answered);
   // Everything else turns up when it's needed, one at a time, and there's one place for whatever's passing.
-  const [folding, setFolding] = useState(false), openPaper = () => setOpen("paper"), { want, ask, hint } = useHint({ game, busy: stirs, waiting: waiting || here || !solo, typing, green, onStart: (words) => setBegin({ words }), onPaper: openPaper });
+  const [folding, setFolding] = useState(false), openPaper = () => setOpen("paper"), { want, ask, hint } = useHint({ game, busy: stirs, waiting: waiting || here || !solo, typing, green, onStart: (words) => setBegin({ words }), onAsk: (words) => { stir((n) => n + 1); void chat.run(() => say({ code, key, words })); } });
   const [noted, setNoted] = useState(notes), known = role === "you" && !here && (solo ? notes > 0 && noted > 0 : game.goes > 0), [knows, setKnows] = useState(false), { tip, seen } = useTip({ clues: notes, suspicion: game.suspicion, know: knows, name: here && solo && !asking });
   const turns = useArrivals([["brows", solo && game.suspicion > 0], ["know", known], ["tip", solo && tip !== null && !said && !waiting && !folding], ["hint", want && !said && !tip && !folding && !here && solo]], green ? GENTLY : GAP);
   const passing = said ? "said" : folding ? "paper" : turns.has("tip") ? "tip" : turns.has("hint") ? "hint" : "";
@@ -166,7 +166,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         {passing === "tip" && tip && <p className={`tell pop ${tip}`} role="status">{TIPS[tip].replace("{He’s}", capital(words.hes)).replace("{him}", words.him).replace("{his}", his)}</p>}
         {passing === "hint" && hint}
         {here && cut && !passing && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
-        {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Find out ${his} name. Don’t ask ${words.him}.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
+        {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Ask ${words.him} anything, except ${his} name.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : <TalkBox stage={here ? "name" : "chat"} chose={chose === code} hurry={hurry} send="Say it" nudge={green && !here && game.goes === 0} onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
               label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${capital(his)} name`}

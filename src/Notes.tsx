@@ -12,10 +12,10 @@ import "./below.css";
 
 /** The bits of paper round the edges: what you've worked out, today's paper, and what the street's calling them. */
 
-const SOON = 1500, WASTED = 2500, NEW = 8000, LATER = 11000; // milliseconds of nothing before we offer: in trouble, after a go that earned nothing, in your first rounds, and after that
-type HintProps = { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; green: boolean; onStart: (words: string) => void; onPaper: () => void };
+const AT_ONCE = 900, SOON = 1500, WASTED = 1800, NEW = 4500, LATER = 9000; // milliseconds of nothing before we offer: before the first clue in your first rounds, in trouble, after a go that earned nothing, in your first rounds, and after that
+type HintProps = { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; green: boolean; onStart: (words: string) => void; /** Says it for them. */ onAsk: (words: string) => void };
 /** One idea for what to try, once they're stuck. The idea's the button: it starts the sentence, opens the paper, or shows the next one. `busy` changes with every key and word. */
-export function useHint({ game, busy, waiting, typing, green, onStart, onPaper }: HintProps): { want: boolean; ask: () => void; hint: ReactNode } {
+export function useHint({ game, busy, waiting, typing, green, onStart, onAsk }: HintProps): { want: boolean; ask: () => void; hint: ReactNode } {
   const { goes, clues = [], thinking } = game, [on, setOn] = useState(false), [n, setN] = useState(0), [wasted, setWasted] = useState(false), had = useRef({ goes, clues: clues.length });
   const all = ideas({ ...game, heard: null }), trouble = all.some((i) => i.way === "calm"), first = useState(() => !read("told hint"))[0];
   useEffect(() => { setN(0); }, [goes, trouble]);
@@ -24,12 +24,12 @@ export function useHint({ game, busy, waiting, typing, green, onStart, onPaper }
   useEffect(() => {
     setOn(false);
     if (waiting) return;
-    const t = setTimeout(() => setOn(true), trouble ? SOON : wasted ? WASTED : green ? NEW : LATER);
+    const t = setTimeout(() => setOn(true), green && !clues.length ? AT_ONCE : trouble ? SOON : wasted ? WASTED : green ? NEW : LATER);
     return () => clearTimeout(t);
-  }, [busy, waiting, trouble, wasted, green, goes]);
-  const { way, idea, such, start } = all[n % all.length]!;
-  const tap = () => { if (way === "calm" && game.paper) onPaper(); else if (typing) onStart(start); else setN(n + 1); };
-  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}>{first && <em>Stuck? Here’s an idea.</em>}<b>{idea}</b> <span>{typing && <Pencil />}{such}</span></button> };
+  }, [busy, waiting, trouble, wasted, green, goes, clues.length]);
+  const { way, idea, such, start, ask: whole } = all[n % all.length]!;
+  const tap = () => { if (whole) onAsk(whole); else if (typing) onStart(start); else setN(n + 1); };
+  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Change the subject:" : first ? "Say this, or tap it:" : "Try:"}</em><b>“{whole}”</b></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
 }
 /** So "Stuck?" is only said in the first round there's a hint. */
 export const hinted = () => save("told hint", "yes");

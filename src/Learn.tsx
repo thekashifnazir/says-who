@@ -124,7 +124,7 @@ function Lesson({ go }: { go: Go }) {
         : <>
           {!flying && <p ref={coach} tabIndex={-1} className={`tip ${step === "door" || done ? "opening" : ""}`} key={tip} aria-live="polite">{step === "door" ? <><b>{AIM}</b> <span>{WHY}</span></> : done ? <><b>Your turn!</b> <span>{tip}</span></> : tip}</p>}
           {step === "door" && <button type="button" className="btn huge press" onClick={() => setNow(press)}>How?</button>}
-          {(step === "ask" || step === "clue" || name) && <Note clues={clues} his="his" aim={flying ? "A clue! Here it comes…" : "Find out his name. Don’t ask him."} onGot={step === "clue" && landed ? () => setNow(press) : undefined} />}
+          {(step === "ask" || step === "clue" || name) && <Note clues={clues} his="his" aim={flying ? "A clue! Here it comes…" : "Ask him anything, except his name."} onGot={step === "clue" && landed ? () => setNow(press) : undefined} />}
           {canTalk(step) && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold to talk"} placeholder={name ? "His name" : "Say something"} send="Say it" nudge={step === "ask"} onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
           {step === "ask" && <div className="or"><span>Try</span><button type="button" onClick={() => setNow(ask(now, "parcel"))}>“{EXAMPLE}”</button></div>}
           {name && <div className="or"><span>Is it</span>{NAMES.map((n, i) => <span key={n}>{i > 0 && "or "}<button type="button" disabled={n !== "Keith" && tried.includes(n)} onClick={() => setNow(guessName(now, n))}>{n}</button>{i > 0 && "?"}</span>)}</div>}

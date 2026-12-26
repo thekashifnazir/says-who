@@ -50,7 +50,9 @@ const ORDERS: Record<Form, Clue[]> = {
 
 export function nextClue(name: string, person: Caller, given: (c: Clue) => boolean, form: Form, first?: Clue, habit: Clue[] = []): Clue | undefined {
   const place = (c: Clue) => habit.indexOf(c), today = [...ORDERS[form]].sort((a, b) => place(a) - place(b));
-  return [...(first ? [first, "letter", "count", "last", "rhyme"] as Clue[] : today)].find((c) => !given(c) && factOf(c, name, person));
+  // Nobody can do anything with "two vowels" or "seven letters" on its own, so the first clue's always one you can start from.
+  const USEFUL: Clue[] = ["letter", "rhyme", "last"], none = !(["letter", "rhyme", "last", "count", "vowels", "beats", "start"] as Clue[]).some(given);
+  return [...(first ? [first, "letter", "count", "last", "rhyme"] as Clue[] : none ? [...today.filter((c) => USEFUL.includes(c)), ...USEFUL, ...today] : today)].find((c) => !given(c) && factOf(c, name, person));
 }
 
 /** A letter on its own, in quotes or not, but not the end of "it's" or the start of "T-shirt". */

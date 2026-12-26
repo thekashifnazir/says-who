@@ -4,7 +4,7 @@ import { aboutPaper, themOf } from "./types";
 
 /** Ways of thinking about it, not questions to copy: one idea at a time, whichever makes sense just now. */
 export type Way = "got" | "calm" | "written" | "shouted" | "reason" | "guess";
-export type Idea = { way: Way; idea: string; such: string; /** The start of a sentence, for them to finish. */ start: string };
+export type Idea = { way: Way; idea: string; such: string; /** The start of a sentence, for them to finish. */ start: string; /** A whole question, to say or to tap. Two real players had no idea what to ask from the idea alone. */ ask?: string };
 
 type Prop = ReturnType<typeof propsIn>[number];
 /** What each of them has about them, and the excuse it goes with. */
@@ -37,6 +37,18 @@ const WAY: Record<Prop, "written" | "shouted" | "reason"> = {
   phone: "reason", card: "reason", form: "reason",
 };
 
+const ASK: Partial<Record<Prop, string>> = {
+  label: "What does it say on your parcel?", mug: "What does it say on your mug?", tag: "What does your badge say?", call: "What does your coach shout at you?", others: "How do people introduce you at parties?",
+  order: "What do they shout at the coffee shop?", phone: "What shall I save your number under?", card: "How do you sign your Christmas cards?", form: "What name shall I put on this form?",
+};
+/** Where theirs isn't the usual one. */
+const THEIRS: Partial<Record<Who, Partial<Record<Prop, string>>>> = {
+  gym: { mug: "What does it say on your shaker?", tag: "What does it say on your towel?", call: "What does your spotter shout at you?" },
+  boss: { call: "What does the driver shout at the airport?" },
+  guest: { label: "What does it say on that label?", call: "What do your friends shout when they see you?" },
+};
+export const askFor = (person: Who, prop: Prop) => THEIRS[person]?.[prop] ?? ASK[prop];
+
 const STOP = /^(is|are|was|were|has|have|had|will|can|could|may|who|that|which|with|in|on|at|of|for|from|to|as|by|and|after|when|into|gets?|goes|makes?|takes?|wins?|finds?|\p{L}{2,}ed|\p{L}{3,}ing)$/iu;
 /** What the story's about, in three or four words: "a rescue cat". Nothing, if it doesn't start with something that simple. */
 export function subject(story: string): string {
@@ -54,13 +66,13 @@ export function ideas({ person, guest, lines, suspicion, wondering = false, clue
   const tried = new Set(yours.flatMap(propsIn)), used = new Set([...tried].map((p) => WAY[p])), out: Idea[] = [];
   const add = (way: "written" | "shouted" | "reason", idea: string) => {
     const { start, such } = THINGS[person][way], fresh = such.filter(([p]) => !tried.has(p));
-    return { way, idea, start, such: cap((fresh.length ? fresh : such).map(([, s]) => s).join(", ")) + "…" };
+    return { way, idea, start, ask: askFor(person, (fresh.length ? fresh : such)[0]![0]), such: cap((fresh.length ? fresh : such).map(([, s]) => s).join(", ")) + "…" };
   };
   if (heard) out.push({ way: "got", idea: `You’ve got ${his} name!`, such: `Introduce ${him}.`, start: "" });
   // They've only just chatted about it, so give it a moment to work.
   if ((wondering || suspicion > 0) && !(paper && aboutPaper(last, paper.text))) out.push({
     way: "calm", idea: `${cap(hes)} ${wondering ? "wondering" : "suspicious"}. Chat about ${paper ? "the paper" : `${his} day`}.`,
-    such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ",
+    such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ", ask: paper ? "What’s in the paper today?" : "How’s your day been?",
   });
   const three = [add("written", `Where’s ${his} name written down?`), add("shouted", "Who shouts it?"), add("reason", `Give ${him} a reason to tell you.`)];
   out.push(...three.filter((i) => !used.has(i.way as "written")));

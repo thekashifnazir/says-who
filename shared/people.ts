@@ -56,7 +56,7 @@ export const PEOPLE: Record<PersonId, Person> = {
       "Hello, you! Don't mind the slippers. These are my outdoor ones.",
       "There you are! I've had a parcel of yours since Thursday. We've become quite close.",
     ],
-    voice: "A chatty, kind man in his sixties. Treats tiny local matters as world news. Terribly pleased to be asked anything. Never in a hurry. You're holding a mug that says 'No. 2 Neighbour' on the front, so your name's only round the back of it. Your parcel has a red FRAGILE sticker and a scribbled label.",
+    voice: "A chatty, kind man in his sixties. Treats tiny local matters as world news. Terribly pleased to be asked anything. Never in a hurry. In your hands right now, here on the doorstep, are a mug and a parcel. The mug says 'No. 2 Neighbour' on the front, so your name's only round the back of it. Your parcel has a red FRAGILE sticker and a scribbled label.",
     bits: [
       "there's a traffic cone in your front garden and you've decorated it for Christmas",
       "you lent them your ladder four years ago and mention it fondly",
