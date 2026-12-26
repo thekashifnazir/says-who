@@ -1,12 +1,17 @@
 /** The words every part of the game agrees on: the server, the screen, the doorstep and the AI. */
 
 import type { Twist } from "./arrival.ts";
+import type { Guest } from "./guest.ts";
 
 /** How they look and sound right now. The face, the voice and the words all follow this. */
 export const MOODS = ["warm", "chatty", "proud", "puzzled", "suspicious", "hurt", "delighted"] as const;
 export type Mood = (typeof MOODS)[number];
 
 export type PersonId = "neighbour" | "gym" | "boss";
+/** Whoever's at the door: one of the three, or somebody you've made up. */
+export type Who = PersonId | "guest";
+/** All a phone's ever told about somebody made up. Never what they might be called, or where it's written. */
+export type GuestSeen = Pick<Guest, "title" | "line" | "they" | "look">;
 /** Anybody with a voice. Your partner's only ever on their way, till they aren't. */
 export type Speaker = PersonId | "partner";
 export type Line = { who: "you" | "them"; text: string; mood?: Mood };

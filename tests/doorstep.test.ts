@@ -32,7 +32,7 @@ it("builds every person for every evening, and gets them through every ending", 
     for (const tonight of [null, ...TONIGHT.filter((t) => t.person === person).map((t) => t.id), null]) {
       who.bring(tonight);
       for (const ending of ENDINGS) for (const still of [false, true]) for (let i = 0; i < 8; i++) {
-        const now: Now = { mood: "warm", suspicion: i % 3, talking: i % 2 === 1, listening: false, ending, since: i * 0.6, closed: !ending && i < 2, still, pointer: [0, 0], partner: i / 8, reading: !ending && i === 5, room: { left: 0, right: 0, up: 0, lean: 1, across: 2 }, relief: 99, gone: ending === "caught" ? i * 0.6 - 2.45 : -1 };
+        const now: Now = { mood: "warm", suspicion: i % 3, talking: i % 2 === 1, listening: false, ending, since: i * 0.6, closed: !ending && i < 2, still, pointer: [0, 0], partner: i / 8, reading: !ending && i === 5, room: { left: 0, right: 0, up: 0, lean: 1, across: 2 }, made: 9, relief: 99, gone: ending === "caught" ? i * 0.6 - 2.45 : -1 };
         who.update(i * 0.6, 0.05, now);
       }
       sound(who.group, `${person} ${tonight}`);
