@@ -10,6 +10,7 @@ import darkAfter from "../docs/phone-test/dark-after.webp";
 import darkBefore from "../docs/phone-test/dark-before.webp";
 import faceAfter from "../docs/phone-test/face-after.webp";
 import faceBefore from "../docs/phone-test/face-before.webp";
+import sentry from "../docs/media/sentry.webp";
 import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
 import times from "../docs/reply-times.json";
@@ -129,13 +130,17 @@ heard:
         <Tool name="Sentry" job="Hears faults." look="deep" art={BELL}>
           <p>In a test round on 26 December, Supermemory took too long. The gym regular answered anyway, and Sentry was told.</p>
           <Timeline />
+          <figure className="bt-shot">
+            <a href={sentry}><img src={sentry} width="1200" height="356" loading="lazy" alt="Sentry’s own page: a bar chart of a day’s timings, then a list. “Claude thinks of an answer” took 1.07 seconds, and the whole “answer at the door” took 1.31." /></a>
+            <figcaption>Sentry on 26 December 2026: a day of answers, timed step by step. Practice and live together.</figcaption>
+          </figure>
         </Tool>
       </section>
 
       <section className="bt-in bt-tests" aria-labelledby="bt-tested">
         <h2 id="bt-tested">How it’s tested</h2>
         <ul className="bt-score">
-          <li><b>370+</b> automated tests</li>
+          <li><b>700+</b> automated tests</li>
           <li><b>{result.ours.givenAway}</b> of {result.ours.games} games where a strict AI reader said his name came out early. It was {result.simple.givenAway} when the AI was simply told it and asked to keep quiet</li>
           <li><b>{__CHAT__.sense}</b> of {__CHAT__.of} bits of small talk made sense to a second AI</li>
         </ul>

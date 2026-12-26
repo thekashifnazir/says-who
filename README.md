@@ -317,7 +317,13 @@ By our own code’s count, our side gave away none. That was our code marking it
 | Half a text box | <img src="docs/phone-test/box-before.webp" width="170" alt="The box half behind Android’s keyboard bar"> | <img src="docs/phone-test/box-after.webp" width="170" alt="The whole box above the keyboard bar"> | 3538231 |
 | Arrow on a button | <img src="docs/phone-test/copy-before.webp" width="170" alt="A round arrow over the end of Copy link"> | <img src="docs/phone-test/copy-after.webp" width="170" alt="Copy link with the arrow beside it"> | 3538231 |
 
-**What Sentry’s told:** when a partner lets us down, and how long each partner took over an answer. In a test round on 26 December 2026, Supermemory hadn’t answered after 1.5 seconds. The gym regular answered without it, and Sentry took the report. It hasn’t found us a bug yet. [Four answers, timed](docs/reply-times.json).
+**What Sentry’s told:** when a partner lets us down, and how long each partner took over an answer. In a test round on 26 December 2026, Supermemory hadn’t answered after 1.5 seconds. The gym regular answered without it, and Sentry took the report. [Four answers, timed](docs/reply-times.json).
+
+It had also recorded a crash in the older game: `navigator.share is not a function`. An AI player found that one too, and it was fixed on 25 December. Looking it up again on 26 December showed the same gap was back in [`src/Share.tsx`](src/Share.tsx), so it’s closed now.
+
+<img src="docs/media/sentry.webp" width="700" alt="Sentry’s own page: a bar chart of a day’s timings, then a list of the steps in each answer">
+
+<sub>About 5,400 timings in a day, on 26 December 2026. Practice and live together.</sub>
 
 | Check | What it found |
 |---|---|

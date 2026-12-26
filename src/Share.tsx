@@ -12,8 +12,8 @@ import { guestUrl } from "./types";
 import "./clip.css";
 import "./share.css";
 
-/** A phone sends the picture, the words and the link in one go. */
-const sends = (file: File) => matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({ files: [file] }));
+/** A phone sends the picture, the words and the link in one go. Some browsers can say what they'd share and then can't share it, so ask about both. */
+const sends = (file: File) => "share" in navigator && matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({ files: [file] }));
 const cancelled = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
 
 /** Somebody you made up can go round to a friend. `took` is how long you needed, if you got it. */

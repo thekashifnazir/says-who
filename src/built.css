@@ -60,6 +60,9 @@
 .bt-time em { white-space: nowrap; font: 400 1.15rem/1 var(--display); text-align: right; }
 .bt-time li { --t: #ff8f7b; } .bt-time [data-step=supermemory] { --t: #ffe04a; } .bt-time [data-step=claude] { --t: #fff; } .bt-time [data-step=voice] { --t: #83cdff; }
 .bt-time p { margin-top: 0.7rem; font-size: 0.95rem; }
+.bt-shot { margin: 0.6rem 0 0; font-size: 0.95rem; }
+.bt-shot a { display: block; }
+.bt-shot img { display: block; width: 100%; height: auto; border: var(--line); margin-bottom: 0.5rem; }
 
 @media (min-width: 800px) {
   .bt-top picture { margin-inline: 0; }
