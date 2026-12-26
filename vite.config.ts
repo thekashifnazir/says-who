@@ -26,7 +26,8 @@ function site(): Plugin {
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : f.name.startsWith(".") ? [] : [`${dir}/${f.name}`])).sort();
 /** Changes whenever anything in public/ does. See src/pic.ts. */
 const stamp = files(`${here}/public`).reduce((h, f) => h.update(f.slice(here.length)).update(readFileSync(f)), createHash("sha256")).digest("hex").slice(0, 8);
-const define = { __PICS__: JSON.stringify(stamp) };
+const chat = JSON.parse(readFileSync(`${here}/eval/results/chat.json`, "utf8")) as { sense?: boolean }[];
+const define = { __PICS__: JSON.stringify(stamp), __CHAT__: JSON.stringify({ sense: chat.filter((c) => c.sense).length, of: chat.length }) };
 
 /**
  * Everything the front page needs to look right travels inside index.html: the styles, the few letters it's set in, a tiny

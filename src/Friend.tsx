@@ -72,8 +72,9 @@ const DODGES = ["You know me!", "Same as ever.", "Is that a new doormat?", "My l
 
 /** Says you're here, and whether the other phone still is. */
 export function StillThere({ code, me }: { code: string; me: "you" | "them" }) {
-  const here = usePresence(api.presence, code, `${me}|${playerKey()}`)?.some((p) => p.userId !== me && p.online);
-  return <p className={`there ${here ? "on" : ""}`} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s wandered off"}</p>;
+  // Two seconds apart, so two missed and they're gone. A closed tab on a phone doesn't get to say goodbye.
+  const here = usePresence(api.presence, code, `${me}|${playerKey()}`, 2000)?.some((p) => p.userId !== me && p.online);
+  return <p className={`there ${here ? "on" : here === false ? "gone" : ""}`} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s left"}</p>;
 }
 
 /** The friend's side: they are the person at the door, with a secret name and somebody fishing for it. */

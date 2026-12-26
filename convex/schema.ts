@@ -27,6 +27,8 @@ export default defineSchema({
     them: v.optional(v.string()), // and in the friend's
     phase,
     endsAt: v.optional(v.number()),
+    /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
+    before: v.optional(v.number()),
     twist: v.optional(twist),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES

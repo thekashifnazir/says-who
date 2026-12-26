@@ -15,10 +15,10 @@ const FIRST = 6000, LATER = 11000; // milliseconds of nothing before we offer: t
  * One idea for what to try, and "Stuck?" for the next one. It's there all through your first game with each of them, except
  * while you're getting on with it. After that it waits till you're stuck, or in trouble. `busy` changes with every key and word.
  */
-export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, children }: { game: GameView; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; children?: ReactNode }) {
+export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, onGot, children }: { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; /** They've got the name, and they're going for it. */ onGot: () => void; children?: ReactNode }) {
   const { code, person, goes } = game, key = `first ${person}`, first = useState(() => { const was = read(key); if (!was) save(key, code); return !was || was === code; })[0];
-  const [on, setOn] = useState(first), [n, setN] = useState(0), begun = useRef(false), all = ideas(game), trouble = all[0]!.way === "calm";
-  useEffect(() => { setN(0); }, [goes, trouble]);
+  const [on, setOn] = useState(first), [n, setN] = useState(0), begun = useRef(false), all = ideas(game), trouble = all.some((i) => i.way === "calm");
+  useEffect(() => { setN(0); }, [goes, trouble, game.heard]);
   // Anything typed or said puts it away, and then the quiet's timed again.
   useEffect(() => {
     if (begun.current) setOn(false); else begun.current = true;
@@ -26,12 +26,12 @@ export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, c
     const t = setTimeout(() => setOn(true), first ? FIRST : trouble ? 1500 : LATER);
     return () => clearTimeout(t);
   }, [busy, waiting, trouble, first]);
-  const { way, idea, such, start } = all[n % all.length]!, shown = on && !waiting, words = <><b>{idea}</b> <span>{such}</span></>;
+  const { way, idea, such, start } = all[n % all.length]!, shown = (on || way === "got") && !waiting, words = <><b>{idea}</b> <span>{such}</span></>;
   useEffect(() => { onCalm(shown && way === "calm"); }, [shown, way]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tap = () => { if (way === "calm" && onPaper()) return; if (typing) onStart(start); };
+  const tap = () => { if (way === "got") return onGot(); if (way === "calm" && onPaper()) return; if (typing) onStart(start); };
   return (
     <div className="ideas">
-      <div className="now" aria-live="polite">{!shown ? children : typing || (way === "calm" && game.paper) ? <button key={idea} type="button" className="idea" onClick={tap}>{words}</button> : <p key={idea} className="idea">{words}</p>}</div>
+      <div className="now" aria-live="polite">{!shown ? children : way === "got" || typing || (way === "calm" && game.paper) ? <button key={idea} type="button" className={`idea ${way}`} onClick={tap}>{words}</button> : <p key={idea} className="idea">{words}</p>}</div>
       <button type="button" className="stuck" onClick={() => { if (shown) setN(n + 1); else setOn(true); }}>Stuck?</button>
     </div>
   );

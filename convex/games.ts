@@ -4,6 +4,7 @@ import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts
 import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
 import { CAUGHT, MAX_WORDS, NAME_SECONDS, SECONDS, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
 import { greeting, isGood, plainFit, type Fact } from "../shared/gossip.ts";
+import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
@@ -130,7 +131,7 @@ export const join = mutation({
 
 const vView = v.object({
   code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
-  endsAt: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
+  endsAt: v.union(v.number(), v.null()), /** When the chat would have ended, if they've gone early. */ before: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
   voice: v.union(v.null(), v.object({ line: v.number(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
@@ -141,7 +142,7 @@ const vView = v.object({
 export const view = query({
   args: { code: v.string(), key: v.string() },
   returns: v.union(vView, v.null()),
-  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null; heard: string | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
+  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null; heard: string | null; before: number | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
     const door = await doorByCode(ctx, code);
     if (!door) return null;
     const { mode, phase, person, suspicion, goes, name = "" } = door, role = roleOf(door, key), mine = role === "you";
@@ -151,7 +152,7 @@ export const view = query({
     const photo = door.paper?.picture ? await ctx.storage.getUrl(door.paper.picture) : null;
     return {
       code: door.code, mode, role, phase, person, suspicion, lines, goes,
-      endsAt: door.endsAt ?? null, twist: door.twist ?? null,
+      endsAt: door.endsAt ?? null, before: phase === "introduce" ? (door.before ?? null) : null, twist: door.twist ?? null,
       thinking: door.thinking !== undefined,
       name: role === "them" || phase === "over" ? (door.name ?? null) : null,
       heard: mode === "solo" && slip ? name : null, // the line that says it is already on your screen
@@ -271,7 +272,24 @@ export const ready = mutation({
   returns: v.null(),
   handler: async (ctx, { code, key }) => {
     const door = await mine(ctx, code, key, "you");
-    if (during(door, "door")) await move(ctx, door, "introduce", NAME_SECONDS);
+    if (!during(door, "door")) return null;
+    await ctx.db.patch("doors", door._id, { before: door.endsAt });
+    await move(ctx, door, "introduce", NAME_SECONDS);
+    return null;
+  },
+});
+
+/**
+ * "Not yet!" Back to chatting, with the clock where it would have been anyway, so there's never any time to be gained.
+ * That clock's own message is still on its way. It's ignored while they're introducing, and counts again after this.
+ */
+export const notYet = mutation({
+  args: { code: v.string(), key: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key }) => {
+    const door = await mine(ctx, code, key, "you"), { before } = door;
+    if (!during(door, "introduce") || !before || before <= Date.now()) return null;
+    await ctx.db.patch("doors", door._id, { phase: "door", endsAt: before, before: undefined });
     return null;
   },
 });
@@ -283,6 +301,7 @@ export const introduce = mutation({
   handler: async (ctx, { code, key, words }) => {
     const door = await mine(ctx, code, key, "you");
     if (!during(door, "door", "introduce")) return null;
+    if (asksInstead(words)) throw new ConvexError("Just the name!");
     const called = trimTo(nameIn(trimTo(words, MAX_WORDS)), 30);
     if (!called) throw new ConvexError("Nobody caught that. Say the name again.");
     await finish(ctx, door, sameName(called, door.name ?? "") ? "right" : "wrong", called);
