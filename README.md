@@ -67,7 +67,7 @@ _Built for Build Break, December 2026_
 | **“This is…”** | You get 15 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
 | **The card** | It goes on your mantelpiece, and you can share it as a picture |
 
-**Three people, each harder.** Your neighbour is chatty and lets things slip. The gym regular calls everybody “mate”. Your partner’s boss notices when you’re fishing.
+**Three people, each harder.** Your neighbour is chatty and lets things slip. The gym regular is enormous, sincere, and has just taken up reading. Your partner’s boss notices when you’re fishing.
 
 **They talk about you.** Get the neighbour’s name wrong, or go on about parcels, and the next one at your door may have heard. A trick they’ve been warned about costs you a go. Good gossip buys you a little slack.
 

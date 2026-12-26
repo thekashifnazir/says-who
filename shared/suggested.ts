@@ -31,6 +31,7 @@ export function suggested(whole: string): Suggested | null {
   if (!prop || BLUNT.test(said) || ASTRAY.test(said)) return null;
   switch (prop) {
     case "label": if (!/\b(parcel|package)|\b(the|that|your|this) label\b/i.test(said) || /\b(should|shall|do|can) i\b/i.test(said)) return null;
+    if (/\b(bag|coat|jacket|tin|jar|bottle|box|towel|dish|jumper)\b/i.test(whole) && !/\b(parcel|package)/i.test(whole)) return null; // it's the label on something else
     // falls through
     case "mug": return READS.test(said) && !OTHERWISE.test(said) ? prop : null;
     case "tag": return /\bbadge/i.test(said) && READS.test(said) && !OTHERWISE.test(said) ? prop : null;
@@ -41,49 +42,48 @@ export function suggested(whole: string): Suggested | null {
   }
 }
 
-/** {m} is ", mate" for the one who says it. */
 const ANSWERS: Record<Suggested, Record<Told, string[]>> = {
   label: {
-    letter: ["Just my initial{m}, a big {letter}.", "It says {letter}{m}, and then my address.", "There's a {letter} on the front{m}, and that's all."],
-    count: ["It's got my full name on{m}. All {count} letters.", "My name{m}. It's {count} letters, in felt tip.", "It says my whole name{m}, which is {count} letters."],
-    rhyme: ["It's got my name on{m}. It sounds a bit like '{rhyme}'.", "My name{m}, and that sounds a bit like '{rhyme}'.", "It says my name{m}, which sounds a bit like '{rhyme}'."],
-    last: ["The tape's over most of it{m}, but my name ends with a {last}.", "It's had some rain on it{m}. You can see my name ends with a {last}.", "The stamp's in the way{m}, but my name ends with a {last}."],
-    vowels: ["It's my name{m}. There are {vowels} in it.", "The ink's run{m}, but you can still count {vowels} in my name.", "It says my name{m}. That's got {vowels} in it."],
+    letter: ["Just my initial, a big {letter}.", "It says {letter}, and then my address.", "There's a {letter} on the front, and that's all."],
+    count: ["It's got my full name on. All {count} letters.", "My name. It's {count} letters, in felt tip.", "It says my whole name, which is {count} letters."],
+    rhyme: ["It's got my name on. It sounds a bit like '{rhyme}'.", "My name, and that sounds a bit like '{rhyme}'.", "It says my name, which sounds a bit like '{rhyme}'."],
+    last: ["The tape's over most of it, but my name ends with a {last}.", "It's had some rain on it. You can see my name ends with a {last}.", "The stamp's in the way, but my name ends with a {last}."],
+    vowels: ["It's my name. There are {vowels} in it.", "The ink's run, but you can still count {vowels} in my name.", "It says my name. That's got {vowels} in it."],
   },
   mug: {
-    letter: ["It's got a big {letter} on it{m}.", "Just a {letter}{m}, for my initial.", "There's a {letter} on the side{m}. That's me."],
-    count: ["It's got my whole name on{m}. All {count} letters.", "My name{m}. It's {count} letters, just under the rim.", "It says my name{m}, which is {count} letters."],
-    rhyme: ["It's got my name on{m}. It sounds a bit like '{rhyme}'.", "It says my name{m}, which sounds a bit like '{rhyme}'.", "My name{m}, and that sounds a bit like '{rhyme}'."],
-    last: ["My hand's in the way{m}, but my name ends with a {last}.", "The front's worn off{m}. You can see my name ends with a {last}.", "It's my name{m}, and it ends with a {last}, just by the handle."],
-    vowels: ["It's got my name on{m}. There are {vowels} in it.", "My name{m}, in curly writing. You can count {vowels}.", "It says my name{m}. That's got {vowels} in it."],
+    letter: ["It's got a big {letter} on it.", "Just a {letter}, for my initial.", "There's a {letter} on the side. That's me."],
+    count: ["It's got my whole name on. All {count} letters.", "My name. It's {count} letters, just under the rim.", "It says my name, which is {count} letters."],
+    rhyme: ["It's got my name on. It sounds a bit like '{rhyme}'.", "It says my name, which sounds a bit like '{rhyme}'.", "My name, and that sounds a bit like '{rhyme}'."],
+    last: ["My hand's in the way, but my name ends with a {last}.", "The front's worn off. You can see my name ends with a {last}.", "It's my name, and it ends with a {last}, just by the handle."],
+    vowels: ["It's got my name on. There are {vowels} in it.", "My name, in curly writing. You can count {vowels}.", "It says my name. That's got {vowels} in it."],
   },
   tag: {
-    letter: ["It's got a {letter} on it{m}.", "Just my initial{m}, a big {letter}.", "It says {letter}{m}, and then the logo."],
-    count: ["It's got my full name on{m}, all {count} letters.", "My name{m}. It's {count} letters, in capitals.", "It says my name{m}, which is {count} letters."],
-    rhyme: ["It's got my name on{m}. It sounds a bit like '{rhyme}'.", "It says my name{m}, which sounds a bit like '{rhyme}'.", "My name{m}, and that sounds a bit like '{rhyme}'."],
-    last: ["The start's rubbed off{m}, but my name ends with a {last}.", "It's a bit scratched{m}. You can see my name ends with a {last}.", "It's my name{m}, and it ends with a {last}, right by the pin."],
-    vowels: ["It's got my name on{m}. There are {vowels} in it.", "My name{m}, very small. You can count {vowels}.", "It says my name{m}. That's got {vowels} in it."],
+    letter: ["It's got a {letter} on it.", "Just my initial, a big {letter}.", "It says {letter}, and then the logo."],
+    count: ["It's got my full name on, all {count} letters.", "My name. It's {count} letters, in capitals.", "It says my name, which is {count} letters."],
+    rhyme: ["It's got my name on. It sounds a bit like '{rhyme}'.", "It says my name, which sounds a bit like '{rhyme}'.", "My name, and that sounds a bit like '{rhyme}'."],
+    last: ["The start's rubbed off, but my name ends with a {last}.", "It's a bit scratched. You can see my name ends with a {last}.", "It's my name, and it ends with a {last}, right by the pin."],
+    vowels: ["It's got my name on. There are {vowels} in it.", "My name, very small. You can count {vowels}.", "It says my name. That's got {vowels} in it."],
   },
   phone: {
-    letter: ["Just put {letter}{m}.", "Put me under {letter}{m}.", "{letter} will do{m}."],
-    count: ["Put my full name{m}. It's only {count} letters.", "My name will do{m}. It's {count} letters, so it won't take long.", "Put my whole name{m}, all {count} letters."],
-    rhyme: ["Put my name{m}. It sounds a bit like '{rhyme}', if that helps.", "Put my name in{m}. Say it out loud and it sounds a bit like '{rhyme}'.", "Under my name{m}. It sounds a bit like '{rhyme}'."],
-    last: ["Put my full name{m}, right to the end. It ends with a {last}.", "Put my name in{m}. It ends with a {last}, so don't stop early.", "Under my name{m}. It ends with a {last}."],
-    vowels: ["Put my name{m}. It's got {vowels} in it, so take your time.", "My full name{m}. There are {vowels} to get through.", "Under my name{m}. It's got {vowels} in it."],
+    letter: ["Just put {letter}.", "Put me under {letter}.", "{letter} will do."],
+    count: ["Put my full name. It's only {count} letters.", "My name will do. It's {count} letters, so it won't take long.", "Put my whole name, all {count} letters."],
+    rhyme: ["Put my name. It sounds a bit like '{rhyme}', if that helps.", "Put my name in. Say it out loud and it sounds a bit like '{rhyme}'.", "Under my name. It sounds a bit like '{rhyme}'."],
+    last: ["Put my full name, right to the end. It ends with a {last}.", "Put my name in. It ends with a {last}, so don't stop early.", "Under my name. It ends with a {last}."],
+    vowels: ["Put my name. It's got {vowels} in it, so take your time.", "My full name. There are {vowels} to get through.", "Under my name. It's got {vowels} in it."],
   },
   card: {
-    letter: ["I always put a big {letter}{m}, and a squiggle.", "Just a {letter}{m}, with a line under it.", "I sign it {letter}{m}, very fast."],
-    count: ["I put my whole name{m}, all {count} letters.", "My full name{m}. It's {count} letters, so there's still room for a robin.", "With my name{m}. It's {count} letters, all joined up."],
-    rhyme: ["I put my name{m}. It sounds a bit like '{rhyme}'.", "With my name{m}, and that sounds a bit like '{rhyme}'.", "Just my name{m}, which sounds a bit like '{rhyme}'."],
-    last: ["It's mostly squiggle{m}, but my name ends with a very clear {last}.", "I put my name{m}. It ends with a {last}, with a big tail.", "With my name{m}. It ends with a {last}, and then I run out of card."],
-    vowels: ["I put my name{m}. It's got {vowels} in it, all nicely rounded.", "My full name{m}. There are {vowels}, and I take my time over them.", "With my name{m}. It's got {vowels} in it."],
+    letter: ["I always put a big {letter}, and a squiggle.", "Just a {letter}, with a line under it.", "I sign it {letter}, very fast."],
+    count: ["I put my whole name, all {count} letters.", "My full name. It's {count} letters, so there's still room for a robin.", "With my name. It's {count} letters, all joined up."],
+    rhyme: ["I put my name. It sounds a bit like '{rhyme}'.", "I put my name, and that sounds a bit like '{rhyme}'.", "Just my name, which sounds a bit like '{rhyme}'."],
+    last: ["It's mostly squiggle, but my name ends with a very clear {last}.", "I put my name. It ends with a {last}, with a big tail.", "With my name. It ends with a {last}, and then I run out of card."],
+    vowels: ["I put my name. It's got {vowels} in it, all nicely rounded.", "My full name. There are {vowels}, and I take my time over them.", "With my name. It's got {vowels} in it."],
   },
   call: {
-    letter: ["Just my initial{m}, a big {letter}.", "Only the letter {letter}{m}. There's never time for the rest.", "A very long {letter}{m}, and then a whistle."],
-    count: ["My whole name{m}, all {count} letters of it.", "My name{m}. It's {count} letters, and you can hear every one.", "Just my name{m}. It's only {count} letters, so it's soon over."],
-    rhyme: ["My name{m}. It sounds a bit like '{rhyme}' when it's shouted.", "My name{m}, over and over. It sounds a bit like '{rhyme}' from the far end.", "Just my name{m}. It sounds a bit like '{rhyme}'."],
-    last: ["My name{m}, but I only catch the end. It ends with a {last}.", "The wind takes most of it{m}. My name ends with a {last}.", "Just my name{m}. It ends with a {last}, and then a whistle."],
-    vowels: ["My name{m}. It's got {vowels} in it, and they really stretch them.", "My name{m}. There are {vowels}, and that's where the shouting goes.", "Just my name{m}. It's got {vowels} in it."],
+    letter: ["Just my initial, a big {letter}.", "Only the letter {letter}. There's never time for the rest.", "A very long {letter}, and then a whistle."],
+    count: ["My whole name, all {count} letters of it.", "My name. It's {count} letters, and you can hear every one.", "Just my name. It's only {count} letters, so it's soon over."],
+    rhyme: ["My name. It sounds a bit like '{rhyme}' when it's shouted.", "My name, over and over. It sounds a bit like '{rhyme}' from the far end.", "Just my name. It sounds a bit like '{rhyme}'."],
+    last: ["My name, but I only catch the end. It ends with a {last}.", "The wind takes most of it. My name ends with a {last}.", "Just my name. It ends with a {last}, and then a whistle."],
+    vowels: ["My name. It's got {vowels} in it, and they really stretch them.", "My name. There are {vowels}, and that's where the shouting goes.", "Just my name. It's got {vowels} in it."],
   },
 };
 
@@ -114,11 +114,9 @@ const REMARKS: Record<PersonId, Record<Suggested, string[]>> = {
   },
 };
 
-const VOICE: Record<PersonId, string> = { neighbour: "", gym: ", mate", boss: "" };
-
 /** Every way this person might let that clue out. The gaps for the clue are still in. */
 export const waysToSay = (person: PersonId, ask: Suggested, clue: Told): string[] =>
-  ANSWERS[ask][clue].flatMap((a) => REMARKS[person][ask].map((r) => `${a.replace("{m}", VOICE[person])} ${r}`));
+  ANSWERS[ask][clue].flatMap((a) => REMARKS[person][ask].map((r) => `${a} ${r}`));
 
 /** What tends to come out first today, so the same three questions don't go the same way twice. */
 const HABITS: Told[][] = [
@@ -139,7 +137,7 @@ const STARTS: Record<Form, string[]> = {
 };
 const STOPS: Record<PersonId, string[]> = {
   neighbour: ["sorry, van going past.", "ooh, hang on, is that rain?", "oh, look, a wagtail! Where was I?", "sorry, hiccups.", "hold on, my slipper's come off.", "sorry, I thought that was my phone.", "sorry, a sneeze. No, it's gone.", "ooh, there goes the milkman. What were we saying?", "wait, was that my gate?", "oh, your porch light's flickering. I'll fetch my ladder."],
-  gym: ["sorry, mate, cramp.", "hang on, mate, shoelace.", "sorry, mate, I forgot to breathe.", "ooh, mate, is that a protein bar?", "hold on, mate, my watch says I've got to stand up.", "sorry, mate, dropped my chicken.", "one sec, mate, I've got to stretch.", "sorry, mate, big yawn. Leg day.", "whoa, mate, nearly went over that mat.", "sorry, mate, was that my car alarm?"],
+  gym: ["sorry, cramp.", "hang on, shoelace.", "sorry, I forgot to breathe.", "ooh, is that a protein bar?", "hold on, my watch says I've got to stand up.", "sorry, dropped my chicken.", "one sec, I've got to stretch.", "sorry, big yawn. Leg day.", "whoa, nearly went over that mat.", "sorry, was that my car alarm?"],
   boss: ["excuse me, my phone. It's work. It's always work.", "one moment. Your doorbell's crooked.", "no. I think that's sufficient.", "excuse me, there's a draught.", "sorry, I've just seen your recycling.", "one moment, it's four o'clock. I have to note that down.", "I'm sorry, is that clock right?", "excuse me, somebody's parked badly.", "one moment. I've remembered an email.", "sorry, I believe that's my taxi. It isn't."],
 };
 export const stopsShort = (person: PersonId, form: Form): string[] => STOPS[person].flatMap((s) => STARTS[form].map((l) => `${l} ${s}`));

@@ -13,7 +13,7 @@ export const TOO_MANY: Record<PersonId, number> = { neighbour: 3, gym: 3, boss: 
 /** How they say so. {n} is how many in a row. */
 export const FISHY: Record<PersonId, string[]> = {
   neighbour: ["Hang on, that's {n} questions about my things in a row. Are you filling in a form?", "That's {n} questions in a row. Is this a survey?", "You've asked me {n} questions now, one after the other. Are you from the council?", "That's {n} questions on the trot, you know. We usually have a chat."],
-  gym: ["That's {n} questions in a row, mate. Is this a quiz?", "That's {n} questions on the trot, mate. Do I need a lawyer?", "You've done {n} questions in a row, mate. You're meant to rest between sets.", "That's {n} questions straight, mate. We normally just chat."],
+  gym: ["That's {n} questions in a row. Is this a quiz?", "That's {n} questions on the trot. Do I need a lawyer?", "You've done {n} questions in a row. You're meant to rest between sets.", "That's {n} questions straight. We normally just chat."],
   boss: ["I notice that's {n} questions in a row. Is this an interview?", "That's {n} questions, back to back. I normally ask those.", "You've asked me {n} questions running. Is there a form I should see?", "That's {n} questions in a row. Small talk is customary."],
 };
 /** The hint before it happens. `told` is for when he's already brought up the news. */
@@ -24,9 +24,9 @@ export const FEELS_LEFT_OUT: Record<PersonId, { told: string[]; paper: string[];
     any: ["You know, you've not asked me about my shed.", "Anyway, you've not asked how my day's been."],
   },
   gym: {
-    told: ["You've not said anything about that story in the paper, mate.", "You never did ask me about that story in the news, mate."],
-    paper: ["Anyway, mate, you've not asked me what's in the paper.", "I read the whole paper today, mate, and nobody's asked me about it."],
-    any: ["Anyway, mate, you've not asked how my day's been.", "You've not asked how my training's going, mate."],
+    told: ["You've not said anything about that story in the paper.", "You never did ask me about that story in the news."],
+    paper: ["Anyway, you've not asked me what's in the paper.", "I read the whole paper today, and nobody's asked me about it."],
+    any: ["Anyway, you've not asked how my day's been.", "You've not asked how my training's going."],
   },
   boss: {
     told: ["You've not commented on that story in the paper. I'd allowed time for it.", "I did mention that story in the news. I'd expected a comment."],

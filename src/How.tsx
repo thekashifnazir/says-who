@@ -24,7 +24,7 @@ const CLEVER = [["Where’s it written?", "What does it say on your mug?"], ["Wh
 const CLUMSY = ["What’s your name again?", "Sorry, who are you?"];
 const PEOPLE = [
   ["neighbour", "Your neighbour", "Chatty. Lets things slip.", "Your neighbour, beaming, in a paper crown."],
-  ["gym", "The gym regular", "Calls everybody “mate”.", "The gym regular in a headband, grinning."],
+  ["gym", "The gym regular", "Enormous. Sincere. Took up reading this week.", "The gym regular in a headband, grinning."],
   ["boss", "Your partner’s boss", "Notices when you’re fishing.", "Your partner’s boss, one eyebrow up over her glasses."],
 ] as const;
 

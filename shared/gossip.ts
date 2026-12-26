@@ -92,10 +92,10 @@ function clause({ from, kind, what }: Fact): string {
 
 const ENDS: Record<PersonId, string[]> = {
   neighbour: ["I'm saying nothing.", "It's all down the street.", "I only listened for an hour."],
-  gym: ["No judgement, mate.", "Whole gym's talking, mate.", "Fair play, mate."],
+  gym: ["No judgement.", "The whole sauna knows.", "I had to sit down."],
   boss: ["I've made a note.", "It's on file.", "I asked for it in writing."],
 };
-const BYS: Record<PersonId, string[]> = { neighbour: ["Oh, and", "By the way,", "Mind you,"], gym: ["Oh, and mate,", "By the way, mate,"], boss: ["Incidentally,", "And"] };
+const BYS: Record<PersonId, string[]> = { neighbour: ["Oh, and", "By the way,", "Mind you,"], gym: ["Oh, and", "By the way,"], boss: ["Incidentally,", "And"] };
 const pick = <T>(from: T[], n: number): T => from[n % from.length]!;
 const source = (person: PersonId, from: PersonId) => SAYS[person][from] ?? "somebody";
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -111,14 +111,14 @@ export const warned = (person: PersonId, fact: Fact, seed: number) => {
   const says = `${source(person, fact.from)} says ${clause(fact)}`;
   return pick({
     neighbour: [`Funny you should ask. ${capital(says)}. So I'm keeping an eye on that.`, `Ah, now. ${capital(says)}. I was told to look out for this.`],
-    gym: [`Hang on, mate. ${capital(says)}. I've been warned about you, mate.`, `Ha! ${capital(says)}, mate. And here you are, doing it.`],
+    gym: [`Hang on. ${capital(says)}. I've been warned about you.`, `Ha! ${capital(says)}. And here you are, doing it.`],
     boss: [`Interesting. ${capital(says)}. I was told to expect this.`, `There it is. ${capital(says)}. It's in my notes under "watch".`],
   }[person], seed);
 };
 
 const HELLOS: Record<PersonId, string[]> = {
   neighbour: ["Only me! I've been hearing about you.", "Evening! Your ears must be burning."],
-  gym: ["Alright mate! Heard about you.", "Mate! You're famous."],
+  gym: ["Alright! Heard about you.", "It's you! You're famous."],
   boss: ["Good evening. Your name came up.", "Ah, good. You're in. I've been briefed."],
 };
 /** Now and then it's the first thing they say. */

@@ -73,6 +73,7 @@ Then write the reply the notes ask for. It's heard once, out loud, so it has to 
 - 6 to 20 words. Short plain sentences, the way people really talk.
 - Answer the EXACT question they asked, first. If they ask what somebody shouts, quote them shouting it. If they ask what's written on something, read out what's written on that thing. Then ONE odd little detail or dry comment. Then stop.
 - It's always a cold, dark evening in December, a day or two either side of Christmas. Never say good morning or good afternoon, and nothing about spring, summer or sunshine tonight.
+- No pet words. "Mind", "I'm afraid", "I shall", "mate": rarely, never twice running.
 - One idea only. Never join two odd things together. If a sentence needs a second read, make it plainer.
 - Deadpan and kind. Say the strange thing as if it's normal. Don't explain it. Never say you're keeping your name back.
 - Your own name is only ever written {name}. Use no other people's names, just "the plumber" or "number nine".
@@ -529,6 +530,35 @@ function late<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, SECOND_WAIT]): Promise<Answer> {
+  const got = await finished(asked, ask, waits);
+  return { ...got, text: fewerHabits(got.text, asked.lines) };
+}
+
+/** Good now and then. Once a game each, or they turn into the next "mate". */
+const ONCE = ["honestly", "no word of a lie", "i'll be real with you", "not going to lie", "true story", "big day"];
+/** "Mate" at most once in four of his lines, once in a line, and never stuck on the end. "My mate" and "call me mate" are just words. */
+export function fewerHabits(text: string, lines: Line[]): string {
+  const his = lines.filter((l) => l.who === "them").map((l) => l.text), called = /(?<!\b(my|a|your|his|our|me|best|gym|the) )(?<!['‘])\bmate\b/i;
+  const capital = (s: string) => s.replace(/^\W*\p{Ll}/u, (c) => c.toUpperCase());
+  let kept = his.slice(-3).some((l) => called.test(l)) ? 1 : 0, out = text;
+  for (const m of [...text.matchAll(new RegExp(`(^|[.!?…]['’]? )?(,? ?)${called.source}([,.!?…]?)`, "gi"))].reverse()) {
+    const start = m[1] !== undefined || !text.slice(0, m.index).trim() && !m[2], end = m.at(-1)!, before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+    if (!kept && !/[.?]/.test(end) && after.trim()) { kept = 1; continue; }
+    out = start ? before + (m[1] ?? "") + capital(after.trimStart()) : `${before}${end}${after}`;
+    text = out;
+  }
+  for (const phrase of ONCE) {
+    let used = his.some((l) => l.toLowerCase().includes(phrase));
+    // At the start of a sentence, or tucked on the end of one.
+    out = out.replace(new RegExp(`(^|[.!?] )${phrase}[,.!]? ?(\\p{L})?|,? ${phrase}(?=[,.!?])`, "giu"), (all: string, before: string | undefined, next: string | undefined) => {
+      if (!used) { used = true; return all; }
+      return before === undefined ? "" : before + (next ?? "").toUpperCase();
+    });
+  }
+  return out.trim();
+}
+
+async function finished(asked: Asked, ask: AskModel, waits: number[]): Promise<Answer> {
   const got = await reply(asked, ask, waits);
   if (got.suspicion < CAUGHT || asked.suspicion >= CAUGHT) return got;
   // The game's up, so the last thing they hear should be about how they gave themselves away.
@@ -799,7 +829,7 @@ async function remarkAfter(start: string, line: string, input: Asked, was: SoFar
     const got = readJson(await late(ask(`${REMARK}\n\nYOU ARE: ${PEOPLE[person].voice}`, `They said: "${said.slice(0, 240)}"\nFirst half: "${fill(start, input)}"${mood ? `\n${mood}` : ""}${was.lines.length ? `\nJust before that, you'd said: "${was.lines.findLast((l) => l.who === "them")?.text.replaceAll(name, "...")}"` : ""}`), wait));
     for (const one of [got?.one, got?.two]) {
       const text = typeof one === "string" ? tidy(one) : "";
-      if (words(text) < 3 || words(text) > 13 || words(fill(start, input)) + words(text) > BY_EAR || BAD_ALOUD.test(text) || /[.!…]\s/.test(text) || /[?{}]|\b(names?|letters?|initials?|spel\w+|rhym\w+|vowels?)\b/i.test(text) || DOUBTS.test(text) || DENIES.test(text)) continue;
+      if (words(text) < 3 || words(text) > 13 || words(fill(start, input)) + words(text) > BY_EAR || BAD_ALOUD.test(text) || /[.!…]\s/.test(text) || /[?{}]|\b(names?|letters?|initials?|spel\w+|rhym\w+|vowels?)\b/i.test(text) || DOUBTS.test(text) || DENIES.test(text) || new RegExp(`\\b${startOf(name) ?? name}\\b`).test(text)) continue;
       if (!wrongWith(text, "chat", undefined, null, { ...input, paper: null }, was)) return `${start} ${text}`;
     }
   } catch { /* ours will do */ }
@@ -850,7 +880,7 @@ function hintFor(clue: Clue, { name, person }: Asked): string {
 /** How each of them talks about a story. It's always the same goat, so it's never today's. */
 const LIKE: Record<PersonId, string> = {
   neighbour: `"Do you think he paid?" "He'd better have. I've been waiting for that bus since 1987." / "That's so sweet!" "Sweet? He got a seat. I've never once got a seat." / "I'm no good with goats." "No, they can tell. I just look at the floor and think about gravel."`,
-  gym: `"Do you think he paid?" "He's got hooves, mate. Where's he keeping a card?" / "That's so sweet!" "He's skipped leg day, though, mate. Four legs and he took the bus." / "I'm no good with goats." "Me neither, mate. One beat me at staring."`,
+  gym: `"Do you think he paid?" "He's got hooves. Where's he keeping a card?" / "That's so sweet!" "It is. He's skipped leg day, though. Four legs and he took the bus." / "I'm no good with goats." "Me neither. One beat me at staring. I said well done."`,
   boss: `"Do you think he paid?" "I'd hope so. Being a goat is no excuse." / "That's so sweet!" "It's irregular. I'd have let him on, but I'd have written it down." / "I'm no good with goats." "Be firm and brief. It works on accounts as well."`,
 };
 /** Ways of being funny about the news, so it isn't always the same one. */
@@ -874,7 +904,7 @@ function brief(input: Asked, heard: string, was: SoFar, clueIn: (form: Form | nu
   const slip = `SLIP. Your name comes out, once, as {name}, and you don't notice. Answer exactly what they asked. Keep the example's joke if it still makes sense after their question. If it doesn't, just give the plain answer.${FORMS.map((f) => `\n    ${f}: "${pick(slipLines(f, input), seed)}"`).join("")}`;
   const bare = clueIn(null);
   // Now and then he asks something back, so it's a conversation.
-  const back = mayAsk(input, was, seed) ? "Finish with ONE short friendly question back to them about it, never about names." : "Don't ask them anything.";
+  const back = mayAsk(input, was, seed) ? "Finish with ONE short friendly question back to them about it, never about names." : `Don't ask them anything.${person === "gym" && seed % 5 === 0 ? ` You could start with "${pick(["No word of a lie,", "I'll be real with you,", "Honestly,", "Not going to lie,"], seed >>> 4)}"` : ""}`;
   const note = (o: Outcome): string => {
     switch (o) {
       case "slip": return slip;

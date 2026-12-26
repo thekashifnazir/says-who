@@ -17,7 +17,7 @@ export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, m
 /** How the screens talk about each person. The names they could have stay on the server. */
 export const WHO: Record<PersonId, { title: string; the: string; about: string; he: "he" | "she"; his: "his" | "her" }> = {
   neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", he: "he", his: "his" },
-  gym: { title: "The gym regular", the: "the gym regular", about: "Calls everybody “mate”.", he: "he", his: "his" },
+  gym: { title: "The gym regular", the: "the gym regular", about: "Enormous. Sincere. Took up reading this week.", he: "he", his: "his" },
   boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", he: "she", his: "her" },
 };
 export const PEOPLE_IDS = ["neighbour", "gym", "boss"] as const satisfies readonly PersonId[];
