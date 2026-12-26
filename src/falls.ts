@@ -22,6 +22,11 @@ export function settling(words: string): { name: string; ms: number } | null {
   return { name, ms: /\p{L}|[.,!?…]/u.test(on) ? 0 : sure ? SETTLES : UNSURE }; // they've gone on to the next word, so that one's finished
 }
 
+/** What they started with, by game, for the clip. It stays on this phone. */
+export const begun = new Map<string, string>();
+/** An ordinary name that's fit to be written on something they'll share, or nothing. */
+export const fitToShow = (words: string) => { const name = nameIn(words); return knownNames(name).length || COMMON.has(name.toLowerCase()) ? name : ""; };
+
 /** Give it the live words as they change. */
 export function useHisFace(game: GameView, on: boolean): (words: string) => void {
   const tell = useMutation(api.games.started), { code } = game, asked = useRef(""), name = useRef(""), timer = useRef(0);
@@ -31,7 +36,7 @@ export function useHisFace(game: GameView, on: boolean): (words: string) => void
     if (now?.name === name.current && now?.ms) return; // still settling
     clearTimeout(timer.current); name.current = now?.name ?? "";
     if (now) timer.current = window.setTimeout(() => {
-      asked.current = code;
+      asked.current = code; begun.set(code, words);
       void tell({ code, key: playerKey(), words }).catch(() => {}); // then it ends the way it always did
     }, now.ms);
   };

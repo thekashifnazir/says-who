@@ -72,7 +72,7 @@ export type GameView = {
   /** Only sent to a friend playing the neighbour, and to everybody once it's over. */
   name: string | null;
   /** `first`: the name they started with, if they changed it when his face fell. */
-  ending: { how: Ending; called: string | null; first?: string } | null;
+  ending: { how: Ending; called: string | null; /** The same, if it's fit for a card. */ shown: string | null; first?: string } | null;
   /** They've said a name, but it isn't final. warm: he's lit up. cold: his face has fallen, and there's one go at saving it. */
   fell?: "warm" | "cold" | null;
   /** What you've worked out so far, for the notepad: "Starts with M", "6 letters". Only sent to you and to watchers. */

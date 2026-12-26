@@ -39,9 +39,9 @@ it("his face falls at the wrong name, and saying the right one before you let go
 it("lights up at the right one, and a mishearing as you let go can't undo that", async () => {
   const one = await round({ early: 20 }); expect(await one.hears("This is Brian")).toBe("warm");
   expect(await one.view()).toMatchObject({ fell: "warm" });
-  await one.introduce("This is Ryan"); expect((await one.view()).ending).toEqual({ how: "right", called: "Brian" }); expect((await one.card()).spare).toBe(SECONDS - 20);
+  await one.introduce("This is Ryan"); expect((await one.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian" }); expect((await one.card()).spare).toBe(SECONDS - 20);
   const two = await round(); await two.hears("This is Brian"); // but you can still talk yourself out of it
-  await two.introduce("This is Brian, no, Kevin"); expect((await two.view()).ending).toEqual({ how: "wrong", called: "Kevin", first: "Brian" });
+  await two.introduce("This is Brian, no, Kevin"); expect((await two.view()).ending).toEqual({ how: "wrong", called: "Kevin", shown: "Kevin", first: "Brian" });
 });
 
 it("the second one's wrong as well, and that's that", async () => {
@@ -55,28 +55,28 @@ it("if you'd let go before you saw it, you get your go now, and only the one", a
   const { hears, introduce, view } = await round(); await hears("This is Barry");
   expect(await introduce("This is Barry.")).toBe(false);
   const now = await view(); expect(now).toMatchObject({ phase: "introduce", fell: "cold", ending: null }); expect(till(now)).toBe(SAVE_SECONDS);
-  expect(await introduce("Barry")).toBe(true); expect((await view()).ending).toEqual({ how: "wrong", called: "Barry" });
+  expect(await introduce("Barry")).toBe(true); expect((await view()).ending).toEqual({ how: "wrong", called: "Barry", shown: "Barry" });
   await introduce("I mean Brian"); expect((await view()).ending!.how).toBe("wrong"); // too late
 });
 
 it("typing gets the same: one more go after a wrong name, and none after a right one", async () => {
   const one = await round(); expect(await one.introduce("Barry", true)).toBe(false); expect(await one.view()).toMatchObject({ fell: "cold" });
-  await one.pass(3); await one.introduce("Brian", true); expect((await one.view()).ending).toEqual({ how: "right", called: "Brian", first: "Barry" });
-  const two = await round(); await two.introduce("Barry", true); expect(await two.introduce("I mean Colin", true)).toBe(true); expect((await two.view()).ending).toEqual({ how: "wrong", called: "Colin", first: "Barry" });
-  const three = await round(); expect(await three.introduce("Brian", true)).toBe(true); expect((await three.view()).ending).toEqual({ how: "right", called: "Brian" });
+  await one.pass(3); await one.introduce("Brian", true); expect((await one.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian", first: "Barry" });
+  const two = await round(); await two.introduce("Barry", true); expect(await two.introduce("I mean Colin", true)).toBe(true); expect((await two.view()).ending).toEqual({ how: "wrong", called: "Colin", shown: "Colin", first: "Barry" });
+  const three = await round(); expect(await three.introduce("Brian", true)).toBe(true); expect((await three.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian" });
 });
 
 it("being misheard isn't held against you", async () => {
   const fine = await round({ early: 20 }); expect(await fine.hears("This is Ryan")).toBe("cold");
-  await fine.introduce("This is Brian."); expect((await fine.view()).ending).toEqual({ how: "right", called: "Brian" }); expect((await fine.card()).spare).toBe(SECONDS - 20);
+  await fine.introduce("This is Brian."); expect((await fine.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian" }); expect((await fine.card()).spare).toBe(SECONDS - 20);
   const other = await round(); await other.hears("This is Ryan"); // it changed its mind, and it's still wrong
   expect(await other.introduce("This is Rhys.")).toBe(false); expect(await other.introduce("Brian")).toBe(true); expect((await other.view()).ending!.how).toBe("right");
 });
 
 it("if the live words never got here, it's exactly how it was", async () => {
-  const wrong = await round(); expect(await wrong.introduce("This is Barry")).toBe(true); expect((await wrong.view()).ending).toEqual({ how: "wrong", called: "Barry" });
-  const breath = await round(); await breath.introduce("This is Kevin, no, Brian"); expect((await breath.view()).ending).toEqual({ how: "right", called: "Brian" });
-  const quiet = await round(); await quiet.pass(NAME_SECONDS * 5); expect((await quiet.view()).ending).toEqual({ how: "silent", called: null });
+  const wrong = await round(); expect(await wrong.introduce("This is Barry")).toBe(true); expect((await wrong.view()).ending).toEqual({ how: "wrong", called: "Barry", shown: "Barry" });
+  const breath = await round(); await breath.introduce("This is Kevin, no, Brian"); expect((await breath.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian" });
+  const quiet = await round(); await quiet.pass(NAME_SECONDS * 5); expect((await quiet.view()).ending).toEqual({ how: "silent", called: null, shown: null });
 });
 
 it("answers once a round, so it can't be used to go through a list", async () => {
@@ -103,14 +103,14 @@ it("isn't in a friend's game", async () => {
   await t.mutation(api.games.ready, me); await t.mutation(api.games.finished, { ...me, line: PARTNER });
   expect(await t.mutation(api.games.started, { ...me, words: "This is Zebedee" })).toBeNull();
   expect(await t.mutation(api.games.introduce, { ...me, words: "Zebedee", typed: true })).toBe(true);
-  expect((await t.query(api.games.view, { code, key: jo }))!.ending).toEqual({ how: "wrong", called: "Zebedee" });
+  expect((await t.query(api.games.view, { code, key: jo }))!.ending).toEqual({ how: "wrong", called: "Zebedee", shown: "Zebedee" });
 });
 
 it("counts what you did say if the clock runs out in the middle", async () => {
   const cold = await round(); await cold.hears("This is Barry"); await cold.pass(SAVE_SECONDS - 1); expect((await cold.view()).phase).toBe("introduce");
-  await cold.pass(1.5); expect((await cold.view()).ending).toEqual({ how: "wrong", called: "Barry" });
+  await cold.pass(1.5); expect((await cold.view()).ending).toEqual({ how: "wrong", called: "Barry", shown: "Barry" });
   await cold.introduce("I mean Brian"); expect((await cold.view()).ending!.how).toBe("wrong");
-  const warm = await round(); await warm.hears("This is Brian"); await warm.pass(NAME_SECONDS * 5); expect((await warm.view()).ending).toEqual({ how: "right", called: "Brian" });
+  const warm = await round(); await warm.hears("This is Brian"); await warm.pass(NAME_SECONDS * 5); expect((await warm.view()).ending).toEqual({ how: "right", called: "Brian", shown: "Brian" });
   const going = await round(); await going.hears("This is Barry"); await going.pass(SAVE_SECONDS - 1); await going.t.mutation(api.games.stillGoing, going.me); await going.pass(1.5); // halfway through a word
   expect(await going.view()).toMatchObject({ phase: "introduce", grace: true }); await going.introduce("This is Barry, I mean Brian"); expect((await going.view()).ending!.how).toBe("right");
 });

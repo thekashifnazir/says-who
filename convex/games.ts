@@ -205,7 +205,7 @@ export const join = mutation({
 const vView = v.object({
   code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
   endsAt: v.union(v.number(), v.null()), resumes: v.union(v.number(), v.null()), setAt: v.union(v.number(), v.null()), total: v.number(), grace: v.boolean(), /** When the chat would have ended, if they've gone early. */ before: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), tonight: v.union(v.string(), v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
-  name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()), first: v.optional(v.string()) })), /** How he took the name they've started to say. */ fell: v.union(v.literal("warm"), v.literal("cold"), v.null()), joined: v.boolean(),
+  name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()), /** What the card says, which anybody could see. */ shown: v.union(v.string(), v.null()), first: v.optional(v.string()) })), /** How he took the name they've started to say. */ fell: v.union(v.literal("warm"), v.literal("cold"), v.null()), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), /** They let your last one go. */ spared: v.boolean(), tells: v.array(v.string()),
   quit: v.union(v.null(), v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
   /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string(), /** Something you really said. */ quote: v.union(v.string(), v.null()) })),
@@ -235,7 +235,7 @@ export const view = query({
       thinking: door.thinking !== undefined,
       name: role === "them" || phase === "over" ? (door.name ?? null) : null,
       heard: mode === "solo" && slip ? name : null, // the line that says it is already on your screen
-      ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called), ...(door.ending.first ? { first: mine ? door.ending.first : politely(door.ending.first)! } : {}) } : null,
+      ending: door.ending ? { how: door.ending.how, called: mine ? door.ending.called : politely(door.ending.called), shown: politely(door.ending.called), ...(door.ending.first ? { first: mine ? door.ending.first : politely(door.ending.first)! } : {}) } : null,
       fell: phase === "introduce" && door.fall ? (door.fall.warm ? "warm" : "cold") : null,
       joined: door.them !== undefined,
       clues: role === "them" ? [] : (door.clues ?? []),
