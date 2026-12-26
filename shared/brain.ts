@@ -2,6 +2,7 @@ import { readJson, type AskModel } from "./ai.ts";
 import { factOf, gives, nextClue, noteOf, startOf, wrongHint } from "./clues.ts";
 import { CAUGHT, type Line, type Mood, type PersonId, type Who } from "./game.ts";
 import type { Guest } from "./guest.ts";
+import { FIRST_NAMES } from "./smalltalk.ts";
 import { ALL_GUEST_NAMES } from "./guestnames.ts";
 import { guessed, says } from "./names.ts";
 import { safe, tell, warned, type Gossip } from "./gossip.ts";
@@ -570,6 +571,8 @@ function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, form: 
   if ((text.replace(/\b(mum|mother) (?=(cat|dog|bear|hen|duck|swan|seal|otter|okapi)\b)/gi, "").match(NOT_ALLOWED) ?? []).some((w) => !new RegExp(`\\b${w}\\b`, "i").test(said))) return "No relatives, illness, death or religion.";
   // An owl called Hector is one more name to get wrong.
   if (typeof person !== "string" && [...raw.matchAll(/(?<!\p{L})(\p{Lu}\p{Ll}{2,}) (the|has|hasn't|will|won't|would|is|isn't|says?|said|thinks?|likes?|does|and I)\b/gu)].some((m) => !ORDINARY_START.test(m[1]!))) return "Use no names, not even an animal's.";
+  if (typeof person !== "string" && (raw.match(/\p{Lu}\p{Ll}+/gu) ?? []).some((w) => FIRST_NAMES.has(w.toLowerCase()) && !new RegExp(`\\b${w}\\b`, "i").test(`${said} ${was.lines.map((l) => l.text).join(" ")}`))) return "Use no names, not even an animal's.";
+  if (typeof person !== "string" && /\b(cousin|niece|nephew|godson|goddaughter|hymns?)\b/i.test(raw)) return "Leave family and church out of it.";
   if (jokesIn(person, raw).filter((j) => !jokesIn(person, said).includes(j)).length > 1) return "That's two odd things at once. Keep one."; // two jokes at once is a muddle
   if (/\bmade my (week|day|morning)\b/i.test(text) || repeatsPhrase(text, was.lines)) return "You've used that phrase already. Put it another way.";
   if (/,\s*\{name\}\s*[.?!]/.test(raw.replace(/'[^']*'/g, ""))) return "That sounds as if you're calling the player {name}. Never call them by any name.";
@@ -974,8 +977,8 @@ function ownBits(input: Asked, was: SoFar, room: number): string[] {
 /** After a clue: "Just a big T. Anyway, I entered a ferret race and came second." It's what they love if that's not come up, and anything at all once it has. */
 function oddBit(input: Asked, was: SoFar, room: number, seed: number): string {
   if (typeof input.person === "string") return "";
-  const love = loveOf(input.person), all = ownBits(input, was, room), about = owesLove(input, was) ? all.filter((b) => mentions(love, b)) : all;
-  return about.length ? `${pick(["Anyway,", "By the way,", "Sorry, my mind's gone,"], seed >>> 5)} ${lower(pick(about, seed))}.` : pick(LOVE_IT, seed).replace("{love}", love);
+  const love = loveOf(input.person), all = ownBits(input, was, room + 3), about = owesLove(input, was) ? all.filter((b) => mentions(love, b)) : all;
+  return about.length ? `${pick(["Anyway,", "By the way,", "Oh, and"], seed >>> 5)} ${lower(pick(about, seed))}.` : pick(LOVE_IT, seed).replace("{love}", love);
 }
 const lower = (s: string) => (/^I\b/.test(s) ? s : s[0]!.toLowerCase() + s.slice(1));
 
