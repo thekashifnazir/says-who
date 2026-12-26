@@ -15,6 +15,7 @@ import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
 import { More } from "./More";
+import { Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
@@ -208,18 +209,19 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
       </div>
       {game.gap && name && !lost && <Gap person={person} name={name} gap={game.gap} go={go} />}
       <Signal />{error}
-      <dl className="names">
-        {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{ending?.called || lost || "Nothing"}</dd></div>}
-        <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
-      </dl>
-      {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}
-      {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
-      <Street person={person} but={ending?.called} />
-      {game.paper && <Real story={game.paper} />}
-      <div className="after">
+      <Went buttons={<>
         {mine && !lost && <button className="btn" disabled={busy} onClick={() => answer(person)}>Same again</button>}
         <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
-      </div>
+      </>}>
+        <dl className="names">
+          {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{ending?.called || lost || "Nothing"}</dd></div>}
+          <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
+        </dl>
+        {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}
+        {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
+        <Street person={person} but={ending?.called} />
+        {game.paper && <Real story={game.paper} />}
+      </Went>
       <More />
     </section>
   );
