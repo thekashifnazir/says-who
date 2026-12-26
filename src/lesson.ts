@@ -77,7 +77,7 @@ export function hears(now: Lesson, said: string): Lesson {
   if (!direct && (onSomething(said) || SHOUTED.test(said))) return ask(now, onSomething(said) ? "parcel" : "coach");
   if ((direct || /\byour (first |real |full )?name\b/i.test(said)) && !now.blunt) return { ...now, blunt: true, missed: undefined, nudge: undefined, eyebrows: 1 };
   if (now.missed || now.blunt) return { ...ask(now, "parcel"), nudge: "Say you asked about his parcel. Press “I know his name!”" };
-  return { ...now, missed: true, nudge: "He’s chatty! Now ask what’s on his parcel." };
+  return { ...now, missed: true, nudge: "Nice try! Ask what’s on his parcel." };
 }
 /** The line he's on. If he didn't follow you, he says so. */
 export const lineOf = ({ step, asked, blunt, missed }: Lesson): LineId => (step === "right" ? "keith" : asked ? asked : missed ? "eh" : blunt ? "blunt" : "hello");

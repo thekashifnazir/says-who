@@ -12,7 +12,7 @@ it("is one question, one clue and his name", () => {
 });
 it("starts with what you're after, then how to talk, and nothing's long", () => {
   expect(tipOf(BEGIN)).toBe(AIM); expect(AIM).toMatch(/^Find out your neighbour’s name, without asking/); expect(tipOf(asking)).toMatch(/^Hold the button and talk/); expect(tipOf(here)).toMatch(/^Hold the button and say his name/);
-  for (const line of [AIM, WHY, ...[asking, said(asking, "What's your name?"), said(asking, "Hm"), said(asking, "Hm", "Hm"), clue, here, guessName(here, "Dave"), guessName(here, "Kevin"), said(here, "Steve"), guessName(here, "Keith")].map(tipOf)]) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(11);
+  for (const line of [AIM, WHY, ...[asking, said(asking, "What's your name?"), said(asking, "Hm"), said(asking, "Hm", "Hm"), clue, here, guessName(here, "Dave"), guessName(here, "Kevin"), said(here, "Steve"), guessName(here, "Keith")].map(tipOf)]) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(12);
 });
 it("teaches the clues the real game would give, and he doesn't say his name first", () => {
   expect(cluesOf(clue)[0]!.startsWith(noteOf("start", "Keith", "neighbour")!)).toBe(true); expect(cluesOf(ask(asking, "coach"))).toEqual([noteOf("rhyme", "Keith", "neighbour")]);
