@@ -11,6 +11,9 @@ export const fact = v.object({
   from: person, what: v.string(),
   kind: v.union(v.literal("called"), v.literal("right"), v.literal("caught"), v.literal("silent"), v.literal("trick"), v.literal("keen"), v.literal("story"), v.literal("about")),
 });
+/** What moved the clock. The words and the seconds are in shared/arrival.ts. */
+export const twistKind = v.union(v.literal("dropped"), v.literal("gnome"), v.literal("gate"), v.literal("dancing"), v.literal("running"), v.literal("sliding"));
+export const twist = v.object({ at: v.number(), seconds: v.number(), kind: twistKind });
 export const mode = v.union(v.literal("solo"), v.literal("friend"));
 
 export default defineSchema({
@@ -24,6 +27,7 @@ export default defineSchema({
     them: v.optional(v.string()), // and in the friend's
     phase,
     endsAt: v.optional(v.number()),
+    twist: v.optional(twist),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES
     goes: v.number(),

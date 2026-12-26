@@ -1,12 +1,13 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { NAME_SECONDS, SECONDS, type CardView, type GameView, type Line } from "../shared/game";
+import { type CardView, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { drawCard } from "./card";
+import { useClock } from "./clock";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
-import { fresh, playerKey } from "./keys";
+import { playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
@@ -15,24 +16,6 @@ import { Ideas, Notepad, Paper, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
-
-/** Seconds left. A phone's clock can be minutes out, so when we saw this part begin, we go by that instead. */
-export function useLeft(game: GameView): number {
-  const seen = useRef<{ phase: string; ends: number | null } | null>(null), [, tick] = useState(0);
-  const total = game.phase === "introduce" ? NAME_SECONDS : SECONDS;
-  if (seen.current?.phase !== game.phase) {
-    const sawItStart = seen.current !== null || fresh.has(game.code);
-    const honest = Date.now() + total * 1000;
-    seen.current = { phase: game.phase, ends: game.endsAt && sawItStart && Math.abs(game.endsAt - honest) > 4000 ? honest : game.endsAt };
-  }
-  const { ends } = seen.current;
-  useEffect(() => {
-    if (!ends) return;
-    const timer = setInterval(() => tick((n) => n + 1), 250);
-    return () => clearInterval(timer);
-  }, [ends]);
-  return ends ? Math.min(total, Math.max(0, Math.ceil((ends - Date.now()) / 1000))) : total;
-}
 
 /**
  * How much room there is. A phone's keyboard covers the page without changing its size, so ask what can really be seen.
@@ -88,8 +71,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
   const { code, person, role } = game, key = playerKey();
   const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
-  const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
-  const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS, { his } = WHO[person];
+  const { left, partner } = useClock(game), talking = useMumbling(), [listening, setListening] = useState(false);
+  const here = game.phase === "introduce", { his } = WHO[person];
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
   const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
   const [calm, setCalm] = useState(false), [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), folded = useRef<HTMLButtonElement>(null), read = useRef(false);

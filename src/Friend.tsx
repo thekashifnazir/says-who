@@ -2,11 +2,11 @@ import usePresence from "@convex-dev/presence/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
-import { SECONDS, type GameView } from "../shared/game";
+import { type GameView } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
+import { useClock } from "./clock";
 import { playerKey } from "./keys";
 import { pic } from "./pic";
-import { useLeft } from "./Play";
 import { useTheirVoice } from "./speak";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
@@ -78,8 +78,8 @@ export function StillThere({ code, me }: { code: string; me: "you" | "them" }) {
 
 /** The friend's side: they are the person at the door, with a secret name and somebody fishing for it. */
 export function Hider({ game, go }: { game: GameView; go: Go }) {
-  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), left = useLeft(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
-  const { code, name, person } = game, here = game.phase === "introduce", key = playerKey(), partner = here ? 1 : 1 - left / SECONDS;
+  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), { left, partner } = useClock(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
+  const { code, name, person } = game, here = game.phase === "introduce", key = playerKey();
   const asked = game.lines.findLast((l) => l.who === "you"), yours = game.lines.filter((l) => l.who === "them"), last = yours.at(-1);
   const from = (yours.length * 3) % DODGES.length; // three new ones after every reply
   const send = (words: string) => run(() => reply({ code, key, words }));

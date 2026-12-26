@@ -1,5 +1,7 @@
 /** The words every part of the game agrees on: the server, the screen, the doorstep and the AI. */
 
+import type { Twist } from "./arrival.ts";
+
 /** How they look and sound right now. The face, the voice and the words all follow this. */
 export const MOODS = ["warm", "chatty", "proud", "puzzled", "suspicious", "hurt", "delighted"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -11,7 +13,7 @@ export type Line = { who: "you" | "them"; text: string; mood?: Mood };
 export type Phase = "waiting" | "door" | "introduce" | "over";
 export type Ending = "right" | "wrong" | "caught" | "silent";
 
-export const SECONDS = 90; // till your partner reaches the door
+export const SECONDS = 90; // till your partner reaches the door, give or take. See arrival.ts
 export const NAME_SECONDS = 15; // to say "this is..."
 export const CAUGHT = 3; // three clumsy questions and they've worked it out
 export const MAX_WORDS = 240; // letters in one go
@@ -26,6 +28,8 @@ export type GameView = {
   person: PersonId;
   /** When this part runs out, in milliseconds, or null if no clock's running. */
   endsAt: number | null;
+  /** What moved the clock, if anything has. */
+  twist?: Twist | null;
   /** 0 to CAUGHT. */
   suspicion: number;
   lines: Line[];

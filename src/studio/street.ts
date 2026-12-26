@@ -1,6 +1,6 @@
 /** Outside: a snowy front garden at dusk, the gate, and the houses over the road. */
 import * as T from "three";
-import { EYE, GATE, gnomeAt, pathAt, type Plan } from "./layout";
+import { EYE, GATE, gnomeAt, littleGnomeAt, pathAt, type Plan } from "./layout";
 import { ball, box, CORAL, flat, INK, part, put, SKY, squircle, toy, WHITE, YELLOW } from "./toys";
 
 const rand = (n: number) => { const s = Math.sin((n + 1) * 78.233 + (n % 7) * 12.9898) * 43758.5453; return s - Math.floor(s); };
@@ -91,9 +91,13 @@ export function street(p: Plan) {
   // One street lamp, right behind where they come in.
   const lx = gx + 3.6; set.add(put(part(new T.CylinderGeometry(0.14, 0.2, 9, 12), INK, { line: "none", cast: false }), lx, 4.5, GATE - 3.4), put(part(squircle(0.62, 0.7, 0.62, 3), new T.MeshBasicMaterial({ color: 0xfff0b0 }), { line: "far", cast: false }), lx, 9.2, GATE - 3.4), put(part(squircle(0.85, 0.26, 0.85, 2.6), INK, { line: "none", cast: false }), lx, 9.95, GATE - 3.4), put(halo(0xffcf7a, 17, 0.75), lx, 8.6, GATE - 3.2));
   const pool = halo(0xffd890, 13, 0.5); pool.rotation.x = -Math.PI / 2; set.add(put(pool, gx + 0.6, 0.12, GATE - 1));
-  // A gnome who has seen everything.
-  const gnome = new T.Group(); gnome.add(put(part(squircle(0.42, 0.5, 0.36, 2.4), SKY, { line: "thin" }), 0, 0.45, 0), put(part(ball(0.28, 18), 0xffc7a1, { line: "thin" }), 0, 1.05, 0.04), put(part(new T.ConeGeometry(0.34, 0.85, 20), CORAL, { line: "thin" }), 0, 1.62, 0), put(part(squircle(0.27, 0.3, 0.16, 2.2), WHITE, { line: "thin" }), 0, 0.86, 0.2), put(part(ball(0.075, 10), 0xff9a7c, { line: "none" }), 0, 1.05, 0.34));
-  for (const s of [-1, 1]) gnome.add(put(part(ball(0.04, 8), INK, { line: "none" }), s * 0.11, 1.14, 0.29));
+  // A gnome who has seen everything, and a little one who's heard about it.
+  const gnomes = [CORAL, YELLOW].map((hat) => {
+    const gnome = new T.Group(); gnome.add(put(part(squircle(0.42, 0.5, 0.36, 2.4), SKY, { line: "thin" }), 0, 0.45, 0), put(part(ball(0.28, 18), 0xffc7a1, { line: "thin" }), 0, 1.05, 0.04), put(part(new T.ConeGeometry(0.34, 0.85, 20), hat, { line: "thin" }), 0, 1.62, 0), put(part(squircle(0.27, 0.3, 0.16, 2.2), WHITE, { line: "thin" }), 0, 0.86, 0.2), put(part(ball(0.075, 10), 0xff9a7c, { line: "none" }), 0, 1.05, 0.34));
+    for (const s of [-1, 1]) gnome.add(put(part(ball(0.04, 8), INK, { line: "none" }), s * 0.11, 1.14, 0.29));
+    return gnome;
+  }) as [T.Group, T.Group], [gnome, little] = gnomes, [lx2, lz2] = littleGnomeAt(p);
+  little.rotation.y = -0.25; little.scale.setScalar(0.85); set.add(put(little, lx2, 0, lz2));
   const [gnomeX, gz] = gnomeAt(p); gnome.rotation.y = 0.4; gnome.scale.setScalar(p.tall ? 1.25 : 1.2); set.add(put(gnome, gnomeX, 0, gz));
 
   // The step they're standing on.

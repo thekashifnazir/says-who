@@ -47,17 +47,16 @@ export const GATE = -31;
 /** How deep in the picture your partner is: always the same share closer, so it feels quicker near the end. */
 export const partnerZ = (at: number) => { const far = EYE - GATE + 6, near = EYE + 2.5; return EYE - far * (near / far) ** (clamp(at, 0, 1) ** 1.15); };
 
-/** Where the gnome stands. */
+/** Where the gnome stands, and the little one further back. */
 export const gnomeAt = (p: Plan): [x: number, z: number] => (p.tall ? [-2.95, -10] : [-3.35, -5.5]);
+export const littleGnomeAt = (p: Plan): [x: number, z: number] => [pathAt(p, -14) + (p.tall ? 1.3 : 1.8), -14];
+/** How far through the walk they are at a depth. The other way round from partnerZ. */
+export const walkedTo = (z: number) => { const far = EYE - GATE + 6, near = EYE + 2.5; return (Math.log((EYE - z) / far) / Math.log(near / far)) ** (1 / 1.15); };
 /**
- * They stop at the gnome on the way, then have to hurry. `pats` is when, as a share of the walk. Either side of that it's a
- * steady walk that begins and ends exactly when it always did.
+ * One step up the path. `was` and `at` are shares of the wait, and `pace` is how keen they are: 0 stands still, 1's a steady walk, 2 is hurrying.
+ * However much they've dawdled, they're there exactly when the time's up, because it goes by what's left of both.
  */
-export const pats = (p: Plan): [from: number, to: number] => (p.tall ? [0.62, 0.72] : [0.79, 0.87]);
-export function strolled(p: Plan, at: number): number {
-  const [a, b] = pats(p), stop = p.tall ? 0.67 : 0.845;
-  return at <= a ? (at / a) * stop : at < b ? stop : stop + ((at - b) / (1 - b)) * (1 - stop);
-}
+export const stepOn = (walk: number, was: number, at: number, pace: number) => (at >= 0.9999 ? 1 : at <= was ? walk : 1 - (1 - walk) * ((1 - at) / (1 - was)) ** pace);
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
