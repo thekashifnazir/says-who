@@ -3,10 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { api } from "../convex/_generated/api";
 import { MAX_WORDS } from "../shared/game";
 import { allowedAlready, NO_MIC, NO_SIGNAL } from "./bits";
+import { Keys, Voice } from "./icons";
 import { keepTyping, mic, playerKey, prefersTyping } from "./keys";
 import { cool, listen, type Listening } from "./listen";
 import { hush } from "./mumble";
 import { sayError } from "./types";
+import "./round.css";
 
 /** Saying things: out loud, or typed. */
 
@@ -162,7 +164,7 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
         </form>
       ) : null}
       <div className="quiet">
-        {!both && <button type="button" className="link" onClick={() => swap(!typing)}>{typing ? "Talk instead" : "Type instead"}</button>}
+        {!both && <button type="button" className="chip swap" onClick={() => swap(!typing)}>{typing ? <Voice /> : <Keys />}<span>{typing ? "Use\u00a0my voice" : "Type instead"}</span></button>}
         {children}
       </div>
     </div>

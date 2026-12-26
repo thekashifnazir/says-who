@@ -8,6 +8,7 @@ import { drawCard } from "./card";
 import { useClock } from "./clock";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
+import { Chats } from "./icons";
 import { hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
@@ -119,8 +120,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
               label={here ? `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
-              {!here && <><Before lines={game.lines} title={`What ${WHO[person].he}’s said`} />
-                <button type="button" className={`link got ${game.heard ? "ready" : ""}`} disabled={naming.busy} onClick={gotIt}>I’ve got it<small>Introduce {WHO[person].he === "he" ? "him" : "her"}</small></button></>}
+              {!here && <><Before lines={game.lines} title="Chat so far" />
+                <button type="button" className={`chip know ${game.heard ? "ready" : ""}`} disabled={naming.busy} onMouseDown={(e) => e.preventDefault()} onClick={gotIt}>I know {his} name!</button></>}
             </TalkBox>
           )}
         {here && role === "you" && game.before && <button type="button" className={`btn notyet ${sorry ? "" : "past"}`} disabled={naming.busy || !sorry} onClick={() => { setChose(""); setCut(""); void naming.run(() => notYet({ code, key })); }}>Not yet, back to chatting</button>}
@@ -139,7 +140,7 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
   const box = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" className="link" onClick={() => box.current?.showModal()}>{title}</button>
+      <button type="button" className="chip chat" onClick={() => box.current?.showModal()}><Chats /><span>{title.replace("so far", "so\u00a0far")}</span></button>
       <dialog ref={box} className="before" aria-label={title} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         <div><h2>{title}</h2><ol>{lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol>
           <button type="button" className="btn main" onClick={() => box.current?.close()}>Back to the door</button></div>

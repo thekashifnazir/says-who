@@ -50,7 +50,7 @@ export function Built() {
       <section aria-labelledby="bt-tools">
         <h2 id="bt-tools" className="bt-in">What each tool does</h2>
         <Tool name="Convex" job="Runs the whole game." look="coral" art={BADGE}>
-          <p>The clock’s on the server. His name isn’t sent to your phone till he’s said it, or it’s over. The morning paper’s a workflow that picks up where it left off.</p>
+          <p>The clock’s on the server. His name isn’t sent to your phone till he’s said it, or it’s over. The Firecrawl Times is a workflow that picks up where it left off.</p>
           <Rounds />
           <Code why="What one phone is sent. “them” is a friend playing him, and “slip” is the line where he said it.">{`name:
   role === "them" || phase === "over"
@@ -77,7 +77,7 @@ heard:
         <Tool name="ElevenLabs" job="Gives him a voice." look="coral" art={MIC}>
           <p>His words appear, and he’s usually saying them a quarter of a second later. A finished clip’s kept, so nothing’s made twice. It’s the backup ears too.</p>
         </Tool>
-        <Tool name="Firecrawl" job="Brings the paper." look="sky" art={PAPER}>
+        <Tool name="Firecrawl" job="Fills The Firecrawl Times." look="sky" art={PAPER}>
           <p>It highlights the day’s lighter headlines and photographs the real pages.</p>
         </Tool>
         <Tool name="Sentry" job="Hears faults." look="deep" art={BELL}>

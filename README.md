@@ -22,7 +22,7 @@ _Built for Build Break, December 2026_
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. The front door, with KNOCK KNOCK! across it and three people to choose from. The neighbour looking anywhere but at you: “Put me down as Des... hold on, my slipper’s come off.” The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Desmond."></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. The front door, with KNOCK KNOCK! across it and three people to choose from. The neighbour, nearly saying it: “Just put Des... wait, was that my gate?” The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Desmond."></a>
   <br>
   <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Answer the door</b></a>. No sign-up. Talk, or type if you’d rather. They answer out loud.</sub>
 </p>
@@ -42,9 +42,9 @@ _Built for Build Break, December 2026_
 | Do this | You’ll see |
 |---|---|
 | [Answer the door](https://enchanted-avocet-117.eu-west-1.convex.site) | Ask what’s on his parcel label, and a clue goes on your notepad |
-| Tap “Stuck?” | An idea, like “Where’s his name written down?”, not a question to copy |
+| Tap “Give me a hint” | An idea, like “Where’s his name written down?”, not a question to copy |
 | Ask three clever questions in a row, or two at the boss’s | You still get your clue, but an eyebrow goes up |
-| Chat about today’s paper | The eyebrow comes back down |
+| Chat about the story in The Firecrawl Times | The eyebrow comes back down |
 | Get it wrong on purpose | Green gunge, then a card from somebody who isn’t called that |
 | [Play a friend](https://enchanted-avocet-117.eu-west-1.convex.site/friend) | They hide the name, on their own phone. Two browsers will do |
 
@@ -92,7 +92,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **Your partner** | A new coat, hat and walk each time |
 | **The clock** | In up to two rounds in three, they’re held up or they hurry: 5 to 8 seconds either way |
 | **The gossip** | The three of them talk about you, so your best trick might not work twice |
-| **The paper** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
+| **The Firecrawl Times** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
 
 **With a friend,** you send a link. They get a secret name and play the person at your door. The clock starts when they turn up. Anybody else with the link can watch. In these games nobody’s words are read out.
 

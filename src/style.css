@@ -208,16 +208,6 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .gap { flex: 1; min-height: 0; }
 .controls, .talkbox, .result { grid-template-columns: minmax(0, 1fr); }
 .controls { width: 100%; max-width: 34rem; padding: 0 0.75rem; display: grid; gap: 0.5rem; justify-items: center; }
-/* What to try next, or what you just said, and a way to ask for another idea. */
-.ideas { width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.4rem; }
-.ideas .now { min-width: 0; }
-.idea { font: inherit; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.9rem; padding: 0.3rem 0.8rem; min-height: 44px; line-height: 1.22; font-size: 0.95rem; text-align: left; text-wrap: balance; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
-p.idea { align-content: center; }
-.idea span { display: block; }
-@media (max-width: 480px) { .ideas { gap: 0.3rem; } .idea, .stuck { font-size: 0.86rem; padding: 0.2rem 0.55rem; } }
-@media (max-width: 385px) { .idea, .stuck { font-size: 0.8rem; padding-inline: 0.45rem; } }
-button.idea { cursor: pointer; }
-.stuck { font: inherit; font-size: 0.95rem; font-weight: 700; flex: none; min-height: 44px; padding: 0 0.7rem; color: var(--on-panel); background: var(--panel); border: 3px solid var(--ink); border-radius: 0.9rem; text-decoration: underline; cursor: pointer; }
 .notepad .guess { color: #b3260f; }
 .yours { background: var(--panel); color: var(--on-panel); border-radius: 0.9rem; padding: 0.35rem 0.8rem; line-height: 1.25; }
 .yours p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -235,17 +225,8 @@ button.idea { cursor: pointer; }
 .typebox input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; font-weight: 600; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 1rem; padding: 0.5rem 0.9rem; min-height: 54px; }
 .typebox input::placeholder { color: #55618a; opacity: 1; }
 .typebox .btn { flex: none; }
-.quiet { display: flex; flex-wrap: wrap; font-size: 0.95rem; justify-content: center; background: var(--panel); color: var(--on-panel); border-radius: 1rem; padding: 0 0.3rem; }
-.quiet:empty { display: none; }
-.link.got { display: grid; align-content: center; line-height: 1.05; }
-.link small { display: block; font-size: 0.72em; font-weight: 600; }
-/* They've let it slip, so this is the thing to press. */
-.link.got.ready { background: var(--main); color: var(--on-main); border-radius: 0.8rem; text-decoration: none; animation: ready 1.4s ease-in-out 4; }
-.idea.got { background: var(--main); color: var(--on-main); }
-@keyframes ready { 50% { transform: scale(1.06); } }
 .notyet { min-height: 44px; padding-block: 0.3rem; }
 .notyet.past { visibility: hidden; } /* it keeps its place, so nothing slides under a thumb that's on its way */
-@media (prefers-reduced-motion: reduce) { .link.got.ready { animation: none; } }
 .before { border: var(--line); border-radius: 1.2rem; padding: 0; width: min(34rem, calc(100% - 1.5rem)); color: var(--ink); }
 .before::backdrop { background: #14213dcc; }
 .before > div { padding: 1rem; display: grid; gap: 0.8rem; max-height: calc(var(--vh, 100svh) * 0.8); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -372,10 +353,10 @@ main:has(> .back) { padding-top: 0; }
 /* A short phone, so the bubble keeps off their eyebrows. */
 @media (max-width: 799px) { [data-h~="short"] .bubble { font-size: 1.05rem; line-height: 1.2; padding: 0.4rem 0.9rem 0.5rem; } [data-h~="short"] .bubble.long { font-size: 0.96rem; } }
 /* The keyboard's up. Drop everything but the clock, the bubble and the box. */
-:is([data-room="low"], [data-room="tiny"]) :is(.play .top, .path svg, .worry span, .play .quiet, .dodges, .secret span, .when .there) { display: none; }
+:is([data-room="low"], [data-room="tiny"]) :is(.play .top, .path svg, .worry span, .hider .quiet, .dodges, .secret span, .when .there) { display: none; }
 :is([data-room="low"], [data-room="tiny"]) .play { gap: 0.3rem; }
 :is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .bubble { font-size: 1rem; padding: 0.3rem 0.8rem; }
-[data-room="tiny"] :is(.yours, .ideas, .notepad, .both .talk) { display: none; }
+[data-room="tiny"] :is(.yours, .notepad, .both .talk) { display: none; }
 [data-room="tiny"] .play .this { font-size: 1rem; padding: 0.05rem 0.7rem 0.1rem; }
 [data-room="tiny"] :is(.controls, .talkbox) { gap: 0.25rem; }
 /* Zoomed right in, or a very small window: nothing goes, it scrolls. */
@@ -396,8 +377,6 @@ main:has(> .back) { padding-top: 0; }
 [data-room="wide"] .play .worry { width: 5.6rem; font-size: 0.78rem; }
 [data-room="wide"] .play .worry svg { width: 1.4rem; }
 [data-room="wide"] .talk { min-height: 60px; font-size: 1.15rem; }
-[data-room="wide"] .quiet { padding: 0 0.1rem; }
-[data-room="wide"] .quiet .link { font-size: 0.78rem; padding: 0 0.3rem; white-space: nowrap; }
 [data-room="wide"] .pitch h1 { font-size: 1.5rem; }
 [data-room="wide"] .secret strong { font-size: 1.6rem; }
 [data-room="wide"] .row { flex-wrap: wrap; }
@@ -427,7 +406,7 @@ main:has(> .back) { padding-top: 0; }
   .worry svg { width: 1.5rem; }
 }
 /* Signs over the scene get an edge, so they stand off whatever's behind them. */
-:is(.play, .front) > .top .sound, .play :is(.yours, .quiet, .this, .waiting, .url, .there) { border: 3px solid var(--ink); }
+:is(.play, .front) > .top .sound, .play :is(.yours, .this, .waiting, .url, .there) { border: 3px solid var(--ink); }
 @media (max-width: 799px) { .result > .top .sound { border: 3px solid var(--ink); } }
 /* Shorter screens: smaller words on the front page, so he keeps his room. */
 @media (max-width: 799px) { [data-h~="short"] .on-home { --sheet: 12.4rem; } [data-h~="short"] .sheet { gap: 0.35rem; padding: 0.5rem 0.8rem 0; } [data-h~="short"] .sheet p { font-size: 1.02rem; line-height: 1.22; } [data-h~="short"] .sheet .huge { font-size: 1.45rem; padding: 0.3rem 0.4rem; } [data-h~="short"] .whos:not(.small) { gap: 0.25rem; } [data-h~="short"] .whos:not(.small) i { width: 2.6rem; height: 2.6rem; } [data-h~="short"] .whos:not(.small) label { padding: 0.25rem 0.1rem 0.3rem; } [data-h~="short"] .whos:not(.small) b { font-size: 0.8rem; margin-top: 0.25rem; } [data-h~="short"] .whos span { font-size: 0.68rem; } }
@@ -445,9 +424,6 @@ main:has(> .back) { padding-top: 0; }
 [data-room="tiny"] .controls:has(.both) { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
 [data-room="low"] .both .talk { display: none; } /* they're typing, so his face gets the room */
 
-/* Three links on one line, even on a narrow phone. */
-@media (max-width: 385px) { .play .quiet { flex-wrap: nowrap; gap: 0; padding-inline: 0; } .play .quiet .link, .play .quiet button { font-size: 0.9rem; padding-inline: 0.5rem; white-space: nowrap; } }
-@media (max-width: 335px) { .play .quiet .link, .play .quiet button { font-size: 0.84rem; padding-inline: 0.4rem; } }
 /* On its side with the keyboard up there's one row, so the way back stands where "This is..." does till it's gone. */
 [data-room="tiny"] .controls:has(.notyet:not(.past)) .this, [data-room="tiny"] .notyet.past { display: none; }
 [data-room="tiny"] .notyet { grid-row: 1; grid-column: 1; font-size: 0.8rem; max-width: 9rem; padding: 0.1rem 0.5rem; }
@@ -462,7 +438,7 @@ main:has(> .back) { padding-top: 0; }
 /* One more line on the first visit, so the page takes a little from the hall floor. */
 @media (max-width: 799px) { .on-home:has(.sheet.new) { --sheet: 15.3rem; } [data-h~="short"] .on-home:has(.sheet.new) { --sheet: 13.7rem; } .sheet.new .whos:not(.small) i { width: 2.5rem; height: 2.5rem; } }
 /* With the keyboard up there's one row to spare, so while the paper's out it has it. Sideways it has the idea's place too. */
-:is([data-room="low"], [data-room="wide"]) .controls:has(.peek) .ideas { display: none; }
+[data-room="wide"] .controls:has(.peek) .ideas { display: none; }
 [data-room="low"] .peek b { display: none; } /* no higher than the idea it's standing in for, or it's up to his moustache */
 [data-room="low"] .peek .open { min-height: 0; padding-block: 0.2rem 0.25rem; }
 [data-room="low"] .peek q { font-size: 0.88rem; line-height: 1.12; }

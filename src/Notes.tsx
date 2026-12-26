@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from "react";
 import { api } from "../convex/_generated/api";
 import type { GameView, PersonId } from "../shared/game";
+import { Bulb, Pencil } from "./icons";
 import { ideas } from "./ideas";
 import { due, FRESH, showing, STAYS, type Shown } from "./peek";
 import { read, save } from "./keys";
@@ -13,7 +14,7 @@ import "./below.css";
 
 const FIRST = 6000, LATER = 11000; // milliseconds of nothing before we offer: the first game at a door, and after that
 /**
- * One idea for what to try, and "Stuck?" for the next one. It's there all through your first game with each of them, except
+ * One idea for what to try, and "Give me a hint" for the next one. It's there all through your first game with each of them, except
  * while you're getting on with it. After that it waits till you're stuck, or in trouble. `busy` changes with every key and word.
  */
 export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, onGot, children }: { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; /** They've got the name, and they're going for it. */ onGot: () => void; children?: ReactNode }) {
@@ -27,13 +28,13 @@ export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, o
     const t = setTimeout(() => setOn(true), first ? FIRST : trouble ? 1500 : LATER);
     return () => clearTimeout(t);
   }, [busy, waiting, trouble, first]);
-  const { way, idea, such, start } = all[n % all.length]!, shown = (on || way === "got") && !waiting, words = <><b>{idea}</b> <span>{such}</span></>;
+  const { way, idea, such, start } = all[n % all.length]!, shown = (on || way === "got") && !waiting, starts = typing || (way === "calm" && Boolean(game.paper)), words = <><b>{idea}</b> <span>{typing && way !== "got" && <Pencil />}{such}</span></>;
   useEffect(() => { onCalm(shown && way === "calm"); }, [shown, way]); // eslint-disable-line react-hooks/exhaustive-deps
   const tap = () => { if (way === "got") return onGot(); if (way === "calm" && onPaper()) return; if (typing) onStart(start); };
   return (
     <div className="ideas">
-      <div className="now" aria-live="polite">{!shown ? children : way === "got" || typing || (way === "calm" && game.paper) ? <button key={idea} type="button" className={`idea ${way}`} onClick={tap}>{words}</button> : <p key={idea} className="idea">{words}</p>}</div>
-      <button type="button" className="stuck" onClick={() => { if (shown) setN(n + 1); else setOn(true); }}>Stuck?</button>
+      <div className="now" aria-live="polite">{!shown ? children : way === "got" || starts ? <button key={idea} type="button" className={`idea ${way}`} onClick={tap}>{words}</button> : <div key={idea} className="idea">{words}</div>}</div>
+      <button type="button" className="chip hint" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (shown) setN(n + 1); else setOn(true); }}><Bulb /><span>{"Give\u00a0me a\u00a0hint"}</span></button>
     </div>
   );
 }
