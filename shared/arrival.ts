@@ -60,10 +60,10 @@ export function draw(code: string, roll: () => number): { at: number; kind: Twis
   return could.length ? { at, kind: from(could, roll) } : null;
 }
 
-/** How far up the path they should be, 0 to 1. It only ever goes forward, whatever's happened to the clock. */
-export function along(left: number, twist?: Twist | null): number {
-  if (!twist) return Math.min(1, Math.max(0, 1 - left / SECONDS));
-  const then = twist.at / SECONDS, still = SECONDS - twist.at + twist.seconds;
+/** How far up the path they should be, 0 to 1. It only ever goes forward, whatever's happened to the clock. `total` is how long the chat was given. */
+export function along(left: number, twist?: Twist | null, total = SECONDS): number {
+  if (!twist) return Math.min(1, Math.max(0, 1 - left / total));
+  const then = twist.at / total, still = total - twist.at + twist.seconds;
   return Math.min(1, Math.max(then, then + (1 - then) * (1 - left / still)));
 }
 

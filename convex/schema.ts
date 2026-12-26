@@ -27,10 +27,17 @@ export default defineSchema({
     them: v.optional(v.string()), // and in the friend's
     phase,
     endsAt: v.optional(v.number()),
+    /** Stopped till then: they're thinking, or saying it. `endsAt` already allows for it. */
+    resumes: v.optional(v.number()),
+    /** When the clock was last set, and how many seconds they were given for the chat. */
+    setAt: v.optional(v.number()),
+    total: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
     /** How many seconds that left. */
     spare: v.optional(v.number()),
+    busy: v.optional(v.number()), // when they were last heard talking or typing, near the end of saying the name
+    grace: v.optional(v.boolean()), // and they've had their extra seconds for it
     twist: v.optional(twist),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES

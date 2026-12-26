@@ -1,10 +1,10 @@
 import { useConvexConnectionState } from "convex/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CAUGHT } from "../shared/game";
+import { CAUGHT, LAST } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { mic, prefersTyping } from "./keys";
 import { warm } from "./listen";
-import { Twisted } from "./Twisted";
+import { Stopped, Twisted } from "./Twisted";
 import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
 
@@ -103,10 +103,10 @@ export function Suspicion({ level, wondering = false }: { level: number; wonderi
 export function Path({ left, partner, here, whose = "your" }: { left: number; partner: number; here: boolean; whose?: "your" | "their" }) {
   const arrived = `${whose === "your" ? "Your" : "Their"} partner’s here`;
   const steps = 9, taken = here ? steps : Math.floor(partner * steps);
-  const call = here ? `${arrived}.` : left > 0 && left <= 10 ? "Ten seconds." : left > 10 && left <= 30 ? "Thirty seconds." : left > 30 && left <= 60 ? `A minute till ${whose} partner’s here.` : "";
+  const call = here ? (left > LAST ? `${arrived}. Take your time.` : "Ten seconds.") : left > 0 && left <= 10 ? "Ten seconds." : left > 10 && left <= 30 ? "Thirty seconds." : left > 30 && left <= 60 ? `A minute till ${whose} partner’s here.` : "";
   return (
-    <div className={`path ${left <= 15 ? "near" : ""}`}>
-      <p><b role="timer" aria-live="off" aria-label={`${left} seconds left`}>{left}</b><span>{here ? arrived : `seconds till ${whose} partner’s here`}</span></p>
+    <div className={`path ${left <= (here ? LAST : 15) ? "near" : ""}`}>
+      <p>{(!here || left <= LAST) && <b role="timer" aria-live="off" aria-label={`${left} seconds left`}>{left}</b>}{!here && <Stopped />}<span>{here ? arrived : `seconds till ${whose} partner’s here`}</span></p>
       <svg viewBox="0 0 200 22" aria-hidden="true">
         {Array.from({ length: steps }, (_, i) => <g key={i} className={i < taken ? "done" : ""} transform={`translate(${6 + i * 19} ${i % 2 ? 15 : 7})`}><ellipse cx="7" cy="0" rx="5.500" ry="3.400" /><circle cx="-1" cy="0" r="2.200" /></g>)}
         <path className="doorway" d="M182 21V4q0-3 3-3h10q3 0 3 3v17z" />

@@ -168,7 +168,7 @@ export const WAYS: Record<PersonId, Ways> = {
   boss: { idle: ["turn", "lean", "price", "tap", "tilt"], talk: ["lean", "tilt"], proud: "preen", suspicious: "lean", behind: "turn", gap: [1.4, 1.8], step: [6, 4], pace: 2.4, hop: 0, far: 0.7, loud: 0.45, sway: 0.4 },
 };
 
-type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room };
+type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room; /** You're working out their name. */ naming?: "" | "wait" | "stare" };
 /** How far they can go either way without leaving the gap the page leaves for them, and how far out of sight is when the door's shut. */
 export type Room = { left: number; right: number; up: number; lean: number; across: number };
 
@@ -212,6 +212,13 @@ export class Restless {
       return m;
     }
 
+    // The last ten seconds: they've both stopped what they were doing, and they're both looking at you.
+    if (s.naming === "stare") {
+      this.stare = min(1, this.stare + dt * 1.4); this.act = null; this.wait = 1; this.from = this.to; this.walked = 9;
+      m.x = this.to; m.z = this.stare * 0.3; m.wide = this.stare * 0.28; m.hx = this.stare * 0.05; look(m, this.stare, 0, 0); m.rate = 5;
+      return m;
+    }
+    this.stare = 0;
     // Something proud or suspicious: wait till it's been said, then act on it.
     if (s.mood !== this.mood || (s.talking && !this.spoke)) { this.due = s.mood === "proud" || s.mood === "suspicious"; this.mood = s.mood; }
     this.spoke = s.talking; this.hush = s.talking ? 0 : this.hush + dt;
@@ -222,7 +229,7 @@ export class Restless {
       this.wait -= dt;
       if (this.wait < 0) {
         const big = s.mood === "proud" ? way.proud : s.mood === "suspicious" ? way.suspicious : null, list = s.talking ? way.talk : way.idle;
-        let next: Fidget = big && Math.random() < 0.4 ? big : s.partner > 0.75 && Math.random() < 0.35 ? way.behind : list[Math.floor(Math.random() * list.length)]!;
+        let next: Fidget = big && Math.random() < 0.4 ? big : s.partner > 0.75 && Math.random() < (s.naming ? 0.65 : 0.35) ? way.behind : list[Math.floor(Math.random() * list.length)]!;
         if (next === this.last) next = list.find((f) => f !== next)!;
         this.last = next; this.begin(FIDGETS[next]); this.wait = way.gap[0] + Math.random() * way.gap[1];
       }
@@ -243,5 +250,5 @@ export class Restless {
     m.rate = max(m.rate, on ? 12 : 8);
     return m;
   }
-  private beat = 0;
+  private beat = 0; private stare = 0;
 }

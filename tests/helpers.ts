@@ -8,6 +8,9 @@ const modules = import.meta.glob("../convex/**/*.ts");
 export const sam = "s".repeat(32);
 export const jo = "j".repeat(32);
 
+/** Seconds till the end, stopped or not. */
+export const till = ({ endsAt }: { endsAt: number | null }) => Math.round((endsAt! - Date.now()) / 1000);
+
 export function start() {
   const t = convexTest(schema, modules);
   rateLimiter.register(t);

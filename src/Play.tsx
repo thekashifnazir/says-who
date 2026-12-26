@@ -1,11 +1,12 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { NAME_SECONDS, type CardView, type GameView, type Line } from "../shared/game";
+import { type CardView, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, toSpare } from "./best";
 import { drawCard } from "./card";
-import { useClock } from "./clock";
+import { nameTime, useClock } from "./clock";
+import { Counting, Pad, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
 import { hasPlayed, playerKey } from "./keys";
@@ -91,7 +92,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   };
   const gotIt = () => { setChose(code); setCut(""); void naming.run(() => ready({ code, key })).then((ok) => { if (!ok) setChose(""); }); };
   // The first few seconds, if there's any chat left to go back to. Our own clock, because a phone's can be minutes out.
-  const spare = game.before && game.endsAt ? (game.before - game.endsAt) / 1000 + left : 0, sorry = here && role === "you" && left > NAME_SECONDS - SECOND_THOUGHTS && spare > 1;
+  const spare = game.before && game.endsAt ? (game.before - game.endsAt) / 1000 + left : 0, hurry = useStillGoing(game, left, listening, stirs), sorry = here && role === "you" && nameTime(game) - left < SECOND_THOUGHTS && spare > 1;
   useTheirVoice(game);
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
@@ -106,15 +107,15 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
       <div className="controls">
         <Signal />
         {here ? naming.error : chat.error || naming.error}
-        {here && (clues.length > 0 || game.heard) && <Notepad clues={clues} heard={game.heard} big />}
-        {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
+        {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}<Counting left={left} grace={game.grace} /></h1>}
+        {here && <Pad clues={clues} heard={game.heard} />}
         {!here && (solo
           ? <Ideas game={game} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm} onGot={gotIt}
               onPaper={() => { if (read.current || !folded.current) return false; folded.current.click(); return true; }}>{said}</Ideas>
           : said)}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : (
-            <TalkBox both={here} chose={chose === code} hurry={here ? left : undefined} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
+            <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
               label={here ? `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>

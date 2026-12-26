@@ -214,7 +214,7 @@ it("speaks every ending, and leaves being rumbled as it was", async () => {
   const over = await g.view();
   expect(over).toMatchObject({ phase: "over", voice: { line: over.lines.length - 1, coming: false } });
   const quiet = await open(t, "203.0.113.4", jo);
-  for (const s of [SECONDS, NAME_SECONDS + 1]) { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); }
+  for (const s of [SECONDS + 40, NAME_SECONDS + 1]) { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); }
   await soon(t);
   const end = await quiet.view();
   expect(asked.at(-1)!.text).toBe(`[puzzled] It's ${end.name}, by the way.`);

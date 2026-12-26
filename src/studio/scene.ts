@@ -1,6 +1,7 @@
 /** The doorstep: outside, the hall, who's at the door, and the camera. Loaded after the page is already usable. */
 import * as T from "three";
 import type { Ending, Mood, PersonId } from "../../shared/game";
+import { coming } from "./coming";
 import { Person, type Now } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
 import { hall } from "./hall";
@@ -147,7 +148,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
     who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
     now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.reading = Boolean(cue.reading) && !shut;
-    now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
+    now.naming = coming.naming; now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
     who.update(t, dt, now); peep(closed && !still && hinge < 0.02 ? who.move.peep : 0, who.move.gx, dt);
     if (patches) patches[0].position.set(p.stand + 1.1 + who.place.x, 0.1, Math.min(-2.3, who.place.z - 2.3 + who.group.position.z));
     walk.partner = caught ? 1 : cue.partner; walk.rush = caught; walk.ending = ending; walk.since = since; walk.open = !shut; partner.update(t, dt, p, walk);

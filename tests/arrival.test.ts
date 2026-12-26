@@ -3,7 +3,7 @@ import { api, internal } from "../convex/_generated/api";
 import { along, alike, DOES, draw, news, outfit, plans, TWIST_CLEAR, TWIST_FROM, TWIST_TO, TWISTS, type TwistKind } from "../shared/arrival";
 import { answer } from "../shared/brain";
 import { NAME_SECONDS, SECONDS } from "../shared/game";
-import { sam, start } from "./helpers";
+import { sam, start, till } from "./helpers";
 
 vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn() }));
 vi.mock("../shared/arrival", async (real) => { const all = await real<typeof import("../shared/arrival")>(); return { ...all, draw: vi.fn(all.draw) }; });
@@ -58,15 +58,17 @@ describe("the server's clock", () => {
     const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" });
     const pass = async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); };
     const door = () => t.run(async (ctx) => (await ctx.db.query("doors").first())!);
-    return { t, code, pass, door, view: async () => (await t.query(api.games.view, { code, key: sam }))!, say: (words: string) => t.action(api.games.say, { code, key: sam, words }), ready: () => t.mutation(api.games.ready, { code, key: sam }) };
+    const view = async () => (await t.query(api.games.view, { code, key: sam }))!;
+    await pass(((await view()).resumes! - Date.now()) / 1000); // he's said hello
+    return { t, code, pass, door, view, say: (words: string) => t.action(api.games.say, { code, key: sam, words }), ready: () => t.mutation(api.games.ready, { code, key: sam }) };
   }
 
   for (const kind of KINDS) it(`moves the end once for "${kind}", and your partner arrives then and not before or after`, async () => {
     const { seconds } = TWISTS[kind], { pass, view } = await round({ at: 30, kind }), first = (await view()).endsAt!;
     await pass(29); expect(await view()).toMatchObject({ twist: null, endsAt: first });
     await pass(2); expect(await view()).toMatchObject({ endsAt: first + seconds * 1000, twist: { kind, seconds, at: expect.closeTo(30, 0) } });
-    await pass(SECONDS + seconds - 31 - 1); expect((await view()).phase).toBe("door");
-    await pass(1.1); const here = await view(); expect(here.phase).toBe("introduce");
+    await pass(till(await view()) - 1); expect((await view()).phase).toBe("door");
+    await pass(1.6); const here = await view(); expect(here.phase).toBe("introduce");
     await pass(NAME_SECONDS - 3); expect(await view()).toMatchObject({ phase: "introduce", endsAt: here.endsAt }); // the old clock's been and gone
     await pass(3); expect((await view()).phase).toBe("over");
   });
@@ -103,7 +105,7 @@ describe("the server's clock", () => {
     const early = await round({ at: 30, kind: "dropped" });
     await early.pass(25); await early.ready(); await early.pass(6);
     expect(await early.view()).toMatchObject({ phase: "introduce", twist: null });
-    await early.pass(NAME_SECONDS); expect((await early.view()).phase).toBe("over");
+    await early.pass(till(await early.view()) + 1); expect((await early.view()).phase).toBe("over");
   });
 
   it("sends somebody who looks different each time", async () => {

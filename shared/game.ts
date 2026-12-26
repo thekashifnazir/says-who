@@ -13,10 +13,18 @@ export type Line = { who: "you" | "them"; text: string; mood?: Mood };
 export type Phase = "waiting" | "door" | "introduce" | "over";
 export type Ending = "right" | "wrong" | "caught" | "silent";
 
-export const SECONDS = 90; // till your partner reaches the door, give or take. See arrival.ts
-export const NAME_SECONDS = 15; // to say "this is..."
+/** Till your partner reaches the door, give or take (see arrival.ts). It's your own time: it stops while they're thinking or talking. */
+export const SECONDS = 90;
+export const FIRST_SECONDS = 120; // your first game ever
+export const FRIEND_SECONDS = 150; // a friend's typing their answers, so the clock can't tell when they're talking
+export const NAME_SECONDS = 30; // to say "this is...", or whatever time you had left if that's more
+export const LAST = 10; // and for the last ten of those, everybody's staring at you
+export const MID_WORD = 5; // once, if you're halfway through saying it
 export const CAUGHT = 3; // three clumsy questions and they've worked it out
 export const MAX_WORDS = 240; // letters in one go
+
+/** About how long it takes them to say something, in seconds. The clock waits that long after an answer. */
+export const saying = (text: string) => Math.min(8, Math.max(1.5, (text.match(/[\p{L}\p{N}]+(['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0) / 2.6 + 0.5));
 
 /** What one phone is sent. The name isn't in it until it's over, unless you're the one hiding it. */
 export type GameView = {
@@ -28,6 +36,14 @@ export type GameView = {
   person: PersonId;
   /** When this part runs out, in milliseconds, or null if no clock's running. */
   endsAt: number | null;
+  /** The clock's stopped till then, because they're thinking or talking. */
+  resumes?: number | null;
+  /** When the server last set the clock, which tells a phone how wrong its own is. */
+  setAt?: number | null;
+  /** How long this chat was given, in seconds. */
+  total?: number;
+  /** The time ran out while they were halfway through the name, so this is their last few seconds. */
+  grace?: boolean;
   /** What moved the clock, if anything has. */
   twist?: Twist | null;
   /** 0 to CAUGHT. */

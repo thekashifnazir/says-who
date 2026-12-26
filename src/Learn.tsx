@@ -26,7 +26,7 @@ export function Learn({ go }: { go: Go }) {
   const won = step === "right", miss = tried.at(-1), [done, setDone] = useState(false);
   useRoomAboveKeyboard();
   // The same person comes up the path every time.
-  coming.code = "JPXPTHQZ"; coming.twist = null; coming.fresh = false;
+  coming.code = "JPXPTHQZ"; coming.twist = null; coming.fresh = coming.stopped = false; coming.naming = "";
   useScene({ look: "game", person: "neighbour", open: true, mood: LINES[line].mood, talking, listening: false, suspicion: eyebrows, partner, ending: won ? "right" : null, reading: Boolean(reading) });
   useEffect(() => sayLine(line), [line]);
   useEffect(() => hush, []);

@@ -4,10 +4,10 @@ import { MAX_GOES } from "../convex/games";
 import { household } from "../convex/limits";
 import { politely } from "../convex/lib/polite";
 import { answer } from "../shared/brain";
-import { CAUGHT, NAME_SECONDS, SECONDS, type Mood } from "../shared/game";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, saying, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
 import { dayOf } from "../shared/smalltalk";
-import { jo, sam, start } from "./helpers";
+import { jo, sam, start, till } from "./helpers";
 
 // Nothing holds your partner up in here, so the clock's the clock. That has its own tests, in arrival.test.ts.
 vi.mock("../shared/arrival", async (real) => ({ ...(await real<typeof import("../shared/arrival")>()), draw: () => null }));
@@ -49,7 +49,7 @@ async function friends(t = start()) {
 it("opens the door with them talking and the clock running", async () => {
   const { view, t, code } = await solo();
   const now = await view();
-  expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, endsAt: inAbout(SECONDS) });
+  expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, total: FIRST_SECONDS, endsAt: inAbout(FIRST_SECONDS + saying(now.lines[0]!.text)) });
   expect(now.lines).toHaveLength(1);
   expect(PEOPLE.neighbour.openers).toContain(now.lines[0]!.text);
   expect(PEOPLE.neighbour.names).toContain(await secret(t, code));
@@ -199,14 +199,14 @@ it("three clumsy questions and it's over, with a card", async () => {
   expect((await view()).lines.at(-1)!.text).toBe("You don't know my name, do you?");
   await introduce(`This is ${name}`); // too late now
   await say("Sorry");
-  await pass(SECONDS + NAME_SECONDS + 1);
+  await pass(FIRST_SECONDS + NAME_SECONDS + 9);
   expect(await card()).toMatchObject({ how: "caught", called: null, name, goes: 3 });
   expect(await t.query(api.games.cards, { key: sam })).toHaveLength(1);
 });
 
 it("the clock brings your partner, then runs out on you", async () => {
   const { view, say, pass, card, ready } = await solo();
-  await pass(SECONDS - 1);
+  await pass(((await view()).endsAt! - Date.now()) / 1000 - 1);
   expect((await view()).phase).toBe("door");
   await pass(1);
   expect(await view()).toMatchObject({ phase: "introduce", endsAt: inAbout(NAME_SECONDS), name: null });
@@ -220,7 +220,7 @@ it("the clock brings your partner, then runs out on you", async () => {
 
 it("goes early if you're ready, and the first clock doesn't cut it short", async () => {
   const { view, pass, ready } = await solo();
-  await pass(SECONDS - 5);
+  await pass(till(await view()) - 5);
   await ready();
   await pass(5);
   expect((await view()).phase).toBe("introduce");
@@ -230,7 +230,7 @@ it("goes early if you're ready, and the first clock doesn't cut it short", async
 
 it("doesn't count anything said after the time's up, even before the clock's message lands", async () => {
   const { view, say, introduce, ready } = await solo();
-  vi.setSystemTime(Date.now() + SECONDS * 1000 + 1); // the time's gone, but nothing's run yet
+  vi.setSystemTime((await view()).endsAt! + 1); // the time's gone, but nothing's run yet
   await say("One more thing");
   await ready();
   await introduce("This is Keith");
@@ -332,7 +332,7 @@ it("a friend plays them, and the clock waits till they're here", async () => {
   await join(sam); // your own link, opened by you
   expect(await view()).toMatchObject({ phase: "waiting", role: "you", goes: 0 });
   await join();
-  const endsAt = inAbout(SECONDS);
+  const endsAt = inAbout(FRIEND_SECONDS);
   expect(await view(jo)).toMatchObject({ phase: "door", role: "them", endsAt, joined: true });
   const name = await secret(t, code);
   await pass(1);
@@ -477,7 +477,8 @@ it("counts what everybody's calling them, and only ordinary names", async () => 
   const f = await friends(t);
   await f.join();
   await f.introduce("This is Barbara"); // between friends
-  await (await solo(t)).pass(SECONDS);
+  const last = await solo(t);
+  await last.pass(till(await last.view()) + 1);
   await pass(t, NAME_SECONDS + 1); // said nothing
   const now = await street();
   expect(now).toEqual({ day: dayOf(Date.now()), played: 8, right: 1, names: [{ name: "Kevin", count: 3 }, { name: "Barbara", count: 1 }] });

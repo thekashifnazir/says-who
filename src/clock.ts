@@ -1,38 +1,50 @@
 import { useEffect, useRef, useState } from "react";
 import { along } from "../shared/arrival";
-import { NAME_SECONDS, SECONDS, type GameView } from "../shared/game";
+import { LAST, NAME_SECONDS, SECONDS, type GameView } from "../shared/game";
 import { fresh } from "./keys";
 import { coming } from "./studio/coming";
+import { WHO } from "./types";
 
 /** How long the banner's up, in seconds. */
 const NEWS = 3.5;
+/** Any less than this is only the signal being slow, in milliseconds. */
+const WRONG = 3000;
 
 /**
- * Seconds left, and how far up the path your partner is. A phone's clock can be minutes out, so when we saw this part begin,
- * we go by that instead. If the server moves the end, ours moves by the same amount.
+ * How far out this phone's clock is, in milliseconds: they can be minutes wrong. The server says when it set its own, so if we saw
+ * that happen, we know. News can only ever arrive late, from a slow signal or a phone that was asleep, so the best guess is the
+ * biggest one so far.
  */
+export function clockCheck() {
+  let best: number | null = null;
+  return { saw(setAt: number, now: number) { best = Math.max(best ?? -Infinity, setAt - now); }, get out() { return best !== null && Math.abs(best) > WRONG ? best : 0; } };
+}
+const check = clockCheck();
+
+/** How long they were given to say the name, in seconds. More if they'd time to spare. */
+export const nameTime = ({ endsAt, setAt }: Pick<GameView, "endsAt" | "setAt">) => (endsAt && setAt ? Math.ceil((endsAt - setAt) / 1000 - 0.05) : NAME_SECONDS);
+/** What's left at a moment, in whole seconds, and whether it's standing still. */
+export function reading({ endsAt, resumes, setAt, phase, total = SECONDS }: Pick<GameView, "endsAt" | "resumes" | "setAt" | "phase" | "total">, now: number): { left: number; stopped: boolean } {
+  const most = phase === "introduce" ? nameTime({ endsAt, setAt }) : total, stopped = phase === "door" && Boolean(resumes) && now < resumes!;
+  return { left: endsAt ? Math.min(most, Math.max(0, Math.ceil((endsAt - (stopped ? resumes! : now)) / 1000))) : most, stopped };
+}
+
+/** Seconds left, and how far up the path your partner is. */
 export function useClock(game: GameView): { left: number; partner: number } {
-  const seen = useRef<{ phase: string; told: number | null; ends: number | null } | null>(null), chat = useRef<typeof seen.current>(null), news = useRef<number | null>(null), before = useRef(false), [, tick] = useState(0);
-  const here = game.phase === "introduce", total = here ? NAME_SECONDS : SECONDS, twist = game.twist ?? null;
-  // Changed your mind about introducing them? It's the same chat, so it's the same clock.
-  if (seen.current?.phase === "door") chat.current = seen.current;
-  if (seen.current?.phase === "introduce" && game.phase === "door" && chat.current) seen.current = chat.current;
-  if (seen.current?.phase !== game.phase) {
-    const sawItStart = seen.current !== null || fresh.has(game.code);
-    const honest = Date.now() + total * 1000;
-    seen.current = { phase: game.phase, told: game.endsAt, ends: game.endsAt && sawItStart && Math.abs(game.endsAt - honest) > 4000 ? honest : game.endsAt };
-  } else if (game.endsAt && seen.current.told && game.endsAt !== seen.current.told) {
-    seen.current.ends! += game.endsAt - seen.current.told; seen.current.told = game.endsAt;
+  const told = useRef<number | null | undefined>(undefined), news = useRef<number | null>(null), before = useRef(false), [, tick] = useState(0);
+  const here = game.phase === "introduce", twist = game.twist ?? null, setAt = game.setAt ?? null;
+  if (told.current !== setAt) {
+    if (setAt && (told.current !== undefined || fresh.has(game.code))) check.saw(setAt, Date.now());
+    told.current = setAt;
   }
-  const { ends } = seen.current;
+  const { left, stopped } = reading(game, Date.now() + check.out);
   useEffect(() => {
-    if (!ends) return;
+    if (!game.endsAt) return;
     const timer = setInterval(() => tick((n) => n + 1), 250);
     return () => clearInterval(timer);
-  }, [ends]);
-  const left = ends ? Math.min(total, Math.max(0, Math.ceil((ends - Date.now()) / 1000))) : total;
+  }, [game.endsAt]);
   // It's only news if it happened while we were looking, not if you've come back to it later.
   if (!twist) before.current = true; else news.current ??= before.current ? Date.now() : 0;
-  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000;
-  return { left, partner: here ? 1 : along(left, twist) };
+  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000; coming.stopped = stopped; coming.he = WHO[game.person].he; coming.naming = !here ? "" : left > LAST ? "wait" : "stare";
+  return { left, partner: here ? 1 : along(left, twist, game.total) };
 }
