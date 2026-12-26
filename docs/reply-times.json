@@ -1,0 +1,92 @@
+{
+  "what": "Four real answers on the live site, timed from the live server's own log, not from Sentry. Milliseconds from the question arriving. The first two were with the neighbour, the last two with the gym regular. 'claude' includes our code's checks, which this version didn't time apart.",
+  "site": "https://enchanted-avocet-117.eu-west-1.convex.site",
+  "day": "2026-12-26",
+  "replies": [
+    {
+      "at": "14:40:07Z",
+      "save": [
+        0,
+        155
+      ],
+      "claude": [
+        249,
+        1422
+      ],
+      "show": [
+        1422,
+        1461
+      ],
+      "voice": [
+        1490,
+        2482
+      ]
+    },
+    {
+      "at": "14:40:13Z",
+      "save": [
+        0,
+        85
+      ],
+      "claude": [
+        186,
+        1655
+      ],
+      "show": [
+        1655,
+        1689
+      ],
+      "voice": [
+        1715,
+        2596
+      ]
+    },
+    {
+      "at": "14:40:43Z",
+      "save": [
+        0,
+        82
+      ],
+      "supermemory": [
+        124,
+        1635
+      ],
+      "claude": [
+        1785,
+        3240
+      ],
+      "show": [
+        3240,
+        3277
+      ],
+      "voice": [
+        3301,
+        3950
+      ],
+      "sentry": "Supermemory hadn't answered after 1.5 seconds, so the game went on without it and told Sentry"
+    },
+    {
+      "at": "14:40:51Z",
+      "save": [
+        0,
+        83
+      ],
+      "supermemory": [
+        134,
+        633
+      ],
+      "claude": [
+        739,
+        2143
+      ],
+      "show": [
+        2143,
+        2183
+      ],
+      "voice": [
+        2211,
+        2879
+      ]
+    }
+  ]
+}

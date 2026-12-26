@@ -28,22 +28,43 @@ async function send(type: "event" | "transaction" | "check_in", make: (id: strin
   if (!sent?.ok) console.warn(`Sentry didn't take the ${type}: ${sent?.status ?? "no answer"}`);
 }
 
-/** The parts of a reply, in the order they happen. A second go at the AI is another "ask". */
-const PARTS = { hear: "Save what they said", ask: "Claude thinks of an answer", keep: "Check it and show it" } as const;
-export const vPart = v.object({ part: v.union(v.literal("hear"), v.literal("ask"), v.literal("keep")), from: v.number(), to: v.number() });
+/** The parts of a reply, one for each partner that has a hand in it. A second go at the AI is another "ask", with a check after each. */
+const PARTS = {
+  hear: "AssemblyAI finishes their last words", save: "Convex saves what they said", recall: "Supermemory finds gossip that fits", ask: "Claude thinks of an answer",
+  check: "Our code checks it", keep: "Convex shows it", speak: "ElevenLabs says it",
+} as const;
+export const vPart = v.object({ part: v.union(v.literal("hear"), v.literal("save"), v.literal("recall"), v.literal("ask"), v.literal("check"), v.literal("keep"), v.literal("speak")), from: v.number(), to: v.number() });
+/** Which reply this is, so the voice, which is made afterwards, goes on the same timeline. */
+export const vTrace = v.object({ id: v.string(), root: v.string() });
+export const newTrace = () => ({ id: hex(32), root: hex(16) });
+/** Their test games shouldn't be mixed up with players'. */
+const environment = /127\.0\.0\.1|localhost/.test(process.env.CONVEX_SITE_URL ?? "") ? "practice" : "live";
 
 /** How long each part of an answer took, as a trace, so a slow one shows up. Times only, never what was said. */
 export const timing = internalAction({
-  args: { parts: v.array(vPart), ok: v.boolean(), person: who },
+  args: { parts: v.array(vPart), ok: v.boolean(), person: who, trace: vTrace },
   returns: v.null(),
-  handler: async (_ctx, { parts, ok, person }) => {
+  handler: async (_ctx, { parts, ok, person, trace: { id: trace_id, root } }) => {
     if (!parts.length) return null;
-    const trace_id = hex(32), root = hex(16), status = ok ? "ok" : "internal_error";
+    const status = ok ? "ok" : "internal_error";
     const spans = parts.map(({ part, from, to }) => ({ trace_id, span_id: hex(16), parent_span_id: root, op: `reply.${part}`, description: PARTS[part], start_timestamp: from / 1000, timestamp: to / 1000 }));
     await send("transaction", (event_id) => ({
-      event_id, type: "transaction", platform: "javascript", transaction: "answer at the door",
+      event_id, type: "transaction", platform: "javascript", environment, transaction: "answer at the door",
       start_timestamp: Math.min(...parts.map((p) => p.from)) / 1000, timestamp: Math.max(...parts.map((p) => p.to)) / 1000, spans,
       contexts: { trace: { trace_id, span_id: root, op: "reply", status } }, tags: { person },
+    }));
+    return null;
+  },
+});
+
+/** The voice, once the first bit of it's ready to play. It hangs off the same reply. */
+export const spoke = internalAction({
+  args: { trace: vTrace, from: v.number(), to: v.number() },
+  returns: v.null(),
+  handler: async (_ctx, { trace, from, to }) => {
+    await send("transaction", (event_id) => ({
+      event_id, type: "transaction", platform: "javascript", environment, transaction: "voice at the door", start_timestamp: from / 1000, timestamp: to / 1000, spans: [],
+      contexts: { trace: { trace_id: trace.id, span_id: hex(16), parent_span_id: trace.root, op: "reply.speak", description: PARTS.speak, status: "ok" } },
     }));
     return null;
   },
@@ -74,7 +95,7 @@ export const report = internalAction({
   returns: v.null(),
   handler: async (_ctx, { code, status }) => {
     await send("event", (id) => ({
-      event_id: id, timestamp: Date.now() / 1000, platform: "javascript", level: "error", logger: "convex",
+      event_id: id, timestamp: Date.now() / 1000, platform: "javascript", environment, level: "error", logger: "convex",
       message: code, fingerprint: [code], tags: { where: "server", status: String(status ?? "none") },
     }));
     return null;
