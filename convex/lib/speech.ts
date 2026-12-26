@@ -3,7 +3,7 @@ import type { Ending, Mood, PersonId } from "../../shared/game.ts";
 
 /** Change how somebody sounds, and put their number up: their old recordings are left behind, and new ones made. Nobody else's change. */
 export const VERSIONS: Record<PersonId, number> = { neighbour: 1, gym: 2, boss: 2 };
-export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "VelGm2IREM6vWElCPWk1", boss: "vitLwiR4Xj0u76RBN4vj" };
+export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "fKLD2a1JhilAQ5jaDdZR", boss: "ge0XVwjxLeOBR6lRcoV6" };
 export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5 };
 /** The same for recordings and for lines Claude's just come up with. Their quick model's half a second sooner, but it's a different man: five notes lower, and in a hurry. */
 export const MODEL = "eleven_v4";
