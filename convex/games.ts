@@ -1,3 +1,14 @@
+/**
+ * A round of Have You Two Met?, start to finish.
+ *   start      picks a name nobody's sent, and books the clock (our own component, convex-pausable-clock)
+ *   think      you're still holding the button: AssemblyAI's words so far come here, and he starts on an answer and his voice
+ *   say        you've let go: saves your line, uses that answer if you said what he expected, and asks Claude if not
+ *   answered   saves his line, what it earned, any strike, and starts the clock again. Hearing his name wins
+ *   introduce  your partner's here, and you say who he is
+ *   finish     the ending, the card, and the gossip Supermemory passes on to the next one
+ *   view       the one live query every phone watches. It leaves the name out till it's over
+ * What he says is in shared/brain.ts, and the three strikes are in shared/strikes.ts. When a partner fails, alerts.ts tells Sentry.
+ */
 import { TITLE } from "../shared/title.ts";
 import { createFunctionHandle } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";

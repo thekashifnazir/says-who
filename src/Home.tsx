@@ -75,6 +75,8 @@ export function Home({ go }: { go: Go }) {
   useMusic(busy ? null : "door"); // the microphone opens as soon as they say yes
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   // Somebody quick pressed a button before any of this was here.
+  // /try is for anybody in a hurry: straight to the neighbour, with nothing to choose.
+  useEffect(() => { if (/^\/try\/?$/.test(location.pathname)) answer("neighbour"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer" && !first) answer(who); else if (early === "answer") setTimeout(learn); else if (early) setTimeout(() => go(`/${early}`)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>

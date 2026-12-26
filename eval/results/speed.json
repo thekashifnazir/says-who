@@ -1,0 +1,8 @@
+{
+  "when": "2026-12-26, about 23:00 UTC",
+  "where": "the live site, from one laptop, typed, by eval/speed.ts",
+  "headStartMs": 500,
+  "note": "Chatty lines, which the AI answers. Milliseconds from the words arriving to his words on screen, and to his first sentence being there to play.",
+  "oneAfterTheOther": { "replies": 12, "middleWords": 1852, "middleVoice": 2754, "slowestVoice": 3268 },
+  "headStart": { "replies": 12, "middleWords": 1256, "middleVoice": 2398, "slowestVoice": 3693 }
+}

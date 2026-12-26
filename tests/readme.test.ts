@@ -99,3 +99,11 @@ it("Supermemory's numbers are the saved ones", () => {
   for (const said of [`**${a.right}** of ${a.of} | ${b.right} of ${b.of} |`, `| ${a.sameMeaning} of 18 | ${b.sameMeaning} of 18 |`, `| ${a.nothingFits} of 4 | ${b.nothingFits} of 4 |`, `usually took ${a.middleWait} milliseconds,** and ${a.longestWait} at most`]) expect(readme).toContain(said);
   expect(log).toContain(`in ${a.right} of ${a.of} situations, against ${b.right}`);
 });
+
+it("the reply times are the saved ones", () => {
+  type Way = { replies: number; middleWords: number; middleVoice: number };
+  const { oneAfterTheOther: a, headStart: b } = JSON.parse(readFileSync("eval/results/speed.json", "utf8")) as { oneAfterTheOther: Way; headStart: Way };
+  expect(readme).toContain(`in ${seconds(b.middleWords)} seconds** if he’s had half a second’s head start, and ${seconds(a.middleWords)} if he hasn’t. You hear him at ${seconds(b.middleVoice)} seconds, against ${seconds(a.middleVoice)}. That’s the middle of ${a.replies} replies`);
+  expect(readme).toContain(`| **${seconds(b.middleWords)}** seconds |`);
+  expect(log).toContain(`in ${seconds(b.middleWords)} seconds with half a second's head start, ${seconds(a.middleWords)} without. His voice in ${seconds(b.middleVoice)}, against ${seconds(a.middleVoice)}. ${a.replies} replies each`);
+});

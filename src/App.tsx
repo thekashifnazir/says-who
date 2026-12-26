@@ -53,7 +53,7 @@ export function App() {
     <SetScene value={change}>
       <main className={`house on-${look}`}>
         {look !== "none" && <div className="stage"><Door {...door} told={told} onNo3D={nothing}>{null}</Door></div>}
-        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : who ? <Who key={who[1] ?? "ask"} code={who[1]?.toUpperCase()} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
+        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : who ? <Who key={who[1] ?? "ask"} code={who[1]?.toUpperCase()} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html|try\/?)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
       {needsReady() && <Suspense><AskFirst /></Suspense>}
     </SetScene>
