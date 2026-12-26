@@ -50,6 +50,8 @@ export type GameView = {
   total?: number;
   /** The time ran out while they were halfway through the name, so this is their last few seconds. */
   grace?: boolean;
+  /** What they're up to tonight: an id from tonight.ts. Null in a game with a friend. */
+  tonight?: string | null;
   /** What moved the clock, if anything has. */
   twist?: Twist | null;
   /** 0 to CAUGHT. */
