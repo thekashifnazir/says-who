@@ -167,7 +167,7 @@ export const READY: Record<PersonId, Lines> = {
         last: ["There you go. It's mostly squiggle, but my name ends with a lovely neat {last}."],
       },
       say: {
-        letter: ["It's {letter}... sorry, hiccups. I get them when people are listening.", "{letter}... oh, look, a van! Sorry, I've lost my thread."],
+        letter: ["It starts with {letter}. Sorry, hiccups. I get them when people are listening.", "It starts with {letter}. Oh, look, a van! Sorry, I've lost my thread."],
         rhyme: ["Sorry, mouthful of mince pie. My name sounds a bit like '{rhyme}'."],
       },
       spell: {
@@ -187,7 +187,7 @@ export const READY: Record<PersonId, Lines> = {
         count: ["Give them my full name. It's only {count} letters. Even I can manage it."],
       },
       others: {
-        letter: ["Just '{letter}!' They like to save their breath.", "Only my initial, {letter}. I still turn round every time."],
+        letter: ["Just my initial, {letter}. They like to save their breath.", "Only my initial, {letter}. I still turn round every time."],
         count: ["They use my full name. It's only {count} letters, so it's no trouble."],
         rhyme: ["They shout my name. It sounds a bit like '{rhyme}' when it's loud."],
         last: ["I only ever catch the end of my name. It ends with a {last}. My hearing's a bit slow."],
@@ -360,7 +360,7 @@ export const READY: Record<PersonId, Lines> = {
         last: ["There, mate. That's my name, and it ends with a {last}."],
       },
       say: {
-        letter: ["It's {letter}... sorry, mate, I forgot to breathe.", "{letter}... hang on, mate, cramp. Give me a second."],
+        letter: ["It starts with {letter}, mate. Sorry, I forgot to breathe.", "It starts with {letter}. Hang on, mate, cramp. Give me a second."],
         rhyme: ["Sorry, mate, mouth full of chicken. My name sounds a bit like '{rhyme}' when I'm eating."],
       },
       spell: {
@@ -380,7 +380,7 @@ export const READY: Record<PersonId, Lines> = {
         count: ["Give them my full name, mate. It's only {count} letters, so no need to warm up."],
       },
       others: {
-        letter: ["Just '{letter}!', mate. They're usually out of breath.", "Only my initial, mate. {letter}. It's quicker."],
+        letter: ["Just my initial, mate, {letter}. They're usually out of breath.", "Only my initial, mate. {letter}. It's quicker."],
         count: ["They use my full name, mate. It's only {count} letters, so it's quick."],
         rhyme: ["They shout my name, mate. It sounds a bit like '{rhyme}' when it's loud."],
         last: ["I'm usually out of breath, mate. I only catch the end of my name. It ends with a {last}."],
@@ -540,7 +540,7 @@ export const READY: Record<PersonId, Lines> = {
         last: ["There. I sign quickly, but I finish properly. My name ends with a very firm {last}."],
       },
       say: {
-        letter: ["It's {letter}... no. I don't announce myself in hallways.", "It's {letter}, and that's quite enough for a hallway."],
+        letter: ["It starts with {letter}. No. I don't announce myself in hallways.", "It's {letter}, and that's quite enough for a hallway."],
         rhyme: ["Excuse me, I've a mouthful of biscuit. My name sounds a bit like '{rhyme}'."],
       },
       spell: {
@@ -560,7 +560,7 @@ export const READY: Record<PersonId, Lines> = {
         count: ["Give them my full name. It has {count} letters, and I'd like all of them."],
       },
       others: {
-        letter: ["Only {letter}. I've never needed them to say more.", "'{letter}', usually in a whisper. I prefer it that way."],
+        letter: ["Only {letter}. I've never needed them to say more.", "Just the letter {letter}, usually in a whisper. I prefer it that way."],
         count: ["They use my full name. It has {count} letters, and I like to hear them all."],
         rhyme: ["It's my name they call. It sounds a little like '{rhyme}'."],
         last: ["They use my name. It ends with a {last}, and I like that part said clearly."],

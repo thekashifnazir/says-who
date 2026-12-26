@@ -8,12 +8,20 @@ const plain = (name: string) => name.normalize("NFD").replace(/[^a-z]/gi, "");
 const some = (n: number, thing: string) => `${NUMBERS[n] ?? n} ${thing}${n === 1 ? "" : "s"}`;
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
+/** The first two or three letters, if they can be said out loud. "Cl" can't, so it's "Cli". There's no way to half say Rhys, or Siobhan. */
+export function startOf(name: string): string | null {
+  const letters = plain(name), most = letters.length >> 1, n = Math.max(2, Math.min(3, most));
+  if (/^(rh|sio|sha?u|ts)/i.test(letters)) return null;
+  const start = [n, 2, n + 1].map((k) => letters.slice(0, k)).find((l) => l.length <= n + 1 && (/[aeiou]/i.test(l) || /^[^aeiou]y$/i.test(l)));
+  return start && start.length < letters.length - 1 ? capital(start.toLowerCase()) : null;
+}
+
 /** The missing word for each clue, or null if it isn't a safe one for this name. */
 export function factOf(clue: Clue, name: string, person: PersonId): string | null {
   const letters = plain(name), { sounds, beats } = PEOPLE[person];
   switch (clue) {
     case "letter": return letters[0]!.toUpperCase();
-    case "start": return capital(letters.slice(0, Math.max(2, Math.min(3, letters.length >> 1))).toLowerCase());
+    case "start": return startOf(name);
     case "count": return NUMBERS[letters.length] ?? String(letters.length);
     case "beats": return beats[name] ? some(beats[name], "syllable") : null;
     case "last": return letters.at(-1)!.toUpperCase();
