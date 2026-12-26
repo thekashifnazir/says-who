@@ -13,7 +13,7 @@ export const voiced = v.union(speaker, ...CAST_IDS.map((id) => v.literal(id)));
 /** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
 export const fact = v.object({
   from: person, what: v.string(),
-  kind: v.union(v.literal("called"), v.literal("right"), v.literal("caught"), v.literal("silent"), v.literal("trick"), v.literal("keen"), v.literal("story"), v.literal("about")),
+  kind: v.union(v.literal("called"), v.literal("close"), v.literal("right"), v.literal("caught"), v.literal("silent"), v.literal("trick"), v.literal("keen"), v.literal("story"), v.literal("about")),
 });
 /** What moved the clock. The words and the seconds are in shared/arrival.ts. */
 export const twistKind = v.union(v.literal("dropped"), v.literal("gnome"), v.literal("gate"), v.literal("dancing"), v.literal("running"), v.literal("sliding"));
@@ -43,6 +43,8 @@ export default defineSchema({
     spare: v.optional(v.number()),
     busy: v.optional(v.number()), // when they were last heard talking or typing, near the end of saying the name
     grace: v.optional(v.boolean()), // and they've had their extra seconds for it
+    /** The name they started to say, once a round, and whether he lit up. `again`: they'd let go or pressed Enter, and get one more go. */
+    fall: v.optional(v.object({ first: v.string(), warm: v.boolean(), again: v.boolean(), since: v.number() })),
     twist: v.optional(twist),
     /** What they're up to, from shared/tonight.ts. */
     tonight: v.optional(v.string()),
@@ -74,7 +76,7 @@ export default defineSchema({
     thrown: v.optional(v.number()), // how many of the AI's lines our checks wouldn't have
     /** The same for your partner, who only ever says two things. */
     aside: v.optional(v.object({ line: v.number(), text: v.string(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
-    ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
+    ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()), first: v.optional(v.string()) })),
   })
     .index("by_code", ["code"])
     .index("by_you", ["you"])
@@ -92,6 +94,7 @@ export default defineSchema({
     goes: v.number(),
     at: v.number(),
     spare: v.optional(v.number()),
+    first: v.optional(v.string()), // what they called them before they changed their mind
     pause: v.optional(v.number()), // seconds of silence before the name
     extra: v.optional(v.number()), // how much longer than usual they were given
     front: v.optional(v.number()), // which picture, from shared/fronts.ts. Older cards all have the first

@@ -95,6 +95,14 @@ export function nameIn(heard: string): string {
   }
   return "";
 }
+const CORRECTS = /\b(no|not|i mean|i meant|sorry|actually|wait)\b/i;
+/** Whatever they changed it to after `first`: "This is Barry... I mean Brian!" Empty if they didn't. `known` is for the ones who don't say "I mean". */
+export function changedTo(heard: string, first: string, known: (name: string) => boolean): string {
+  const at = [...heard.matchAll(/\p{L}[\p{L}'’-]*/gu)].findLast((w) => sameName(w[0], first));
+  if (!at) return "";
+  const rest = heard.slice(at.index + at[0].length), name = nameIn(rest);
+  return name && (CORRECTS.test(rest) || known(name)) ? name : "";
+}
 /** Still asking questions when it's time to say the name: "What is on your bottle?" Trying a name out ("Is it Keith?") isn't that. */
 export function asksInstead(heard: string): boolean {
   if (knownNames(heard).length) return false;

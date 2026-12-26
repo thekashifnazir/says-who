@@ -7,7 +7,7 @@ import { mainProp, shares } from "./tricks.ts";
 
 type Prop = Exclude<Trick, "other">;
 /** One thing somebody noticed about you. `what` is the wrong name, the kind of excuse, the story or the thing they own. */
-export type Fact = { from: PersonId; kind: "called" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
+export type Fact = { from: PersonId; kind: "called" | "close" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
 export type Gossip = Fact & { id: string; /** It's about the very thing they've just said. */ fits?: boolean };
 
 /** Good gossip buys a little goodwill. */
@@ -37,10 +37,11 @@ function topic(story: string, yours: string[]): string | null {
 }
 
 /** The two or three things worth repeating from one game, best first. `called` has to be off the list of ordinary names. */
-export function factsOf(game: { person: PersonId; lines: Line[]; story: string | null; how: Ending; called: string | null }): Fact[] {
+export function factsOf(game: { person: PersonId; lines: Line[]; story: string | null; how: Ending; called: string | null; /** What they said to begin with, if they saved it. */ first?: string | null }): Fact[] {
   const { person: from, how, called } = game, yours = game.lines.filter((l) => l.who === "you").map((l) => l.text), out: Fact[] = [];
   if (how === "silent" && !yours.length) return []; // they wandered off
-  if (how !== "wrong") out.push({ from, kind: how, what: "" });
+  if (how === "right" && game.first) out.push({ from, kind: "close", what: game.first });
+  else if (how !== "wrong") out.push({ from, kind: how, what: "" });
   else if (called) out.push({ from, kind: "called", what: called });
   const tried = yours.map(mainProp).filter((p) => p !== undefined);
   const often = (p: Prop) => tried.filter((t) => t === p).length;
@@ -58,6 +59,7 @@ export function noteFor({ from, kind, what }: Fact): string {
   const who = PLAIN[from];
   switch (kind) {
     case "called": return `They introduced ${who} by the wrong name, ${what}.`;
+    case "close": return `They nearly called ${who} ${what}, then got the name right.`;
     case "right": return `They remembered the name of ${who} in the end.`;
     case "caught": return `They were found out by ${who} for forgetting the name.`;
     case "silent": return `They went quiet and said nothing when it was time to introduce ${who}.`;
@@ -83,6 +85,7 @@ function clause({ from, kind, what }: Fact): string {
   const { they } = PEOPLE[from];
   switch (kind) {
     case "called": return `you introduced ${HIM[they]} as ${what}`;
+    case "close": return `you nearly called ${HIM[they]} ${what}`;
     case "right": return `you got ${HIS[they]} name right in the end`;
     case "caught": return `you forgot ${HIS[they]} name, and it showed`;
     case "silent": return `you just pointed at ${HIM[they]} and said nothing`;

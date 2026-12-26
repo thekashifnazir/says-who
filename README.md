@@ -73,6 +73,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **A few more** | They let the name slip, sometimes after stopping halfway through it |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
+| **“…I mean…”** | Playing on your own, his face falls when he hears the wrong name. You get one go at saving it, out loud or typed, and it’s worth half the time to spare |
 | **The card** | It goes on your mantelpiece. Share it, and the picture, a line and a link to play go together |
 | **Your own words** | Your clumsiest question comes back on the card, exactly as you said it. If none’s funny enough, nothing does |
 | **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
