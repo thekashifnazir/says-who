@@ -22,6 +22,7 @@ const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickF
 const How = lazy(async () => ({ default: (await import("./Pages")).How }));
 const Privacy = lazy(async () => ({ default: (await import("./Pages")).Privacy }));
 const Credits = lazy(async () => ({ default: (await import("./Pages")).Credits }));
+const Street = lazy(async () => ({ default: (await import("./Street")).Street }));
 const Built = lazy(async () => ({ default: (await import("./Built")).Built }));
 
 export function App() {
@@ -35,7 +36,7 @@ export function App() {
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
-  const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
+  const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built, "/street": Street }[path.replace(/\/$/, "")];
   // Their colours go on the whole page. Anywhere that isn't anybody's in particular is your neighbour's.
   const whose = Page || scene.look === "none" ? "neighbour" : scene.person;
   useLayoutEffect(() => {

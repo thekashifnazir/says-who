@@ -740,7 +740,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       else if ((end === "chat" || end === "news") && !was.out && was.good === 0 && was.goes >= 2 && was.goes % 3 === 2 && !CLUES.some(was.given)) line = `${brief(line.split(SENTENCES).filter((l) => !l.endsWith("?")))} ${pick(PUSH, seed).replace("{tip}", hintsOf(person).find((h) => !was.lines.some((l) => l.text.includes(h))) ?? firstHint(person, was.used))}`.trim();
     }
     // It takes the place of the joke, never the answer, the clue, or where to look.
-    const beat = fishy ? null : beatFor(input, was, end), clear = beat && ([...(end === "clue" ? [short(), short().split(SENTENCES).find((l) => gives(clue!, l, name, person)) ?? short()] : hintsOf(person).some((h) => line.includes(h)) ? [line] : [line, line.split(SENTENCES)[0]!])]
+    const beat = fishy || (gossip && CHATTY.includes(end) && !says(name, line)) /* what they know about you comes first. The mess can wait a go */ ? null : beatFor(input, was, end), clear = beat && ([...(end === "clue" ? [short(), short().split(SENTENCES).find((l) => gives(clue!, l, name, person)) ?? short()] : hintsOf(person).some((h) => line.includes(h)) ? [line] : [line, line.split(SENTENCES)[0]!])]
       .find((l) => !l.endsWith("?") && words(l) + words(beat) <= BY_EAR));
     const feels = FEELS_LEFT_OUT[idOf(person)], story = storyOf(input);
     // About the story first, if there is one, and then anything he's not said to them lately.
@@ -763,7 +763,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     }
     else if (gossip && CHATTY.includes(end) && !says(name, line)) { // the name coming out has the doorstep to itself
       // His own joke goes if there isn't room for both. If it's still too long to follow out loud, it waits for the next go.
-      const more = tell(person, gossip, seed, was.lines), brief = more.split(SENTENCES)[0]!;
+      const more = tell(person, gossip, seed, was.lines), brief = gossip.clash ? more : more.split(SENTENCES)[0]!; // half a contradiction isn't one
       const both = [[line, more], [short(), more], [line, brief], [short(), brief], [line.split(SENTENCES)[0]!, brief]].map((l) => l.join(" ")).find((l) => words(l) <= BY_EAR && (end !== "clue" || gives(clue!, l, name, person)));
       if (both) { line = both; told = gossip.id; }
     }

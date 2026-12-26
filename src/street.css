@@ -1,0 +1,14 @@
+/* What the street knows about you. Slips of paper, each with a stripe in the colour of whoever said it. */
+.words.street h1 { font-size: clamp(2.1rem, 9vw, 3.2rem); line-height: 1.02; }
+.words.street > p.st-plain { background: none; border: 0; padding: 0; color: var(--on-page); }
+.words.street > p.st-muddle { background: #ffe14d; color: var(--ink); }
+.st-muddle strong { display: block; font: 400 1.25rem/1.2 var(--display); }
+.words.street li { position: relative; background: var(--paper); color: var(--ink); padding-left: 1.6rem; overflow: hidden; }
+.words.street li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 0.65rem; background: #ffe04a; border-right: 3px solid var(--ink); }
+.words.street li[data-from="neighbour"]::before { background: #ff6f57; }
+.words.street li[data-from="gym"]::before { background: #35d07f; }
+.words.street li[data-from="boss"]::before { background: #c79bff; }
+.words.street li strong { color: var(--ink); }
+.words.street q { display: block; }
+.words.street small { display: block; margin-top: 0.3rem; font-size: 0.88rem; color: var(--on-off); }
+.st-forget { width: 100%; min-height: 60px; font-size: 1.3rem; }

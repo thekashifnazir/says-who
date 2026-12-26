@@ -17,6 +17,11 @@ export const fact = v.object({
   from: person, what: v.string(),
   kind: v.union(v.literal("called"), v.literal("close"), v.literal("right"), v.literal("caught"), v.literal("silent"), v.literal("trick"), v.literal("keen"), v.literal("story"), v.literal("about")),
 });
+/** The same from anybody, made up or not, and what you've let slip as well: an excuse, a pet, a trip. See shared/known.ts. */
+export const noticed = v.object({
+  from: who, what: v.string(), guest: v.optional(v.object({ title: v.string(), they: v.union(v.literal("he"), v.literal("she"), v.literal("they")) })),
+  kind: v.union(fact.fields.kind, v.literal("excuse"), v.literal("has"), v.literal("loves"), v.literal("hates"), v.literal("trip")),
+});
 /** What moved the clock. The words and the seconds are in shared/arrival.ts. */
 export const twistKind = v.union(v.literal("dropped"), v.literal("gnome"), v.literal("gate"), v.literal("dancing"), v.literal("running"), v.literal("sliding"));
 export const twist = v.object({ at: v.number(), seconds: v.number(), kind: twistKind });
@@ -99,6 +104,7 @@ export default defineSchema({
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     /** They've rung the next one up about you, and what they said. Gone once it's been brought up. */
     rang: v.optional(v.object({ to: person, fact, gossip: v.id("gossip"), told: v.optional(v.boolean()) })),
+    forgotten: v.optional(v.boolean()), // you've made the street forget, so this one's not held against you
     memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
     /** The recordings for the line they've just said, in order, with a gap for each that's still being made. After the last line, it's what they say as it ends. */
     voice: v.optional(v.object({ line: v.number(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
@@ -149,7 +155,8 @@ export default defineSchema({
   }).index("by_day", ["day"]),
 
   /** What each of them noticed about a player. `sent` means Supermemory has a copy to delete too. See memory.ts. */
-  gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
+  /** `to` is who's been told, and at which door. */
+  gossip: defineTable({ key: v.string(), fact: noticed, sent: v.boolean(), told: v.boolean(), to: v.optional(v.object({ door: v.id("doors"), person: who, title: v.optional(v.string()) })) }).index("by_key", ["key"]),
 
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
   clips: defineTable({ hash: v.string(), person: voiced, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
@@ -188,5 +195,5 @@ export default defineSchema({
     .index("by_person_day_part", ["person", "day", "part"]),
 
   /** Deletions Supermemory still owes us, oldest first. Only a scrambled space and an id, nothing about anybody. */
-  owed: defineTable({ space: v.string(), note: v.string(), last: v.boolean() }),
+  owed: defineTable({ space: v.string(), note: v.string(), last: v.boolean() }).index("by_space", ["space"]),
 });

@@ -5,7 +5,7 @@ import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts
 import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
 import { answer, type Answer, nameIn, opener, openerFor, sameName, says } from "../shared/brain.ts";
 import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SAVE_SECONDS, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
-import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
+import { greeting, isGood, plainFit, safe, type Fact, type Went } from "../shared/gossip.ts";
 import { asksInstead, changedTo, knownNames } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
 import { nextFront, sort } from "../shared/fronts.ts";
@@ -66,7 +66,7 @@ async function build(ctx: MutationCtx, key: string, person: Who, mode: "solo" | 
 }
 
 /** What changes once they've passed on a bit of gossip: a trick they'll be ready for, or a little goodwill. */
-function after(door: Doc<"doors">, fact: Fact, spent?: string): Partial<Doc<"doors">> {
+function after(door: Doc<"doors">, fact: Fact<Who>, spent?: string): Partial<Doc<"doors">> {
   const trick = (fact.kind === "trick" || fact.kind === "keen") && fact.what !== spent;
   return { heard: (door.heard ?? 0) + 1, ...(trick ? { wary: [...(door.wary ?? []), fact.what] } : {}), ...(isGood(fact) ? { slack: true } : {}) };
 }
@@ -86,7 +86,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string, /** Som
   const rounds = alone ? (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(30)).filter((d) => d._id !== door._id && d.mode === "solo" && d.person === person).slice(0, 12) : [], recent = rounds.slice(0, 3);
   const tonight = alone && person !== "guest" ? pickTonight(person, recent.map((d) => d.tonight), Math.random()) : undefined, past = recent.flatMap((d) => d.lines.filter((l) => l.who === "them").map((l) => l.text));
   // Otherwise, now and then the first thing they say is what somebody else said about you.
-  const [gossip] = rang ? [{ ...rang.fact, id: rang.gossip }] : alone && person !== "guest" && Math.random() < GOSSIPS_FIRST ? await heardBy(ctx, door.you, person, name) : [];
+  const [gossip] = rang ? [{ ...rang.fact, id: rang.gossip }] : alone && person !== "guest" && Math.random() < GOSSIPS_FIRST ? await heardBy(ctx, door, name) : [];
   const hello = () => (person === "guest" ? "" : greeting(person, gossip!, Math.floor(Math.random() * 1000), Boolean(rang)));
   // The first thing somebody made up says to you was got ready before they knocked. After that it's a different one.
   let text = guest ? openerFor(guest, lately.some((d) => d._id !== door._id && d.from === door.from) ? door.code : (door.from ?? door.code)) : person === "guest" ? "" : gossip ? hello() : alone ? opener(person, paper, door.code, memories, tonight, [...past, ...rounds.flatMap((d) => d.lines.slice(0, 1).map((l) => l.text))]) : "";
@@ -94,7 +94,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string, /** Som
   if (gossip && tonight) text = `${text} ${tonight.brief}`;
   const lines = alone ? [{ who: "them" as const, text, mood: "warm" as const }] : [];
   await ctx.db.patch("doors", door._id, { them, lines, name, memories, ...(alone ? { past } : {}), ...(tonight ? { tonight: tonight.id } : {}), ...(paper ? { paper } : {}), ...(gossip ? after(door, gossip) : {}), ...(rang ? { heard: 0 } : {}) }); // the call's extra, so there's still as much for Supermemory to choose
-  if (gossip) await tellOnce(ctx, gossip.id);
+  if (gossip) await tellOnce(ctx, gossip.id, door);
   if (caller && rang) await ctx.db.patch("doors", caller._id, { rang: { ...rang, told: true } });
   // Everybody's first game's a slow one. The clock starts when they've finished saying hello.
   const total = !alone ? FRIEND_SECONDS : lately.length === 1 ? FIRST_SECONDS : SECONDS;
@@ -163,10 +163,9 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   const goodbye = async () => { if (how !== "caught") await voice(ctx, { doorId: door._id, person, voiceId: guest?.voice, line: door.lines.length, text: lastWords(how, name), mood: ({ right: "delighted", wrong: "hurt", silent: "puzzled" } as const)[how], whose: await connection(ctx) }); }; // that one's been said already
   // One true thing and one made up: a guest's own if they've got one, or today's.
   await offerPair(ctx, door);
-  if (person === "guest") return await goodbye(); // the street and the phone are only for the three who live round here
-  await count(ctx, person, how, called);
+  if (person !== "guest") await count(ctx, person, how, called); // the board and the phone are only for the three who live round here
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called, first); // they do know you'd forgotten
-  if (kept) await ctx.db.patch("doors", door._id, { rang: { to: rings(person), fact: kept.fact, gossip: kept.id } });
+  if (kept && person !== "guest" && kept.fact.from !== "guest") await ctx.db.patch("doors", door._id, { rang: { to: rings(person), fact: { from: kept.fact.from, kind: kept.fact.kind as Went, what: kept.fact.what }, gossip: kept.id } });
   await goodbye();
 }
 
@@ -273,11 +272,11 @@ export const say = action({
     const { doorId, go, person, guest, ...about } = heard, model = quickModel();
     const trace = newTrace(), parts: Infer<typeof vPart>[] = [{ part: "save", from: began, to: Date.now() }];
     if (listened > 0 && listened < 10_000) parts.unshift({ part: "hear", from: began - listened, to: began });
-    const recall = async (person: PersonId) => { const from = Date.now(), got = await fitting(ctx, key, person, about.said); parts.push({ part: "recall", from, to: Date.now() }); return got; };
-    const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && person !== "guest" && about.gossip.some((g) => g.sent) ? recall(person) : null]);
+    const recall = async () => { const from = Date.now(), got = await fitting(ctx, key, person, about.said); parts.push({ part: "recall", from, to: Date.now() }); return got; };
+    const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && about.gossip.some((g) => g.sent) ? recall() : null]);
     // Supermemory's pick comes first. The plain match covers for it, and for anything too new for it to have read.
     const place = (id: string) => { const at = chosen?.indexOf(id) ?? -1; return at < 0 ? 99 : at; };
-    const gossip = about.gossip.map((g) => ({ ...g, fits: place(g.id) < 99 || plainFit(g, about.said) })).sort((a, b) => place(a.id) - place(b.id));
+    const gossip = about.gossip.map((g) => ({ ...g, fits: (g.clash && !g.clash.from) || place(g.id) < 99 || plainFit(g, about.said) })).sort((a, b) => Number(!!b.clash && !b.clash.from) - Number(!!a.clash && !a.clash.from) || place(a.id) - place(b.id)); // caught out just now beats everything
     const input = { ...about, smalltalk, gossip };
     let checked = 0;
     let asked = false, came = false;
@@ -327,7 +326,7 @@ export const heard = internalMutation({
     // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
     await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion });
     const { person, guest, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
-    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: person === "guest" ? [] : await heardBy(ctx, key, person, name), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
+    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, door, name, said), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
   },
 });
 
@@ -343,7 +342,7 @@ export const answered = internalMutation({
     // A clue can only have the name in it once they've said the name out loud.
     const fair = clue && !clues.includes(clue) && (!says(name, clue) || lines.some((l) => l.who === "them" && says(name, l.text)));
     const id = told ? ctx.db.normalizeId("gossip", told) : null, gossip = id ? await ctx.db.get("gossip", id) : null;
-    if (gossip) await tellOnce(ctx, gossip._id);
+    if (gossip) await tellOnce(ctx, gossip._id, door);
     const wary = door.wary?.filter((t) => t !== spent); // one more go, and it works again
     await ctx.db.patch("doors", doorId, {
       thinking: undefined, suspicion: now, lines, wondering,

@@ -9,9 +9,9 @@ export type Heard = { title: string; line: string; /** What they're into, for a 
 
 const RELATIVE = String.raw`(?:(?:step|grand|great[- ]?|god|half[- ]?|foster[- ]?)*(?:mum|mummy|mam|mom|mother|dad|daddy|father|son|daughter|brother|sister|child|children|parents?|kids?)|nan|nana|nanna|gran|granny|grandma|grandad|grandpa|auntie?|uncle|cousin|niece|nephew|twin|in[- ]laws?|\w+[- ]in[- ]law|family|relatives?|wife|husband|partner|girlfriend|boyfriend|fianc\S+|spouse|missus|hubby|other half|ex|ex-\w+|lover|flatmate|housemate|baby)`;
 /** "My daughter's piano teacher" is just who we're after. "My daughter" isn't. */
-const FAMILY = new RegExp(String.raw`\b${RELATIVE}\b(?!'?s? (?!${RELATIVE}\b)(?:\w+ ){0,2}(?:teacher|tutor|boss|friend|mate|hairdresser|barber|dentist|coach|colleague|neighbour|builder|plumber|driver|instructor|trainer|manager|landlord|landlady|vet|accountant|solicitor|gardener|postman|physio|childminder|babysitter|secretary|assistant)\b)`, "i");
+export const FAMILY = new RegExp(String.raw`\b${RELATIVE}\b(?!'?s? (?!${RELATIVE}\b)(?:\w+ ){0,2}(?:teacher|tutor|boss|friend|mate|hairdresser|barber|dentist|coach|colleague|neighbour|builder|plumber|driver|instructor|trainer|manager|landlord|landlady|vet|accountant|solicitor|gardener|postman|physio|childminder|babysitter|secretary|assistant)\b)`, "i");
 const NOT_FAMILY = /\b(dance|dancing|tennis|gym|running|business|bridge|badminton|squash) partner\b/gi;
-const NO: [RegExp, string][] = [
+export const NO: [RegExp, string][] = [
   [/\b(ill|illness|sick|cancer|tumou?r|dementia|alzheimer\w*|stroke|disease|hospice|depress\w*|anxiety|suicid\w*|dying|dies|died|dead|death|deceased|funerals?|undertaker|my late|widow\w*|passed away|grie\w+|bereave\w*|miscarr\w*|chemo\w*|addict\w*|alcoholi\w*|overdos\w*)\b/i, "Let's keep it cheerful."],
   [/\b(sex\w*|porn\w*|nud\w+|naked|stripper|stripping|kink\w*|fetish\w*|erotic\w*|swingers?|escort|onlyfans|lingerie)\b|fuck|\bshit|\bwank|\bcunt|\btwat|bollock|\barse/i, "Not on the doorstep!"],
   [/\b(murder\w*|kill\w*|guns?|knife|knives|stab\w*|weapon\w*|terror\w*|violen\w*|assault\w*|abus\w*|stalk\w*|rap(e|es|ist)|bombs?|war|nazi\w*|hitler|drugs?|cocaine|cannabis|prison\w*|crim(e|es|inal\w*))\b/i, "Somebody a bit gentler, please."],
