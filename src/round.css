@@ -64,3 +64,13 @@
 [data-room="tiny"] .controls:not(:has(.note:not(.bare))) .talkbox { grid-column: 1 / -1; }
 [data-room="tiny"] .play .top.round { position: absolute; inset: 0 0 auto; }
 @media (min-width: 800px) { :root:not([data-h~="squat"]) .play > .top.round { position: absolute; inset: 0 0 auto; padding: 0.8rem 1rem 0; } }
+/* Two real players never noticed the hint till somebody pointed. So it's the brightest thing down here, and it hops as it lands. */
+.idea { position: relative; background: #83cdff; font-size: 1.12rem; font-weight: 700; padding: 0.5rem 1rem 0.55rem 3.1rem; border-width: 4px; border-radius: 1.1rem; box-shadow: 0 5px 0 var(--ink); text-align: left; animation: hop 0.55s ease-out 0.25s 3; }
+.idea em { color: var(--ink); font-size: 1rem; }
+.idea > .bulb { position: absolute; left: -0.45rem; top: 50%; width: 3rem; height: 3rem; translate: 0 -50%; display: grid; place-items: center; background: #ffe04a; border: 4px solid var(--ink); border-radius: 50%; }
+.idea > .bulb .icon { width: 1.7rem; height: 1.7rem; margin: 0; }
+@keyframes hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -9px; } 70% { translate: 0 2px; } }
+@media (max-width: 385px) { .idea { font-size: 1.02rem; } }
+[data-room="wide"] .idea { font-size: 0.95rem; padding-block: 0.25rem; } [data-room="wide"] .idea > .bulb { width: 2.4rem; height: 2.4rem; }
+:is([data-room="low"], [data-room="tiny"]) .idea { font-size: 0.95rem; padding-block: 0.2rem; } :is([data-room="low"], [data-room="tiny"]) .idea > .bulb { width: 2.2rem; height: 2.2rem; }
+@media (prefers-reduced-motion: reduce) { .idea { animation: none; } }
