@@ -75,6 +75,8 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
 | **The card** | It goes on your mantelpiece. Share it, and the picture, a line and a link to play go together |
 | **Your own words** | Your clumsiest question comes back on the card, exactly as you said it. If none’s funny enough, nothing does |
+| **A clip** | About ten seconds of how it ended, with sound and captions, to keep or send. Quick phones only, and your voice isn’t in it |
+| **Something to keep** | A daft way to remember that name, and one tip about names from a real study |
 | **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
 
 **New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) is five taps, or say it out loud. **Had enough?** The menu lets you give up, start again or go home.
@@ -160,6 +162,21 @@ If Claude’s slow or down, there are lines written in advance for every kind of
 - **Only you’re sent it.** It’s on your picture of the card. It’s not in the link, the link’s preview or the gossip, and it isn’t saved a second time.
 
 It’s in [`convex/lib/quote.ts`](convex/lib/quote.ts), and [`tests/quote.test.ts`](tests/quote.test.ts) has the rounds it was tried on.
+
+</details>
+
+<details>
+<summary><b>How the clip’s made</b></summary>
+
+<br>
+
+- **Your browser films it, as it happens.** Nothing’s uploaded, and it costs nothing. It waits while you’re thinking of the name, so there’s no long silence in the middle.
+- **Your voice can’t be in it.** The microphone has a sound system of its own, and the clip only listens to the game’s.
+- **The ending comes first.** It only starts if the picture’s running smoothly, and if that slips it’s thrown away and there’s no button. In Chrome on one Mac, the ending ran at 57 to 60 pictures a second with it and without it.
+- **It’s an MP4 where the browser can make one.** Otherwise a computer gets a WebM, and a phone gets no button.
+- **It hasn’t been tried on a real phone yet.**
+
+It’s in [`src/clip.ts`](src/clip.ts). Where the memory tips come from is in [`shared/remember.ts`](shared/remember.ts).
 
 </details>
 

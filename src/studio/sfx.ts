@@ -1,6 +1,6 @@
 /** Short doorstep noises, made on the spot. They follow the same sound switch as the voice, and only ever play after a tap. */
 import { read } from "../keys";
-import { woken } from "../mumble";
+import { hub, woken } from "../mumble";
 import { noise as recorded } from "../noises";
 
 let ctx: AudioContext | null = null;
@@ -17,13 +17,13 @@ function note(c: AudioContext, f: number, at: number, long: number, loud: number
   const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + long);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
-  o.connect(g).connect(c.destination); o.start(t); o.stop(t + long + 0.05);
+  o.connect(g).connect(hub(c)); o.start(t); o.stop(t + long + 0.05);
 }
 function noise(c: AudioContext, at: number, long: number, loud: number, from: number, to: number) {
   const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + at;
   s.buffer = hiss; f.type = "bandpass"; f.Q.value = 0.8; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + long);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + long * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + long);
-  s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random()); s.stop(t + long + 0.05);
+  s.connect(f).connect(g).connect(hub(c)); s.start(t, Math.random()); s.stop(t + long + 0.05);
 }
 export const sfx = {
   /** One rap on the wood. The door plays it three times. `k` is how loud, up to 1. */

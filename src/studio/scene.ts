@@ -7,6 +7,7 @@ import { Person, type Now } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
 import { hall } from "./hall";
 import { faceAt, gnomeAt, MOUTH, plan, roomFor, type Plan } from "./layout";
+import { lens } from "./lens";
 import { Partner } from "./partner";
 import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
@@ -193,6 +194,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     }
     gl.render(scene, camera);
     gl.shadowMap.autoUpdate = true;
+    lens.frame?.(canvas);
   }
   function resize() {
     const r = canvas.parentElement!.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
@@ -219,7 +221,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     if (!shown && ++drawn > 1) show();
     if (real < 200) { clock += real; count++; }
     if (clock > 1000) {
-      fps = (count * 1000) / clock; clock = count = 0;
+      lens.fps = fps = (count * 1000) / clock; clock = count = 0;
       crawl = fps < 12 ? crawl + 1 : 0;
       // A busy start or a phone saving its battery isn't a reason to stop. First make it cheap to draw, and only then give in.
       if (fps < 24 && ratio > 1) { ratio = 1; gl.setPixelRatio(ratio); gl.setSize(W, H, false); slow = crawl = 0; }
@@ -259,6 +261,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     resize,
     run(want) { if (still || want === on) return; on = want; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     stats: () => ({ fps, ratio, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),
-    dispose() { gone = true; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); spare.dispose(); gl.dispose(); },
+    dispose() { gone = true; lens.fps = 0; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); spare.dispose(); gl.dispose(); },
   };
 }

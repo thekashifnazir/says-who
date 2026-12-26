@@ -18,6 +18,7 @@ export const Privacy = () => (
       <li><strong>Somebody you’ve forgotten?</strong> Claude makes them up from what you say, and Firecrawl’s only told what they love. We throw your words away when they knock. They’re kept for a week, or a month if you send them to a friend.</li>
       <li><strong>Your best question.</strong> At the end, plain code picks out the funniest things you asked and shows them to you. We leave out anything that looks rude, sad or private, but have a look before you share. It’s not a second copy: it goes when the chat does.</li>
       <li><strong>Sharing a card?</strong> The picture you send has your question on it, if there’s one on your card. The link doesn’t. Anybody with the link sees the card without it, and the line where the name slipped.</li>
+      <li><strong>The clip.</strong> Your own browser films how it ended, and it stays on your device unless you send it. It has their voices in it, the name you said in writing, and your card. Your voice isn’t in it.</li>
       <li><strong>Playing a friend?</strong> Anybody with that link sees the whole chat.</li>
       <li><strong>They gossip about you.</strong> We keep a few short notes on how each game went, in our words, and so does Supermemory. It has them under a scrambled ID, and from your second game what you say is sent to it to find the note that fits.</li>
       <li><strong>Got the name wrong?</strong> If you said an ordinary first name, it’s counted on the street’s board, and nobody can see it was you.</li>

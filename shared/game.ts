@@ -76,7 +76,7 @@ export type GameView = {
   goes: number;
   /** Only sent to a friend playing the neighbour, and to everybody once it's over. */
   name: string | null;
-  ending: { how: Ending; called: string | null } | null;
+  ending: { how: Ending; called: string | null; /** The same, if it's fit for a card. */ shown: string | null } | null;
   /** What you've worked out so far, for the notepad: "Starts with M", "6 letters". Only sent to you and to watchers. */
   clues?: string[];
   /** They've noticed you only ever ask about their things. A proper chat puts it right. */

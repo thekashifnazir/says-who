@@ -16,11 +16,10 @@ import { execFile } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
-import { filed } from "../convex/lib/speech.ts";
-import type { Speaker } from "../shared/game.ts";
+import { filed, type Voiced } from "../convex/lib/speech.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 import { sameName } from "../shared/names.ts";
-import { letters, library, type Piece } from "./lines.ts";
+import { letters, library, READY_VOICES, type Piece } from "./lines.ts";
 
 const run = promisify(execFile);
 const arg = (key: string, or: string) => { const i = process.argv.indexOf(`--${key}`); return i < 0 ? or : process.argv[i + 1] ?? or; };
@@ -31,7 +30,7 @@ const SHELF = arg("shelf", `${homedir()}/Movies/says-who-footage/voices/library`
 const APP = arg("app", process.cwd()), WHISPER = arg("whisper", `${homedir()}/.cache/hackathon-kit/whisper/ggml-small.en.bin`), GOES = 3;
 mkdirSync(`${SHELF}/raw`, { recursive: true });
 
-type Note = { hash: string; person: Speaker; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
+type Note = { hash: string; person: Voiced; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
 const ledger: Note[] = existsSync(LEDGER) ? readFileSync(LEDGER, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Note) : [];
 let spent = ledger.reduce((n, l) => n + l.letters, 0);
 
@@ -99,7 +98,7 @@ async function hear(list: string[]): Promise<string[]> {
   return heard;
 }
 
-const people = arg("only", [...ORDER, "partner"].join(",")).split(",") as Speaker[];
+const people = arg("only", [...ORDER, "partner", ...READY_VOICES].join(",")).split(",") as Voiced[];
 const all = await Promise.all(people.flatMap((p) => library(p)).filter((p) => !p.blank || p.rank <= Number(arg("rank", "2"))).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
 type Job = Piece & { hash: string };
 // Just the lines in a file, whatever their rank: [{ "person": "gym", "text": "..." }]

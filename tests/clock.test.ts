@@ -173,7 +173,7 @@ it("five more seconds if you're halfway through saying it, once", async () => {
   await pass(1.2); const more = await view();
   expect(more).toMatchObject({ phase: "introduce", grace: true }); expect(nameTime(more)).toBe(MID_WORD);
   await still(); await pass(3); await still();
-  await introduce("This is Zebedee"); expect((await view()).ending).toEqual({ how: "wrong", called: "Zebedee" });
+  await introduce("This is Zebedee"); expect((await view()).ending).toEqual({ how: "wrong", called: "Zebedee", shown: "Zebedee" });
 
   const again = await round(); await again.pass(105); await again.ready(); await again.pass(NAME_SECONDS - 1); await again.still();
   for (let i = 0; i < 5; i++) { await again.pass(1); await again.still(); }
