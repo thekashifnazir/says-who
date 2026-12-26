@@ -1,0 +1,4 @@
+.share { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.share .btn { flex: 1 1 8rem; max-width: 14rem; white-space: nowrap; }
+.share .note { flex: 1 0 100%; overflow-wrap: anywhere; }
+.share .note:has(> .sr) { position: absolute; }
