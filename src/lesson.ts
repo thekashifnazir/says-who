@@ -10,7 +10,7 @@ import { BLUNT, propsIn } from "../shared/tricks";
 export const LINES = {
   hello: { text: "Only me! Don't mind the parcel. I've grown attached to it.", mood: "warm", tag: "warmly" },
   blunt: { text: "Ha! Six years next door and you ask me that. You are funny.", mood: "suspicious", tag: "suspicious" },
-  parcel: { text: "Just my initial, a big K. It saves on ink.", mood: "proud", tag: "proudly" },
+  parcel: { text: "It just says K, E, I. The rest's under the tape.", mood: "proud", tag: "proudly" },
   coach: { text: "My name! It sounds a bit like 'teeth' when it's loud.", mood: "proud", tag: "suspicious" },
   eh: { text: "Sorry, I was admiring your doormat. What was that?", mood: "puzzled", tag: "puzzled" },
   "not-dave": { text: "It's... not Dave.", mood: "hurt", tag: "hurt, very still" },
@@ -26,7 +26,7 @@ export type Name = "Keith" | Wrong;
 export type Wrong = "Dave" | "Kevin" | "Kenneth";
 /** The two sorts of question that work: something it's written on, and somebody who'd shout it. We suggest the first. */
 export type Way = "parcel" | "coach";
-const CLUE: Record<Way, string> = { parcel: "Starts with K", coach: "Sounds a bit like teeth" };
+const CLUE: Record<Way, string> = { parcel: "Starts with Kei", coach: "Sounds a bit like teeth" };
 export const EXAMPLE = "What’s on that parcel?", NAMES = ["Keith", "Dave"] as const satisfies readonly Name[];
 
 export type Lesson = {
@@ -46,13 +46,13 @@ export function tipOf({ step, asked, tried, blunt, nudge }: Lesson): string {
   switch (step) {
     case "door": return AIM;
     case "ask": return blunt ? "Too direct! Hold the button and ask about his parcel." : "Hold the button and talk to him.";
-    case "clue": return "A clue! That’ll do. Press “I know his name!”";
-    case "guess": return tried.length ? `That’s what happens! It ${asked === "coach" ? "sounds like teeth" : tried.at(-1) === "Dave" ? "starts with K" : "sounds like teeth"}. Try again.` : "Hold the button and say his name.";
-    case "right": return "New name this time, and you’ll need a few clues.";
+    case "clue": return "A clue! Know who he is? Press “I know his name!”";
+    case "guess": return tried.length ? `Not him! It ${asked === "coach" ? "sounds like teeth" : "starts with K, E, I"}. Try again.` : "Hold the button and say his name.";
+    case "right": return "That was practice. New name now, and a few clues to find.";
   }
 }
 /** For anybody who gets it first time, because it's the best bit. */
-export const AND_IF = "And if you’d said Kevin?";
+export const AND_IF = "But if you’d said Kevin…", GUNGE = "Wrong name? Gunge!", YES = "Yes! It’s Keith!";
 
 /** On to the next bit, by its one button. */
 export const press = (now: Lesson): Lesson => (now.step === "door" ? { ...now, step: "ask" } : now.step === "clue" ? { ...now, step: "guess", nudge: undefined } : now);

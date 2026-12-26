@@ -24,7 +24,7 @@
 
 **On your own:** pick who's knocking and press "Answer the door". Hold the button and talk, or type. Try "What does it say on your parcel?" for a clue, then a different idea. "Give me a hint" gives you one. Chat about the paper in between, or he'll wonder. When you've got it, press "I know his name!" and say the name.
 
-**First time?** `/learn` is five taps, or say it out loud.
+**First time?** `/learn` takes half a minute: what you’re after, and how to talk.
 
 **With somebody:** press "Play a friend" (`/friend`), pick who they'll be and send the link. They get a secret name and answer from their own phone. Two browsers will do.
 

@@ -30,6 +30,7 @@ function Asking() {
   const ask = async () => { setBusy(true); hush(); await warm(); const now = await micNow(), got = await worked(); cool(); setBusy(false); if (got || now === "yes") return leave(false); setAsked(true); setMic(now); };
   return (
     <dialog ref={box} className="ask-first" aria-label="Before you open the door" onCancel={(e) => { e.preventDefault(); hush(); doneAsking(false); }}>
+      <h2 tabIndex={-1} autoFocus>Somebody’s at the door. You talk, they talk back.</h2>
       <div className="hear">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" /><path d="M15.500 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11" /></svg>
         <p><b>{muted ? "Your sound’s off. He talks." : "Sound on. He talks."}</b></p>

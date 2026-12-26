@@ -32,7 +32,7 @@ export const How = () => (
   <main className="comic">
     <Back />
     <h1>How it works</h1>
-    <a className="btn main" href="/learn">Show me how, in 45 seconds</a>
+    <a className="btn main" href="/learn">Show me how, in half a minute</a>
     <ol className="strip">
       <Bit pic="knock" alt="A man in a paper crown squashes his fist and his face against the glass in your front door. Your doormat says OH NO.">You’ve got about two minutes. The clock stops while he’s talking.</Bit>
       <Bit pic="parcel" you="What’s on the parcel?" them="Just my initial, a big K. It saves on ink." note="Starts with K" alt="He’s on the step with your parcel, delighted to be asked.">Be clever. Get a clue.</Bit>

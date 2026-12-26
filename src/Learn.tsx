@@ -4,7 +4,7 @@ import { Signal, Suspicion, Top, useScene } from "./bits";
 import { useStart } from "./Home";
 import { hasPlayed } from "./keys";
 import { ASKS, lovely } from "../shared/met";
-import { AIM, AND_IF, ask, BEGIN, canTalk, cluesOf, EXAMPLE, guessName, hears, LINES, lineOf, NAMES, PARTNER, press, tipOf, WHY, type LineId, type Wrong } from "./lesson";
+import { AIM, AND_IF, ask, BEGIN, canTalk, cluesOf, EXAMPLE, guessName, GUNGE, hears, LINES, lineOf, NAMES, PARTNER, press, tipOf, WHY, YES, type LineId, type Wrong } from "./lesson";
 import { hush, useMumbling } from "./mumble";
 import { readyNoises } from "./noises";
 import { pic } from "./pic";
@@ -32,6 +32,9 @@ function sayTheirs(id: keyof typeof MET) {
 
 /** Stands in till the round's own arrives. */
 const Note = ({ clues, onGot }: { clues: string[]; his: string; onGot?: () => void }) => <div className="note"><Notepad clues={clues} />{onGot && <button type="button" className="btn" onClick={onGot}>I know his name!</button>}</div>;
+
+/** What he says, and who he is. It's the round's own speech bubble, with a name on it, or as near as we've got. */
+const His = ({ text }: { text: string }) => <div className="bubble his"><small>Your neighbour</small><p aria-live="polite">{text}</p></div>;
 
 /** A label on your partner, out there on the path, because nobody'd know who that is otherwise. It follows them up it. */
 function There() {
@@ -111,17 +114,15 @@ function Lesson({ go }: { go: Go }) {
       {!quiet && eyebrows > 0 && <div className="tells look-here"><Suspicion level={eyebrows} /></div>}
       {step === "ask" && !eyebrows && <p className="aim">Find out his name. Don’t ask him.</p>}
       {!quiet && clues.length > 0 && <div className={`found ${step === "clue" ? "look-here" : ""}`}><Note clues={clues} his="his" onGot={step === "clue" ? () => setNow(press) : undefined} /></div>}
-      {theirs && !done ? <Bubble by="partner" text={theirs === "asking" || theirs === "asked" ? MET.met : MET[theirs]} thinking={false} /> : mess === "gunge" ? null : <Bubble text={LINES[mess === "not" ? (`not-${wrong}` as const) : line].text.replaceAll("...", "…").replace(/'(\w+)'/g, "‘$1’").replace(/'/g, "’")} thinking={false} />}
+      {theirs && !done ? <Bubble by="partner" text={theirs === "asking" || theirs === "asked" ? MET.met : MET[theirs]} thinking={false} /> : mess === "gunge" ? null : <His text={LINES[mess === "not" ? (`not-${wrong}` as const) : line].text.replaceAll("...", "…").replace(/'(\w+)'/g, "‘$1’").replace(/'/g, "’")} />}
       {step === "door" && <There />}
       <div className="gap" />
       <div className="controls">
-        {mess === "if" ? <p ref={coach} tabIndex={-1} className="tip" aria-live="polite">{AND_IF}</p>
-        : mess ? miss && !won && <h1 className="this">“This is… {miss}!”</h1>
-        : won && !done ? <h1 className="this">“This is… Keith!”</h1>
+        {mess || (won && !done) ? <h1 className="this" key={mess} aria-live="polite">{mess === "if" ? AND_IF : gunged ? GUNGE : mess ? `“This is… ${miss}!”` : YES}</h1>
         : <>
           <p ref={coach} tabIndex={-1} className={`tip ${step === "door" || done ? "opening" : ""}`} key={tip} aria-live="polite">{step === "door" ? <><b>{AIM}</b> <span>{WHY}</span></> : done ? <><b>Your turn!</b> <span>{tip}</span></> : tip}</p>
           {step === "door" && <button type="button" className="btn huge press" onClick={() => setNow(press)}>How?</button>}
-          {canTalk(step) && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold or tap to talk"} placeholder={name ? "His name" : "Say something"} send="Say it" onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
+          {canTalk(step) && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold and talk"} placeholder={name ? "His name" : "Say something"} send="Say it" onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
           {step === "ask" && <div className="or"><span>Try</span><button type="button" onClick={() => setNow(ask(now, "parcel"))}>“{EXAMPLE}”</button></div>}
           {name && <div className="or"><span>Is it</span>{NAMES.map((n, i) => <span key={n}>{i > 0 && "or "}<button type="button" disabled={n !== "Keith" && tried.includes(n)} onClick={() => setNow(guessName(now, n))}>{n}</button>{i > 0 && "?"}</span>)}</div>}
           {done && <><Signal />{error}<button type="button" className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button></>}

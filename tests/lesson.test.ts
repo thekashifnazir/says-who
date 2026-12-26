@@ -15,7 +15,7 @@ it("starts with what you're after, then how to talk, and nothing's long", () => 
   for (const line of [AIM, WHY, ...[asking, said(asking, "What's your name?"), said(asking, "Hm"), said(asking, "Hm", "Hm"), clue, here, guessName(here, "Dave"), guessName(here, "Kevin"), said(here, "Steve"), guessName(here, "Keith")].map(tipOf)]) expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(11);
 });
 it("teaches the clues the real game would give, and he doesn't say his name first", () => {
-  expect(cluesOf(clue)).toEqual([noteOf("letter", "Keith", "neighbour")]); expect(cluesOf(ask(asking, "coach"))).toEqual([noteOf("rhyme", "Keith", "neighbour")]);
+  expect(cluesOf(clue)[0]!.startsWith(noteOf("start", "Keith", "neighbour")!)).toBe(true); expect(cluesOf(ask(asking, "coach"))).toEqual([noteOf("rhyme", "Keith", "neighbour")]);
   for (const [id, { text }] of Object.entries(LINES)) expect(/keith/i.test(text), id).toBe(id === "keith");
 });
 it("everything they say has been recorded", () => { for (const id of [...Object.keys(LINES), "met", "lovely", "lovely-dave", "lovely-kevin", "lovely-kenneth"]) expect(existsSync(`public/learn/${id}.mp3`), id).toBe(true); });

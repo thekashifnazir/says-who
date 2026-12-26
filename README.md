@@ -80,7 +80,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **Something to keep** | A daft way to remember that name, and one tip about names from a real study |
 | **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
 
-**New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) is five taps, or say it out loud. **Had enough?** The menu lets you give up, start again or go home.
+**New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) takes half a minute: what you’re after, and how to talk. **Had enough?** The menu lets you give up, start again or go home.
 
 ### Pick who’s knocking
 
