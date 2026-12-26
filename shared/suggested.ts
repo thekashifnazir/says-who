@@ -30,7 +30,7 @@ export function suggested(whole: string): Suggested | null {
   const said = mainProp(asks) || !CARRIES_ON.test(asks) ? asks : whole, prop = mainProp(said);
   if (!prop || BLUNT.test(said) || ASTRAY.test(said)) return null;
   switch (prop) {
-    case "label": if (!/\b(parcel|package|envelope)|\b(the|that|your|this) label\b/i.test(said) || /\b(should|shall|do|can) i\b/i.test(said)) return null;
+    case "label": if (!/\b(parcel|package)|\b(the|that|your|this) label\b/i.test(said) || /\b(should|shall|do|can) i\b/i.test(said)) return null;
     // falls through
     case "mug": return READS.test(said) && !OTHERWISE.test(said) ? prop : null;
     case "tag": return /\bbadge/i.test(said) && READS.test(said) && !OTHERWISE.test(said) ? prop : null;
@@ -52,7 +52,7 @@ const ANSWERS: Record<Suggested, Record<Told, string[]>> = {
   },
   mug: {
     letter: ["It's got a big {letter} on it{m}.", "Just a {letter}{m}, for my initial.", "There's a {letter} on the side{m}. That's me."],
-    count: ["It's got my whole name on{m}. All {count} letters.", "My name{m}. It's {count} letters, so it goes right round to the handle.", "It says my name{m}, which is {count} letters."],
+    count: ["It's got my whole name on{m}. All {count} letters.", "My name{m}. It's {count} letters, just under the rim.", "It says my name{m}, which is {count} letters."],
     rhyme: ["It's got my name on{m}. It sounds a bit like '{rhyme}'.", "It says my name{m}, which sounds a bit like '{rhyme}'.", "My name{m}, and that sounds a bit like '{rhyme}'."],
     last: ["My hand's in the way{m}, but my name ends with a {last}.", "The front's worn off{m}. You can see my name ends with a {last}.", "It's my name{m}, and it ends with a {last}, just by the handle."],
     vowels: ["It's got my name on{m}. There are {vowels} in it.", "My name{m}, in curly writing. You can count {vowels}.", "It says my name{m}. That's got {vowels} in it."],

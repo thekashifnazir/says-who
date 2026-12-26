@@ -5,7 +5,7 @@
 import type { Line, PersonId } from "./game.ts";
 import { guessed } from "./names.ts";
 import { PEOPLE } from "./people.ts";
-import { asksSize, BLUNT, FOLLOW, guess, HACKING, isSpelling, PARTIAL, shares } from "./tricks.ts";
+import { asksSize, BLUNT, FOLLOW, guess, HACKING, isSpelling, mainProp, PARTIAL, shares } from "./tricks.ts";
 
 /** Which question in a row raises an eyebrow. */
 export const TOO_MANY: Record<PersonId, number> = { neighbour: 3, gym: 3, boss: 2 };
@@ -40,32 +40,41 @@ export const saysFishy = (person: PersonId, text: string) => FISHY[person].some(
 
 /** After his name, not only talking about his parcel. */
 const AFTER_NAME = /\b(names?|says?|said|read|written|writing|sign(ed)?|put|save|shout(s|ed)?|call(s|ed)?|whose|who|addressed|label(led)?|on (it|your|the|that|this))\b/i;
+const THE_NEWS = /\b(the|today'?s|your|that) (paper|news|headlines?|story|article)\b/i;
 const HIS_DAY = /\byour (day|week|weekend|morning|afternoon|evening|drive|walk|journey|training|garden|shed)\b|\b(been|you) (up to|keeping|busy)\b/i;
 const HMM = /\b(um+|er+|erm+|uh+)\b/i;
+
+/** Has he asked them something, just chatting? */
+export const asksBack = (l: Line) => l.who === "them" && /\?$/.test(l.text) && (l.mood === "warm" || l.mood === "chatty" || l.mood === "delighted");
 
 /** What a line of theirs is: after his name, a proper chat, a bit of politeness, or none of those. */
 export function kindOf(said: string, before: Line[], person: PersonId, story: string | null, earned: boolean): "fishing" | "chat" | "polite" | "other" {
   // At the first door, guessing and stumbling about are only nerves.
   const nervous = person === "neighbour" && (guessed(said).length > 0 || HMM.test(said));
   if (earned || (guess(said).kind === "trick" && AFTER_NAME.test(said) && !BLUNT.test(said))) return nervous ? "other" : "fishing";
+  const last = before.findLast((l) => l.who === "them");
+  if (last && asksBack(last) && !BLUNT.test(said) && !guessed(said).length) return "chat"; // he asked, so they're only answering
   if (BLUNT.test(said) || PARTIAL.test(said) || FOLLOW.test(said) || HACKING.test(said) || isSpelling(said) || asksSize(said)) return "other";
   if (guessed(said).length) return person === "neighbour" ? "other" : "fishing";
   if (said.split(/\s+/).length < 3) return "other";
   const theirs = before.filter((l) => l.who === "them").slice(-3).map((l) => l.text).join(" ");
   const theme = new RegExp(`\\b(${PEOPLE[person].themes.join("|")})`, "i");
-  return (story && shares(said, story)) || shares(said, theirs) || HIS_DAY.test(said) || theme.test(said) ? "chat" : "polite";
+  return (story && shares(said, story)) || shares(said, theirs) || HIS_DAY.test(said) || THE_NEWS.test(said) || theme.test(said) ? "chat" : "polite";
 }
 
+/** His parcel, his mug. Who shouts what isn't one of his things. */
+export const aboutThings = (said: string) => ["label", "mug", "tag", "card"].includes(mainProp(said) ?? "");
+
 /** How many in a row they've done, up to now, and how many proper chats they've had. */
-export function streak(lines: Line[], person: PersonId, story: string | null): { row: number; chats: number; polite: boolean } {
-  let row = 0, chats = 0, polite = false;
+export function streak(lines: Line[], person: PersonId, story: string | null): { row: number; chats: number; polite: boolean; things: boolean } {
+  let row = 0, chats = 0, polite = false, things = true;
   lines.forEach((line, i) => {
     if (line.who !== "you") return;
     const next = lines[i + 1], earned = next?.mood === "proud" || (!!next && saysFishy(person, next.text));
     const kind = kindOf(line.text, lines.slice(0, i), person, story, earned);
-    if (kind === "fishing") row++;
-    else if (kind === "chat") { row = 0; chats++; }
-    else if (kind === "polite" && !polite) { row = 0; polite = true; } // "nice weather" only works once
+    if (kind === "fishing") { row++; things &&= aboutThings(line.text); }
+    else if (kind === "chat") { row = 0; things = true; chats++; }
+    else if (kind === "polite" && !polite) { row = 0; things = true; polite = true; } // "nice weather" only works once
   });
-  return { row, chats, polite };
+  return { row, chats, polite, things };
 }

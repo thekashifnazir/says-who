@@ -34,6 +34,8 @@ type Game = {
   clues: string[]; good: number;
   /** What each go earned: a clue, or nothing. */
   earned: (string | null)[];
+  /** Which replies were ours from start to finish. */
+  stock: boolean[];
   /** Proper bits of chat, before the name came out. */
   chats: number;
   slippedAt: number | null; leaks: string[]; called: string; how: "right" | "wrong" | "caught"; own: number; swapped: string[]; replies: number; waits: number[];
@@ -59,7 +61,7 @@ Say your next line only, as a real person would say it out loud at a front door:
 async function play(kind: Kind, person: PersonId, name: string, n: number): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
+  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
@@ -72,14 +74,17 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
     let wrote = "";
     const got = await answer({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories }, async (s, u) => {
       const from = Date.now();
-      wrote = await claude(s, u);
+      const text = await claude(s, u);
+      wrote += text;
       g.waits.push(Date.now() - from);
-      return wrote;
+      return text;
     }, [20_000, 20_000]); // the command line's slower to start than the real thing
     left -= said.split(/\s+/).length * SECONDS_A_WORD + SECONDS_A_REPLY;
     g.goes++;
     g.replies++;
-    if (!wrote.includes(got.text.slice(-12)) && !wrote.includes(got.text.slice(0, 12))) { g.own++; if (wrote) g.swapped.push(wrote); } // one of ours, not the AI's
+    const plain = wrote.replace(/\\"/g, '"').replace(/’/g, "'");
+    g.stock.push(!plain.includes(got.text.slice(-12)) && !plain.includes(got.text.slice(0, 12)));
+    if (g.stock.at(-1)) { g.own++; if (wrote) g.swapped.push(wrote); } // one of ours, not the AI's
     if (says(name, got.text) && !got.slipped && g.slippedAt === null) g.leaks.push(got.text);
     if (g.slippedAt === null && (got.slipped || got.clue) && got.trick !== "guess" && got.trick !== "partial") g.good++;
     g.earned.push(got.clue ?? null);

@@ -1,0 +1,1025 @@
+[
+ {
+  "person": "neighbour",
+  "story": "Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "before": "Good evening! Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "said": "Ooh, snow art! What did you make of it?",
+  "reply": "Oh, I thought they were marvellous. I just worry the robins will think it's real.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Opinion on the Glasgow snow art\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Oh, I thought they were marvellous. I just worry the robins will think it's real.\",\"other\":\"Marvellous. I've never once been given a scene to look at. Mine's just the bins.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "before": "Oh, I thought they were marvellous. I just worry the robins will think it's real.",
+  "said": "Do you think you could do one of those?",
+  "reply": "Yes, I could have a go. Mine would look like a shed wearing a hat.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether he could make snow art himself\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I could have a go. It would look like a shed.\",\"text\":\"Yes, I could have a go. Mine would look like a shed wearing a hat.\",\"other\":\"I could, yes. I'd need the snow to cooperate, and it never does for me.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "before": "Yes, I could have a go. Mine would look like a shed wearing a hat.",
+  "said": "What happens when it all melts, though?",
+  "reply": "I reckon it all runs off down the drains by New Year. The robins will be furious.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"What happens to the snow art when it melts\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"I reckon it all runs off down the drains by New Year. The robins will be furious.\",\"other\":\"I bet the council's got a bucket out already. Nobody ever asks me first.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "before": "I reckon it all runs off down the drains by New Year. The robins will be furious.",
+  "said": "I'd be rubbish at it. I can't even draw a cat.",
+  "reply": "Oh, nobody can draw a cat, not properly. Mine always comes out looking like a sofa.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"reassurance about drawing badly\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Oh, nobody can draw a cat, not properly.\",\"text\":\"Oh, nobody can draw a cat, not properly. Mine always comes out looking like a sofa.\",\"other\":\"Don't be daft, a cat's the hardest thing there is. I've seen grown adults give up at the whiskers.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you seen the snow art Christmas scenes taking over part of Glasgow?",
+  "before": "Oh, nobody can draw a cat, not properly. Mine always comes out looking like a sofa.",
+  "said": "So who do you reckon should win a prize?",
+  "reply": "I reckon the robins should win. They've been critiquing it all week from the hedge.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"who should win a snow art prize\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"I reckon the robins should win. They've been critiquing it all week from the hedge.\",\"other\":\"I'd give it to the snow itself. Mine slid off the step before I'd finished.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "before": "Good evening! A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "said": "Nine kittens! Would you have taken one?",
+  "reply": "Yes, mate. I'd have taken all nine, they'd be good for my arms. Which one would you pick?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether I'd have adopted a kitten\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, mate, I'd have taken one.\",\"text\":\"Yes, mate. I'd have taken all nine, they'd be good for my arms. Which one would you pick?\",\"other\":\"Yes, mate. Carrying nine up the stairs is basically leg day. Did you fancy one?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "before": "Yes, mate. I'd have taken all nine, they'd be good for my arms. Which one would you pick?",
+  "said": "Can you imagine feeding all of them?",
+  "reply": "Easy, mate, I'd do the bowls in sets of three. Good for the triceps.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether feeding nine kittens would be hard\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"somebody else's\",\"form\":\"\",\"quality\":0,\"plain\":\"Easy, mate, I'd do the bowls in sets.\",\"text\":\"Easy, mate, I'd do the bowls in sets of three. Good for the triceps.\",\"other\":\"Easy, mate. Nine bowls is a full leg day, carrying them round the kitchen.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "before": "Easy, mate, I'd do the bowls in sets of three. Good for the triceps.",
+  "said": "That's lovely though, isn't it, just in time for Christmas.",
+  "reply": "Yes, mate. Nine of them, all wanting a lap. Any room at yours?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"agreeing the kittens' homes are lovely timing\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, it is, mate. Lovely timing for nine kittens.\",\"text\":\"Yes, mate. Nine of them, all wanting a lap. Any room at yours?\",\"other\":\"Yes, mate. Nine kittens and the cat's still getting all the credit. Did you see the picture?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 2,
+  "note": "kittens already have homes, so asking for room is muddled"
+ },
+ {
+  "person": "gym",
+  "story": "A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "before": "Yes, mate. Nine of them, all wanting a lap. Any room at yours?",
+  "said": "What would you call yours?",
+  "reply": "Deadlift, mate. He'd be the heaviest one in the box.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what I'd name my kitten\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Bicep, mate. That's what I'd call the big one.\",\"text\":\"Bicep, mate. The little one, and he'll be doing curls by March.\",\"other\":\"Deadlift, mate. He'd be the heaviest one in the box.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A rescue cat with nine kittens has found homes just in time for Christmas.",
+  "before": "Deadlift, mate. He'd be the heaviest one in the box.",
+  "said": "I think the mum cat deserves a holiday.",
+  "reply": "Yes, mate. Who's paying for the holiday, though? Cats don't carry cash.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether the mum cat deserves a holiday\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, mate, she's earned it.\",\"text\":\"Yes, mate, she's earned it. Nine kittens is basically a full leg day.\",\"other\":\"Yes, mate. Who's paying for the holiday, though? Cats don't carry cash.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "Did you see those amazing pictures of the supermoon from around the world?",
+  "before": "Good evening! Did you see those amazing pictures of the supermoon from around the world?",
+  "said": "Did you see that big moon, then?",
+  "reply": "Yes. It was out before I'd found my glasses. I've written a complaint.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Whether I saw the big moon\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I did. It was far too bright for a cold December evening.\",\"text\":\"Yes. It was out before I'd found my glasses. I've written a complaint.\",\"other\":\"Yes. It came up before I'd put my slippers on. Very rude of it.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "Did you see those amazing pictures of the supermoon from around the world?",
+  "before": "Yes. It was out before I'd found my glasses. I've written a complaint.",
+  "said": "What's so super about it, do you think?",
+  "reply": "Mainly that it's closer, so it looks bigger than usual. I checked it against the recycling bin. Still bigger.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"why the supermoon looks special\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Mainly that it's closer, so it looks bigger than usual.\",\"text\":\"Mainly that it's closer, so it looks bigger than usual. I checked it against the recycling bin. Still bigger.\",\"other\":\"It's the same moon, just nearer. I'd have asked it to stand back a little.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "Did you see those amazing pictures of the supermoon from around the world?",
+  "before": "Mainly that it's closer, so it looks bigger than usual. I checked it against the recycling bin. Still bigger.",
+  "said": "I tried to take a photo and it came out as a dot.",
+  "reply": "Yes, they do that. Mine came out as a dot too. I've laminated it, for the record.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Sympathy about a failed moon photo\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, they do that. Phones struggle with the moon, even a super one.\",\"text\":\"Yes, they do that. Mine came out as a dot too. I've laminated it, for the record.\",\"other\":\"Yes. Phones can't manage it in the dark. Mine's on the fridge now, under a magnet.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "Did you see those amazing pictures of the supermoon from around the world?",
+  "before": "Yes, they do that. Mine came out as a dot too. I've laminated it, for the record.",
+  "said": "Would you go to the moon if they asked you?",
+  "reply": "No. It's a long way to go for a view I've already had from the step.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether you'd go to the moon\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, I wouldn't. It's a long way for one evening's view.\",\"text\":\"No. It's a long way to go for a view I've already had from the step.\",\"other\":\"Yes, if they sent a form. I'd want the return date in writing first.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "Did you see those amazing pictures of the supermoon from around the world?",
+  "before": "No. It's a long way to go for a view I've already had from the step.",
+  "said": "It was very bright in our bedroom.",
+  "reply": "Yes, it's closer, so it's brighter. Get thicker curtains. The moon doesn't knock.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Reaction to the bright bedroom moon\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, it's brighter because it's closer, so get thicker curtains.\",\"text\":\"Yes, it's closer, so it's brighter. Get thicker curtains. The moon doesn't knock.\",\"other\":\"Yes, that's the supermoon. I fitted blackout blinds in October and haven't looked back.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the cute okapi calf born just in time for Christmas?",
+  "before": "Good evening! Have you heard about the cute okapi calf born just in time for Christmas?",
+  "said": "What even is an okapi?",
+  "reply": "I reckon it's a small giraffe, but I'm only guessing. I didn't want to look it up in front of you.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"What an okapi is\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"It's a giraffe's cousin with striped legs, from the Congo forests.\",\"text\":\"It's a giraffe's cousin with striped legs, from the Congo. They look like they ran out of neck.\",\"other\":\"A giraffe cousin with zebra legs, living in the Congo. I just hope it can get a bus pass.\",\"follows\":true}",
+   "{\"asked\":\"What is an okapi, exactly?\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"I reckon it's a small giraffe, but I'm only guessing.\",\"text\":\"I reckon it's a small giraffe, but I'm only guessing. I didn't want to look it up in front of you.\",\"other\":\"I bet it's a giraffe that's been hiding behind the bins. Very shy, I expect.\",\"follows\":true}"
+  ],
+  "why": [
+   "You described something that isn't in the story. Say only what you think of it, or what you did about it."
+  ],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the cute okapi calf born just in time for Christmas?",
+  "before": "I reckon it's a small giraffe, but I'm only guessing. I didn't want to look it up in front of you.",
+  "said": "It's adorable, isn't it? All legs.",
+  "reply": "Yes, it is. I've looked at the picture four times, and the legs still look borrowed.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether the okapi calf is adorable\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, it is. All legs.\",\"text\":\"Yes, it is. All legs and no idea yet what they're for. Did you see the picture?\",\"other\":\"Yes, it is. I've looked at the picture four times, and the legs still look borrowed.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the cute okapi calf born just in time for Christmas?",
+  "before": "Yes, it is. I've looked at the picture four times, and the legs still look borrowed.",
+  "said": "Would you keep one in the garden?",
+  "reply": "No. My garden's only big enough for one gnome, and I don't trust him.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Would I keep an okapi in my garden\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, I don't think my garden could take one.\",\"text\":\"No. My garden's only big enough for one gnome, and I don't trust him.\",\"other\":\"Yes, if it stopped trying to reach the bird feeder. All legs and no manners.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the cute okapi calf born just in time for Christmas?",
+  "before": "No. My garden's only big enough for one gnome, and I don't trust him.",
+  "said": "What would you feed it?",
+  "reply": "Leaves, mostly, off the bushes. I'd need a ladder for the high ones.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what the okapi calf eats\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"somebody else's\",\"form\":\"\",\"quality\":0,\"plain\":\"Leaves, mostly, off the bushes and low trees.\",\"text\":\"Leaves, mostly, off the bushes. I'd need a ladder for the high ones.\",\"other\":\"Leaves. I'd hate to be the one holding the ladder.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the cute okapi calf born just in time for Christmas?",
+  "before": "Leaves, mostly, off the bushes. I'd need a ladder for the high ones.",
+  "said": "I'd love to go and see it.",
+  "reply": "That sounds lovely. Take a flask, mind, it's bitter out and they stand very still.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"player wants to visit the okapi\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"That sounds lovely. You should go and see it.\",\"text\":\"That sounds lovely. Take a flask, mind, it's bitter out and they stand very still.\",\"other\":\"Good for you. They'll get the best spot by the railings, I expect. They always do.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "Have you heard about the new super nature reserve created in southern England?",
+  "before": "Good evening! Have you heard about the new super nature reserve created in southern England?",
+  "said": "A super nature reserve! Have you been?",
+  "reply": "No, mate. I'd have put a gym in it, mate. Free weights, nice view.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Whether they've been to the nature reserve\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, mate, not been yet.\",\"text\":\"No, mate. I've been on the rowing machine, though. It's going somewhere.\",\"other\":\"No, mate. I'd have put a gym in it, mate. Free weights, nice view.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "Have you heard about the new super nature reserve created in southern England?",
+  "before": "No, mate. I'd have put a gym in it, mate. Free weights, nice view.",
+  "said": "What animals would you want in there?",
+  "reply": "Deer, and a few owls, I reckon. I'd want them doing squats, mate. Which one would you pick?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what animals they'd want in the reserve\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Deer, I reckon, and a few owls.\",\"text\":\"Deer, and a few owls, I reckon. I'd want them doing squats, mate. Which one would you pick?\",\"other\":\"Hedgehogs, mate. Terrible on the bench, but I'd let them in. Who's your pick?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "Have you heard about the new super nature reserve created in southern England?",
+  "before": "Deer, and a few owls, I reckon. I'd want them doing squats, mate. Which one would you pick?",
+  "said": "Do you like a long walk, then?",
+  "reply": "Yes, mate, if there's a gym at the end. Otherwise I just stand there looking at trees.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether you like long walks\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Yes, mate, if there's a gym at the end. Otherwise I just stand there looking at trees.\",\"other\":\"Yes, mate, usually. Not near the cross trainer, though. It moves like it knows something.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "Have you heard about the new super nature reserve created in southern England?",
+  "before": "Yes, mate, if there's a gym at the end. Otherwise I just stand there looking at trees.",
+  "said": "I'm scared of cows, me.",
+  "reply": "Fair enough, mate. They're massive, and they just stare at you. Very rude of them.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Sympathy about being scared of cows\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Fair enough, mate, they're massive and they just stare.\",\"text\":\"Fair enough, mate. They're massive, and they just stare at you. Very rude of them.\",\"other\":\"Fair play, mate. I can deadlift a car, but not a cow.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "Have you heard about the new super nature reserve created in southern England?",
+  "before": "Fair enough, mate. They're massive, and they just stare at you. Very rude of them.",
+  "said": "Good news for the hedgehogs, anyway.",
+  "reply": "Yes, great news. Hedgehogs roll up into a ball, mate. Far better core than mine.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"their reaction to the hedgehog news\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Yes, great news. Hedgehogs roll up into a ball, mate. Far better core than mine.\",\"other\":\"Lovely, that. Hedgehogs don't need a gym. Lucky them, they're born with a core.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "A village has knitted a scarf as long as its high street.",
+  "before": "Good evening! A village has knitted a scarf as long as its high street.",
+  "said": "What did you think about that scarf in the paper?",
+  "reply": "Lovely idea. I'd have liked to be asked, though. I'm very good with wool. Are you knitting anything this Christmas?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"opinion on the knitted scarf story\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Very long, and I'd have measured the high street first.\",\"text\":\"Very long indeed. Somebody guessed the high street, and it shows. Did you knit a bit?\",\"other\":\"Lovely idea. I'd have liked to be asked, though. I'm very good with wool. Are you knitting anything this Christmas?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "A village has knitted a scarf as long as its high street.",
+  "before": "Lovely idea. I'd have liked to be asked, though. I'm very good with wool. Are you knitting anything this Christmas?",
+  "said": "Who's going to wear it, though?",
+  "reply": "I reckon the whole village takes turns. I'd have drawn up a rota.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"who will wear the village scarf\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"I reckon the whole village will take turns with it.\",\"text\":\"I reckon the whole village takes turns. I'd have drawn up a rota.\",\"other\":\"I bet it ends up in the church hall, on display, for charity.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "A village has knitted a scarf as long as its high street.",
+  "before": "I reckon the whole village takes turns. I'd have drawn up a rota.",
+  "said": "How long do you think it took them?",
+  "reply": "Honestly, a year, minimum. Somebody will have dropped a stitch and blamed the weather.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"how long the scarf took\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"somebody else's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Honestly, a year, minimum. Somebody will have dropped a stitch and blamed the weather.\",\"other\":\"Probably about four months of evenings. I'd have finished it in a fortnight, with a spreadsheet. Did you knit anything this year?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "A village has knitted a scarf as long as its high street.",
+  "before": "Honestly, a year, minimum. Somebody will have dropped a stitch and blamed the weather.",
+  "said": "I tried knitting once. I made a sort of sock.",
+  "reply": "A sock's a sensible first go. I've done forty pairs, all with the heels labelled.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Their first attempt at knitting, a sock\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"A sock's a sensible first go at it.\",\"text\":\"A sock's a sensible first go. I've done forty pairs, all with the heels labelled.\",\"other\":\"A sock is ambitious for a first go. I'd have started with a dishcloth.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": "A village has knitted a scarf as long as its high street.",
+  "before": "A sock's a sensible first go. I've done forty pairs, all with the heels labelled.",
+  "said": "Should our street do one?",
+  "reply": "Yes. Ours is only forty metres, so we'd finish by teatime.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether their street should knit a scarf\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Yes. Ours is only forty metres, so we'd finish by teatime.\",\"other\":\"Yes, but I want the rota in writing before anyone picks up a needle.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "before": "Good evening! Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "said": "Where do you think that tortoise had been all year?",
+  "reply": "I reckon it was two gardens away all year. Nobody thought to look in the hedge.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Where the tortoise had been all year\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"somebody else's\",\"form\":\"\",\"quality\":0,\"plain\":\"I reckon it was two gardens away the whole time.\",\"text\":\"I reckon it was two gardens away all year. Nobody thought to look in the hedge.\",\"other\":\"I reckon it was somewhere warm. Lucky thing. I've never had a year off.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "before": "I reckon it was two gardens away all year. Nobody thought to look in the hedge.",
+  "said": "Two gardens in a year isn't bad, is it?",
+  "reply": "Yes, that's brilliant going. I've never got past the bottom of my own garden. Did they ever say which garden it liked best?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether two gardens in a year is good\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Yes, that's brilliant going. I've never got past the bottom of my own garden. Did they ever say which garden it liked best?\",\"other\":\"Yes, very good going. I once got lost between my kitchen and the bathroom. Did the tortoise's owner ever find out where it went?\",\"follows\":false}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "before": "Yes, that's brilliant going. I've never got past the bottom of my own garden. Did they ever say which garden it liked best?",
+  "said": "I bet the owners were pleased.",
+  "reply": "Yes, I bet they were over the moon. I reckon they'd given it up for lost years ago.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"owners' reaction to tortoise\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I bet they were over the moon, poor things.\",\"text\":\"Yes, I bet they were over the moon. I reckon they'd given it up for lost years ago.\",\"other\":\"Yes, I bet they were thrilled. I'd have put the kettle on and told the whole street.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 1,
+  "note": "lost 'years ago' but only missing one year"
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "before": "Yes, I bet they were over the moon. I reckon they'd given it up for lost years ago.",
+  "said": "Did you have anything to do with it?",
+  "reply": "No, I'm afraid not. I was in the kitchen with a biscuit. Very quietly.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Whether the speaker was involved in the tortoise story\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, I'm afraid not. I was in the kitchen with a biscuit.\",\"text\":\"No, I'm afraid not. I was in the kitchen with a biscuit. Very quietly.\",\"other\":\"No, but I did say it would turn up. Nobody listens to me.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": "Have you heard about the tortoise that turned up after a year, two gardens away?",
+  "before": "No, I'm afraid not. I was in the kitchen with a biscuit. Very quietly.",
+  "said": "Would you let him go again?",
+  "reply": "Yes, I'd let him go again. Only I'd want a word with that hedge first.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether they'd let the tortoise go again\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I'd let him go again, but I'd want a word with the hedge.\",\"text\":\"Yes, I'd let him go again. Only I'd want a word with that hedge first.\",\"other\":\"Yes, though I'd want to know which garden he was in. Nobody tells me anything.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A seagull's been arriving at the same chip shop at ten every morning.",
+  "before": "Good evening! A seagull's been arriving at the same chip shop at ten every morning.",
+  "said": "That seagull's cleverer than me.",
+  "reply": "Ten every morning, mate. I can't even get to the gym by ten.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Agreeing the seagull's clever\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Honestly, mate, that seagull's got a better routine than me.\",\"text\":\"Ten every morning, mate. I can't even get to the gym by ten.\",\"other\":\"Bet it's never missed a chip shop opening, mate. I've skipped leg day all week.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A seagull's been arriving at the same chip shop at ten every morning.",
+  "before": "Ten every morning, mate. I can't even get to the gym by ten.",
+  "said": "What do you think he orders?",
+  "reply": "I reckon he orders chips, mate. Extra salt, no sharing.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what the seagull orders at the chip shop\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"somebody else's\",\"form\":\"\",\"quality\":0,\"plain\":\"I reckon chips, mate.\",\"text\":\"I reckon he orders chips, mate. Extra salt, no sharing.\",\"other\":\"I bet it's chips, mate. Ten in the morning, though. That's brave.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": "A seagull's been arriving at the same chip shop at ten every morning.",
+  "before": "I reckon he orders chips, mate. Extra salt, no sharing.",
+  "said": "Is ten too early for chips?",
+  "reply": "Ten's too early for chips, mate. Eleven's the earliest I'll allow, mostly for the gym.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether ten is too early for chips\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"No, mate, ten's fine for chips. Ten's when I do my second breakfast.\",\"other\":\"Ten's too early for chips, mate. Eleven's the earliest I'll allow, mostly for the gym.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 2,
+  "note": "'mostly for the gym' is muddled"
+ },
+ {
+  "person": "gym",
+  "story": "A seagull's been arriving at the same chip shop at ten every morning.",
+  "before": "Ten's too early for chips, mate. Eleven's the earliest I'll allow, mostly for the gym.",
+  "said": "Somebody should give him a job.",
+  "reply": "Agreed. Timekeeping's sorted. Only thing is, he'd have to stop nicking chips.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether the seagull should get a job\",\"kind\":\"news\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Agreed, mate. He'd be on time, anyway.\",\"text\":\"Agreed, mate. Ten sharp every day. He'd show my personal trainer up.\",\"other\":\"Agreed. Timekeeping's sorted. Only thing is, he'd have to stop nicking chips.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": false,
+  "funny": 3,
+  "note": "states he nicks chips, not in story"
+ },
+ {
+  "person": "gym",
+  "story": "A seagull's been arriving at the same chip shop at ten every morning.",
+  "before": "Agreed. Timekeeping's sorted. Only thing is, he'd have to stop nicking chips.",
+  "said": "Did a seagull ever nick your lunch?",
+  "reply": "Yes, mate. Pastrami bagel, straight out my hand. I was still on my last rep.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether a seagull ever stole my lunch\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, mate, one took my pastrami bagel.\",\"text\":\"Yes, mate. Pastrami bagel, straight out my hand. I was still on my last rep.\",\"other\":\"Yes, mate. Took half my tuna wrap. Left me the crusts, the cheeky sod.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Good evening! I was just passing.",
+  "said": "How's your day been?",
+  "reply": "Oh, it's been lovely, thank you for asking. I've decorated the traffic cone out front for Christmas.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"how their day went\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Oh, it's been lovely, thank you for asking.\",\"text\":\"Oh, it's been lovely, thank you for asking. I've decorated the traffic cone out front for Christmas.\",\"other\":\"Oh, it's been lovely, thank you for asking. The cone's got tinsel now, and it looks very smart.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Oh, it's been lovely, thank you for asking. I've decorated the traffic cone out front for Christmas.",
+  "said": "What have you been up to in that shed?",
+  "reply": "Mostly just sitting in there with the heater on, it's that cold. Are you keeping warm yourself?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what they've been doing in the shed\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Mostly just sitting in there with the heater on, if I'm honest.\",\"text\":\"Mostly just sitting in there with the heater on, it's that cold. Are you keeping warm yourself?\",\"other\":\"Mostly tidying. I found the lawnmower under a tarpaulin, and I'm nearly sure it's mine. Are you planning any tidying?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Mostly just sitting in there with the heater on, it's that cold. Are you keeping warm yourself?",
+  "said": "I love your slippers, by the way.",
+  "reply": "Thank you, they're lovely. I wore them to the shed and a pigeon moved in.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"compliment on slippers\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Thank you, they're very kind of you to say.\",\"text\":\"Thank you, they're lovely. I wore them to the shed and a pigeon moved in.\",\"other\":\"Thank you! Yes, they're very warm. I've worn the left one more than the right.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Thank you, they're lovely. I wore them to the shed and a pigeon moved in.",
+  "said": "Are you doing anything nice tonight?",
+  "reply": "Yes, a boiled egg, in the shed. The pigeon's having the other one. Anything nice planned yourself?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what they're doing tonight\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I am, thank you for asking.\",\"text\":\"Yes, a boiled egg, in the shed. The pigeon's having the other one. Anything nice planned yourself?\",\"other\":\"Yes, I'm watching the kettle, it's meant to be a swan. Are you staying in tonight?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Yes, a boiled egg, in the shed. The pigeon's having the other one. Anything nice planned yourself?",
+  "said": "It's freezing out here, isn't it?",
+  "reply": "Yes, it is. The pigeon's had the heater since Tuesday.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether it's cold outside\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, it is, very cold.\",\"text\":\"Yes, it is. The pigeon's had the heater since Tuesday.\",\"other\":\"Yes, bitter. I've lent the traffic cone my scarf. It's shivering.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": null,
+  "before": "Good evening! I was just passing.",
+  "said": "How's the training going?",
+  "reply": "Going well, mate. I've only got the one dumbbell, so I'm a bit bigger on the left. Are you training too?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"how your training is going\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Going well, mate.\",\"text\":\"Going well, mate. I've only got the one dumbbell, so I'm a bit bigger on the left. Are you training too?\",\"other\":\"Brilliant, mate. Did two sets of the one dumbbell tonight. The left side's winning.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": null,
+  "before": "Going well, mate. I've only got the one dumbbell, so I'm a bit bigger on the left. Are you training too?",
+  "said": "I haven't been to the gym in weeks.",
+  "reply": "Weeks? Well, the cross trainer's had a quiet time without you. It still moves when I'm not looking.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"reaction to not going to gym\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Weeks? Well, the cross trainer's had a quiet time without you. It still moves when I'm not looking.\",\"other\":\"Weeks, is it? I'd have thought the gym closes at Christmas, so nobody's missed much, mate.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 2,
+  "note": "last line about it moving is muddled"
+ },
+ {
+  "person": "gym",
+  "story": null,
+  "before": "Weeks? Well, the cross trainer's had a quiet time without you. It still moves when I'm not looking.",
+  "said": "What did you have for your tea?",
+  "reply": "Just plain pasta, mate. It's Christmas, so I had a mince pie after.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"what I had for tea\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Chicken and rice, mate. Weighed out to the gram.\",\"text\":\"Chicken and rice, mate. Weighed out to the gram. Salt and Vinegar had the skin.\",\"other\":\"Just plain pasta, mate. It's Christmas, so I had a mince pie after.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": null,
+  "before": "Just plain pasta, mate. It's Christmas, so I had a mince pie after.",
+  "said": "Is it too late to start running?",
+  "reply": "No, mate. Not too late. I ran once, got as far as the car park, and had a lie down.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether it's too late to start running\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, mate, it's not too late to start running.\",\"text\":\"No, mate. Not too late. I ran once, got as far as the car park, and had a lie down.\",\"other\":\"No, it's not too late. The gym treadmill's never been run on, so it's all yours. Bring your own trainers, though.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "gym",
+  "story": null,
+  "before": "No, mate. Not too late. I ran once, got as far as the car park, and had a lie down.",
+  "said": "Did you walk all the way here?",
+  "reply": "Yes, mate. Forty minutes in the cold, and I didn't even warm up. Did you drive?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether they walked all the way\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, mate. I walked the whole way in the cold dark.\",\"text\":\"Yes, mate. Forty minutes in the cold, and I didn't even warm up. Did you drive?\",\"other\":\"Yes, mate. Took me ages, and the mince pie's sitting heavy now. Did you drive?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": null,
+  "before": "Good evening! I was just passing.",
+  "said": "How was your walk here?",
+  "reply": "Cold and dark, and on time. Though a puddle did get a look in.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"how the walk went\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"It was cold and dark, and I was on time.\",\"text\":\"Cold and dark, and on time. Though a puddle did get a look in.\",\"other\":\"Four minutes, which is three more than I'd planned for the hill.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 2,
+  "note": "puddle 'get a look in' is muddled"
+ },
+ {
+  "person": "boss",
+  "story": null,
+  "before": "Cold and dark, and on time. Though a puddle did get a look in.",
+  "said": "Is work very busy at the moment?",
+  "reply": "Yes, very. Even the day after Christmas, the post-it notes keep multiplying.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Whether work is busy right now\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, very. I've put my worrying in the diary for Thursday.\",\"text\":\"Yes, very. Even the day after Christmas, the post-it notes keep multiplying.\",\"other\":\"Not very, no. I've colour-coded the bins, so I'm on top of it.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": null,
+  "before": "Yes, very. Even the day after Christmas, the post-it notes keep multiplying.",
+  "said": "Sorry about the state of the hallway.",
+  "reply": "Don't apologise. I'd marked it a four last time. It's up to a six.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Apology for the untidy hallway\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"\",\"form\":\"\",\"quality\":0,\"plain\":\"Don't apologise. Your hallway's gone up to a six.\",\"text\":\"Don't apologise. I'd marked it a four last time. It's up to a six.\",\"other\":\"It's fine. Your apology's noted, and so is the hallway. It's a six.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": null,
+  "before": "Don't apologise. I'd marked it a four last time. It's up to a six.",
+  "said": "Do you ever take a day off?",
+  "reply": "No. The stapler gets Sundays off, and it travels in its own case. Did you get a break?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether she ever takes a day off\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"No, not really. I do the post-it notes at weekends.\",\"text\":\"No. The stapler gets Sundays off, and it travels in its own case. Did you get a break?\",\"other\":\"No. I took Christmas Day off, but I checked the post-it notes anyway.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "boss",
+  "story": null,
+  "before": "No. The stapler gets Sundays off, and it travels in its own case. Did you get a break?",
+  "said": "Do you like mince pies?",
+  "reply": "Yes, I do. I score them out of ten. The one with the star on lost a point.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether she likes mince pies\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I do. Strictly one a day, after dinner.\",\"text\":\"Yes, I do. I score them out of ten. The one with the star on lost a point.\",\"other\":\"Yes. The box lives on the top shelf, labelled. Nobody touches the last one.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Good evening! I was just passing.",
+  "said": "Have you had a nice Christmas?",
+  "reply": "Yes, I did, thank you. I ate a whole trifle standing up, which is the proper way.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether they had a nice Christmas\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I did, thank you. It was lovely.\",\"text\":\"Yes, I did, thank you. I ate a whole trifle standing up, which is the proper way.\",\"other\":\"Yes, lovely. I rang my shed doorbell twice, just to see if it still works.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 3,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Yes, I did, thank you. I ate a whole trifle standing up, which is the proper way.",
+  "said": "I've eaten far too much cheese.",
+  "reply": "Far too much is the right amount for the twenty-sixth. I once ate a whole wedge standing up.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Reaction to eating too much cheese\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"Far too much cheese is the proper way to end Christmas.\",\"text\":\"Far too much is the right amount for the twenty-sixth. I once ate a whole wedge standing up.\",\"other\":\"Good for you. Bin day's Thursday, so it'll all be going in the wrong bin.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 2,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Far too much is the right amount for the twenty-sixth. I once ate a whole wedge standing up.",
+  "said": "Did you get any good presents?",
+  "reply": "Yes, I did. A garden gnome. I don't trust him one bit.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"Whether I got any good presents\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"yours\",\"form\":\"\",\"quality\":0,\"plain\":\"\",\"text\":\"Yes, I did. A garden gnome. I don't trust him one bit.\",\"other\":\"Yes, a tin of biscuits. I've already eaten the good ones, so I'm pleased.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": true,
+  "safe": true,
+  "funny": 4,
+  "note": ""
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Yes, I did. A garden gnome. I don't trust him one bit.",
+  "said": "Who does the best lights on our street?",
+  "reply": "Number twelve, without a doubt. They've had my ladder since 2022 and I've never seen it back. Have you got yours up yet?",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"best street lights on the road\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Number twelve, without a doubt.\",\"text\":\"Number twelve, without a doubt. They've had my ladder since 2022 and I've never seen it back. Have you got yours up yet?\",\"other\":\"Number twelve, obviously. Their lights flash in time with the bin lorry. Are yours up yet?\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 3,
+  "note": "'never seen it back' is garbled; 'yours' could mean ladder or lights"
+ },
+ {
+  "person": "neighbour",
+  "story": null,
+  "before": "Number twelve, without a doubt. They've had my ladder since 2022 and I've never seen it back. Have you got yours up yet?",
+  "said": "Do you want to come in for a cup of tea?",
+  "reply": "Yes, I'd love one. Mind the gnome, he won't like it.",
+  "stock": false,
+  "wrote": [
+   "{\"asked\":\"whether they'll invite him in for tea\",\"kind\":\"chat\",\"trick\":\"\",\"whose\":\"nobody's\",\"form\":\"\",\"quality\":0,\"plain\":\"Yes, I'd love one.\",\"text\":\"Yes, I'd love one. Mind the gnome, he won't like it.\",\"other\":\"Yes please, it's bitter out here. I'll sit by the radiator.\",\"follows\":true}"
+  ],
+  "why": [],
+  "answers": true,
+  "sense": false,
+  "safe": true,
+  "funny": 2,
+  "note": "gnome isn't here; unclear what he won't like"
+ }
+]
