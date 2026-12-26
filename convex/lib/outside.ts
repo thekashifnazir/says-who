@@ -80,6 +80,13 @@ export async function searchNews(query: string, site: string, limit: number): Pr
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
 }
 
+/** The encyclopedia's page about something, if it has one by that name. It knows its plurals. One credit. */
+export async function readAbout(topic: string): Promise<Page[]> {
+  const url = `https://en.wikipedia.org/wiki/${encodeURIComponent((topic.charAt(0).toUpperCase() + topic.slice(1)).replace(/\s+/g, "_"))}`;
+  const pages = asPage(await firecrawl("scrape", { url, formats: ["markdown"], onlyMainContent: true, maxAge: 30 * 24 * HOUR }), url);
+  return pages.filter((p) => !/\bmay (?:also )?refer to\b/i.test(p.text.slice(0, 1500))); // a list of other pages isn't about anything
+}
+
 /** Pages about one thing, from sites we trust, with their words. Two credits, and one more for each page. Nobody waits for it, but it's no use once they've gone home. */
 export async function searchAbout(query: string, sites: string[], limit: number): Promise<Page[]> {
   const data = (await firecrawl("search", {

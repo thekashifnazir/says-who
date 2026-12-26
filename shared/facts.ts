@@ -65,5 +65,7 @@ const known = (topic: string): Known | undefined => {
 const at = (f: Known) => `https://en.wikipedia.org/wiki/${encodeURI(f.page)}`;
 /** What we already know about it, if it's nothing but that: "old trains" is, and "train robberies" isn't. */
 export function knownFact(topic: string): Truth | null { const f = known(topic); return f ? { text: f.text, site: "en.wikipedia.org", url: at(f) } : null; }
+/** All the pairs we've checked by hand, for when there's nothing fresher. */
+export const QUIZZES: Two[] = FACTS.flatMap((f) => (f.quiz ? [{ fact: f.quiz.fact, fib: f.quiz.fib, url: at(f) }] : []));
 /** And something else that's true, with something that isn't. */
 export function knownQuiz(topic: string): Two | null { const f = known(topic); return f?.quiz ? { fact: f.quiz.fact, fib: f.quiz.fib, url: at(f) } : null; }

@@ -172,6 +172,7 @@ export default defineSchema({
     standin: v.optional(v.boolean()), // they didn't come out in time, so it's one of ours
     work: v.optional(v.string()),
     shared: v.optional(v.boolean()),
+    beat: v.optional(v.number()), // the maker's quickest right answer when they sent them, in seconds. The only thing a friend's told about them
     hidden: v.optional(v.boolean()), // somebody reported them
     until: v.number(),
   })
@@ -179,7 +180,7 @@ export default defineSchema({
     .index("by_until", ["until"]),
 
   /** What Firecrawl found about something people love, for a month, so the next one who loves it costs nothing. No fact means we looked, and there wasn't a good one. */
-  facts: defineTable({ topic: v.string(), fact: v.optional(truth), quiz: v.optional(quiz), until: v.number() }).index("by_topic", ["topic"]).index("by_until", ["until"]),
+  facts: defineTable({ topic: v.string(), way: v.optional(v.number()), fact: v.optional(truth), quiz: v.optional(quiz), until: v.number() }).index("by_topic", ["topic"]).index("by_until", ["until"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })

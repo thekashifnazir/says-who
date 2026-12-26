@@ -1,6 +1,6 @@
 import { cleanup, vResultValidator, vWorkflowId, WorkflowManager, type WorkflowId } from "@convex-dev/workflow";
 import { ConvexError, v, type Infer } from "convex/values";
-import { MAX_WORDS, type GuestSeen } from "../shared/game.ts";
+import { MAX_WORDS, SECONDS, type GuestSeen } from "../shared/game.ts";
 import type { Guest, GuestStep } from "../shared/guest.ts";
 import { openerFor } from "../shared/brain.ts";
 import { knownFact } from "../shared/facts.ts";
@@ -13,7 +13,7 @@ import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { checkKey, trimTo } from "./lib/host.ts";
-import { canReadNews, modelFromSettings, searchAbout } from "./lib/outside.ts";
+import { canReadNews, modelFromSettings, readAbout, searchAbout } from "./lib/outside.ts";
 import { voiceFor } from "../shared/cast.ts";
 import { connection, limits } from "./limits";
 import { storyFor } from "./news";
@@ -93,12 +93,15 @@ export const forgot = mutation({
 
 /** One hobby, one look-up, however it's typed. */
 const filed = (topic: string) => topic.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/(?<=\p{L}{3})s$/u, "");
+/** Put it up when the looking gets better, and whatever came back empty before is looked up again. */
+const WAY = 2;
 /** Ours, or somebody else's who loves the same thing. With no fact in it, we've looked this month and there was nothing good. Null means nobody's looked. */
 async function alreadyKnow(ctx: QueryCtx, topic: string): Promise<{ fact?: Truth; quiz?: Two } | null> {
   const fact = knownFact(topic);
   if (fact) return { fact };
   const kept = topic ? await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", filed(topic))).first() : null;
-  return kept && { ...(kept.fact ? { fact: kept.fact } : {}), ...(kept.quiz ? { quiz: kept.quiz } : {}) };
+  if (!kept || (!kept.fact && kept.way !== WAY)) return null;
+  return { ...(kept.fact ? { fact: kept.fact } : {}), ...(kept.quiz ? { quiz: kept.quiz } : {}) };
 }
 
 /** What there is to go on. */
@@ -116,11 +119,21 @@ export const look = internalAction({
   args: { id: v.id("guests") },
   returns: v.null(),
   handler: async (ctx, { id }): Promise<null> => {
-    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 1200 }), from = Date.now();
+    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 1200 });
     if (!g?.looking || !ask || !canReadNews() || grim(g.topic)) return null;
     if (!(await limits.limit(ctx, "dayLook")).ok || !(await limits.limit(ctx, "monthLook")).ok) { console.info("No look-ups left"); return null; }
-    const pages = await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), read = Date.now(), found = await findTruth(pages, g.topic, ask);
-    console.info(`Firecrawl took ${read - from}ms for ${pages.length} pages, and Claude took ${Date.now() - read}ms and ${found ? "found something" : "found nothing good"}`); // never what it was about
+    // The encyclopedia first: it's one credit, quick, and nearly always enough. A search is four, so only if that's no good.
+    let found: Awaited<ReturnType<typeof findTruth>> = null, broke = false;
+    for (const [where, read] of [["the encyclopedia", () => readAbout(g.topic)], ["a search", () => searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2)]] as const) {
+      const from = Date.now();
+      try {
+        const pages = await read(), got = Date.now();
+        found = pages.length ? await findTruth(pages, g.topic, ask) : null;
+        console.info(`Firecrawl read ${pages.length} from ${where} in ${got - from}ms, and Claude took ${Date.now() - got}ms and found ${found ? (found.quiz ? "a fact and a pair" : "a fact") : "nothing good"}`); // never what it was about
+      } catch (error) { broke = true; console.warn(`Nothing from ${where}:`, String(error).slice(0, 80)); }
+      if (found) break;
+    }
+    if (!found && broke) return null; // that's not the same as there being nothing, so the next one can try
     const { quiz, ...fact } = found ?? { quiz: undefined };
     await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...("text" in fact ? { fact } : {}), ...(quiz ? { quiz } : {}) });
     if ("text" in fact) await ctx.runMutation(internal.guests.looked, { id, fact, ...(quiz ? { quiz } : {}) });
@@ -131,7 +144,9 @@ export const remember = internalMutation({
   args: { topic: v.string(), fact: v.optional(s.truth), quiz: v.optional(s.quiz) },
   returns: v.null(),
   handler: async (ctx, { topic, fact, quiz }) => {
-    if (!(await alreadyKnow(ctx, topic))) await ctx.db.insert("facts", { topic: filed(topic), ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}), until: Date.now() + MONTH });
+    if (await alreadyKnow(ctx, topic)) return null;
+    for (const old of await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", filed(topic))).take(5)) await ctx.db.delete("facts", old._id);
+    await ctx.db.insert("facts", { topic: filed(topic), way: WAY, ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}), until: Date.now() + MONTH });
     return null;
   },
 });
@@ -280,7 +295,7 @@ export const sweep = internalMutation({ args: { workflowId: vWorkflowId }, retur
 
 const vComing = v.object({
   code: v.string(), mine: v.boolean(), state: v.union(v.literal("making"), v.literal("ready"), v.literal("sorry")), topic: v.string(), steps: v.array(v.object({ step: s.guestStep, at: v.number() })),
-  guest: v.union(s.guestSeen, v.null()), fact: v.union(s.truth, v.null()), sorry: v.union(s.sorry, v.null()), standin: v.boolean(), /** Firecrawl's still on it. */ looking: v.boolean(),
+  guest: v.union(s.guestSeen, v.null()), fact: v.union(s.truth, v.null()), sorry: v.union(s.sorry, v.null()), standin: v.boolean(), /** Firecrawl's still on it. */ looking: v.boolean(), /** The time to beat, in seconds, if whoever sent them got it. */ beat: v.union(v.number(), v.null()),
 });
 /** Somebody on their way, or at the door. Only whoever made them can see it, till they send them round. */
 export const coming = query({
@@ -288,11 +303,11 @@ export const coming = query({
   returns: v.union(vComing, v.null()),
   handler: async (ctx, { code, key }): Promise<Infer<typeof vComing> | null> => {
     const own = ours(code);
-    if (own) return { code, mine: false, state: "ready", topic: "", steps: [], guest: seen(own), fact: null, sorry: null, standin: false, looking: false };
+    if (own) return { code, mine: false, state: "ready", topic: "", steps: [], guest: seen(own), fact: null, sorry: null, standin: false, looking: false, beat: null };
     const g = await byCode(ctx, code), mine = g?.key === key;
     if (!g || (!mine && (!g.shared || g.hidden || g.state !== "ready"))) return null;
     const dressed = g.state === "ready" || g.steps.some((t) => t.step === "dressed");
-    return { code: g.code, mine, state: g.state, topic: mine ? g.topic : "", steps: mine ? g.steps : [], guest: dressed && g.guest ? seen(g.guest) : null, fact: mine ? (g.fact ?? null) : null, sorry: g.sorry ?? null, standin: mine && Boolean(g.standin), looking: mine && Boolean(g.looking) };
+    return { code: g.code, mine, state: g.state, topic: mine ? g.topic : "", steps: mine ? g.steps : [], guest: dressed && g.guest ? seen(g.guest) : null, fact: mine ? (g.fact ?? null) : null, sorry: g.sorry ?? null, standin: mine && Boolean(g.standin), looking: mine && Boolean(g.looking), beat: g.beat ?? null };
   },
 });
 
@@ -308,6 +323,13 @@ export async function comeRound(ctx: MutationCtx, code: string, key: string): Pr
   return { guest: { ...them, ...(fact ? { fact } : {}), voice: them.voice || voiceFor(them), name: nameFor(them, lately.flatMap((d) => d.name ?? [])) }, from: g?.code ?? code, waiting: g?.key === key && Boolean(g?.looking) };
 }
 
+/** Their quickest right answer with this one, in whole seconds, from our own clock and never the phone's. Undefined if they've not got it yet. */
+async function quickest(ctx: QueryCtx, g: Doc<"guests">): Promise<number | undefined> {
+  const doors = (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(100)).filter((d) => d.from === g.code && d.ending?.how === "right");
+  const times = await Promise.all(doors.map(async (d) => (d.total ?? SECONDS) - ((await ctx.db.query("cards").withIndex("by_code", (q) => q.eq("code", d.code)).unique())?.spare ?? 0)));
+  return times.length ? Math.max(1, Math.round(Math.min(...times))) : undefined;
+}
+
 /** Sends them round to a friend. They're kept for a month, and it's a new name every time. */
 export const share = mutation({
   args: { code: v.string(), key: v.string() },
@@ -318,7 +340,10 @@ export const share = mutation({
     const g = await byCode(ctx, code);
     if (!g || g.state !== "ready" || (g.key !== key && !g.shared)) throw new ConvexError(GONE);
     if (g.hidden) throw new ConvexError("Somebody reported this one, so they’re staying in.");
-    if (g.key === key) await ctx.db.patch("guests", g._id, { shared: true, until: Date.now() + MONTH });
+    if (g.key === key) {
+      const beat = await quickest(ctx, g);
+      await ctx.db.patch("guests", g._id, { shared: true, until: Date.now() + MONTH, ...(beat && beat < (g.beat ?? Infinity) ? { beat } : {}) }); // rounds only last a week, so an old best stays
+    }
     return null;
   },
 });

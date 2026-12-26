@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QUIZZES } from "../shared/facts";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { showWords } from "../convex/lib/outside";
@@ -96,12 +97,15 @@ describe("at the end of a round", () => {
     await g.choose(0, jo);
     expect((await g.see())!.told).toBeNull();
   });
-  it("starts with the story they were chatting about, never repeats one, and then there isn't one", async () => {
+  it("starts with the story they were chatting about, never repeats one, and then it's one of ours till they've had the lot", async () => {
     const t = start(), seen: string[] = [];
     await paper(t, 3);
     for (let i = 0; i < 3; i++) seen.push((await (await round(t)).see())!.lines.find((l) => l.startsWith("Fact"))!);
     expect(seen[0]).toBe("Fact number 0.");
     expect(new Set(seen).size).toBe(3);
+    const ours = new Set<string>();
+    for (const _ of QUIZZES) ours.add((await (await round(t)).see())!.lines.find((l) => QUIZZES.some((q) => q.fact === l))!);
+    expect(ours.size).toBe(QUIZZES.length);
     expect(await (await round(t)).see()).toBeNull();
     expect((await (await round(t, jo)).see())).toBeTruthy(); // somebody else hasn't had any
   });
@@ -113,10 +117,12 @@ describe("at the end of a round", () => {
     expect(first).toBeGreaterThan(4);
     expect(first).toBeLessThan(26);
   });
-  it("there's no quiz on a day without one, and a round ends just the same", async () => {
+  it("there's one of ours on a day without any", async () => {
     const t = start();
     await t.mutation(internal.news.save, { day: "2026-12-26", lines: [LINE], sources: [URL1], at: Date.now() });
-    expect(await (await round(t)).see()).toBeNull();
+    const { lines, told } = (await (await round(t)).see())!;
+    expect(told).toBeNull();
+    expect(QUIZZES.some((q) => lines.includes(q.fact) && lines.includes(q.fib))).toBe(true);
   });
   it("its photos go when the paper does, and ones nobody wanted go straight away", async () => {
     const t = start(), unwanted = await store(t);

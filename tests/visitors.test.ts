@@ -159,7 +159,7 @@ describe("at the door", () => {
     expect([...two.lines].sort()).toEqual([quiz.fact, quiz.fib].sort());
     await t.mutation(api.twos.choose, { code, key: sam, pick: 0 });
     expect((await t.query(api.twos.view, { code, key: sam }))!.told).toMatchObject({ real: two.lines.indexOf(quiz.fact), url: quiz.url });
-    expect(await t.query(api.twos.view, { code: await play(), key: sam })).toBeNull(); // they've had that one, and there's no paper here
+    expect((await t.query(api.twos.view, { code: await play(), key: sam }))!.lines).not.toContain(quiz.fact); // they've had that one
     expect(JSON.stringify(await see(t, from))).not.toContain(quiz.fib);
   });
 
@@ -200,6 +200,33 @@ describe("at the door", () => {
     });
   });
 
+  it("reads the encyclopedia first, searches only if that's no good, and doesn't give up on a hobby because Firecrawl was down", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "x"); vi.stubEnv("FIRECRAWL_API_KEY", "x");
+    const quote = "The harmonica is also known as a French harp or a mouth organ in some places.", line = "The harmonica is also known as a French harp or mouth organ.", asked: string[] = [];
+    let page: { status: number; text: string } = { status: 200, text: quote }, down = false;
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      if (url.includes("firecrawl")) {
+        asked.push(url.split("/").at(-1)!);
+        if (down) return new Response("", { status: 500 });
+        return Response.json({ data: url.endsWith("scrape") ? { markdown: page.text, metadata: { title: "Harmonica", statusCode: page.status } } : { web: [{ url: "https://www.bbc.co.uk/x", title: "Harmonicas", markdown: quote }] } });
+      }
+      const find = init.body.includes("You find one true");
+      return Response.json({ stop_reason: "end_turn", content: [{ type: "text", text: find ? JSON.stringify({ facts: [{ page: 1, quote, line, fib: "" }] }) : '{"good":[1]}' }] });
+    });
+    const t = start(), go = async (topic: string) => {
+      asked.length = 0;
+      const id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: "x", topic, looking: true, state: "making", steps: [], began: 0, until: Date.now() + 1e9 }));
+      await t.action(internal.guests.look, { id });
+      const fact = await t.run(async (ctx) => { const g = (await ctx.db.get("guests", id))!; await ctx.db.delete("guests", id); return g.fact; });
+      return [asked.join(" "), fact?.site, (await t.run((ctx) => ctx.db.query("facts").collect())).length];
+    };
+    down = true; expect(await go("harmonicas")).toEqual(["scrape search", undefined, 0]);
+    down = false; expect(await go("harmonicas")).toEqual(["scrape", "en.wikipedia.org", 1]);
+    page = { status: 404, text: "Nothing here" }; expect(await go("harmonica playing")).toEqual(["scrape search", "bbc.co.uk", 2]);
+    page = { status: 200, text: `Harmonica may refer to:\n\n${quote}` }; expect(await go("mouth harmonicas")).toEqual(["scrape search", "bbc.co.uk", 3]);
+    vi.unstubAllEnvs();
+  });
+
   it("goes round to a friend once it's been sent, with a different name each time", async () => {
     const t = start(), from = await made(t);
     expect(await see(t, from, jo)).toBeNull();
@@ -212,6 +239,30 @@ describe("at the door", () => {
     for (const d of await t.run((ctx) => ctx.db.query("doors").collect())) names.add(d.name!);
     expect(names.size).toBe(4);
     expect(await (await t.fetch(`/who/${from}`)).text()).toContain("Your plumber’s at your door");
+  });
+
+  it("dares a friend with the maker's quickest right answer, and nothing else about them", async () => {
+    const t = start(), from = await made(t);
+    const play = async (key: string, seconds: number, right = true) => {
+      const { code } = await t.mutation(api.games.start, { key, person: "guest", guest: from }), door = () => t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!), { name, resumes } = await door();
+      vi.setSystemTime(Math.max(resumes ?? 0, Date.now()) + seconds * 1000);
+      await t.mutation(api.games.introduce, { code, key, words: right ? name! : "Zebedee" });
+    };
+    await play(sam, 20, false);
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    expect((await see(t, from, jo))!.beat).toBeNull(); // they never got it
+    await play(sam, 60);
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    expect((await see(t, from, jo))!.beat).toBeGreaterThanOrEqual(60); expect((await see(t, from, jo))!.beat).toBeLessThanOrEqual(61);
+    await play(sam, 90); await play(jo, 5); // a slower one, and the friend's, change nothing
+    await t.mutation(api.guests.share, { code: from, key: jo });
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    expect((await see(t, from, jo))!.beat).toBeLessThanOrEqual(61); expect((await see(t, from, jo))!.beat).toBeGreaterThanOrEqual(60);
+    await play(sam, 30);
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    expect((await see(t, from, sam))!.beat).toBeLessThanOrEqual(31);
+    expect(JSON.stringify(await see(t, from, jo))).not.toMatch(/Zebedee|goes|lines/);
+    expect(await see(t, "1", jo)).toMatchObject({ beat: null });
   });
 
   it("is hidden at once when it's reported", async () => {

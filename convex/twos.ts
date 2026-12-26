@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { knownQuiz } from "../shared/facts.ts";
+import { knownQuiz, QUIZZES } from "../shared/facts.ts";
 import type { Who } from "../shared/game.ts";
 import { siteOf, type Box, type Two } from "../shared/twos.ts";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -20,24 +20,18 @@ export async function offer(ctx: MutationCtx, door: Doc<"doors">, two: Made) {
   await ctx.db.patch("doors", door._id, { two: { fact, fib, url, boxes, ...(shot ? { shot } : {}), first: Math.random() < 0.5 } });
 }
 
-/** As a round ends. If they've come about something they love, it's about that, unless you've had it already. */
+/**
+ * As a round ends. About what they love, if they've come with something. Then one from today's paper, about the story they've been
+ * chatting about if there is one. And if there's no paper, one of ours, so there's always a pair. Never one they've had before.
+ */
 export async function offerPair(ctx: MutationCtx, door: Doc<"doors">) {
-  if (door.guest && door.from) {
-    const row = await ctx.db.query("guests").withIndex("by_code", (q) => q.eq("code", door.from!)).unique(), two = row?.quiz ?? knownQuiz(row?.topic || door.guest.look.love || "");
-    if (two && !(await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(200)).some((d) => d.two?.fact === two.fact)) return await offer(ctx, door, { ...two, boxes: [] });
-  }
-  await offerToday(ctx, door);
-}
-
-/** The one about the story they've been chatting about if they can, and never one they've had before. */
-export async function offerToday(ctx: MutationCtx, door: Doc<"doors">) {
   if (door.mode !== "solo") return;
-  const today = await twosToday(ctx);
-  if (!today.length) return;
   // Rounds are kept as long as the paper is, so this is every pair they could have seen.
-  const had = new Set((await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(200)).map((d) => d.two?.fact));
-  const fresh = today.filter((t) => !had.has(t.fact)), about = fresh.filter((t) => t.url === door.paper?.url), from = about.length ? about : fresh;
-  if (from.length) await offer(ctx, door, from[Math.floor(Math.random() * from.length)]!);
+  const had = new Set((await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(200)).map((d) => d.two?.fact)), fresh = <T extends Two>(list: T[]) => list.filter((t) => !had.has(t.fact));
+  const row = door.from ? await ctx.db.query("guests").withIndex("by_code", (q) => q.eq("code", door.from!)).unique() : null, own = door.guest ? (row?.quiz ?? knownQuiz(row?.topic || door.guest.look.love || "")) : null;
+  const today = fresh(await twosToday(ctx)), about = today.filter((t) => t.url === door.paper?.url), plain = (list: Two[]): Made[] => fresh(list).map((t) => ({ ...t, boxes: [] }));
+  const from = [plain(own ? [own] : []), about, today, plain(QUIZZES)].find((list) => list.length);
+  if (from) await offer(ctx, door, from[Math.floor(Math.random() * from.length)]!);
 }
 
 const which = v.union(v.literal(0), v.literal(1));
