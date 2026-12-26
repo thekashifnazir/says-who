@@ -23,7 +23,7 @@ export function PickFriend({ go }: { go: Go }) {
       <p>They hide the name. You get it out of them.</p>
       <Signal />{error}
       <div className="faces">{PEOPLE_IDS.map((id) => (
-        <button key={id} className="btn face" disabled={busy} onClick={() => void run(async () => { const { code } = await invite({ key: playerKey(), person: id }); go(`/d/${code}`); })}>
+        <button key={id} data-who={id} className="btn face" disabled={busy} onClick={() => void run(async () => { const { code } = await invite({ key: playerKey(), person: id }); go(`/d/${code}`); })}>
           <i aria-hidden="true" style={{ backgroundImage: `url(${pic(`/studio/${id}-open-laptop.webp`)})` }} /><span><b>{WHO[id].title}</b>{WHO[id].about}</span>
         </button>
       ))}</div>

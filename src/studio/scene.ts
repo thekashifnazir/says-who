@@ -18,6 +18,7 @@ export const STARE = 2.3;
 export const SLAM = 2.45;
 /** How long the page takes to swap its still picture for this one, in seconds. Door.tsx and door.css go by it too. */
 export const FADE = 0.4;
+const LOUD = 9; // raps, so his first three goes
 const PUSH = 0.24; // how long the door takes to get there
 
 /** No graphics chip: the processor would have to draw every dot, at about eight pictures a second. */
@@ -59,7 +60,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   const bin = (g: T.Object3D) => g.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as T.Material[]) { (m as T.MeshToonMaterial).map?.dispose(); m.dispose(); } } });
   function build() {
     for (const s of [out?.set, inside?.set]) if (s) { scene.remove(s); bin(s); }
-    out = street(p); inside = hall(p, blur.texture); lights = [...out.lights, ...inside.lights];
+    out = street(p); inside = hall(p, blur.texture, cue.person); lights = [...out.lights, ...inside.lights];
     scene.add(out.set, inside.set); flashed = -1;
   }
 
@@ -118,8 +119,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const { ending } = cue, caught = ending === "caught", placed = cam.set, gone = caught ? since - SLAM : -1, bang = gone >= 0;
     const closed = !cue.open, shut = closed || bang, s = shut ? p.shut : p.open;
     if (bang && !slammed) { slammed = true; if (!still) sfx.slam(); }
-    // He knocks whenever he gets round to it. Only the first couple of goes make a noise.
-    if (closed && !still && who.move.raps !== raps) { raps = who.move.raps; rap = 1; if (heard++ < 6) sfx.knock(); dispatchEvent(new CustomEvent("knock", { detail: { rap: who.move.rap } })); } // the page joins in
+    // He knocks whenever he gets round to it. You always hear it, but it's softer once you've had the idea.
+    if (closed && !still && who.move.raps !== raps) { raps = who.move.raps; rap = 1; sfx.knock(heard++ < LOUD ? 1 : 0.5); dispatchEvent(new CustomEvent("knock", { detail: { rap: who.move.rap } })); } // the page joins in
     rap = Math.max(0, rap - dt * 8);
     // The door swings back and bounces off the wall.
     if (still) hinge = shut ? 0 : 1;
@@ -228,7 +229,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   return {
     cue(c) {
       const was = cue; cue = c;
-      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); settle(); }
+      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); build(); cam.set = false; settle(); } // their own hall comes with them
       if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
       else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();

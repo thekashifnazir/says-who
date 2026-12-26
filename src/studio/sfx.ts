@@ -23,8 +23,8 @@ function noise(c: AudioContext, at: number, long: number, loud: number, from: nu
   s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random()); s.stop(t + long + 0.05);
 }
 export const sfx = {
-  /** One rap on the wood. The door plays it three times. */
-  knock() { const c = out(); if (!c) return; note(c, 210, 0, 0.09, 0.34, "sine", 95); note(c, 480, 0, 0.04, 0.1, "square", 260); noise(c, 0, 0.05, 0.16, 1400, 500); },
+  /** One rap on the wood. The door plays it three times. `k` is how loud, up to 1. */
+  knock(k = 1) { const c = out(); if (!c) return; note(c, 210, 0, 0.09, 0.34 * k, "sine", 95); note(c, 480, 0, 0.04, 0.1 * k, "square", 260); noise(c, 0, 0.05, 0.16 * k, 1400, 500); },
   /** The latch, then the hinge. */
   open() { const c = out(); if (!c) return; note(c, 900, 0, 0.04, 0.08, "square", 500); note(c, 300, 0.05, 0.08, 0.16, "sine", 130); noise(c, 0.1, 0.5, 0.1, 300, 1100); note(c, 310, 0.16, 0.36, 0.022, "sawtooth", 470); note(c, 100, 0.62, 0.16, 0.2, "sine", 55); },
   /** Boots on snow. `near` is 0 at the gate to 1 on the step. */

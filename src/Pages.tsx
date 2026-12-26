@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { TITLE } from "../shared/title";
+import { Back } from "./Back";
 
 /** The detail, for anyone who wants it. The front page only links here. */
 const Page = ({ title, children }: { title: string; children: ReactNode }) => (
-  <main className="words"><a className="brand" href="/">{TITLE}</a><h1>{title}</h1>{children}<p><a className="btn main" href="/">Back to the door</a></p></main>
+  <main className="words"><Back /><h1>{title}</h1>{children}<p><a className="btn main" href="/">Back to the door</a></p></main>
 );
 
 export { How } from "./How";
@@ -31,7 +31,7 @@ export const Privacy = () => (
 export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
-    <p>Everybody at the door is made up. Their lines are written by Claude, an AI, and spoken by voices made with ElevenLabs. Nobody real was copied.</p>
+    <p>Everybody at the door is made up. Their lines are written by Claude, an AI, and spoken by voices made with ElevenLabs. Nobody real was copied. The music’s made with ElevenLabs too.</p>
     <p>The news photos belong to the sites they came from, and link back to them. If one’s yours and you’d like it taken down, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
     <p>Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>
