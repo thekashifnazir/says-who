@@ -5,6 +5,8 @@
 .twisted.bad { background: #ff6f57; }
 .path:has(.twisted) b { animation: jump 0.45s 2; }
 /* Where the clock's squeezed, it borrows the room next door, or all of its own. */
+@media (max-width: 799px) { .tells { position: relative; } .path { position: static; } .twisted { inset: 0.15rem 0.2rem 0.15rem 3.1rem; } }
+:is([data-room="low"], [data-room="tiny"]) .twisted { padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.02; }
 [data-room="wide"] .tells, .when { position: relative; }
 [data-room="wide"] .path, .when .path { position: static; }
 [data-room="wide"] .twisted { inset: 0.15rem 0.2rem 0.15rem 3.1rem; }
