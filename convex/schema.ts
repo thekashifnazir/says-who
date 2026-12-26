@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v, type VUnion } from "convex/values";
+import { CAST_IDS } from "../shared/cast.ts";
 import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, STEPS, TOPS } from "../shared/guest.ts";
 
 export const person = v.union(v.literal("neighbour"), v.literal("gym"), v.literal("boss"));
@@ -9,6 +10,8 @@ export const line = v.object({ who: v.union(v.literal("you"), v.literal("them"))
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
 export const phase = v.union(v.literal("waiting"), v.literal("door"), v.literal("introduce"), v.literal("over"));
 export const speaker = v.union(person, v.literal("partner"));
+/** Anybody with a voice, and that's the cast too. */
+export const voiced = v.union(speaker, ...CAST_IDS.map((id) => v.literal(id)));
 /** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
 export const fact = v.object({
   from: person, what: v.string(),
@@ -25,7 +28,7 @@ const oneOf = <T extends string>(list: readonly T[]) => v.union(...list.map((x) 
 const under = <N extends number>(n: number) => v.union(...Array.from({ length: n }, (_, i) => v.literal(i))) as unknown as VUnion<N, [], "required", never>;
 export const guestLook = v.object({
   head: oneOf(HEADS), hair: oneOf(HAIRS), hat: oneOf(HATS), face: oneOf(FACES), top: oneOf(TOPS), holds: oneOf(HOLDS), pet: oneOf(PETS),
-  skin: under<0 | 1 | 2 | 3 | 4 | 5>(6), hairColour: under<0 | 1 | 2 | 3 | 4 | 5>(6), topColour: under<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(8),
+  skin: under<0 | 1 | 2 | 3 | 4 | 5>(6), hairColour: under<0 | 1 | 2 | 3 | 4 | 5>(6), topColour: under<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(8), love: v.optional(v.string()),
 });
 /** What a phone's told about them. */
 export const guestSeen = v.object({ title: v.string(), line: v.string(), they: oneOf(["he", "she", "they"]), look: guestLook });
@@ -129,7 +132,7 @@ export default defineSchema({
   gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
 
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
-  clips: defineTable({ hash: v.string(), person: speaker, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
+  clips: defineTable({ hash: v.string(), person: voiced, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])
     .index("by_keep_and_used", ["keep", "used"]),
 

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { PersonId } from "../shared/game";
+import type { PersonId, Who } from "../shared/game";
 import { isListening, whenListening } from "./listen";
 import { isTalking, whenTalking, woken } from "./mumble";
 import { readyNoises } from "./noises";
@@ -110,11 +110,11 @@ export function tuneFor(code: string, person: PersonId): Tune {
 
 const AFTER = 6000; // if they never say a word, it starts anyway
 /** For the round itself. Their first line comes first, then the music, and the noises for the ending get fetched. `rush` for the last few seconds. */
-export function useRoundMusic(code: string, person: PersonId, rush: boolean) {
+export function useRoundMusic(code: string, person: Who, rush: boolean) {
   useEffect(() => { hurried = rush; hurry(); return () => { hurried = false; }; }, [rush]);
   useEffect(() => {
     let spoke = isTalking(), going = false;
-    const go = () => { if (going) return; going = true; clearTimeout(timer); forget(); readyNoises(); want = tuneFor(code, person); look(); };
+    const go = () => { if (going) return; going = true; clearTimeout(timer); forget(); readyNoises(); want = person === "guest" ? "spare" : tuneFor(code, person); look(); };
     const forget = whenTalking(() => { if (isTalking()) spoke = true; else if (spoke) go(); });
     const timer = setTimeout(go, AFTER);
     return () => { clearTimeout(timer); forget(); want = null; look(); };

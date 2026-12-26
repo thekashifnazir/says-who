@@ -2,6 +2,7 @@ import { TITLE } from "../shared/title";
 import type { CardView } from "../shared/game";
 import { pauseNote } from "../shared/met";
 import { FRONTS, INK } from "./cardart";
+import { homeOf } from "./types";
 
 export const WIDE = 1080, TALL = 1350;
 const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif', PLAIN = '"Bricolage Grotesque Variable", system-ui, sans-serif';
@@ -101,7 +102,7 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   c.scale(size, size);
   c.fillStyle = "#fff";
   c.fillRect(0, 0, WIDE, TALL);
-  const front = FRONTS[card.person];
+  const front = FRONTS[homeOf(card.person)];
   front.draw(c, card.how);
 
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";

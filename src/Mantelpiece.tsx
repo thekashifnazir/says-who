@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { CardView } from "../shared/game";
-import { PEOPLE } from "../shared/people";
 import { toSpare } from "./best";
 import { inked, paint, parts, TALL, WIDE } from "./card";
 import { FRONTS } from "./cardart";
+import { homeOf, themOf } from "./types";
 import "./mantelpiece.css";
 
 const LEAN = [-2.2, 1.6, -0.8, 2.4, -1.5, 0.9];
@@ -12,7 +12,7 @@ const BULBS = ["#ff6f57", "#ffe04a", "#83cdff", "#7ed321"];
 /** The whole card in words, for anybody who can't see it. */
 export function label(card: CardView): string {
   const { message, signature, note } = parts(card);
-  return `Christmas card from ${PEOPLE[card.person].title.toLowerCase()}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
+  return `Christmas card from ${themOf(card).the}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
 }
 
 function Picture({ card, size }: { card: CardView; size: number }) {
@@ -79,7 +79,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
           <Candle />
           <ul>
             {cards.map((card, i) => (
-              <li key={card.code} data-who={card.person} style={{ rotate: `${LEAN[i % LEAN.length]}deg` }}>
+              <li key={card.code} data-who={homeOf(card.person)} style={{ rotate: `${LEAN[i % LEAN.length]}deg` }}>
                 <button type="button" aria-haspopup="dialog" aria-label={`${label(card)} See it big.`} onClick={() => setOpen(card)}><Picture card={card} size={0.5} /></button>{card.spare && <small className="spared" aria-hidden="true">{toSpare(card.spare)}</small>}
               </li>
             ))}
@@ -91,7 +91,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
       <dialog ref={box} className="bigcard" aria-label="A Christmas card" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         {open && (
           <div>
-            <div role="img" aria-label={`${FRONTS[open.person].says}. ${label(open)}`}><Picture card={open} size={1} /></div>
+            <div role="img" aria-label={`${FRONTS[homeOf(open.person)].says}. ${label(open)}`}><Picture card={open} size={1} /></div>
             <button type="button" className="btn main" onClick={() => box.current?.close()}>Put it back</button>
           </div>
         )}

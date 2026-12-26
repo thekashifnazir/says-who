@@ -7,7 +7,7 @@ import { Bulb, Pencil } from "./icons";
 import { ideas } from "./ideas";
 import { due, FRESH, showing, STAYS, type Shown } from "./peek";
 import { read, save } from "./keys";
-import { aboutPaper, WHO } from "./types";
+import { aboutPaper, themOf, WHO } from "./types";
 import "./below.css";
 
 /** The bits of paper round the edges: what you've worked out, today's paper, and what the street's calling them. */
@@ -72,7 +72,7 @@ type PeekProps = { game: GameView; /** Not the time for it: they're introducing 
  * know where it lives. It never takes the focus, and it never comes while you're in the middle of something.
  */
 export function Peek({ game, away, talking, busy, waiting, button, onCome }: PeekProps) {
-  const { code, person, paper, suspicion, lines } = game, [what, setWhat] = useState<"news" | "calm" | null>(null), card = useRef<HTMLDivElement>(null), held = useRef(false);
+  const { code, paper, suspicion, lines } = game, [what, setWhat] = useState<"news" | "calm" | null>(null), card = useRef<HTMLDivElement>(null), held = useRef(false);
   const began = useRef(Date.now()), heard = useRef(0), typed = useRef(0), first = useRef(true);
   useEffect(() => { heard.current = Date.now(); }, [talking, waiting, lines.length]);
   useEffect(() => { if (first.current) first.current = false; else typed.current = Date.now(); }, [busy]);
@@ -109,7 +109,7 @@ export function Peek({ game, away, talking, busy, waiting, button, onCome }: Pee
   useEffect(() => { const t = setTimeout(() => setLate(true), 14_000); return () => clearTimeout(t); }, []);
   useEffect(() => { onCome(coming); }, [coming]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!paper) return null;
-  const why = what === "calm" ? `Chat about this. It calms ${WHO[person].he === "he" ? "him" : "her"} down.` : "Something to chat about";
+  const why = what === "calm" ? `Chat about this. It calms ${themOf(game).him} down.` : "Something to chat about";
   const keep = (e: { preventDefault: () => void }) => e.preventDefault(); // or a phone would put its keyboard away
   return (
     <>
@@ -127,7 +127,7 @@ export function Peek({ game, away, talking, busy, waiting, button, onCome }: Pee
 }
 
 /** Folded up by the door. Tap it to read today's true story. */
-export function Paper({ story, person, wave, onRead, button }: { story: Story; person: PersonId; wave: boolean; onRead: (open: boolean) => void; button?: Ref<HTMLButtonElement> }) {
+export function Paper({ story, he, wave, onRead, button }: { story: Story; he: string; wave: boolean; onRead: (open: boolean) => void; button?: Ref<HTMLButtonElement> }) {
   const box = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -140,7 +140,7 @@ export function Paper({ story, person, wave, onRead, button }: { story: Story; p
           <Picture story={story} />
           <p className="story">{story.text}</p>
           <p className="from"><Read story={story} /></p>
-          <p className="hint">Chat about it and {WHO[person].he}’ll calm down.</p>
+          <p className="hint">Chat about it and {he}’ll calm down.</p>
           <button type="button" className="btn main" onClick={() => box.current?.close()}>Back to the door</button>
         </div>
       </dialog>

@@ -18,6 +18,10 @@ export function playerKey(): string {
 export const isNew = () => !read("played") && !["neighbour", "gym", "boss"].some((who) => read(`first ${who}`) || read(`best ${who}`));
 export const hasPlayed = () => save("played", "yes");
 
+/** They've been to "Who have you forgotten?", so there's no need to keep asking. */
+export const hasForgotten = () => Boolean(read("forgot"));
+export const forgetting = () => save("forgot", "yes");
+
 /** Talking or typing: whatever they used last time. */
 export const prefersTyping = () => read("say") === "type";
 export const keepTyping = (typing: boolean) => save("say", typing ? "type" : "talk");

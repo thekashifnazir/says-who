@@ -27,7 +27,7 @@ else {
     const what = b.dataset.tap!;
     if (what === "sound") { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("sound", on ? "on" : "off"); } catch { /* it'll be on */ } return; }
     if (what === "played") { hasPlayed(); sheet.classList.remove("new"); hang(window.picked ?? "neighbour"); return; }
-    window.tapped = what as "answer" | "friend" | "learn";
+    window.tapped = what as "answer" | "friend" | "learn" | "who";
     if (what === "answer") { b.textContent = "Coming…"; b.disabled = true; }
   });
 }

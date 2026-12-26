@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
-import type { PersonId } from "../shared/game";
+import type { PersonId, Who } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, hasPlayed, isNew, playerKey } from "./keys";
@@ -17,9 +17,9 @@ const Street = lazy(async () => ({ default: (await import("./Notes")).Street }))
 
 export function useStart(go: Go) {
   const start = useMutation(api.games.start), job = useJob(), warm = useWarm();
-  const answer = (person: PersonId) => void job.run(async () => {
+  const answer = (person: Who, guest?: string) => void job.run(async () => {
     await Promise.all([loadPlay(), warm()]); // the clock starts when they do, so be ready first
-    const { code } = await start({ key: playerKey(), person });
+    const { code } = await start({ key: playerKey(), person, ...(guest ? { guest } : {}) });
     fresh.add(code); hasPlayed();
     go(`/d/${code}`);
   });
@@ -27,7 +27,7 @@ export function useStart(go: Go) {
 }
 
 /** Counts each round of knocking. The door says when, so the lettering lands with the sound. Odd or even is all the styles need, to start again. */
-function useKnocks(): "none" | "odd" | "even" {
+export function useKnocks(): "none" | "odd" | "even" {
   const [n, setN] = useState(0);
   useEffect(() => {
     const on = (e: Event) => { if ((e as CustomEvent<{ rap: number }>).detail?.rap === 1) setN((k) => k + 1); };
@@ -36,7 +36,7 @@ function useKnocks(): "none" | "odd" | "even" {
   }, []);
   return n === 0 ? "none" : n % 2 ? "odd" : "even";
 }
-const Knocks = ({ beat }: { beat: string }) => <div className="knocks" data-beat={beat} aria-hidden="true"><b>Knock</b><b>Knock!</b></div>;
+export const Knocks = ({ beat }: { beat: string }) => <div className="knocks" data-beat={beat} aria-hidden="true"><b>Knock</b><b>Knock!</b></div>;
 
 /** What each of them's been called. It follows whoever you've picked, till you choose somebody else. */
 function Board({ who }: { who: PersonId }) {
@@ -75,6 +75,7 @@ export function Home({ go }: { go: Go }) {
           <p>{pitch}</p>
           <Signal />{error}
           <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
+          <button className="forgot" onClick={() => go("/who")}><i aria-hidden="true">?</i><span><b>Who have you forgotten?</b> Say who. They’ll knock.</span></button>
           {first ? <>
             <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
             <button className="link" onClick={() => go("/friend")}>Play a friend</button>

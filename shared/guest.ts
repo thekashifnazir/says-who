@@ -16,6 +16,7 @@ export type GuestLook = {
   head: (typeof HEADS)[number]; hair: (typeof HAIRS)[number]; hat: (typeof HATS)[number]; face: (typeof FACES)[number];
   top: (typeof TOPS)[number]; holds: (typeof HOLDS)[number]; pet: (typeof PETS)[number];
   skin: 0 | 1 | 2 | 3 | 4 | 5; hairColour: 0 | 1 | 2 | 3 | 4 | 5; topColour: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  /** What they're into, in a word or two, to print on something: "ferrets". */ love?: string;
 };
 
 export type Guest = {
