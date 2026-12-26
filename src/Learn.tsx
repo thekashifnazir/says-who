@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Note } from "./Naming";
-import { Signal, Suspicion, Top, useScene } from "./bits";
+import { Signal, Strikes, Top, useScene } from "./bits";
 import { useStart } from "./Home";
 import { hasPlayed } from "./keys";
 import { ASKS, lovely } from "../shared/met";
-import { AIM, AND_IF, ask, BEGIN, canTalk, cluesOf, EXAMPLE, guessName, GUNGE, hears, LINES, lineOf, NAMES, PARTNER, press, tipOf, WHY, YES, type LineId, type Wrong } from "./lesson";
+import { AIM, AND_IF, ask, BEGIN, canTalk, cluesOf, EXAMPLES, guessName, GUNGE, hears, LINES, lineOf, NAMES, nextWay, PARTNER, press, tipOf, WHY, YES, type LineId, type Wrong } from "./lesson";
 import { hush, useMumbling } from "./mumble";
 import { readyNoises } from "./noises";
 import { pic } from "./pic";
@@ -24,7 +24,7 @@ function sayLine(id: LineId) {
 }
 const MET = { met: ASKS[0], lovely: lovely("Keith"), "lovely-dave": lovely("Dave"), "lovely-kevin": lovely("Kevin"), "lovely-kenneth": lovely("Kenneth") };
 /** Where in what he says the clue is. */
-const GIVES = { parcel: "K, E, I", coach: "teeth" }, lit = (text: string, clue: string): [number, number] => [text.indexOf(clue), text.indexOf(clue) + clue.length];
+const GIVES = { parcel: "K", coach: "teeth", wifi: "an H" }, lit = (text: string, clue: string): [number, number] => [text.indexOf(clue), text.indexOf(clue) + clue.length];
 const wait = (ms: number) => new Promise<void>((yes) => setTimeout(yes, ms));
 /** And your partner's two. */
 function sayTheirs(id: keyof typeof MET) {
@@ -65,8 +65,8 @@ function Lesson({ go }: { go: Go }) {
   const [mess, setMess] = useState<"" | "said" | "gunge" | "not" | "if">(""), gunged = mess === "gunge" || mess === "not", wrong = (miss ?? "Kevin").toLowerCase() as Lowercase<Wrong>;
   // The clue flies out of his bubble to the note first, and then there's something to press.
   const [landed, setLanded] = useState(false);
-  useEffect(() => { if (step !== "clue") return; const t = setTimeout(() => setLanded(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 2300); return () => clearTimeout(t); }, [step]);
-  const flying = step === "clue" && !landed;
+  useEffect(() => { if (!now.asked.length) return; setLanded(false); const t = setTimeout(() => setLanded(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 2300); return () => clearTimeout(t); }, [now.asked.length]);
+  const flying = (step === "clue" || step === "ask") && now.asked.length > 0 && !landed, latest = now.asked.at(-1), next = nextWay(now);
   useRoomAboveKeyboard();
   // The same person comes up the path every time.
   coming.code = "JPXPTHQZ"; coming.twist = null; coming.fresh = coming.stopped = false; coming.quick = true; coming.naming = step === "door" || theirs === "asking" ? "ask" : theirs === "asked" ? "wait" : "";
@@ -115,18 +115,18 @@ function Lesson({ go }: { go: Go }) {
   return (
     <section className={`play learn at-${step} ${done ? "done" : ""}`}>
       <Top go={go}>{!done && <button type="button" className="skip" disabled={busy} onClick={() => { hasPlayed(); answer("neighbour"); }}>I’ve played before</button>}</Top>
-      {!quiet && eyebrows > 0 && <div className="tells look-here"><Suspicion level={eyebrows} /></div>}
-      {theirs && !done ? <Bubble by="partner" text={theirs === "asking" || theirs === "asked" ? MET.met : MET[theirs]} thinking={false} /> : mess === "gunge" ? null : step === "door" ? <His text={words} /> : <Bubble text={words} thinking={false} lit={now.asked && step === "clue" ? lit(words, GIVES[now.asked]) : undefined} />}
+      {!quiet && eyebrows > 0 && <div className="tells look-here"><Strikes level={eyebrows} why="You asked his name." /></div>}
+      {theirs && !done ? <Bubble by="partner" text={theirs === "asking" || theirs === "asked" ? MET.met : MET[theirs]} thinking={false} /> : mess === "gunge" ? null : step === "door" ? <His text={words} /> : <Bubble text={words} thinking={false} lit={latest && line === latest && !name ? lit(words, GIVES[latest]) : undefined} />}
       {step === "door" && <There />}
       <div className="gap" />
       <div className="controls">
-        {mess || (won && !done) ? <h1 className="this" key={mess} aria-live="polite">{mess === "if" ? AND_IF : gunged ? GUNGE : mess ? `“This is… ${miss}!”` : YES}</h1>
+        {mess || (won && !done) ? <h1 className="this" key={gunged ? "gunge" : mess} aria-live="polite">{mess === "if" ? AND_IF : gunged ? GUNGE : mess ? `“This is… ${miss}!”` : YES}</h1>
         : <>
           {!flying && <p ref={coach} tabIndex={-1} className={`tip ${step === "door" || done ? "opening" : ""}`} key={tip} aria-live="polite">{step === "door" ? <><b>{AIM}</b> <span>{WHY}</span></> : done ? <><b>Your turn!</b> <span>{tip}</span></> : tip}</p>}
           {step === "door" && <button type="button" className="btn huge press" onClick={() => setNow(press)}>How?</button>}
           {(step === "ask" || step === "clue" || name) && <Note clues={clues} his="his" aim={flying ? "A clue! Here it comes…" : "Find out his name, without asking directly."} onGot={step === "clue" && landed ? () => setNow(press) : undefined} />}
-          {canTalk(step) && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold to talk"} placeholder={name ? "His name" : "Say something"} send="Say it" nudge={step === "ask"} onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
-          {step === "ask" && <div className="or"><span>Try</span><button type="button" onClick={() => setNow(ask(now, "parcel"))}>“{EXAMPLE}”</button></div>}
+          {canTalk(step) && !flying && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold to talk"} placeholder={name ? "His name" : "Say something"} send="Say it" nudge={step === "ask"} onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
+          {step === "ask" && !flying && <div className="or"><span>Try</span><button type="button" onClick={() => setNow(ask(now, next))}>“{EXAMPLES[next]}”</button></div>}
           {name && <div className="or"><span>Is it</span>{NAMES.map((n, i) => <span key={n}>{i > 0 && "or "}<button type="button" disabled={n !== "Keith" && tried.includes(n)} onClick={() => setNow(guessName(now, n))}>{n}</button>{i > 0 && "?"}</span>)}</div>}
           {done && <><Signal />{error}<button type="button" className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button></>}
         </>}

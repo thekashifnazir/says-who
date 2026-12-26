@@ -799,7 +799,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     if (ripe(input, was) === "slip") return finish("slip", read, real.slip);
     if (tellable(real.clue)) return finish("clue", read, line(real.says), real.clue);
     const other = NEXT.find(tellable);
-    if (other) return finish("clue", read, `${real.lead} ${MORE[other][0]!}`, other);
+    if (other) return finish("clue", read, `${real.lead.replace(/\.$/, "")}, and ${MORE[other][0]!.replace(/^(My|It)\b/, (w) => w.toLowerCase())}`, other);
   }
   if (isSpelling(said) && !was.out && (typeof person === "string" || !says(name, heard))) return finish("spelling", as("direct"), null);
   // The name's out, and they're still on about it.

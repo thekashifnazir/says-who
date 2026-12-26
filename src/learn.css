@@ -17,7 +17,9 @@
 .there span::after { content: ""; position: absolute; left: calc(50% - 0.4rem); bottom: -0.5rem; width: 0.65rem; height: 0.65rem; background: inherit; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; }
 @keyframes pop-in { from { opacity: 0; scale: 0.5; } }
 /* It's a caption, so it mustn't look like something to press. */
-.play.learn .controls > h1.this { background: none; border: 0; box-shadow: none; padding: 0; font-size: 2.3rem; line-height: 1.05; color: var(--logo); -webkit-text-stroke: 0.5rem var(--ink); paint-order: stroke fill; margin-bottom: 0.2rem; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.play.learn .controls > h1.this { background: none; border: 0; box-shadow: none; padding: 0; font-size: 2.3rem; line-height: 1.05; color: var(--logo); -webkit-text-stroke: 0.5rem var(--ink); paint-order: stroke fill; margin-bottom: 0.2rem; max-width: 100%; animation: caption 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+/* It grows into place. Starting too big made the page wider than the phone, so everything got cut off at the sides. */
+@keyframes caption { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
 .bubble.his { padding-top: 0.35rem; }
 .bubble.his small { display: block; font: 400 0.92rem/1.1 var(--display); color: #b3260f; }
 .learn .huge { width: 100%; font-size: 1.6rem; white-space: nowrap; }

@@ -12,7 +12,7 @@ it("a question whose clue they've had gets another one", async () => {
   expect((await ask("Are there any other consonants?", had)).clue).toBe("Starts with Par");
 });
 it("the answer's about what you asked, then the clue", async () => {
-  for (const r of REAL) { const a = await ask(r.ask, had); expect(a.text, r.ask).toContain(r.lead); expect(a.text, r.ask).toContain("three vowels"); }
+  for (const r of REAL) { const a = await ask(r.ask, had); expect(a.text, r.ask).toContain(r.lead.replace(/\.$/, "")); expect(a.text, r.ask).toContain("three vowels"); }
 });
 it("hints don't send you after something you've had", () => {
   const all = ideas({ person: "boss", lines: [{ who: "them", text: "Good evening.", mood: "warm" }, { who: "you", text: "What does your badge say?" }], suspicion: 0, clues: ["Ends with N", "Starts with P"], paper: null } as never).map((i) => i.ask);
