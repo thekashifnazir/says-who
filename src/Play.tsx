@@ -49,7 +49,7 @@ export function useRoomAboveKeyboard() {
     const fit = () => {
       if (view.scale > 1.05) return; // they've pinched to look closer. Leave it be
       const base = parseFloat(style.getPropertyValue("--vh")) || innerHeight, { width: w, height: now } = view;
-      const typing = matchMedia("(pointer: coarse)").matches && document.activeElement instanceof HTMLInputElement, keyboard = typing && (now < base - 100 || dataset.guess !== undefined);
+      const typing = matchMedia("(pointer: coarse)").matches && document.activeElement instanceof HTMLInputElement, keyboard = typing && (now < base - 40 || dataset.guess !== undefined);
       const h = keyboard ? now : base, tall = `${Math.round(h)}px`, room = h > 520 ? "" : keyboard && h <= 270 ? "tiny" : w >= 600 ? "wide" : keyboard ? "low" : "small";
       if (!keyboard) style.removeProperty("--tall"); else if (style.getPropertyValue("--tall") !== tall) style.setProperty("--tall", tall);
       if (dataset.room !== room) dataset.room = room;

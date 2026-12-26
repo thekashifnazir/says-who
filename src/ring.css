@@ -54,3 +54,5 @@
 @media (max-width: 799px) { .more { left: auto; right: 0.7rem; translate: none; width: 44px; padding: 0; justify-content: center; } .more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }  }
 @keyframes down-you-go { 50% { transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .ring, .ring svg, .more, .more svg { animation: none; } }
+/* While the arrow's there, Share and the rest keep out of its corner. */
+@media (max-width: 799px) { body:has(.more) .share { padding-right: 3.3rem; } }
