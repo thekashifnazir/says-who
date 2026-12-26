@@ -311,7 +311,8 @@ By our own code’s count, our side gave away none. That was our code marking it
 | Check | What it found |
 |---|---|
 | **Automatic tests** | Run on every push to `main`. One fails if a number on this page doesn’t match the saved games |
-| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
+| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | [One script](verify/doorstep.mts) does the tutorial, asks him something, gives up and reads the results, on the live site. On 26 December 2026 it passed on both: [iPhone](docs/phone-test/2026-12-26-iphone.json), [Android](docs/phone-test/2026-12-26-android.json). The Android took a few goes, mostly the script’s fault. One wasn’t: the text box can be [half covered](docs/phone-test/android-box-covered.webp) while you type, and that’s not fixed yet |
+| **Revyl, by hand** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
 | **AI judges** | One good question used to give the whole name away, and nobody noticed the news. Now there are clues first, and a paper to read |
 | **Real people** | Two so far. The maker won a round out loud. An outside player got most of the names and called the voice recognition “great”, but wanted clearer help, a way out and a link to share |
 
@@ -327,6 +328,8 @@ npx convex dev     # first terminal
 npm run dev        # second terminal
 npm test
 ```
+
+`npm run test:phone` plays the live site on a simulated phone. It needs a free [Revyl](https://www.revyl.com) sign-in.
 
 An Anthropic key brings them to life, and an ElevenLabs one gives them their voices. The keys are listed in [`.env.example`](.env.example), and putting it online is in [`docs/going-live.md`](docs/going-live.md).
 
