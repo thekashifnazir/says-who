@@ -4,7 +4,7 @@ import { MAX_GOES } from "../convex/games";
 import { household } from "../convex/limits";
 import { politely } from "../convex/lib/polite";
 import { answer } from "../shared/brain";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, waitFor, type Mood } from "../shared/game";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, PARTNER, waitFor, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
 import { dayOf } from "../shared/smalltalk";
 import { jo, sam, start, till } from "./helpers";
@@ -34,6 +34,8 @@ function at(t: T, code: string) {
     view: async (key = sam) => (await t.query(api.games.view, { code, key }))!,
     say: (words: string, key = sam) => t.action(api.games.say, { code, key, words }),
     reply: (words: string, key = jo) => t.mutation(api.games.reply, { code, key, words }),
+    /** Your partner's finished asking. */
+    said: () => t.mutation(api.games.finished, { code, key: sam, line: PARTNER }),
     ready: (key = sam) => t.mutation(api.games.ready, { code, key }),
     introduce: (words: string, key = sam) => t.mutation(api.games.introduce, { code, key, words }),
     card: () => t.query(api.games.card, { code }),
@@ -205,23 +207,25 @@ it("three clumsy questions and it's over, with a card", async () => {
 });
 
 it("the clock brings your partner, then runs out on you", async () => {
-  const { view, say, pass, card, ready } = await solo();
+  const { view, say, pass, card, ready, said } = await solo();
   await pass(((await view()).endsAt! - Date.now()) / 1000 - 1);
   expect((await view()).phase).toBe("door");
   await pass(1);
+  await said();
   expect(await view()).toMatchObject({ phase: "introduce", endsAt: inAbout(NAME_SECONDS), name: null });
   await say("Wait");
   await ready(); // doesn't buy more time
   expect(await view()).toMatchObject({ goes: 0, endsAt: inAbout(NAME_SECONDS) });
-  await pass(NAME_SECONDS);
+  await pass(NAME_SECONDS + 0.5);
   expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent", called: null } });
   expect(await card()).toMatchObject({ how: "silent" });
 });
 
 it("goes early if you're ready, and the first clock doesn't cut it short", async () => {
-  const { view, pass, ready } = await solo();
+  const { view, pass, ready, said } = await solo();
   await pass(till(await view()) - 5);
   await ready();
+  await said();
   await pass(5);
   expect((await view()).phase).toBe("introduce");
   await pass(NAME_SECONDS - 5);
@@ -483,7 +487,7 @@ it("counts what everybody's calling them, and only ordinary names", async () => 
   await f.introduce("This is Barbara"); // between friends
   const last = await solo(t);
   await last.pass(till(await last.view()) + 1);
-  await pass(t, NAME_SECONDS + 1); // said nothing
+  await pass(t, NAME_SECONDS + 9); // said nothing
   const now = await street();
   expect(now).toEqual({ day: dayOf(Date.now()), played: 8, right: 1, names: [{ name: "Kevin", count: 3 }, { name: "Barbara", count: 1 }] });
   expect(JSON.stringify(await t.run((ctx) => ctx.db.query("street").collect()))).not.toMatch(/bumface|zebedee/i);

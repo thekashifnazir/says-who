@@ -214,10 +214,10 @@ it("speaks every ending, and leaves being rumbled as it was", async () => {
   const over = await g.view();
   expect(over).toMatchObject({ phase: "over", voice: { line: over.lines.length - 1, coming: false } });
   const quiet = await open(t, "203.0.113.4", jo);
-  for (const s of [SECONDS + 40, NAME_SECONDS + 1]) { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); }
+  for (const s of [SECONDS + 40, NAME_SECONDS + 9]) { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); }
   await soon(t);
   const end = await quiet.view();
-  expect(asked.at(-1)!.text).toBe(`[puzzled] It's ${end.name}, by the way.`);
+  expect(asked.map((a) => a.text)).toContain(`[puzzled] It's ${end.name}, by the way.`);
   expect(end.voice).toMatchObject({ line: 1, clips: [expect.any(String)] });
 });
 
@@ -227,7 +227,7 @@ it("never says a friend's own words out loud: they'd go to another company", asy
   await t.mutation(api.games.reply, { code, key: jo, words: "I live at number 12" });
   await t.mutation(api.games.introduce, { code, key: sam, words: "This is Dave" });
   await soon(t);
-  expect(asked).toEqual([]);
+  expect(asked.map((a) => a.text)).toEqual(["[delighted, warmly] Lovely to meet you!"]); // your partner, saying nothing anybody typed
   expect((await t.query(api.games.view, { code, key: sam }))!.voice).toBeNull();
 });
 

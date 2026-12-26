@@ -25,7 +25,7 @@ function check(c: ReturnType<typeof card>) {
 }
 
 it("signs it big, and crosses out only the wrong name", () => {
-  expect(parts(card("Keep the ladder. Love from Keith"))).toEqual({ message: "Keep the ladder.", signature: "Love from Keith", note: "" });
+  expect(parts(card("Keep the ladder. Love from Keith"))).toEqual({ message: "Keep the ladder.", signature: "Love from Keith", note: "", pause: "" });
   const words = check(card("I'd like my ladder back. Love from Kevin, apparently", "wrong", "Keith", "Kevin"));
   expect(words.filter((w) => w.crossed).map((w) => w.text)).toEqual(["Kevin"]);
   expect(words.at(-1)).toMatchObject({ text: "It’s Keith.", part: "note" });

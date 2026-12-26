@@ -81,7 +81,7 @@ type Looks = {
   /** Gets flattened on the glass. */ nose: T.Object3D;
   extra?: (t: number, dt: number, s: Now, m: Move) => void;
 };
-export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "wait" | "stare";
+export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "ask" | "wait" | "stare";
   reading: boolean; room: Room; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
 
 /** Holding something: it sits in the hand and can be tipped. */

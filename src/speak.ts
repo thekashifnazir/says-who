@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
-import { saying, type GameView, type Mood } from "../shared/game";
+import { saying, type GameView, type Mood, type Speaker } from "../shared/game";
 import { isListening } from "./listen";
-import { HIS_TURN } from "./noises";
 import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 
 /** Their real voice. The words are on the screen already, so if it isn't here soon they mumble that line instead. */
@@ -16,7 +15,6 @@ export type Talk = GameView & { voice?: Voice };
 export const SOON = 5000; // milliseconds he'll wait for his voice while it's being made. It's nearly always here in one or two
 const NEXT = 6000; // and for his next sentence, because half a line's worse than a pause
 const GAP = 0.22; // seconds between one sentence and the next
-const LAST_LOUD = 1.7; // his last words have a brass band to beat
 const LOUD = 0.11; // how loud a clip's made, near enough, whoever recorded it
 
 const sounds = new Map<string, Promise<AudioBuffer>>();
@@ -40,12 +38,14 @@ export function evenOut(sound: Float32Array): number {
 }
 
 type Good = NonNullable<Voice>;
-let latest: { code: string; voice: Good } | null = null;
+/** By game, with your partner's kept apart. */
+const latest = new Map<string, Good>();
 const waiting = new Set<() => void>();
 /** The server's news about the voice. It can come with the line, or a bit at a time after it. */
 export function heard(code: string, voice: Voice | undefined) {
   if (!voice) return;
-  latest = { code, voice };
+  latest.delete(code); latest.set(code, voice);
+  if (latest.size > 8) latest.delete(latest.keys().next().value!);
   const on = speakers();
   if (on) for (const url of voice.clips) if (url) void fetched(url, on.audio).catch(() => {}); // a head start
   for (const look of [...waiting]) look();
@@ -57,8 +57,9 @@ function sentence(code: string, line: number, at: number, audio: AudioContext, m
     const settle = (x: AudioBuffer | null | "end") => { clearTimeout(timer); waiting.delete(look); done(x); };
     const timer = setTimeout(() => settle(null), ms);
     const look = () => {
-      if (latest?.code !== code || latest.voice.line !== line) return;
-      const { clips, coming } = latest.voice, url = clips[at];
+      const now = latest.get(code);
+      if (now?.line !== line) return;
+      const { clips, coming } = now, url = clips[at];
       if (url) { waiting.delete(look); fetched(url, audio).then(settle, () => settle(null)); }
       else if (at >= clips.length) settle(at ? "end" : null);
       else if (!coming) settle(null);
@@ -72,18 +73,18 @@ function sentence(code: string, line: number, at: number, audio: AudioContext, m
 const spoken = new Set<string>();
 
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
-export async function speak(game: Talk, line: number, text: string, mood: Mood, loud = 1): Promise<void> {
+export async function speak(game: { code: string; person: Speaker; mode: GameView["mode"] }, line: number, text: string, mood: Mood, loud = 1, soon = SOON): Promise<void> {
   const { code, person } = game, on = speakers();
   hush();
   if (isListening()) return;
   // With the sound off there's nothing to fetch, but the mouth still moves.
   // With no voice for this one, it's only there to read, so it takes as long as saying it would have.
   const instead = async () => { if (!spoken.has(code) || !on) await mumble(text, person, mood); else await new Promise((yes) => setTimeout(yes, saying(text) * 1000)); };
-  if (!on || game.mode === "friend" || latest?.code !== code) return await instead();
+  if (!on || game.mode === "friend" || !latest.has(code)) return await instead();
   const { audio, out } = on;
   let stopped = false, stop = () => {};
-  const { started, finished } = takeOver(() => { stopped = true; stop(); });
-  const first = await sentence(code, line, 0, audio, SOON);
+  const { started, finished } = takeOver(() => { stopped = true; stop(); }, person);
+  const first = await sentence(code, line, 0, audio, soon);
   if (stopped) return;
   if (isListening()) return finished();
   if (!first || first === "end") { finished(); return await instead(); }
@@ -131,13 +132,5 @@ export function useTheirVoice(game: Talk, onSaid?: (line: number) => void) {
   }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** The last words, once the game's over. Being rumbled is already a line in the chat. */
-export function useLastWords(game: Talk, live: boolean, text: string, mood: Mood) {
-  const { code, lines, voice, ending } = game;
-  useEffect(() => heard(code, voice), [code, voice]);
-  useEffect(() => {
-    if (!live || !ending) return;
-    const timer = setTimeout(() => void speak(game, ending.how === "caught" ? lines.length - 1 : lines.length, text, mood, LAST_LOUD), HIS_TURN[ending.how]);
-    return () => { clearTimeout(timer); hush(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-}
+/** Keeps up with the server's news about his voice, for the last words. */
+export const useVoice = ({ code, voice }: Talk) => useEffect(() => heard(code, voice), [code, voice]);

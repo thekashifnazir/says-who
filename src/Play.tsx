@@ -1,7 +1,7 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { type GameView, type Line } from "../shared/game";
+import { PARTNER, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, toSpare } from "./best";
 import { nameTime, useClock } from "./clock";
@@ -21,7 +21,8 @@ import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
 import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
 import { Ring, type Rang } from "./Ring";
-import { useLastWords, useTheirVoice } from "./speak";
+import { useTheirVoice } from "./speak";
+import { useAsking, useBothLastWords, usePause } from "./partner";
 import { coming } from "./studio/coming";
 import { Share } from "./Share";
 import { TalkBox } from "./Talk";
@@ -83,7 +84,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const { code, person, role } = game, key = playerKey();
   const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce), notYet = useMutation(api.games.notYet), finished = useMutation(api.games.finished);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
-  const { left, partner } = useClock(game), talking = useMumbling(), [listening, setListening] = useState(false);
+  const { left, partner, stopped } = useClock(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", { his } = WHO[person];
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
   const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
@@ -91,11 +92,12 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   // They pick the paper up when you do, and whenever it's what you're both on about.
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
-  const bubble = useArrive<HTMLDivElement>(), title = useArrive<HTMLHeadingElement>(here);
+  const bubble = useArrive<HTMLDivElement>(), asking = here && stopped, title = useArrive<HTMLHeadingElement>(here && !asking), pause = usePause(here, listening, stirs);
   const name = async (words: string) => {
+    const stood = pause.seconds();
     cool(); // the microphone's done, and a phone plays everything quietly while it's open
     named.set(code, words);
-    const worked = await naming.run(() => introduce({ code, key, words }));
+    const worked = await naming.run(() => introduce({ code, key, words, pause: stood }));
     if (!worked) named.delete(code);
     return worked;
   };
@@ -104,6 +106,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const spare = game.before && game.endsAt ? (game.before - game.endsAt) / 1000 + left : 0, hurry = useStillGoing(game, left, listening, stirs), sorry = here && role === "you" && nameTime(game) - left < SECOND_THOUGHTS && spare > 1;
   // The clock waits for them, and starts the moment they stop. If this doesn't get through, it starts by itself a bit later.
   useTheirVoice(game, solo ? (line) => { if (coming.stopped) void finished({ code, key, line }).catch(() => {}); } : undefined);
+  useAsking(game, () => { pause.asked(); if (role === "you") void finished({ code, key, line: PARTNER }).catch(() => {}); });
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
@@ -112,13 +115,13 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
       <Top go={go} menu={<Menu game={game} go={go} />}>{game.paper && !here && <Paper story={game.paper} person={person} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} />}</div>
       {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} />}
-      <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} />
+      {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} />}
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
         <Signal />
         {here ? naming.error : chat.error || naming.error}
-        {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}<Counting left={left} grace={game.grace} /></h1>}
+        {here && !asking && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}<Counting left={left} grace={game.grace} /></h1>}
         {here && <Pad clues={clues} heard={game.heard} />}
         {solo && <Peek game={game} away={here} talking={talking} busy={stirs} waiting={thinking || listening} button={folded} onCome={setSettling} />}
         {!here && (solo
@@ -129,7 +132,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
           : (
             <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
               label={here ? `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
-              wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
+              wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : asking ? "Your partner’s here…" : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
               {!here && <><Before lines={game.lines} title="Chat so far" />
                 <button type="button" className={`chip know ${game.heard ? "ready" : ""}`} disabled={naming.busy} onMouseDown={(e) => e.preventDefault()} onClick={gotIt}>I know {his} name!</button></>}
@@ -142,8 +145,9 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   );
 }
 
-export const Bubble = ({ text, thinking, box }: { text: string; thinking: boolean; box?: React.Ref<HTMLDivElement> }) => (
-  <div ref={box} tabIndex={-1} className={`bubble ${thinking ? "thinking" : ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}><p aria-live="polite">{text}</p>{thinking && <i aria-label="Thinking"><b /><b /><b /></i>}</div>
+/** `by` your partner, it's another colour, and it points at them. */
+export const Bubble = ({ text, thinking, box, by }: { by?: "partner"; text: string; thinking: boolean; box?: React.Ref<HTMLDivElement> }) => (
+  <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${thinking ? "thinking" : ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}<p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : text}</p>{thinking && <i aria-label="Thinking"><b /><b /><b /></i>}</div>
 );
 
 /** Going back over what they've said is half the game. */
@@ -173,10 +177,12 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
   useEffect(() => { cool(); hasPlayed(); }, []);
   useEnding(how, live, spare ? spare - extra : undefined);
-  useLastWords(game, live, last, MOODS[how]);
+  const { turn, over } = useBothLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
   useMusic(shown && !talking && !busy ? "card" : null);
-  useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
+  const [seen, setSeen] = useState(false); // the picture's had its moment
+  useEffect(() => { const t = setTimeout(() => setSeen(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
+  useEffect(() => { if (seen && over) setShown(true); }, [seen, over]);
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
   const bubble = useArrive<HTMLDivElement>();
@@ -189,7 +195,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
   if (!shown) return (
     <section className={`play ended ${how}`}>
       <Top go={go} />
-      <Bubble box={bubble} text={last} thinking={false} />
+      {turn === "theirs" ? <Bubble by="partner" box={bubble} text={game.aside?.text ?? ""} thinking={false} /> : <Bubble box={bubble} text={last} thinking={false} />}
       <div className="gap" />
       {how === "caught" && <div className="stamp"><span aria-hidden="true">{[0, 1, 2].map((i) => <svg key={i} viewBox="0 0 24 14"><path d="M3 11Q12 -1 21 8" /></svg>)}</span><strong>Rumbled!</strong></div>}
       {how !== "caught" && !quit && <p className="yours called">“This is… {ending?.called ?? lost ?? "er…"}”</p>}

@@ -20,3 +20,10 @@
 .stopped + span { display: none; }
 [data-room="wide"] .stopped { font-size: 0.78rem; line-height: 1.05; padding-right: 0.25rem; }
 .stopped svg { flex: none; display: inline-block; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+/* Your partner, talking. They're behind him, to the right, so that's where it points. */
+.bubble.partner { background: #ffe3ef; padding-top: 0.35rem; }
+.bubble.partner small { display: block; font: 400 0.92rem/1.1 var(--display); color: #a3275f; }
+.bubble.partner::after { left: auto; right: 14%; }
+[data-room="wide"] .play:not(.ended) .bubble.partner::after { right: -0.75rem; }
+/* The door's shut on them, and they're still going. */
+.ended.caught .bubble.partner { animation: none; }

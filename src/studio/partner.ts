@@ -2,6 +2,7 @@
 import * as T from "three";
 import { DOES, outfit, plans, TWISTS, type Doing, type Outfit, type Plan as Todo } from "../../shared/arrival";
 import type { Ending } from "../../shared/game";
+import { partnerTalks } from "../mumble";
 import { coming } from "./coming";
 import { GATE, gnomeAt, littleGnomeAt, partnerZ, pathAt, stepOn, walkedTo, type Plan } from "./layout";
 import { sfx } from "./sfx";
@@ -117,7 +118,7 @@ export class Partner {
   private beat = 0; private side = 0; private peek = 0; private up = 0; private blink = 2; private late = false;
   private act: Doing | "" = ""; private u = 0; private next = 0; private twisted = false; private from = 0; private shut = 0;
   /** The clock's stopped, so they stop as well: how settled they are, how long for, and which of their ways of waiting it is. */
-  private rest = 0; private idle = 0; private way = 0; private phone!: T.Group;
+  private said = 0; private rest = 0; private idle = 0; private way = 0; private phone!: T.Group;
   constructor() {
     const shade = new T.Mesh(new T.CircleGeometry(1.0, 28), Object.assign(flat(0x3a4fae), { transparent: true, opacity: 0.55, depthWrite: false })); shade.rotation.x = -PI / 2; shade.scale.y = 0.55; this.group.add(put(shade, 0, 0.05, 0), this.made);
     this.dress(coming.code || String(Math.random()));
@@ -156,8 +157,9 @@ export class Partner {
     if (jump) { this.act = ""; this.late = false; this.twisted = Boolean(coming.twist); this.next = this.todo.findIndex((d) => d.at > s.partner); if (this.next < 0) this.next = 9; this.shut = 0; this.rest = this.idle = 0; this.way = this.code.charCodeAt(1) % WAITS.length; }
     const was = this.at; this.at = jump ? s.partner : ease(this.at, s.partner, s.rush ? 4.5 : 1.6, dt); if (jump) this.walk = this.at;
     if (s.rush || s.partner - this.at > 0.06) { this.late = true; this.act = ""; } // called early: no stopping for gnomes
-    const frozen = s.ending === "wrong", here = this.at > 0.985, going = s.open && !here && !s.ending && !s.still;
+    const talks = partnerTalks() && !s.still, frozen = s.ending === "wrong" && !talks, here = this.at > 0.985, going = s.open && !here && !s.ending && !s.still;
 
+    this.said = talks ? this.said + dt : 0; // no mouth to move, so the whole of them does the talking
     // What they're up to. News from the server comes before anything they'd planned.
     if (!going) this.act = "";
     else if (!this.late) {
@@ -203,12 +205,12 @@ export class Partner {
     // Once they're here they go up on tiptoe and lean out to see who you're talking to.
     this.peek = ease(this.peek, here && !frozen ? 1 : 0, s.still ? 1e4 : 3, dt);
     const flail = sin(u * 15) * slip, oops = drop >= 0 ? during(drop, 0.1, 1.2, 0.12, 0.4) : 0, b = this.body, calm = s.still || frozen;
-    b.position.y = abs(cos(this.beat)) * 0.09 * step + this.peek * (0.08 + max(0, sin(t * 2.2)) * 0.12 * idle) + (glad && idle ? abs(sin(t * 6)) * 0.25 : 0) - slip * 0.2 - bend * 0.3 + (wave ? abs(sin(u * 7)) * 0.12 * wave : 0) + dance * abs(sin(u * 7)) * 0.12 + phone * (this.idle % 3 > 2.2 ? abs(sin(this.idle * 14)) * 0.05 : 0) + chat * abs(sin(this.idle * 3.4)) * 0.05;
-    b.position.z = bend * -0.25; b.rotation.z = swing * 0.06 * step + flail * 0.28 - this.peek * (0.08 + sin(t * 1.1) * 0.05 * idle) + dance * sin(u * 7) * 0.13 + rest * sin(this.idle * 1.4) * 0.035;
-    if (!calm) b.rotation.x = ease(b.rotation.x, bend * 0.85 + run * 0.2 - slip * 0.4, 10, dt); else if (s.still) b.rotation.x = 0;
+    b.position.y = abs(cos(this.beat)) * 0.09 * step + this.peek * (0.08 + max(0, sin(t * 2.2)) * 0.12 * idle) + (glad && idle ? abs(sin(t * 6)) * 0.25 : 0) - slip * 0.2 - bend * 0.3 + (wave ? abs(sin(u * 7)) * 0.12 * wave : 0) + dance * abs(sin(u * 7)) * 0.12 + phone * (this.idle % 3 > 2.2 ? abs(sin(this.idle * 14)) * 0.05 : 0) + chat * abs(sin(this.idle * 3.4)) * 0.05 + (talks ? abs(sin(this.said * 9)) * 0.09 : 0);
+    b.position.z = bend * -0.25; b.rotation.z = swing * 0.06 * step + flail * 0.28 - this.peek * (0.08 + sin(t * 1.1) * 0.05 * idle) + dance * sin(u * 7) * 0.13 + rest * sin(this.idle * 1.4) * 0.035 + (talks ? sin(this.said * 7) * 0.035 : 0);
+    if (!calm) b.rotation.x = ease(b.rotation.x, bend * 0.85 + (talks ? 0.16 : 0) + run * 0.2 - slip * 0.4, 10, dt); else if (s.still) b.rotation.x = 0;
     // Caught: they look at one of you, then the other, then the first one again.
-    const caught = s.ending === "caught", h = this.head.rotation; h.y = ease(h.y, caught ? (s.still ? -0.5 : GLANCES[min(3, Math.floor(max(0, s.since - 0.7) / 0.45))]!) : stroll ? sin(u * 2) * 0.5 * stroll : here && coming.naming === "wait" && !s.still && !s.ending ? (t % 4.4 < 2.6 ? -0.8 : 0.1) : -0.55 * rummage, s.still ? 1e4 : 14, dt);
-    h.z = -swing * 0.05 * step - flail * 0.25 + this.peek * 0.14 - dance * sin(u * 7) * 0.2; h.x = ease(h.x, oops * 0.45 - (stroll ? 0.12 : 0) + phone * 0.34 + rummage * 0.42 + chat * (0.2 + sin(this.idle * 4) * 0.12) - snow * 0.34, s.still ? 1e4 : 12, dt);
+    const caught = s.ending === "caught", h = this.head.rotation; h.y = ease(h.y, caught ? (s.still ? -0.5 : GLANCES[min(3, Math.floor(max(0, s.since - 0.7) / 0.45))]!) : stroll ? sin(u * 2) * 0.5 * stroll : here && coming.naming === "wait" && !s.still && !s.ending ? (t % 4.4 < 2.6 ? -0.8 : 0.1) : here && talks && !caught ? sin(this.said * 3.6 - 1.1) * 0.5 - 0.3 : -0.55 * rummage, s.still ? 1e4 : 14, dt);
+    h.z = -swing * 0.05 * step - flail * 0.25 + this.peek * 0.14 + (talks ? sin(this.said * 11) * 0.06 : 0) - dance * sin(u * 7) * 0.2; h.x = ease(h.x, oops * 0.45 - (stroll ? 0.12 : 0) + phone * 0.34 + rummage * 0.42 + chat * (0.2 + sin(this.idle * 4) * 0.12) - snow * 0.34, s.still ? 1e4 : 12, dt);
     if (!calm) { this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 3; }
     for (const e of this.eyes) { e.all.scale.y = this.blink < 0 && !calm ? 0.12 : 1 + (oops + slip) * 0.25; e.dot.position.y = -oops * 0.05; }
     for (const f of this.fog) f.visible = !s.still && sin(t * 0.8) > 0.72;

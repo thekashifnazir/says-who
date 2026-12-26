@@ -22,15 +22,15 @@ export function clockCheck() {
 const check = clockCheck();
 
 /** How long they were given to say the name, in seconds. More if they'd time to spare. */
-export const nameTime = ({ endsAt, setAt }: Pick<GameView, "endsAt" | "setAt">) => (endsAt && setAt ? Math.ceil((endsAt - setAt) / 1000 - 0.05) : NAME_SECONDS);
+export const nameTime = ({ endsAt, setAt, resumes }: Pick<GameView, "endsAt" | "setAt" | "resumes">) => (endsAt && setAt ? Math.ceil((endsAt - (resumes ?? setAt)) / 1000 - 0.05) : NAME_SECONDS);
 /** What's left at a moment, in whole seconds, and whether it's standing still. */
 export function reading({ endsAt, resumes, setAt, phase, total = SECONDS }: Pick<GameView, "endsAt" | "resumes" | "setAt" | "phase" | "total">, now: number): { left: number; stopped: boolean } {
-  const most = phase === "introduce" ? nameTime({ endsAt, setAt }) : total, stopped = phase === "door" && Boolean(resumes) && now < resumes!;
+  const most = phase === "introduce" ? nameTime({ endsAt, setAt, resumes }) : total, stopped = (phase === "door" || phase === "introduce") && Boolean(resumes) && now < resumes!;
   return { left: endsAt ? Math.min(most, Math.max(0, Math.ceil((endsAt - (stopped ? resumes! : now)) / 1000))) : most, stopped };
 }
 
 /** Seconds left, and how far up the path your partner is. */
-export function useClock(game: GameView): { left: number; partner: number } {
+export function useClock(game: GameView): { left: number; partner: number; stopped: boolean } {
   const told = useRef<number | null | undefined>(undefined), news = useRef<number | null>(null), before = useRef(false), [, tick] = useState(0);
   const here = game.phase === "introduce", twist = game.twist ?? null, setAt = game.setAt ?? null;
   if (told.current !== setAt) {
@@ -45,6 +45,6 @@ export function useClock(game: GameView): { left: number; partner: number } {
   }, [game.endsAt]);
   // It's only news if it happened while we were looking, not if you've come back to it later.
   if (!twist) before.current = true; else news.current ??= before.current ? Date.now() : 0;
-  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000; coming.stopped = stopped; coming.he = WHO[game.person].he; coming.naming = !here ? "" : left > LAST ? "wait" : "stare";
-  return { left, partner: here ? 1 : along(left, twist, game.total) };
+  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000; coming.stopped = stopped; coming.he = WHO[game.person].he; coming.naming = !here ? "" : stopped ? "ask" : left > LAST ? "wait" : "stare";
+  return { left, stopped, partner: here ? 1 : along(left, twist, game.total) };
 }
