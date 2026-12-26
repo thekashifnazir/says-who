@@ -422,17 +422,18 @@ const FORGOTTEN: Record<PersonId, string> = {
   boss: "Your dinner guest's forgotten your name. Don't tell them.",
 };
 
+const GO = "Could you do any better?";
 /** The words for a link in a chat. The name only turns up once the game's over. */
 export const preview = internalQuery({
   args: { code: v.string() },
-  returns: v.object({ title: v.string(), text: v.string() }),
+  returns: v.object({ title: v.string(), text: v.string(), how: v.optional(s.how) }),
   handler: async (ctx, { code }) => {
     const door = await doorByCode(ctx, code);
     if (door?.ending) {
       const { how } = door.ending, called = politely(door.ending.called);
-      if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: "They got the name right. It was close." };
-      if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}.` };
-      return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: how === "caught" ? "They noticed." : "There was a very long silence." };
+      if (how === "right") return { title: `A Christmas card, with love from ${door.name}`, text: `They got the name right. It was close. ${GO}`, how };
+      if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}. ${GO}`, how };
+      return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: `${how === "caught" ? "They noticed." : "There was a very long silence."} ${GO}`, how };
     }
     if (door?.mode === "friend") return { title: FORGOTTEN[door.person], text: door.phase === "waiting" ? "Open the door, get a secret name, and give nothing away for two and a half minutes." : "It's happening right now. Come and watch." };
     return { title: TITLE, text: "You've known him six years. You've got about two minutes to find out his name without asking." };
