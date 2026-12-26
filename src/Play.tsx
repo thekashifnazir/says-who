@@ -79,7 +79,7 @@ const named = new Map<string, string>();
 
 /** How long you can change your mind for, in seconds. */
 const SECOND_THOUGHTS = 5;
-function Doorstep({ game, go }: { game: GameView & { heard?: string | null; before?: number | null }; go: Go }) {
+function Doorstep({ game, go }: { game: GameView & { tonight?: string | null; heard?: string | null; before?: number | null }; go: Go }) {
   const { code, person, role } = game, key = playerKey();
   const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce), notYet = useMutation(api.games.notYet), finished = useMutation(api.games.finished);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
@@ -104,7 +104,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const spare = game.before && game.endsAt ? (game.before - game.endsAt) / 1000 + left : 0, hurry = useStillGoing(game, left, listening, stirs), sorry = here && role === "you" && nameTime(game) - left < SECOND_THOUGHTS && spare > 1;
   // The clock waits for them, and starts the moment they stop. If this doesn't get through, it starts by itself a bit later.
   useTheirVoice(game, solo ? (line) => { if (coming.stopped) void finished({ code, key, line }).catch(() => {}); } : undefined);
-  useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
+  useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading, tonight: game.tonight });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
   return (
@@ -163,7 +163,7 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
-function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang; gap?: Blank; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
+function Over({ game, live, go }: { game: GameView & { tonight?: string | null; tells?: string[]; rang?: Rang; gap?: Blank; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
   const { code, person, role, name, ending } = game, how = ending?.how ?? "silent";
   const card = useQuery(api.games.card, { code });
@@ -174,7 +174,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
   useEffect(() => { cool(); hasPlayed(); }, []);
   useEnding(how, live, spare ? spare - extra : undefined);
   useLastWords(game, live, last, MOODS[how]);
-  useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
+  useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false, tonight: game.tonight });
   useMusic(shown && !talking && !busy ? "card" : null);
   useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useShareableAddress(code, shown);
