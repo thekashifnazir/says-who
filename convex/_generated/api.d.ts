@@ -25,6 +25,7 @@ import type * as memory from "../memory.js";
 import type * as news from "../news.js";
 import type * as presence from "../presence.js";
 import type * as speech from "../speech.js";
+import type * as trial from "../trial.js";
 import type * as twos from "../twos.js";
 import type * as voice from "../voice.js";
 
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   news: typeof news;
   presence: typeof presence;
   speech: typeof speech;
+  trial: typeof trial;
   twos: typeof twos;
   voice: typeof voice;
 }>;

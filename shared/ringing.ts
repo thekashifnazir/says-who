@@ -1,13 +1,13 @@
 /** What they say when they ring the next one up about you. It's all from the facts we keep: never your own words, and never anybody's real name. */
 import type { PersonId } from "./game.ts";
-import { keenOn, type Fact } from "./gossip.ts";
+import { keenOn, type Fact, type Went } from "./gossip.ts";
 import { ORDER } from "./people.ts";
 
 /** Whoever you've just left rings whoever's next. It's the one the button on the results offers you. */
 export const rings = (from: PersonId): PersonId => ORDER[(ORDER.indexOf(from) + 1) % ORDER.length]!;
 
 /** {what} is the name you used, the story or the thing they own. {keen} is what you're supposed to be so interested in. */
-export const CALLS: Record<PersonId, Record<Fact["kind"], string[]>> = {
+export const CALLS: Record<PersonId, Record<Went, string[]>> = {
   neighbour: {
     called: ["Called me {what}. Six years!", "{what}! I've lent them a ladder.", "Introduced me as {what}. I answered to it. I didn't want a fuss."],
     close: ["Started to say {what}. I pulled a face. It worked.", "Nearly called me {what}. I felt my slippers go cold."],
@@ -46,7 +46,7 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** One line down the phone. The same every time for the same game. */
 export function callFor(fact: Fact, seed: number): string {
-  const some = CALLS[fact.from][fact.kind];
+  const some = CALLS[fact.from][fact.kind as Went]; // the call's only ever about how it went
   return capital(some[seed % some.length]!.replaceAll("{what}", () => fact.what).replaceAll("{keen}", () => keenOn(fact)));
 }
 /** A number out of a game's code. */

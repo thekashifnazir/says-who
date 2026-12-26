@@ -250,3 +250,75 @@ it("one player can't use up the day, and the day can't use up the month", async 
   for (let n = 0; n < 7; n++) for (let i = 0; i < 9; i++) { const g = await open(t, "neighbour", String(n).padStart(32, "p")); await g.say("What does it say on your parcel?"); await g.say("How's the shed?"); await g.called("Barbara"); }
   expect(await sent()).toBe(60);
 }, 20_000);
+
+/* ---------- What you've let slip ---------- */
+
+it("your excuses catch up with you, whoever you gave them to", async () => {
+  const t = start(), a = await open(t);
+  await a.say("What name shall I put? It's for a raffle."); await a.say("We're off to Leeds at the weekend."); await a.called("Barbara");
+  const b = await open(t, "gym");
+  await b.say("Hello, how are you?");
+  expect(await b.say("What name shall I put on the quiz? It's for the quiz.")).toMatch(/A quiz\? You told your neighbour it was for a raffle\./);
+  await b.called("Kevin");
+  expect((await rows(t)).filter((r) => r.fact.kind === "excuse").map((r) => [r.fact.from, r.fact.what, r.to?.person])).toEqual([["neighbour", "raffle", "gym"], ["gym", "quiz", undefined]]);
+  expect(JSON.stringify([calls.filter((c) => c.path.endsWith("/batch")), await rows(t)])).not.toMatch(/what name shall|at the weekend/i); // our words, never yours
+});
+
+it("days later it's at another door, as somebody else's business, and somebody made up's in on it", async () => {
+  const t = start(), a = await open(t);
+  await a.say("We're off to Leeds at the weekend."); await a.called("Barbara");
+  vi.setSystemTime(Date.now() + 3 * 24 * 3600 * 1000);
+  const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: "1" });
+  await soon(t);
+  const door = () => t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!), title = (await door()).guest!.title;
+  await t.action(api.games.say, { code, key: sam, words: "I've got a cat, you know." });
+  await t.action(api.games.say, { code, key: sam, words: "Did you go up to Leeds?" });
+  expect((await door()).lines.at(-1)!.text).toMatch(/How was Leeds\? /);
+  await t.mutation(api.games.introduce, { code, key: sam, words: "This is Barbara" }); await soon(t);
+  expect((await rows(t)).find((r) => r.fact.kind === "has")!.fact).toMatchObject({ from: "guest", what: "cat", guest: { title } });
+  expect(JSON.stringify(calls)).not.toContain(title); // Supermemory isn't told who you made up
+  expect((await door()).rang).toBeUndefined();
+  const n = await open(t, "boss");
+  await n.say("Good evening.");
+  const heard = await n.say("Do you like my cat?");
+  expect(heard).toMatch(/How's the cat\?/);
+  const file = await t.query(api.memory.file, { key: sam });
+  expect(file.notes.find((x) => x.says.includes("cat"))).toMatchObject({ from: "guest", title, to: { person: "boss" } });
+});
+
+it("make them forget: ours and Supermemory's go at once, and only yours", async () => {
+  const t = start(), space = await spaceFor(sam);
+  await roundOne(t); await roundOne(t);
+  const other = await open(t, "neighbour", jo); await other.say("How's the shed?"); await other.called("Barbara");
+  const before = await rows(t);
+  calls = []; broken = 500;
+  await t.mutation(api.memory.forgetMe, { key: sam });
+  expect(await t.query(api.memory.file, { key: sam })).toMatchObject({ notes: [], going: true });
+  expect((await rows(t)).every((r) => r.key === jo) && (await rows(t)).length > 0 && before.length > (await rows(t)).length).toBe(true);
+  await soon(t);
+  expect((await t.query(api.memory.file, { key: sam })).going).toBe(true); // it's down, and we say so
+  broken = 0;
+  await t.mutation(internal.games.tidy, {}); await soon(t);
+  expect(calls.at(-1)).toMatchObject({ method: "DELETE", path: space });
+  expect(await t.query(api.memory.file, { key: sam })).toEqual({ notes: [], going: false });
+  expect(docs.get(space)).toEqual([]);
+  expect(docs.get(await spaceFor(jo))!.length).toBeGreaterThan(0);
+  for (let i = 0; i < 12; i++) { const g = await open(t); expect(await g.last()).not.toMatch(/Barbara|says you/); await t.mutation(api.games.leave, { code: g.code, key: sam, tell: false }).catch(() => null); }
+});
+
+it("forgetting while a note's on its way doesn't leave it behind", async () => {
+  const t = start(), g = await open(t);
+  await g.say("How's the shed?");
+  await t.mutation(api.games.introduce, { code: g.code, key: sam, words: "This is Barbara" });
+  await t.mutation(api.memory.forgetMe, { key: sam });
+  await soon(t); await soon(t);
+  expect([...docs.values()].flat()).toEqual([]);
+});
+
+it("everything's gone inside seven days, here and there", async () => {
+  const t = start(), a = await open(t);
+  await a.say("I've got a cat."); await a.called("Barbara");
+  vi.setSystemTime(Date.now() + 6.1 * 24 * 3600 * 1000);
+  await t.mutation(internal.games.tidy, {}); await soon(t);
+  expect([await rows(t), await owed(t), [...docs.values()].flat()]).toEqual([[], [], []]);
+});

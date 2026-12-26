@@ -1,5 +1,6 @@
 /** What they say about you behind your back. Facts and lines are all ours: nothing a player typed is ever repeated. */
 import type { Ending, Line, PersonId, Who } from "./game.ts";
+import { askAfter, disagree, isKnown, isOurs, slipClause, slipNote, slipsIn, withA, type Known } from "./known.ts";
 import { says } from "./names.ts";
 import type { Trick } from "./ready.ts";
 import { mainProp, shares } from "./tricks.ts";
@@ -7,8 +8,11 @@ import { idOf, personOf, type Caller } from "./who.ts";
 
 type Prop = Exclude<Trick, "other">;
 /** One thing somebody noticed about you. It's one of the three, unless it says Who. `what` is the wrong name, the kind of excuse, the story or the thing they own. */
-export type Fact<W extends Who = PersonId> = { from: W; /** Who that was, if it's somebody made up. */ guest?: { title: string; they: "he" | "she" | "they" }; kind: "called" | "close" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
-export type Gossip<W extends Who = PersonId> = Fact<W> & { id: string; /** It's about the very thing they've just said. */ fits?: boolean };
+export type Fact<W extends Who = PersonId> = { from: W; /** Who that was, if it's somebody made up. */ guest?: { title: string; they: "he" | "she" | "they" }; kind: Went | Known; what: string };
+/** How a game went. The rest is what you let slip: see known.ts. */
+export type Went = "called" | "close" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about";
+export type Gossip<W extends Who = PersonId> = Fact<W> & { id: string; /** It's about the very thing they've just said. */ fits?: boolean; /** It's from another day. */ old?: boolean;
+  /** You told somebody else something different. With no `from`, you've only just said it. */ clash?: { from?: W; guest?: Fact<W>["guest"]; kind: Known; what: string } };
 
 /** Good gossip buys a little goodwill. */
 export const isGood = (f: Fact<Who>) => f.kind === "right" || f.kind === "story";
@@ -62,6 +66,7 @@ export function factsOf(game: Played<Caller>): Fact<Who>[] {
 /** The note that's kept, one plain sentence: "They asked the neighbour what was written on a parcel label." */
 export function noteFor(fact: Fact<Who>): string {
   const { kind, what } = fact, who = inNote(fact);
+  if (isKnown(kind)) return slipNote({ kind, what });
   switch (kind) {
     case "called": return `They introduced ${who} by the wrong name, ${what}.`;
     case "close": return `They nearly called ${who} ${what}, then got the name right.`;
@@ -89,6 +94,7 @@ const SAYS: Record<Who, Partial<Record<PersonId, string>>> = {
 
 function clause({ from, guest, kind, what }: Fact<Who>): string {
   const they = from === "guest" ? guest?.they ?? "they" : personOf(from).they;
+  if (isKnown(kind)) return slipClause({ kind, what });
   switch (kind) {
     case "called": return `you introduced ${HIM[they]} as ${what}`;
     case "close": return `you nearly called ${HIM[they]} ${what}`;
@@ -114,10 +120,31 @@ const source = (person: Caller, { from, guest }: Fact<Who>) => (guest ? guest.ti
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** Said after a reply: "Oh, and your partner's boss says you introduced her as Barbara. It's all down the street." */
-export function tell(person: Caller, fact: Fact<Who>, seed: number, lines: Line[]): string {
+export function tell(person: Caller, fact: Fact<Who> & Pick<Gossip<Who>, "clash" | "old">, seed: number, lines: Line[]): string {
+  if (fact.clash) return whichIsIt(person, fact, fact.clash, seed);
+  const ask = isKnown(fact.kind) ? askAfter({ kind: fact.kind, what: fact.what }, !!fact.old) : null;
+  if (ask) return `${ask} ${pick(TOLD_ME, seed).replace("{who}", source(person, fact)).replace(/^./, (c) => c.toUpperCase())}`;
   const fresh = ENDS[idOf(person)].filter((e) => !lines.some((l) => l.text.includes(e)));
   return `${pick(BYS[idOf(person)], seed)} ${source(person, fact)} says ${clause(fact)}. ${pick(fresh.length ? fresh : ENDS[idOf(person)], seed >>> 3)}`;
 }
+
+/** After "How was Leeds?" */
+const TOLD_ME = ["{who} told me.", "{who}'s been telling everybody.", "I had it from {who}."];
+const WHICH: Record<Who, string[]> = {
+  neighbour: ["Which is it?", "They can't both be right."], gym: ["Which is it?", "Pick one."],
+  boss: ["Which is it?", "I'd like that cleared up."], guest: ["Which is it?", "I'm all confused."],
+};
+/** Your stories don't match: "Your neighbour says a raffle. A man from your gym says a quiz. Which is it?" */
+function whichIsIt(person: Caller, fact: Fact<Who>, clash: NonNullable<Gossip<Who>["clash"]>, seed: number): string {
+  const end = pick(WHICH[idOf(person)], seed), who = capital(source(person, fact));
+  if (!isKnown(fact.kind)) return "";
+  if (fact.kind === "excuse") return clash.from ? `${who} says it's for ${withA(fact.what)}. ${capital(source(person, { ...clash, from: clash.from }))} says ${withA(clash.what)}. ${end}` : `${capital(withA(clash.what))}? You told ${source(person, fact)} it was for ${withA(fact.what)}. ${end}`;
+  const said = slipClause({ kind: fact.kind, what: fact.what });
+  return clash.from ? `${who} says ${said}. ${capital(source(person, { ...clash, from: clash.from }))} says you ${clash.kind === "loves" ? "love" : "hate"} ${/s$/.test(fact.what) ? "them" : "it"}. ${end}` : `Funny, ${source(person, fact)} says ${said}. ${end}`;
+}
+
+/** One line for the street's file on you, as whoever noticed it would put it. */
+export const onFile = (fact: Fact<Who>, seed: number) => `${capital(clause(fact))}. ${pick(ENDS[fact.from], seed)}`;
 
 /** Instead of an answer, when you try a trick they've been warned about. */
 export const warned = (person: Caller, fact: Fact<Who>, seed: number) => {
@@ -147,8 +174,16 @@ export const RUNG: Record<Who, string[]> = {
 export const greeting = (person: Caller, fact: Fact<Who>, seed: number, rung = false) => `${pick((rung ? RUNG : HELLOS)[idOf(person)], seed)} ${capital(source(person, fact))} says ${clause(fact)}. ${pick(ENDS[idOf(person)], seed >>> 3)}`;
 
 /** Could this give today's name away? Then nobody repeats it. */
-export const safe = (fact: Fact<Who>, name: string) => !says(name, `${clause(fact)} ${fact.what}`);
+export const safe = (fact: Fact<Who> & Pick<Gossip<Who>, "clash">, name: string) => (!isKnown(fact.kind) || isOurs({ kind: fact.kind, what: fact.what })) && !says(name, `${clause(fact)} ${fact.what} ${fact.clash?.what ?? ""}`);
 
 /** The same excuse, or the same thing by name. It's as far as plain code gets: a locker and a parcel label need somebody who knows what words mean. */
 export const plainFit = (fact: Fact<Who>, said: string) =>
-  fact.kind === "trick" || fact.kind === "keen" ? mainProp(said) === fact.what : (fact.kind === "about" || fact.kind === "story") && shares(fact.what, said);
+  fact.kind === "trick" || fact.kind === "keen" ? mainProp(said) === fact.what : isKnown(fact.kind) ? hasWord(fact.what, said) || slipsIn(said).some((s) => s.what === fact.what) : (fact.kind === "about" || fact.kind === "story") && shares(fact.what, said);
+const hasWord = (what: string, said: string) => new RegExp(`(?<!\\p{L})${what.replace(/^the /, "").replace(/s$/, "")}(?:s|es)?(?!\\p{L})`, "iu").test(said);
+
+/** Where your stories don't match, best first: something you've only just said, then two of them comparing notes. */
+export function clashes<F extends Fact<Who>>(facts: F[], said: string, same: (a: Fact<Who>, b: Fact<Who>) => boolean): (F & Pick<Gossip<Who>, "clash">)[] {
+  const now = slipsIn(said).flatMap((s) => facts.filter((f) => disagree(f, s)).slice(0, 1).map((f) => ({ ...f, clash: s })));
+  if (now.length) return now;
+  return facts.flatMap((f, i) => { const other = facts.slice(i + 1).find((g) => isKnown(g.kind) && !same(f, g) && disagree(f, g)); return other ? [{ ...f, clash: { from: other.from, ...(other.guest ? { guest: other.guest } : {}), kind: other.kind as Known, what: other.what } }] : []; }).slice(0, 1);
+}

@@ -23,7 +23,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   dayListen: { kind: "fixed window", rate: 400, period: DAY },
   homeListen: { kind: "fixed window", rate: 100, period: DAY },
   browserListen: { kind: "token bucket", rate: 40, period: HOUR, capacity: 30 }, // five games in a row, even on the backup
-  // Supermemory's $5 a month: a search is a two-thousandth of a cent and a game's notes are under a hundredth, so a full month is about 50 cents.
+  // Supermemory's $5 a month, from its price list: a search is a two-thousandth of a cent, and a game's six notes at most are about a hundredth. With every limit here used up every day, a month is under 70 cents.
   dayMemory: { kind: "fixed window", rate: 60, period: DAY },
   playerMemory: { kind: "fixed window", rate: 10, period: DAY },
   dayRecall: { kind: "fixed window", rate: 3000, period: DAY },

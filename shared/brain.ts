@@ -751,7 +751,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     }
     else if (gossip && CHATTY.includes(end) && !says(name, line)) { // the name coming out has the doorstep to itself
       // His own joke goes if there isn't room for both. If it's still too long to follow out loud, it waits for the next go.
-      const more = tell(person, gossip, seed, was.lines), brief = more.split(SENTENCES)[0]!;
+      const more = tell(person, gossip, seed, was.lines), brief = gossip.clash ? more : more.split(SENTENCES)[0]!; // half a contradiction isn't one
       const both = [[line, more], [short(), more], [line, brief], [short(), brief], [line.split(SENTENCES)[0]!, brief]].map((l) => l.join(" ")).find((l) => words(l) <= BY_EAR && (end !== "clue" || gives(clue!, l, name, person)));
       if (both) { line = both; told = gossip.id; }
     }
