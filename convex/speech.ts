@@ -90,8 +90,8 @@ export const unheard = internalQuery({
 });
 
 /**
- * Has somebody's first words ready before they knock, so they talk as the door opens. The first line in a new voice takes ElevenLabs
- * two seconds or so, and the rest a fifth of one, so this gets that out of the way too. True if it's all there. If not, `voice` has another go once
+ * Has somebody's first words ready before they knock, so they talk as the door opens. A sentence takes
+ * about half a second to make, or two or three the first time a voice is ever used. True if it's all there. If not, `voice` has another go once
  * they're on the doorstep, so a no here never needs to hold anybody up.
  */
 export const prepare = internalAction({
