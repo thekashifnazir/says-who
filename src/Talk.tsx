@@ -173,7 +173,7 @@ export function TalkBox({ onSay, onLive, onAhead, more = false, label, placehold
       {note && <p className="error" role="alert">{note}</p>}
       {talks && (
         <>
-          {(live || ears === "closing") && <p className="heard" aria-live="off">{text || (ears === "opening" ? "Opening the microphone…" : "Listening…")}</p>}
+          {live && <p className="heard" aria-live="off">{text || (ears === "opening" ? "Opening the microphone…" : "Listening…")}</p>}
           <div className={`say ${nudge && !live && !wait ? "nudge" : ""}`}><button type="button" className={`btn talk ${live ? "live" : ""}`} aria-disabled={Boolean(wait) || ears === "closing"}
             onPointerDown={(e) => { if (e.button) return; touched.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* it's already let go */ } down(); }}
             onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}

@@ -166,7 +166,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         <Signal />
         {here ? naming.error : chat.error || naming.error}
         {here && !asking && <h1 ref={title} tabIndex={-1} className={plainly ? "sr" : `this ${fell ?? ""}`} aria-live="assertive">{role !== "you" ? "Time’s up. What’ll they say?" : fell === "cold" ? <><span className="sr">{capital(his)} face has fallen. </span>“…I mean…”</> : fell ? "Yes! That’s it!" : "“This is…”"}</h1>}
-        {passing === "said" && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours!.text}</p></div>}
+        {passing === "said" && !pondering && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours!.text}</p></div>}
         {solo && !here && <Peek game={game} free={() => turns.free() && !passing && known === turns.has("know")} talking={talking} busy={stirs} waiting={waiting} green={green} button={corner} onCome={(on) => { setFolding(on); if (on) turns.took(); }} onOpen={openPaper} />}
         {passing === "tip" && tip && <p className={`tell pop ${tip}`} role="status">{TIPS[tip].replace("{He’s}", capital(words.hes)).replace("{him}", words.him).replace("{his}", his)}</p>}
         {passing === "hint" && hint}
@@ -185,7 +185,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
 
 /** `by` your partner, it's another colour, and it points at them. */
 export const Bubble = ({ text, thinking, box, by, lit }: { by?: "partner"; text: string; thinking: boolean; box?: React.Ref<HTMLDivElement>; /** The words that gave something away. */ lit?: [from: number, to: number] }) => (
-  <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${thinking ? "thinking" : ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}{thinking ? <p className="hmm"><span>Hmm</span><i aria-label="Thinking"><b /><b /><b /></i></p> : <p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : lit ? <>{text.slice(0, lit[0])}<mark>{text.slice(...lit)}</mark>{text.slice(lit[1])}</> : text}</p>}</div>
+  thinking ? <div ref={box} tabIndex={-1} className="puffs" role="status" aria-label="Thinking"><b /><b /><b /><b /></div>
+  : <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}<p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : lit ? <>{text.slice(0, lit[0])}<mark>{text.slice(...lit)}</mark>{text.slice(lit[1])}</> : text}</p></div>
 );
 
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */

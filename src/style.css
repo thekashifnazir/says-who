@@ -196,16 +196,15 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .bubble.long { font-size: 1.02rem; }
 .bubble.vast { font-size: 0.9rem; line-height: 1.2; padding: 0.4rem 0.8rem 0.5rem; margin: 0 0.5rem; }
 .bubble.epic { font-size: 0.82rem; line-height: 1.15; padding: 0.35rem 0.6rem 0.45rem; margin: 0 0.35rem; }
-/* A thought, not a line: rounder, with two puffs coming off it, from the moment you let go. */
-.bubble.thinking { border-radius: 2.2rem; padding: 0.7rem 1.7rem 0.8rem; animation: ponder 1.1s ease-in-out infinite alternate; }
-.bubble.thinking::after { left: calc(50% - 0.5rem); bottom: -1.35rem; width: 1rem; height: 1rem; border: 4px solid var(--ink); border-radius: 50%; transform: none; }
-.bubble.thinking::before { content: ""; position: absolute; left: calc(50% + 0.35rem); bottom: -2.2rem; width: 0.55rem; height: 0.55rem; background: inherit; border: 3px solid var(--ink); border-radius: 50%; }
-.bubble .hmm { display: flex; align-items: center; justify-content: center; font: 400 1.7rem/1 var(--display); } .bubble .hmm i b { width: 0.75rem; height: 0.75rem; }
-@keyframes ponder { to { transform: translateY(-4px); } }
-.bubble i, .waiting i { display: inline-flex; gap: 0.3rem; margin-left: 0.5rem; }
-.bubble i b, .waiting i b { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; animation: dots 1s infinite; }
-:is(.bubble, .waiting) i b:nth-child(2) { animation-delay: 0.15s; }
-:is(.bubble, .waiting) i b:nth-child(3) { animation-delay: 0.3s; }
+/* Working out what to say: nothing but a few bubbles floating up off him. */
+.puffs { position: relative; height: 5.2rem; width: 6rem; margin: 0 auto; outline: none; }
+.puffs b { position: absolute; left: 50%; bottom: -2.6rem; width: 1.6rem; height: 1.6rem; background: var(--paper); border: 4px solid var(--ink); border-radius: 50%; opacity: 0; animation: puff 1.5s ease-out infinite; }
+.puffs b:nth-child(2) { animation-delay: 0.38s; --drift: 1.1rem; } .puffs b:nth-child(3) { animation-delay: 0.76s; --drift: -0.9rem; } .puffs b:nth-child(4) { animation-delay: 1.14s; --drift: 0.5rem; }
+@keyframes puff { 0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--drift, -0.4rem)), -6.4rem) scale(1.9); opacity: 0; } }
+.waiting i { display: inline-flex; gap: 0.3rem; margin-left: 0.5rem; }
+.waiting i b { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; animation: dots 1s infinite; }
+.waiting i b:nth-child(2) { animation-delay: 0.15s; }
+.waiting i b:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dots { 30% { transform: translateY(-5px); } }
 .gap { flex: 1; min-height: 0; }
 .controls, .talkbox, .result { grid-template-columns: minmax(0, 1fr); }
@@ -382,7 +381,7 @@ main:has(> .back) { padding-top: 0; }
 [data-room="wide"] .result > h1 { font-size: 1.6rem; margin: 0; }
 [data-room="wide"] .stamp { margin-bottom: 0.5rem; }
 [data-room="wide"] .stamp strong { font-size: 3rem; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .puffs b { opacity: 1; transform: translate(calc(-50% + var(--drift, -0.4rem)), -3rem); } }
 [data-room="wide"] .notepad.big { font-size: 1rem; }
 /* Room at the sides, so the pad and the paper go there and the middle's left for their face. */
 @media (min-width: 1000px) {
