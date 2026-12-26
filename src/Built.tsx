@@ -6,7 +6,7 @@ import after from "../docs/media/results-after.webp";
 import before from "../docs/media/results-before.webp";
 import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
-import { leaks, replies } from "../eval/results/play.json";
+import { result } from "../eval/results/compare.json";
 import { TITLE } from "../shared/title";
 import "./built.css";
 
@@ -88,8 +88,8 @@ heard:
       <section className="bt-in bt-tests" aria-labelledby="bt-tested">
         <h2 id="bt-tested">How it’s tested</h2>
         <ul className="bt-score">
-          <li><b>230+</b> automated tests</li>
-          <li><b>{leaks.length}</b> names let out early, in {replies} replies to AI players</li>
+          <li><b>370+</b> automated tests</li>
+          <li><b>{result.ours.givenAway}</b> of {result.ours.games} games where a strict AI reader said his name came out early. It was {result.simple.givenAway} when the AI was simply told it and asked to keep quiet</li>
           <li><b>{__CHAT__.sense}</b> of {__CHAT__.of} bits of small talk made sense to a second AI</li>
         </ul>
         <div className="bt-revyl">

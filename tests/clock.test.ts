@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { answer } from "../shared/brain";
-import { FIRST_SECONDS, FRIEND_SECONDS, MID_WORD, NAME_SECONDS, saying, SECONDS, waitFor } from "../shared/game";
+import { FIRST_SECONDS, FRIEND_SECONDS, MID_WORD, NAME_SECONDS, PARTNER, saying, SECONDS, waitFor } from "../shared/game";
 import { clockCheck, nameTime, reading } from "../src/clock";
 import { split } from "../src/Naming";
 import { jo, sam, start, till } from "./helpers";
@@ -22,7 +22,7 @@ async function round({ first = false, hello = true } = {}, t = start()) {
   /** What the phone shows. */
   const shows = async () => reading(await view(), Date.now());
   if (hello) await pass(((await view()).resumes! - Date.now()) / 1000);
-  return { t, code, view, pass, door, shows, say: (words: string) => t.action(api.games.say, { ...me, words }), ready: () => t.mutation(api.games.ready, me), notYet: () => t.mutation(api.games.notYet, me), introduce: (words: string) => t.mutation(api.games.introduce, { ...me, words }), done: (line: number, key = sam) => t.mutation(api.games.finished, { code, key, line }), still: (key = sam) => t.mutation(api.games.stillGoing, { code, key }) };
+  return { t, code, view, pass, door, shows, say: (words: string) => t.action(api.games.say, { ...me, words }), ready: async () => { await t.mutation(api.games.ready, me); await t.mutation(api.games.finished, { ...me, line: PARTNER }); }, notYet: () => t.mutation(api.games.notYet, me), introduce: (words: string) => t.mutation(api.games.introduce, { ...me, words }), done: (line: number, key = sam) => t.mutation(api.games.finished, { code, key, line }), still: (key = sam) => t.mutation(api.games.stillGoing, { code, key }) };
 }
 
 it("gives a fair guess at how long he takes to say something", () => {
@@ -70,13 +70,13 @@ it("loses you nothing if you talk over him", async () => {
 });
 
 it("brings your partner once, when your own time's up and not when it would have been", async () => {
-  const { view, pass, say } = await round();
+  const { view, pass, say, done } = await round();
   for (let i = 0; i < 6; i++) { await pass(10); await say("Lovely evening."); await pass(waitFor(LINE)); }
   expect(till(await view())).toBe(SECONDS - 60);
   await pass(59); expect((await view()).phase).toBe("door");
-  await pass(1.5); const here = await view(); expect(here.phase).toBe("introduce");
+  await pass(1.5); await done(PARTNER); const here = await view(); expect(here.phase).toBe("introduce");
   await pass(NAME_SECONDS - 3); expect(await view()).toMatchObject({ phase: "introduce", endsAt: here.endsAt }); // seven old clocks have gone off by now
-  await pass(3); expect((await view()).phase).toBe("over");
+  await pass(3.5); expect((await view()).phase).toBe("over");
 });
 
 it("never leaves a game hanging if the answer doesn't come", async () => {
@@ -150,7 +150,7 @@ it("counts the seconds to spare from when you tapped, in your own time", async (
 
 it("30 seconds to say the name, or what you had left if that's more", async () => {
   const late = await round();
-  await late.pass(SECONDS + 1);
+  await late.pass(SECONDS + 1); await late.done(PARTNER);
   expect(nameTime(await late.view())).toBe(NAME_SECONDS);
   const early = await round(); await early.pass(20); await early.ready();
   expect(nameTime(await early.view())).toBe(100);

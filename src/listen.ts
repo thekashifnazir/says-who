@@ -27,10 +27,15 @@ let line: Promise<Line> | null = null;
 let busy = false;
 /** Is the button down? They keep quiet while it is. */
 export const isListening = () => busy;
+const LOUD = 700; // out of 32768. A quiet room's about 100, and a quiet voice is over 1500
+let sounded = 0;
+/** When they first made a sound, this go or the last one. 0 if they haven't. */
+export const firstSound = () => sounded;
+function loud(sound: ArrayBuffer) { const pcm = new Int16Array(sound); let sum = 0; for (let i = 0; i < pcm.length; i += 4) sum += pcm[i]! ** 2; return Math.sqrt(sum / (pcm.length / 4)) > LOUD; }
 const watchers = new Set<() => void>();
 /** For the music, which stops dead while the microphone's on. */
 export const whenListening = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
-const setBusy = (now: boolean) => { busy = now; for (const w of watchers) w(); };
+const setBusy = (now: boolean) => { busy = now; if (now) sounded = 0; for (const w of watchers) w(); };
 let leaving = false; // the page was hidden halfway through a go, so close up after it
 let idle: ReturnType<typeof setTimeout> | undefined;
 
@@ -156,7 +161,7 @@ export async function listen(getPass: GetPass, onText: (text: string) => void, o
     // Start keeping sound now. People don't wait for a connection before they speak.
     const waiting: ArrayBuffer[] = [];
     let send = (sound: ArrayBuffer) => { waiting.push(sound); };
-    using.on((sound) => { heard++; send(sound); });
+    using.on((sound) => { heard++; if (!sounded && loud(sound)) sounded = performance.now() - 100; send(sound); });
     const mine = (on = await Promise.race([quit, readyLine(getPass)]));
     mine.ear.fresh();
     let last: () => void = () => {};

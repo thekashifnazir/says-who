@@ -17,12 +17,12 @@ export function label(card: CardView): string {
 
 function Picture({ card, size }: { card: CardView; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { code, message, how, name, called, person, front } = card;
+  const { code, message, how, name, called, person, front, pause } = card;
   useEffect(() => {
     let gone = false;
     void inked().then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
     return () => { gone = true; };
-  }, [code, message, how, name, called, person, front, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, message, how, name, called, person, front, pause, size]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} width={WIDE * size} height={TALL * size} aria-hidden="true" />;
 }
 

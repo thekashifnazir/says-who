@@ -14,3 +14,9 @@ export function politely(called: string | null): string | null {
   const fine = called.length <= 24 && words.length <= 2 && words.every((w) => /^\p{L}{2,}$/u.test(w)) && !ANYWHERE.test(words.join("")) && ![...words, words.join("")].some((w) => ALONE.test(w));
   return fine ? called : "something else";
 }
+
+/** A name your partner can say out loud, or null, and then they just say it's lovely. Only ordinary first names: this one's in a real voice. */
+export function aloud(called: string | null): string | null {
+  const name = ordinary(called), plain = name?.toLowerCase() ?? "";
+  return name && !ALONE.test(plain) && !ANYWHERE.test(plain) ? name : null;
+}

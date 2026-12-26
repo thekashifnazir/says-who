@@ -58,7 +58,7 @@ export class Gunge {
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 99; this.mesh.visible = false;
   }
   /** `since` is how long ago the bucket went. `face` is where they are on the screen, so the hole opens round their stare. */
-  update(since: number, W: number, H: number, face: [x: number, y: number], still: boolean) {
+  update(since: number, W: number, H: number, face: [x: number, y: number], still: boolean, /** Wiped off again, 0 to 1. */ wipe = 0) {
     const on = since > 0;
     this.mesh.visible = on;
     if (!on) return;
@@ -67,7 +67,7 @@ export class Gunge {
     u.span!.value.set(hx, hy); u.t!.value = still ? 0 : since;
     u.line!.value = (2 * 3.6) / short;
     u.top!.value = hy + 0.35 - (hy * 2 + 0.7) * Math.min(1, (s / 0.42) ** 2);
-    const clear = smooth(s, 0.75, 1.9) * (1 + 0.04 * smooth(s, 1.9, 7));
+    const clear = smooth(s, 0.75, 1.9) * (1 + 0.04 * smooth(s, 1.9, 7)) * (1 + 5 * wipe * wipe);
     u.clear!.value = clear;
     const cx = ((face[0] / W) * 2 - 1) * hx, cy = (1 - (face[1] / H) * 2) * hy, rx = tall ? 0.86 : 1.28, ry = tall ? 1.18 : 0.76, y0 = cy + (tall ? 0.05 : -0.02);
     u.hole!.value.set(cx, y0, rx, ry);
@@ -76,7 +76,7 @@ export class Gunge {
       const k = ((i + 0.5) / DRIPS) * 2 - 1, x = cx + k * rx * 0.93, roof = y0 + ry * clear * Math.max(0, 1 - Math.abs(k * 0.93) ** 2.6) ** (1 / 2.6);
       const long = [0.34, 0.62, 0.2, 0.4, 0.1, 0.16, 0.08, 0.3, 0.17, 0.72, 0.42][i]! * (tall ? 1 : 0.62), late = [0.2, 0, 0.5, 0.1, 0.6, 0.3, 0.7, 0.2, 0.45, 0.05, 0.3][i]!;
       const run = smooth(s, 1.15 + late, 3.2 + late * 2) + 0.12 * (1 - Math.exp(-Math.max(0, s - 3) * 0.12));
-      g.set(x, roof + 0.03, [0.055, 0.075, 0.045, 0.062, 0.04, 0.05, 0.036, 0.058, 0.045, 0.08, 0.06][i]!, long * run * smooth(clear, 0.3, 0.9));
+      g.set(x, roof + 0.03, [0.055, 0.075, 0.045, 0.062, 0.04, 0.05, 0.036, 0.058, 0.045, 0.08, 0.06][i]!, long * run * smooth(clear, 0.3, 0.9) * Math.max(0, 1 - wipe * 2.5));
     });
   }
 }
