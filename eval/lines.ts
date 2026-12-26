@@ -20,7 +20,7 @@ type Feel = keyof (typeof HOW)["neighbour"];
 /** How each kind of line's said, and how often it comes up. */
 const KINDS: Record<string, [feel: Feel, rank: number]> = {
   slip: ["plain", 3], say: ["plain", 4], spell: ["plain", 5], any: ["plain", 4], shout: ["proud", 4], clue: ["plain", 3], hint: ["plain", 3], after: ["plain", 1], habit: ["plain", 3], brand: ["proud", 5], rest: ["plain", 4],
-  more: ["wary", 2], ramble: ["plain", 2], guess: ["plain", 2], size: ["plain", 3], nearly: ["warm", 1], kinCall: ["plain", 3], tip: ["warm", 1], reason: ["plain", 2], noRhyme: ["plain", 3], rhymeAgain: ["plain", 3], enough: ["warm", 1],
+  more: ["wary", 2], ramble: ["plain", 2], guess: ["plain", 2], size: ["plain", 3], nearly: ["warm", 1], kinCall: ["plain", 2], tip: ["warm", 1], reason: ["plain", 2], noRhyme: ["plain", 3], rhymeAgain: ["plain", 3], enough: ["warm", 1],
   worn: ["wary", 2], clumsy: ["wary", 1], wary: ["wary", 1], nudge: ["plain", 0], near: ["warm", 1], same: ["wary", 2], told: ["wary", 2], miss: ["warm", 1], news: ["pleased", 1], spelling: ["plain", 1], chat: ["warm", 1],
   kinClue: ["plain", 3], ask: ["plain", 1], nod: ["warm", 1], kin: ["warm", 1], rude: ["sorry", 2], nonsense: ["plain", 1], right: ["pleased", 2], caught: ["wary", 0], again: ["plain", 4],
 };
