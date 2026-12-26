@@ -2,9 +2,9 @@ import { v } from "convex/values";
 import type { PersonId } from "../shared/game.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { env, internalAction, internalMutation, internalQuery, type ActionCtx, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { env, internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { cover, filed, MODELS, SETTINGS, spoken, VOICES, wanted, type Made } from "./lib/speech.ts";
-import { allowed, limits } from "./limits";
+import { allowed, connection, limits } from "./limits";
 import { person } from "./schema";
 
 /**
@@ -40,15 +40,13 @@ export async function voice(ctx: MutationCtx, doorId: Id<"doors">, person: Perso
   return Boolean(files) || !possible;
 }
 
-/** For a line that wasn't an answer: the first one, and the last. Counted here, where we know whose connection it is. */
+/** For a line that wasn't an answer: the first one, and the last. */
 export async function voiceSoon(ctx: MutationCtx, doorId: Id<"doors">, person: PersonId, line: number, text: string) {
-  if (await voice(ctx, doorId, person, line, text)) return;
-  if (await allowed(ctx, "Speech", text.length)) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, text });
-  else await ctx.db.patch("doors", doorId, { voice: { line, files: [], coming: false } });
+  if (!(await voice(ctx, doorId, person, line, text))) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, text, whose: await connection(ctx) });
 }
 
 async function elevenlabs(person: PersonId, made: Made, text: string, waitMs: number): Promise<Blob> {
-  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${made === "live" ? "mp3_44100_64" : "mp3_44100_128"}`, {
+  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${made === "live" ? "mp3_24000_48" : "mp3_44100_128"}`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
     signal: AbortSignal.timeout(waitMs),
@@ -58,22 +56,23 @@ async function elevenlabs(person: PersonId, made: Made, text: string, waitMs: nu
   return new Blob([await response.arrayBuffer()], { type: "audio/mpeg" });
 }
 
-/** Says it for the first time. If it can't, the phone's told straight away, so it can mumble. */
-export async function sayIt(ctx: ActionCtx, said: { doorId: Id<"doors">; person: PersonId; line: number; text: string }) {
-  const { doorId, person, line, text } = said;
-  let file: Id<"_storage"> | null = null;
-  try {
-    file = await ctx.storage.store(await elevenlabs(person, "live", text, TOO_LATE));
-  } catch (error) {
-    if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
-  }
-  await ctx.runMutation(internal.speech.made, { doorId, person, line, hash: await filed(person, "live", text), file });
-}
-
+/**
+ * Says it for the first time, if there's any of today's share left. If not, or it goes wrong, the
+ * phone's told straight away, so it can mumble. `whose` is the scrambled number for their connection.
+ */
 export const make = internalAction({
-  args: { doorId: v.id("doors"), person, line: v.number(), text: v.string() },
+  args: { doorId: v.id("doors"), person, line: v.number(), text: v.string(), whose: v.union(v.string(), v.null()) },
   returns: v.null(),
-  handler: async (ctx, said) => { await sayIt(ctx, said); return null; },
+  handler: async (ctx, { doorId, person, line, text, whose }) => {
+    let file: Id<"_storage"> | null = null;
+    try {
+      if (await allowed(ctx, "Speech", text.length, whose)) file = await ctx.storage.store(await elevenlabs(person, "live", text, TOO_LATE));
+    } catch (error) {
+      if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
+    }
+    await ctx.runMutation(internal.speech.made, { doorId, person, line, hash: await filed(person, "live", text), file });
+    return null;
+  },
 });
 
 /** It's ready, or it isn't coming. If they've said something else since, it's kept but not played. */

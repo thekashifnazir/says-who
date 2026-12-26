@@ -3,6 +3,7 @@
  *   node eval/record.ts                        says how much there is to do, and does nothing
  *   node eval/record.ts --go                   records what's missing, most used first. Stop it whenever you like and run it again
  *   node eval/record.ts --go --only gym --most 20
+ *   node eval/record.ts --go --sample 60       a spread of everything, to listen to first
  *   node eval/record.ts --go --prod            files the finished ones on the live site. Anything already on this Mac isn't paid for again
  * Each clip's read back by Whisper on this Mac. A wrong one gets two more goes, and then it's left out, so the game says that line live.
  */
@@ -49,9 +50,9 @@ export function matches(want: string, got: string): number {
   return 1 - row[b.length]! / Math.max(1, a.length);
 }
 
-/** Trims the ends, levels it and makes it small. The same loudness for everybody. */
+/** Trims the ends, levels it and makes it small: 6 KB a second, because the free plan has 1 GB of files and 1 GB of downloads a month. */
 async function level(raw: string, done: string) {
-  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=11", "-ar", "44100", "-ac", "1", "-b:a", "64k", done]);
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=11", "-ar", "44100", "-ac", "1", "-b:a", "48k", done]);
 }
 async function hear(list: string[]): Promise<string[]> {
   if (!list.length) return [];
@@ -77,7 +78,11 @@ const wanted = new Set(gone), given = new Map<string, number>();
 for (const l of ledger) if (!l.ok) given.set(l.hash, (given.get(l.hash) ?? 0) + 1);
 const path = (hash: string) => `${SHELF}/${hash}.mp3`;
 /** No blank first, then the most used, taking turns between the three of them. */
-const todo: Job[] = all.filter((p) => wanted.has(p.hash) && (existsSync(path(p.hash)) || (given.get(p.hash) ?? 0) < GOES)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank).slice(0, Number(arg("most", "1e9")));
+const todo: Job[] = all.filter((p) => wanted.has(p.hash) && (existsSync(path(p.hash)) || (given.get(p.hash) ?? 0) < GOES)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
+// A taste of everything: so many from each of them, spread from the most used to the least.
+const taste = Number(arg("sample", "0"));
+if (taste) todo.splice(0, todo.length, ...people.flatMap((p) => { const mine = todo.filter((x) => x.person === p), n = Math.min(mine.length, Math.ceil(taste / people.length)); return Array.from({ length: n }, (_, i) => mine[Math.floor((i * mine.length) / n)]!); }));
+todo.splice(Number(arg("most", "1e9")));
 console.log(`To do: ${sum(todo)}. ${todo.filter((p) => existsSync(path(p.hash))).length} are on this Mac already.`);
 
 let stop = "", filedNow = 0, bad = 0, trouble = 0;

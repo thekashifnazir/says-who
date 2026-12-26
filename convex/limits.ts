@@ -29,8 +29,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
 });
 
 /** The connection's cap comes first, so a greedy one doesn't touch the shared one. */
-export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen" | "Speech", count = 1): Promise<boolean> {
-  const home = await connection(ctx);
+export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen" | "Speech", count = 1, whose?: string | null): Promise<boolean> {
+  const home = whose === undefined ? await connection(ctx) : whose;
   if (home && !(await limits.limit(ctx, `home${what}`, { key: home, count })).ok) return false;
   if ((await limits.limit(ctx, `day${what}`, { count })).ok) return true;
   if (what === "Reply" && (await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "replies-used-up" });
@@ -38,7 +38,7 @@ export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Rep
 }
 
 /** We count by internet connection, and only keep a scrambled number for it. */
-async function connection(ctx: MutationCtx | ActionCtx): Promise<string | null> {
+export async function connection(ctx: MutationCtx | ActionCtx): Promise<string | null> {
   const { ip } = await ctx.meta.getRequestMetadata();
   if (!ip) return null;
   const home = ip.includes(":") ? household(ip) : ip;

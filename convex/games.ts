@@ -14,11 +14,11 @@ import { quickModel } from "./lib/outside.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
 import { politely } from "./lib/polite.ts";
-import { allowed } from "./limits";
+import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
 import * as s from "./schema";
-import { forPhone, sayIt, tidyClips, voice, voiceSoon } from "./speech";
+import { forPhone, tidyClips, voice, voiceSoon } from "./speech";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_GOES = 30; // more than anybody can say in 90 seconds, and each one costs money
@@ -192,14 +192,10 @@ export const say = action({
     });
     const { text, mood, suspicion, clue, told, spent, eased, wondering } = said, from = Date.now();
     const line = await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering });
-    const kept = Date.now();
-    if (line !== null) {
-      // Nobody's recorded this one. It's on their screen already, so this only has to be quick.
-      if (await allowed(ctx, "Speech", text.length)) await sayIt(ctx, { doorId, person: about.person, line, text });
-      else await ctx.runMutation(internal.speech.made, { doorId, person: about.person, line, hash: "", file: null });
-    }
+    // Nobody's recorded this one, so it's made while they're reading it. They can answer without waiting.
+    if (line !== null) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person: about.person, line, text, whose: await connection(ctx) });
     if (asked) {
-      await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: kept }, ...(line !== null ? [{ part: "speak" as const, from: kept, to: Date.now() }] : [])], ok: came, person: about.person });
+      await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person: about.person });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
     }
     return null;

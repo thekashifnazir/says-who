@@ -38,7 +38,7 @@ async function open(t: T, from = "203.0.113.1", key = sam) {
   const as = t.withRequestMetadata({ ip: from }), { code } = await as.mutation(api.games.start, { key, person: "neighbour" });
   return {
     code, view: async (who = key) => (await t.query(api.games.view, { code, key: who }))!,
-    say: (words: string) => as.action(api.games.say, { code, key, words }),
+    say: async (words: string) => { await as.action(api.games.say, { code, key, words }); await soon(t); },
     introduce: (words: string) => as.mutation(api.games.introduce, { code, key, words }),
   };
 }
@@ -92,14 +92,15 @@ it("makes a new line there and then, keeps it, and doesn't make it twice", async
 
 it("the words don't wait for the voice", async () => {
   const t = start(), g = await open(t);
-  let done: (r: Response) => void = () => {};
-  vi.stubGlobal("fetch", (url: string) => (url.includes("elevenlabs") ? new Promise<Response>((yes) => (done = yes)) : Promise.resolve(new Response(""))));
+  const done: ((r: Response) => void)[] = [];
+  vi.stubGlobal("fetch", (url: string) => (url.includes("elevenlabs") ? new Promise<Response>((yes) => done.push(yes)) : Promise.resolve(new Response(""))));
   says("Brand new words.");
-  const going = g.say("Hello?");
-  await vi.waitFor(async () => expect((await g.view()).lines.at(-1)!.text).toBe("Brand new words."));
+  await t.action(api.games.say, { code: g.code, key: sam, words: "Hello?" }); // it's back already, so they can answer
+  expect((await g.view()).lines.at(-1)!.text).toBe("Brand new words.");
   expect((await g.view()).voice).toEqual({ line: 2, coming: true, clips: [] });
-  await vi.waitFor(() => { done(new Response(new Blob(["x"]))); });
-  await going;
+  await vi.advanceTimersByTimeAsync(1);
+  await vi.waitFor(async () => { for (const yes of done.splice(0)) yes(new Response(new Blob(["x"]))); expect((await g.view()).voice!.coming).toBe(false); });
+  await t.finishInProgressScheduledFunctions();
   expect((await g.view()).voice!.coming).toBe(false);
 });
 
