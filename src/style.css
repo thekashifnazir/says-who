@@ -95,6 +95,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .next i { width: 2.4rem; height: 2.4rem; }
 .go { display: flex; justify-content: center; align-items: stretch; gap: 0.5rem; width: 100%; max-width: 25rem; }
 .go .btn:last-child { flex: 0 1 5.4rem; padding: 0.2rem 0.3rem; line-height: 1.08; }
+/* Your first time: a way to be shown, and just the names, so there's one thing to press. */
+.sheet.new .whos span { display: none; }
+.sheet.new .huge { font-size: 1.3rem; line-height: 1.02; white-space: normal; text-wrap: balance; }
+.sheet.new .go .btn:last-child { flex: 0 0 6.6rem; font-size: 0.95rem; }
+.sheet.new .link { min-height: 44px; margin-block: -0.45rem; font-size: 1rem; }
+.howto { position: absolute; z-index: 2; right: 0.5rem; bottom: calc(var(--sheet) + 0.5rem); font: inherit; font-size: 0.86rem; font-weight: 700; min-height: 44px; padding: 0 0.7rem; color: var(--on-panel); background: var(--panel); border: 3px solid var(--ink); border-radius: 1rem; text-decoration: underline; cursor: pointer; }
 /* Somebody else at the door: their hall opens out from the face you tapped. */
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: open-out 0.38s ease-out; mix-blend-mode: normal; }
@@ -430,3 +436,13 @@ main:has(> .back) { padding-top: 0; }
 /* On its side with the keyboard up there's one row, so the way back stands where "This is..." does till it's gone. */
 [data-room="tiny"] .controls:has(.notyet:not(.past)) .this, [data-room="tiny"] .notyet.past { display: none; }
 [data-room="tiny"] .notyet { grid-row: 1; grid-column: 1; font-size: 0.8rem; max-width: 9rem; padding: 0.1rem 0.5rem; }
+@media (min-width: 800px) { .howto { bottom: auto; top: 4rem; } }
+[data-h~="short"] .sheet.new .huge { font-size: 1.2rem; }
+@media (min-width: 800px) {
+  .sheet.new .go .btn:last-child { flex: none; }
+  [data-h~="squat"] .sheet.new .go { flex-direction: row; align-items: stretch; }
+  [data-h~="squat"] .sheet.new .huge { font-size: 1.02rem; white-space: normal; padding: 0.2rem; width: auto; }
+  [data-h~="squat"] .sheet.new .go .btn:last-child { flex: 0 0 5.4rem; font-size: 0.82rem; padding: 0.2rem; }
+}
+/* One more line on the first visit, so the page takes a little from the hall floor. */
+@media (max-width: 799px) { .on-home:has(.sheet.new) { --sheet: 15.3rem; } [data-h~="short"] .on-home:has(.sheet.new) { --sheet: 13.7rem; } .sheet.new .whos:not(.small) i { width: 2.5rem; height: 2.5rem; } }

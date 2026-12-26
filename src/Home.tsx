@@ -5,7 +5,7 @@ import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
-import { fresh, playerKey } from "./keys";
+import { fresh, hasPlayed, isNew, playerKey } from "./keys";
 import { useMusic } from "./music";
 import { CLOSED, WHO, type Go } from "./types";
 import { WhoPicker } from "./WhoPicker";
@@ -20,7 +20,7 @@ export function useStart(go: Go) {
   const answer = (person: PersonId) => void job.run(async () => {
     await Promise.all([loadPlay(), warm()]); // the clock starts when they do, so be ready first
     const { code } = await start({ key: playerKey(), person });
-    fresh.add(code);
+    fresh.add(code); hasPlayed();
     go(`/d/${code}`);
   });
   return { answer, busy: job.busy, error: job.error };
@@ -58,23 +58,27 @@ export function Home({ go }: { go: Go }) {
   const { answer, busy, error } = useStart(go);
   const cards = useQuery(api.games.cards, { key: playerKey() });
   const beat = useKnocks(), [who, setWho] = useState<PersonId>(() => window.picked ?? "neighbour");
-  const { he, pitch } = WHO[who];
+  const { he, pitch } = WHO[who], [first, setFirst] = useState(isNew), learn = () => go("/learn");
   useScene({ ...CLOSED, person: who });
   useMusic(busy ? null : "door"); // the microphone opens as soon as they say yes
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   // Somebody quick pressed a button before any of this was here.
-  useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer") answer(who); else if (early === "friend") setTimeout(() => go("/friend")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer") answer(who); else if (early) setTimeout(() => go(`/${early}`)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <section className="front welcome">
         <h1 className="logo">{TITLE}</h1>
         <Sound />
         <Knocks beat={beat} />
-        <div className="sheet" data-beat={beat}>
+        {!first && <button className="howto" onClick={learn}>How to play</button>}
+        <div className={`sheet ${first ? "new" : ""}`} data-beat={beat}>
           <p>{pitch}</p>
           <Signal />{error}
           <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
-          <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={() => go("/friend")}>Play a friend</button></div>
+          {first ? <>
+            <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
+            <button className="link" onClick={() => go("/friend")}>Play a friend</button>
+          </> : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={() => go("/friend")}>Play a friend</button></div>}
         </div>
       </section>
       <div className="below">

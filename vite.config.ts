@@ -18,7 +18,7 @@ function site(): Plugin {
       : ""),
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nDisallow: /d/\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ""}` });
-      if (url) this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url><url><loc>${url}/how</loc></url></urlset>\n` });
+      if (url) this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url><url><loc>${url}/how</loc></url><url><loc>${url}/learn</loc></url></urlset>\n` });
     },
   };
 }

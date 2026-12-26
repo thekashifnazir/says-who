@@ -14,6 +14,10 @@ export function playerKey(): string {
   return key;
 }
 
+/** Nobody's played in this browser, or been shown how. The other two were kept before there was a lesson. */
+export const isNew = () => !read("played") && !["neighbour", "gym", "boss"].some((who) => read(`first ${who}`) || read(`best ${who}`));
+export const hasPlayed = () => save("played", "yes");
+
 /** Talking or typing: whatever they used last time. */
 export const prefersTyping = () => read("say") === "type";
 export const keepTyping = (typing: boolean) => save("say", typing ? "type" : "talk");

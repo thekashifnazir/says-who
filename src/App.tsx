@@ -12,8 +12,10 @@ function go(path: string) {
   scrollTo(0, 0);
 }
 const nothing = () => {};
+const LEARN = /^\/learn\/?$/;
 const CODE = /^\/(?:d|open\/door|api\/d)\/([a-z]{8})\/?$/i;
 const PlayGame = lazy(async () => ({ default: (await loadPlay()).PlayGame }));
+const Learn = lazy(async () => ({ default: (await import("./Learn")).Learn }));
 const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickFriend }));
 const How = lazy(async () => ({ default: (await import("./Pages")).How }));
 const Privacy = lazy(async () => ({ default: (await import("./Pages")).Privacy }));
@@ -24,7 +26,7 @@ export function App() {
   const [path, setPath] = useState(location.pathname);
   const [scene, setScene] = useState<Scene>(CLOSED);
   // Come straight to a game and we don't know what's on the doorstep yet, so the picture waits to be told.
-  const [told, setTold] = useState(() => !CODE.test(location.pathname));
+  const [told, setTold] = useState(() => !CODE.test(location.pathname) && !LEARN.test(location.pathname));
   const change = useCallback((next: Scene) => { if (!next.guess) setTold(true); setScene((now) => { const then = next.guess ? { ...next, person: now.person } : next; return JSON.stringify(now) === JSON.stringify(then) ? now : then; }); }, []);
   useEffect(() => {
     const on = () => setPath(location.pathname);
@@ -46,7 +48,7 @@ export function App() {
     <SetScene value={change}>
       <main className={`house on-${look}`}>
         {look !== "none" && <div className="stage"><Door {...door} told={told} onNo3D={nothing}>{null}</Door></div>}
-        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
+        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
     </SetScene>
   );

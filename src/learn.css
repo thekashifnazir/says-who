@@ -1,0 +1,29 @@
+/* How to play. It's the real doorstep, with a yellow note saying what to do next. */
+.learn .skip { font: inherit; font-weight: 700; margin-left: auto; margin-right: 0.4rem; min-height: 44px; padding: 0 0.9rem; color: var(--on-panel); background: var(--panel); border: 3px solid var(--ink); border-radius: 1rem; text-decoration: underline; cursor: pointer; }
+.lesson { display: grid; gap: 0.35rem; padding: 0.3rem 0; }
+.lesson b { font: 400 1.15rem/1 var(--display); }
+.lesson span { display: flex; gap: 0.3rem; }
+.lesson i { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--ink); background: #dfe3ee; }
+.lesson i.done { background: var(--who); }
+.learn .tip { position: relative; width: 100%; background: var(--main); color: var(--on-main); border: var(--line); border-radius: 1.1rem; padding: 0.6rem 0.9rem 0.7rem; font-size: 1.12rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; outline: none; margin-bottom: 0.45rem; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.learn .tip::after { content: ""; position: absolute; left: calc(50% - 0.55rem); bottom: -0.7rem; width: 1rem; height: 1rem; background: inherit; border: solid var(--ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+.learn .say { width: 100%; font-size: 1.12rem; min-height: 54px; }
+.learn .this { margin-bottom: 0.2rem; }
+.learn .huge { width: 100%; font-size: 1.7rem; white-space: nowrap; }
+/* The bit that has to click: what you know, next to who he could be. */
+.solve { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 0.7rem; align-items: stretch; background: var(--board); border: var(--line); border-radius: 1.3rem; padding: 0.7rem; }
+.solve .tip { grid-column: 1 / -1; margin: 0 0 0.35rem; }
+.solve .pad { list-style: none; margin: 0; padding: 0.6rem 0.5rem; display: grid; align-content: space-evenly; gap: 0.5rem; background: #fff6c9; color: var(--ink); border: 3px solid var(--ink); border-radius: 0.3rem; font: italic 600 1.05rem/1.1 "Source Serif 4 Variable", Georgia, serif; text-align: center; rotate: -1.5deg; }
+.solve .pad b { display: block; font: 400 1.9rem/1.1 var(--display); color: #b3260f; font-style: normal; }
+.solve .pad .no { animation: nope 0.5s; }
+.names-to-tap { display: grid; gap: 0.5rem; }
+.names-to-tap .btn { font: 400 1.4rem/1 var(--display); min-height: 52px; }
+.names-to-tap .btn:disabled { text-decoration: line-through; text-decoration-thickness: 3px; box-shadow: none; }
+@keyframes nope { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+[data-room="wide"] .learn .tip { font-size: 0.98rem; padding: 0.4rem 0.6rem 0.5rem; }
+[data-room="wide"] .learn .say { font-size: 1rem; min-height: 46px; padding: 0.3rem 0.5rem; }
+[data-room="wide"] .solve { padding: 0.5rem; gap: 0.4rem 0.5rem; }
+[data-room="wide"] .solve .pad { font-size: 0.92rem; }
+[data-room="wide"] .solve .pad b { font-size: 1.5rem; }
+[data-room="wide"] .names-to-tap .btn { font-size: 1.15rem; min-height: 46px; padding: 0.2rem; }
+@media (prefers-reduced-motion: reduce) { .learn .tip, .solve .pad .no { animation: none; } }

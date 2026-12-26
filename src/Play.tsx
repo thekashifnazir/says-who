@@ -8,7 +8,7 @@ import { drawCard } from "./card";
 import { useClock } from "./clock";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
-import { playerKey } from "./keys";
+import { hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
@@ -23,7 +23,7 @@ import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from 
  * low: a keyboard's up. tiny: a keyboard's up on a phone that's on its side. wide: short, with room at the sides.
  * small: short and narrow with no keyboard, like a page zoomed right in, so it scrolls.
  */
-function useRoomAboveKeyboard() {
+export function useRoomAboveKeyboard() {
   useEffect(() => {
     const view = window.visualViewport;
     if (!view) return;
@@ -157,7 +157,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   const { answer, busy, error } = useStart(go), spare = card?.spare, record = useMemo(() => (role === "you" && spare ? against(person, code, spare) : ""), [role, person, code, spare]);
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
-  useEffect(() => cool(), []);
+  useEffect(() => { cool(); hasPlayed(); }, []);
   useLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
   useMusic(shown && !talking && !busy ? "card" : null);
