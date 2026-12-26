@@ -32,12 +32,13 @@ export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; perso
   if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, tone: TONES[person][mood], missing, whose });
 }
 
-async function elevenlabs(person: PersonId, text: string, format: string, waitMs: number): Promise<ArrayBuffer> {
+type Try = { model?: string; stability?: number; style?: number };
+async function elevenlabs(person: PersonId, text: string, format: string, waitMs: number, { model = MODEL, ...how }: Try = {}): Promise<ArrayBuffer> {
   const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${format}`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
     signal: AbortSignal.timeout(waitMs),
-    body: JSON.stringify({ text: spoken(text), model_id: MODEL, voice_settings: SETTINGS }),
+    body: JSON.stringify({ text: spoken(text), model_id: model, voice_settings: { ...SETTINGS[person], ...how } }),
   });
   if (!response.ok) throw new Error(`ElevenLabs answered ${response.status}`);
   return await response.arrayBuffer();
@@ -123,13 +124,13 @@ export const missing = internalQuery({
   },
 });
 
-/** Records a few lines, four at a time, and hands back the sound to be checked and levelled. */
+/** Records a few lines, four at a time, and hands back the sound to be checked and levelled. `as` is for trying out other ways of saying them. */
 export const record = internalAction({
-  args: { lines: v.array(v.object({ person, text: v.string() })) },
+  args: { lines: v.array(v.object({ person, text: v.string() })), as: v.optional(v.object({ model: v.optional(v.string()), stability: v.optional(v.number()), style: v.optional(v.number()) })) },
   returns: v.array(v.union(v.string(), v.object({ error: v.string() }))),
-  handler: async (_ctx, { lines }) => {
+  handler: async (_ctx, { lines, as }) => {
     const out: (string | { error: string })[] = [], one = async ({ person, text }: (typeof lines)[number]) => { try {
-      const bytes = new Uint8Array(await elevenlabs(person, text, "mp3_44100_128", 60_000));
+      const bytes = new Uint8Array(await elevenlabs(person, text, "mp3_44100_128", 60_000, as));
       let s = "";
       for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
       return btoa(s);
