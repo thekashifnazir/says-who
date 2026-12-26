@@ -76,6 +76,32 @@ export const MAKE_WHO = piece(`"no": normally "". If who they are is really fami
 export const MAKE_HELLO = piece(`${WORDS}"hellos": three, 2 to 5 words each, the way only they'd say it.
 "openers": five first lines at the door, 12 to 24 words each: a quick hello, why they've come, and the turn. Each one names the hobby, or the main thing in it: the bird, the truck, the shield. You're given a SHAPE for each, in order. Follow its idea in your own words, and start all five differently.
 "bits": two odd things about them, 8 to 16 words each. The first's about the job, and the second's nothing to do with the job or the hobby.`, ["hellos", "openers", "bits"], `{"words":[],"hellos":[],"openers":[],"bits":[]}`);
+/** Five by hand, one for each of ours, to show what a small disaster is. */
+const messes = READY_GUESTS.map(({ title, line, mess, places }) => `${title}. ${line} ${JSON.stringify({ mess, place: places[0]!.place, hint: places[0]!.hint })}`).join("\n");
+/** Something's already going wrong when they knock. It comes instead of five separate first lines, so it's no slower. */
+export const MAKE_MESS = `${CORE}
+
+WRITE THESE, and nothing else
+"words": eight single words that plainly belong to the hobby, as "loaf", "oven" and "dough" do to baking. Nothing that could be about anything else.
+"mess": a small, silly disaster, about what they love, that's already under way on the player's own doorstep because of them. You're given WHAT'S GONE WRONG, HOW THEY HIDE IT and WHERE IT GETS TO. It's their thing that's gone wrong, never the player's. They never admit it, and it gets worse while they chat. Don't start with "Don't mind" or "Don't look", because everybody's does. It's about one thing only, and each line is the next step of the same thing.
+ First think of the picture: the player's hall, porch, hedge, stairs or drive, with the hobby loose in it. Somebody hearing it once has to see it at once.
+ "tell": what's really going on when they knock, in one or two plain sentences, to them, as "you".
+ "hello": what they say when the door opens, 12 to 24 words. A quick hello, and it's plain that something's up, and they'd sooner you didn't notice. It names the hobby, or the main thing in it.
+ "worse": one short sentence, 4 to 11 words, slipped in two or three answers later. A new fact, said calmly. It's gone further than it had.
+ "worst": one short sentence, 4 to 11 words, near the end. It's as bad as it can get, which is still only silly, and it's got to WHERE IT GETS TO, which you're given. It's the funniest line, and it needs no explaining.
+ "after": one sentence, 5 to 12 words, at the end of a card sent the next day. It's how it turned out, and what they've let the player keep, or kept.
+ "worse" and "worst" have to make sense after any answer at all, so no "yes", "also" or "but", and they say what it is by name: "the mat", not "it".
+"place": where their own name's written on the very thing that's causing the trouble, as "the lead on the ferret that's got out". Said to them, with "your" if it needs it.
+"hint": the same said by them, with "my", to carry on from "Ask me", as "what it says on my ferret's lead".
+"hellos": three, 2 to 5 words each, the way only they'd say it.
+"bits": two odd things about them, 8 to 16 words each. The first's about the job, and the second's nothing to do with the job or the hobby.
+Harmless always: nobody's hurt, ill, frightened, upset or in trouble, nothing's on fire, and no animal's in danger. Nothing's really broken for good.
+
+FIVE THAT ARE RIGHT, written by hand. Be as good, and use nothing of theirs:
+${messes}
+
+${LAST}
+JSON only: {"words":[],"mess":{"tell":"","hello":"","worse":"","worst":"","after":""},"place":"","hint":"","hellos":[],"bits":[]}`;
 export const MAKE_BITS = piece(`"bits": ten things about them, 8 to 16 words each, all different subjects, in this order:
  1 the hobby, and they've gone too far with it at home. 2 the job, using something from the hobby. 3 the hobby, using something from the job. 4 a competition or a certificate. 5 something nice they've misunderstood.
  6 the job, and a small thing they're very strict about. 7 something they did once, and other people are still dealing with it. 8 a secret at work. 9 nothing to do with either: a habit at home. 10 nothing to do with either: something in their coat or their car.`, ["bits"], `{"bits":[]}`);
@@ -87,6 +113,8 @@ export const MAKE_CARDS = piece(`${WORDS}"cards": notes through the player's doo
 
 const wordsIn = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 const tidy = (s: unknown) => (typeof s === "string" ? s : "").replace(/[’‘]/g, "'").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”*_#]/g, "").replace(/…/g, "...").replace(/\s+/g, " ").trim();
+/** Not funny on anybody's doorstep. */
+const BADLY = /\b(fire|flames?|smoke|burn\w*|gas|explo\w*|electrocut\w*|shock|blood|bleed\w*|bite|bites|bit you|bitten|sting\w*|stung|poison\w*|venom\w*|hurt|injur\w*|broken (arm|leg|glass)|scream\w*|crying|cried|police|ambulance|999|drown\w*|chok\w*|crush\w*|smash\w*|kill\w*|trapped|my (other half|partner)|child|children|kids?|baby)\b/i;
 /** Jokes everybody's AI makes. */
 const STALE = /\b(judg(e|es|ing) (me|you|us|my)|unioni?\w*|therap\w+|support group|existential|emotional support|life choices|restraining order|won'?t speak to me|have opinions|has opinions|HR)\b/;
 /** Might it be giving a name away, or somebody else's? */
@@ -138,13 +166,20 @@ export function dressed(wrote: Record<string, unknown>, { guest: ours, love }: R
   const kin = list(wrote.words).map(tidy).filter((w) => /^[a-z]{3,14}$/i.test(w)).slice(0, 20), about = (s: string) => mentions(love, s) || kin.some((w) => new RegExp(`\\b${w}(s|es)?\\b`, "i").test(s)), end = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
   // Cards go in as they are on the mantelpiece, so the sign-off's always right.
   const signed = (how: keyof Guest["cards"], least: number) => pick(cards[how], (s) => fine(s, 4, 24) && !/\blove from\b|\bapparently$|\byour (first )?name\b/i.test(s), ours.cards[how], least, 3)
-    .map((s) => `${end(s)} Love from ${how === "wrong" ? "{called}, apparently" : "{name}"}`);
+    .map((s) => `${end(s)}${mess ?? ours.mess ? ` ${(mess ?? ours.mess)!.after}` : ""} Love from ${how === "wrong" ? "{called}, apparently" : "{name}"}`);
   const manner = tidy(wrote.manner), hat = some(HATS, look.hat, "none"), face = some(FACES, look.face, "none");
   const places = list(wrote.places).map(row).map((p) => ({ place: tidy(p.place).replace(/\bmy\b/g, "your"), trick: some(["label", "call", "sign"] as const, p.trick, "label"), hint: tidy(p.hint).replace(/^ask me /i, "").replace(/[.?!](\s.*)?$/, "") }))
     .filter((p) => { const ok = fine(p.place, 2, 14) && fine(p.hint, 3, 14) && /^(what|how|who)\b/i.test(p.hint) && !/\b(parcel|mug|phone)\b/i.test(p.place); if (!ok) thrown.push(`${p.place} / ${p.hint}`); return ok; }).slice(0, 4);
+  // The whole of it, or none of it. A disaster with a beat missing is only confusing.
+  const m = row(wrote.mess), told = { tell: tidy(m.tell), hello: tidy(m.hello), worse: end(tidy(m.worse)), worst: end(tidy(m.worst)), after: end(tidy(m.after)) };
+  const mess = fine(told.tell, 5, 55) && fine(told.hello, 6, 32) && about(told.hello) && [told.worse, told.worst].every((l) => fine(l, 3, 14) && !/\?$/.test(l) && !BADLY.test(l)) && fine(told.after, 3, 18) && told.worse !== told.worst && !BADLY.test(`${told.tell} ${told.hello} ${told.after}`) ? told : undefined;
+  if (!mess && wrote.mess) thrown.push(JSON.stringify(m));
+  const at = { place: tidy(wrote.place).replace(/\bmy\b/g, "your"), trick: "label" as const, hint: tidy(wrote.hint).replace(/^ask me /i, "").replace(/[.?!](\s.*)?$/, "") };
   // What they love has to change what works, so there's always one about it, and it's first.
   places.sort((a, b) => Number(about(`${b.place} ${b.hint}`)) - Number(about(`${a.place} ${a.hint}`)));
   if (!places[0] || !about(`${places[0].place} ${places[0].hint}`)) places.unshift(ours.places[0]!);
+  // And where it's written on the thing that's gone wrong comes before that.
+  if (mess && fine(at.place, 2, 14) && fine(at.hint, 3, 14) && /^(what|how|who)\b/i.test(at.hint)) { places.unshift(at); places.splice(4); }
   for (const p of ours.places.slice(1)) if (places.length < 3 && !places.some((q) => q.trick === p.trick)) places.push(p);
   return {
     ...ours,
@@ -153,8 +188,8 @@ export function dressed(wrote: Record<string, unknown>, { guest: ours, love }: R
     manner: wordsIn(manner) >= 10 && wordsIn(manner) <= 80 && !sour(manner) && !named(manner) ? manner : ours.manner,
     bits: pick(wrote.bits, (s) => !/^you\b/i.test(s) && fine(s, 5, 30), ours.bits, 8, 12).map((s) => s.replace(/[.!]$/, "")),
     hellos: pick(wrote.hellos, (s) => fine(s, 1, 8), ours.hellos, 3, 3).map((s) => (/[.!?]$/.test(s) ? s : `${s}!`)),
-    openers: pick(wrote.openers, (s) => fine(s, 8, 32) && about(s), ours.openers, 2, 5).map(end),
-    places,
+    openers: mess ? [mess.hello] : pick([...list(wrote.openers), told.hello], (s) => fine(s, 8, 32) && about(s), ours.openers, 2, 5).map(end),
+    places, ...(mess ? { mess } : {}),
     cards: { right: signed("right", 2), wrong: signed("wrong", 2), caught: signed("caught", 1), silent: signed("silent", 1) },
   };
 }
@@ -172,10 +207,21 @@ export const SHAPES = [
   "they want the player to settle an argument about the hobby", "they've brought a present, and there's one thing wrong with it", "they were only passing, and it's plain that they weren't", "they've got good news about the hobby, and nobody else was in",
   "they're practising something on people's doorsteps, and the player's next", "they've come to warn the player about something harmless", "they're selling a ticket to something very small", "they've noticed one thing about the player's house, and it's to do with the job",
 ];
+/** What's gone wrong, and how they're hiding it. By chance, so two ferret people aren't in the same trouble. */
+export const WRONG = [
+  "something's got out", "something's stuck, and they're holding on to it", "something won't stop growing", "there are more of them than there were", "it's much too loud, and it's getting louder", "it's all been delivered to the player's house by mistake", "there's one bit missing, and it's somewhere in the player's house",
+  "something's tangled up with something of the player's", "they've set it going, and can't find how to stop it", "people have started turning up for it", "it's rolling, sliding or drifting, slowly, and it's not where they left it", "they've picked up something of the player's by mistake, and it's already been used", "something's been put on upside down, and it's holding", "they've only put it down for a minute, and it's settled in",
+];
+export const HIDES = [
+  "they ask the player an odd question", "they say what it isn't", "they're standing in the way of it", "they're far too cheerful about something ordinary", "they give the player one small instruction, and no reason", "they've got an excuse for a noise", "they mention it as if it's a good thing", "they only own up to the smallest part of it",
+];
+/** Where it's got to by the end. */
+export const ENDS_UP = ["their partner's coat", "the fridge", "the bath", "the good chair", "the doorbell", "next door", "the Christmas tree", "the telly", "their partner, who's coming up the path", "the loft", "the kettle", "the airing cupboard", "the whole street", "the biscuits"];
 /** What Claude's told about them. */
 export function askFor({ title, line, they }: Pick<Guest, "title" | "line" | "they">, love: string, chance: () => number = Math.random): string {
   const temper = chosen(they === "they" ? [...TEMPERS.she, ...TEMPERS.he] : TEMPERS[they], chance);
   return `WHO, as the player puts it: ${title}\nWHAT THE PLAYER SAID ABOUT THEM: ${line}\nTHE HOBBY: ${love}\nTHEY ARE: ${they}\nHOW THEY TALK: ${temper}\nWHAT THEY'RE LIKE: ${chosen(WAYS, chance)}. That's behind two or three of the lines, and you never say it outright
+WHAT'S GONE WRONG: ${chosen(WRONG, chance)}. HOW THEY HIDE IT: ${chosen(HIDES, chance)}. WHERE IT GETS TO: ${chosen(ENDS_UP, chance)}.
 SHAPES, for the openers: ${shuffled(SHAPES, chance).slice(0, 5).map((l, i) => `${i + 1} ${l}`).join(". ")}.
 LISTS. hat: ${HATS.join(", ")}. face: ${FACES.join(", ")}. top: ${TOPS.join(", ")}. holds: ${HOLDS.join(", ")}. pet: ${PETS.join(", ")}.`;
 }
@@ -197,7 +243,7 @@ export async function edited(guest: Guest, about: string, ask: AskModel, wait = 
   const { bits, openers, cards } = guest, groups = { bits, openers, ...cards }, least = { bits: 7, openers: 3, right: 2, wrong: 2, caught: 1, silent: 1 };
   const listed = Object.entries(groups).map(([k, lines]) => `${k}\n${lines.map((l, i) => `${i + 1}. ${l.replace(/ Love from .*$/, "")}`).join("\n")}`).join("\n\n");
   let timer: ReturnType<typeof setTimeout>;
-  const said = await Promise.race([ask(MAKE_CUT, `${about.split("\nSHAPES")[0]}\n\n${listed}`).then(readJson, () => null), new Promise<null>((yes) => { timer = setTimeout(() => yes(null), wait); })]).finally(() => clearTimeout(timer));
+  const said = await Promise.race([ask(MAKE_CUT, `${about.split("\nWHAT'S GONE")[0]}\n\n${listed}`).then(readJson, () => null), new Promise<null>((yes) => { timer = setTimeout(() => yes(null), wait); })]).finally(() => clearTimeout(timer));
   const keep = (k: keyof typeof least) => { const out = list(said?.[k]).map(Number).slice(0, Math.max(0, groups[k].length - least[k])); return groups[k].filter((_, i) => !out.includes(i + 1)); };
   return { ...guest, bits: keep("bits"), openers: keep("openers"), cards: { right: keep("right"), wrong: keep("wrong"), caught: keep("caught"), silent: keep("silent") } };
 }
@@ -230,7 +276,7 @@ export async function beginGuest(words: string, ask: AskModel, chance: () => num
 /** The rest of their odd things, and their cards, while they're already talking. Nothing that's been used changes: not the look, the name, or the places. If it can't, they're fine as they are. */
 export async function finishGuest(guest: Guest, ask: AskModel): Promise<Guest> {
   const love = loveOf(guest), ours = ANY_BITS.map((b) => b.replaceAll("{love}", love)), own = guest.bits.filter((b) => !ours.includes(b));
-  const about = `WHO, as the player puts it: ${guest.title}\nWHAT THE PLAYER SAID ABOUT THEM: ${guest.line}\nTHE HOBBY: ${love}\nTHEY ARE: ${guest.they}\nHOW THEY TALK, told to them: ${guest.manner}\nTHEY'VE SAID ALREADY, so don't use it again: ${JSON.stringify([...guest.openers, ...own])}`;
+  const about = `WHO, as the player puts it: ${guest.title}\nWHAT THE PLAYER SAID ABOUT THEM: ${guest.line}\nTHE HOBBY: ${love}\nTHEY ARE: ${guest.they}\nHOW THEY TALK, told to them: ${guest.manner}\n${guest.mess ? `WHAT WENT WRONG AT THE PLAYER'S DOOR: ${JSON.stringify(guest.mess)} Every card ends with "${guest.mess.after}", which we add, so keep each one under 12 words and don't say it yourself.\n` : ""}THEY'VE SAID ALREADY, so don't use it again: ${JSON.stringify([...guest.openers, ...own])}`;
   try {
     const wrote = await written(about, ask, [MAKE_BITS, MAKE_CARDS]), more = dressed({ ...wrote, bits: [...own, ...list(wrote.bits)] }, { guest: { ...guest, bits: ours, cards: fillCards(love) }, love });
     return edited({ ...guest, bits: more.bits, cards: more.cards }, about, ask);

@@ -41,6 +41,7 @@ export const truth = v.object({ text: v.string(), site: v.string(), url: v.strin
 /** And all of them. The same shape as shared/guest.ts. */
 export const guest = v.object({
   ...guestSeen.fields, voice: v.string(), name: v.string(), manner: v.string(), bits: v.array(v.string()), hellos: v.array(v.string()), openers: v.array(v.string()),
+  mess: v.optional(v.object({ tell: v.string(), hello: v.string(), worse: v.string(), worst: v.string(), after: v.string() })),
   places: v.array(v.object({ place: v.string(), trick: oneOf(["label", "call", "sign"]), hint: v.string() })),
   cards: v.object({ right: v.array(v.string()), wrong: v.array(v.string()), caught: v.array(v.string()), silent: v.array(v.string()) }),
   fact: v.optional(truth),

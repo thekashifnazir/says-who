@@ -2,13 +2,18 @@
 import { kind, type Guest } from "./guest.ts";
 
 const guest = (g: Guest): Guest => {
-  const sign = (lines: string[], who = "{name}") => lines.map((l) => `${l} Love from ${who}`), { right, wrong, caught, silent } = g.cards;
+  const after = g.mess ? ` ${g.mess.after}` : "", sign = (lines: string[], who = "{name}") => lines.map((l) => `${l}${after} Love from ${who}`), { right, wrong, caught, silent } = g.cards;
   return { ...g, look: kind(g.look), cards: { right: sign(right), wrong: sign(wrong, "{called}, apparently"), caught: sign(caught), silent: sign(silent) } };
 };
 
 export const READY_GUESTS: Guest[] = [
   guest({
     title: "Your dentist", line: "Really into ferrets.", they: "she", name: "Tamsin", voice: "dry",
+    mess: {
+      tell: "You knocked with two ferrets up your sleeves. They've got out, and they're in the player's hallway behind them. You're being very calm about it, and haven't said so.",
+      hello: "Evening! Don't look down. How many ferrets would you say you've got? No reason.",
+      worse: "There were two when I knocked.", worst: "One's got your partner's coat on.", after: "You can keep the third ferret.",
+    },
     look: { love: "ferrets", head: "tall", hair: "bun", hat: "none", face: "glasses", top: "whitecoat", holds: "bag", pet: "ferret", skin: 3, hairColour: 1, topColour: 4 },
     manner: "Dry and very calm, as if you're about to say this might be a bit cold. You explain a thing before you do it. You're perfectly reasonable about teeth, and not at all reasonable about ferrets. Never cross, only concerned.",
     bits: [
@@ -47,6 +52,11 @@ export const READY_GUESTS: Guest[] = [
   }),
   guest({
     title: "Your bus driver", line: "Really into opera.", they: "he", name: "Desmond", voice: "booming",
+    mess: {
+      tell: "Your passengers started singing an opera at the depot, and they won't stop. The bus is outside with its lights on. You're acting as if every bus does this.",
+      hello: "Good evening! Ignore the singing, that's only the top deck. It's an opera, so it shouldn't be more than three hours.",
+      worse: "They've got off the bus now, and the chorus is in your hedge.", worst: "The tenor's asking if you've got a balcony.", after: "If the tenor's still in your hedge, he wants the last bus.",
+    },
     look: { love: "opera", head: "square", hair: "wisps", hat: "cap", face: "moustache", top: "uniform", holds: "book", pet: "none", skin: 4, hairColour: 0, topColour: 1 },
     manner: "Booming, and very tender underneath. You announce things. To you the number forty three is a night at the opera, and you can't see why people get off before the end. You're moved to tears by small things, and you take a wave very personally.",
     bits: [
@@ -85,6 +95,11 @@ export const READY_GUESTS: Guest[] = [
   }),
   guest({
     title: "Somebody from choir", line: "Really into drones.", they: "she", name: "Paulette", voice: "whispery",
+    mess: {
+      tell: "Your drone's gone down the player's chimney and it's flying about up there. You're pretending you can't hear it.",
+      hello: "Evening! Sorry! If something's humming, it's your fridge. It isn't my drone, and it isn't in your chimney.",
+      worse: "It's out of the chimney, and it's got your Christmas lights on.", worst: "It's just gone past the window with your washing line.", after: "I've posted your lights back. The drone's kept the star.",
+    },
     look: { love: "drones", head: "round", hair: "fringe", hat: "bobble", face: "bigglasses", top: "jumper", holds: "bag", pet: "none", skin: 1, hairColour: 3, topColour: 6 },
     manner: "Whispery and hopeful, as if there's a rehearsal going on next door. You apologise first, and then say something alarming about a drone. You're delighted if anybody's noticed you at all, because at choir you stand behind the tall man.",
     bits: [
@@ -123,6 +138,11 @@ export const READY_GUESTS: Guest[] = [
   }),
   guest({
     title: "The caretaker", line: "Always baking.", they: "he", name: "Gordon", voice: "gravelly",
+    mess: {
+      tell: "You left a bowl of dough in the player's porch because it was warm, and it won't stop rising. You're standing in front of it and not mentioning it.",
+      hello: "Evening. I've left a bit of baking in your porch, because it's warm. It's only dough. Don't open that side.",
+      worse: "It's had your doormat.", worst: "It's up to the doorbell now. That wasn't me that rang.", after: "I got your doormat out. It's in the second loaf.",
+    },
     look: { love: "baking", head: "pear", hair: "short", hat: "none", face: "beard", top: "overalls", holds: "toolbox", pet: "none", skin: 2, hairColour: 4, topColour: 2 },
     manner: "Gravelly and unhurried, with a sigh before each sentence. You go about baking exactly as you'd go about a radiator, and you're quietly proud of both. You've seen what people do to floors. Kind to everybody, and strict about doors.",
     bits: [
@@ -161,6 +181,11 @@ export const READY_GUESTS: Guest[] = [
   }),
   guest({
     title: "Your postie", line: "Really into crosswords.", they: "she", name: "Bridget", voice: "brisk",
+    mess: {
+      tell: "You were posting the player a crossword, and your hand's stuck in their letterbox. The door's open now, so you've had to come round with it. You're saying you're only resting.",
+      hello: "Only me! I'm not stuck. I was posting you a crossword, and I'm just resting my hand in your letterbox.",
+      worse: "That's both hands in there now.", worst: "If you shut the door, I'll have to come with it.", after: "I've left a glove in your letterbox. It's holding the crossword.",
+    },
     look: { love: "crosswords", head: "round", hair: "curly", hat: "headband", face: "none", top: "hivis", holds: "parcel", pet: "none", skin: 5, hairColour: 0, topColour: 0 },
     manner: "Brisk and cheerful, already half turned to go, and then you stay for ages. You treat everything as a crossword clue, and you say so when a thing doesn't fit. You know a surprising amount about everybody from their envelopes, and you're very fair about it.",
     bits: [
