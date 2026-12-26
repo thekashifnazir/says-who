@@ -8,7 +8,7 @@ import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECOND
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
-import { nextFront } from "../shared/fronts.ts";
+import { nextFront, sort } from "../shared/fronts.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
 import { callWith } from "../shared/asked.ts";
 import { rings, seedFrom } from "../shared/ringing.ts";
@@ -155,7 +155,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, past: undefined, ending: { how, called }, aside: undefined, timed: undefined }); // the copy of the past is only for while they're talking
   await ctx.runMutation(clock.stop, { key: door._id });
   const had = (await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", door.you)).order("desc").take(LATELY)).filter((c) => c.person === door.person).map((c) => c.front ?? 0);
-  await ctx.db.insert("cards", { front: person === "guest" ? undefined : nextFront(person, had, Math.random), key: door.you, code: door.code, person, ...(guest ? { guest: seen(guest) } : {}), name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  await ctx.db.insert("cards", { front: nextFront(person, had, Math.random), key: door.you, code: door.code, person, ...(guest ? { guest: seen(guest) } : {}), name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   // Whatever you called him, your partner believes you. If you gave up, they never got here. What's said between friends is never sent to be spoken.
   if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
@@ -536,7 +536,7 @@ export const cards = query({
   handler: async (ctx, { key }) => {
     // One of each picture, the newest, so the shelf's a collection.
     const all = await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(LATELY), got = new Set<string>();
-    return all.filter(({ person, front = 0 }) => !got.has(`${person} ${front}`) && got.add(`${person} ${front}`)).map(showCard);
+    return all.filter((c) => !got.has(sort(c)) && got.add(sort(c))).map(showCard);
   },
 });
 

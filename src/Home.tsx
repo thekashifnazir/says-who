@@ -1,4 +1,5 @@
 import { ALL_FRONTS } from "../shared/fronts";
+import type { AnyCard } from "../shared/guestfronts";
 import { useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -64,6 +65,7 @@ function swap(from: HTMLElement, change: () => void) {
 export function Home({ go }: { go: Go }) {
   const { answer, busy, error } = useStart(go);
   const cards = useQuery(api.games.cards, { key: playerKey() });
+  const ours = cards?.filter((c) => (c as AnyCard).person !== "guest") ?? [], theirs = cards?.filter((c) => (c as AnyCard).person === "guest") ?? [];
   const beat = useKnocks(), [who, setWho] = useState<PersonId>(() => window.picked ?? "neighbour");
   const { he, pitch } = WHO[who], [first, setFirst] = useState(isNew), learn = () => go("/learn");
   useScene({ ...CLOSED, person: who });
@@ -99,11 +101,17 @@ export function Home({ go }: { go: Go }) {
           </ol>
         </section>
         <Suspense><Board who={who} /></Suspense>
-        {cards && cards.length > 0 && (
+        {ours.length > 0 && (
           <section>
             <h2>On your mantelpiece</h2>
-            <Suspense><Mantelpiece cards={cards} /></Suspense>
-            <p className="collected">{cards.length < ALL_FRONTS ? `${cards.length} of ${ALL_FRONTS} cards. Everybody’s got five to send.` : `All ${ALL_FRONTS} cards. You’re very popular.`}</p>
+            <Suspense><Mantelpiece cards={ours} /></Suspense>
+            <p className="collected">{ours.length < ALL_FRONTS ? `${ours.length} of ${ALL_FRONTS} cards. Everybody’s got five to send.` : `All ${ALL_FRONTS} cards. You’re very popular.`}</p>
+          </section>
+        )}
+        {theirs.length > 0 && (
+          <section>
+            <h2>People you’ve made up</h2>
+            <Suspense><Mantelpiece cards={theirs} /></Suspense>
           </section>
         )}
         <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>

@@ -1,4 +1,5 @@
-import type { PersonId } from "./game.ts";
+import type { PersonId, Who } from "./game.ts";
+import { nextGuestFront } from "./guestfronts.ts";
 
 /** The Christmas cards each of them might send. `says` is for anybody who can't see it. A card keeps its number, so only ever add to the end. */
 export const FRONTS: Record<PersonId, { title: string; says: string }[]> = {
@@ -24,10 +25,13 @@ export const FRONTS: Record<PersonId, { title: string; says: string }[]> = {
     { title: "Any Other Brrrsiness", says: "A polar bear in a tie, at a desk made of ice" },
   ],
 };
+/** What makes a card a different one, for the shelf: the picture, or whoever it was you made up. */
+export const sort = ({ person, front = 0, code }: { person: Who; front?: number; code: string }) => (person === "guest" ? `guest ${code}` : `${person} ${front}`);
 export const ALL_FRONTS = Object.values(FRONTS).reduce((n, list) => n + list.length, 0);
 
 /** Which one comes next: the best one first, then one they haven't got, and never the one they got last time. `had` is newest first. */
-export function nextFront(person: PersonId, had: number[], random: () => number): number {
+export function nextFront(person: Who, had: number[], random: () => number): number {
+  if (person === "guest") return nextGuestFront(had, random);
   if (!had.length) return 0;
   const all = FRONTS[person].map((_, i) => i), missing = all.filter((i) => !had.includes(i)), from = missing.length ? missing : all.filter((i) => i !== had[0]);
   return from[Math.floor(random() * from.length)]!;

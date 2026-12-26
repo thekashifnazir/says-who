@@ -1,5 +1,6 @@
 import { TITLE } from "../shared/title";
 import type { CardView } from "../shared/game";
+import { guestTitle, type AnyCard } from "../shared/guestfronts";
 import { underIt } from "../shared/asked";
 import { pauseNote } from "../shared/met";
 import { FRONTS } from "../shared/fronts";
@@ -20,7 +21,7 @@ export const THICK = { message: 500, signature: 700, note: 700, pause: 500, aske
 const curly = (s: string) => s.replace(/(^|[\s(])'/g, "$1‘").replace(/'/g, "’").replace(/(^|[\s(])"/g, "$1“").replace(/"/g, "”");
 
 /** The message comes with its own "Love from Keith" on the end. That part's written bigger. */
-type Written = Pick<CardView, "message" | "name" | "called" | "how" | "pause" | "asked"> & Partial<Pick<CardView, "person">>;
+type Written = Pick<CardView, "message" | "name" | "called" | "how" | "pause" | "asked"> & Partial<Pick<AnyCard, "person">>;
 export function parts(card: Written): { message: string; signature: string; note: string; pause: string; asked: string; under: string } {
   const text = curly(card.message.replace(/\s+/g, " ").trim());
   const signed = /(?:^|[.!?)…]\s+)((?:love|regards|yours)\b[^.!?]*\bfrom\s.*)$/i.exec(text);
@@ -99,11 +100,19 @@ export function layout(card: Written, measure: Measure): Word[] {
 
 const font = (part: keyof typeof THICK, size: number) => `${THICK[part]} ${size}px ${SERIF}`;
 
-let drawn: typeof import("./cardmore").DRAW | null = null;
+let drawn: typeof import("./cardmore").DRAW | null = null, guests: typeof import("./guestcard").guestCard | null = null;
 /** Fonts have to be here before a canvas can use them, and so do the rest of the pictures. */
-export const inked = () => Promise.all([import("./cardmore").then((m) => { drawn = m.DRAW; }), ...[font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))]).catch(() => {});
+export const inked = (person?: AnyCard["person"]) => Promise.all([person === "guest" ? import("./guestcard").then((m) => { guests = m.guestCard; }) : import("./cardmore").then((m) => { drawn = m.DRAW; }), ...[font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))]).catch(() => {});
 
-export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
+/** Which picture, and what it says over the top. If the others won't load, there's always the first. */
+function picture(c: CanvasRenderingContext2D, { person, front = 0, how, guest }: AnyCard): string {
+  if (guest && guests) { guests(c, guest, front, how); return guestTitle(guest.look.love, front); }
+  const whose = person === "guest" ? "neighbour" : person, draw = drawn?.[whose][front];
+  (draw ?? FIRST[whose])(c, how);
+  return FRONTS[whose][draw ? front : 0]!.title;
+}
+
+export function paint(canvas: HTMLCanvasElement, card: AnyCard, size = 1) {
   canvas.width = WIDE * size;
   canvas.height = TALL * size;
   const c = canvas.getContext("2d");
@@ -111,15 +120,14 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   c.scale(size, size);
   c.fillStyle = "#fff";
   c.fillRect(0, 0, WIDE, TALL);
-  const whose = homeOf(card.person), picture = drawn?.[whose][card.front ?? 0], front = FRONTS[whose][picture ? (card.front ?? 0) : 0]!; // if the others won't load, there's always the first
-  (picture ?? FIRST[whose])(c, card.how);
+  const title = picture(c, card);
 
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
   let big = 132;
-  do { c.font = `400 ${big}px ${DISPLAY}`; big -= 4; } while (c.measureText(front.title).width > 940 && big > 40);
+  do { c.font = `400 ${big}px ${DISPLAY}`; big -= 4; } while (c.measureText(title).width > 940 && big > 40);
   c.strokeStyle = INK; c.lineWidth = 30; c.fillStyle = "#ffe04a";
-  c.strokeText(front.title, WIDE / 2, 154);
-  c.fillText(front.title, WIDE / 2, 154);
+  c.strokeText(title, WIDE / 2, 154);
+  c.fillText(title, WIDE / 2, 154);
 
   c.textAlign = "left";
   const words = layout(card, (text, s, thick) => { c.font = `${thick} ${s}px ${SERIF}`; return c.measureText(text).width; });
@@ -147,8 +155,8 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
 }
 
 /** A picture to send. Null if this browser can't make one. */
-export async function drawCard(card: CardView): Promise<File | null> {
-  await inked();
+export async function drawCard(card: AnyCard): Promise<File | null> {
+  await inked(card.person);
   const canvas = document.createElement("canvas");
   paint(canvas, card);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png")).catch(() => null);

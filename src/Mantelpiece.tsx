@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import type { CardView } from "../shared/game";
+import { guestSays, type AnyCard } from "../shared/guestfronts";
 import { toSpare } from "./best";
 import { inked, paint, parts, TALL, WIDE } from "./card";
 import { FRONTS } from "../shared/fronts";
-import { homeOf, themOf } from "./types";
+import { themOf } from "./types";
 import "./mantelpiece.css";
 
 const LEAN = [-2.2, 1.6, -0.8, 2.4, -1.5, 0.9];
 const BULBS = ["#ff6f57", "#ffe04a", "#83cdff", "#7ed321"];
 
+/** What's on the front. */
+const says = ({ person, guest, front = 0 }: AnyCard) => (guest ? guestSays(guest, front) : person === "guest" ? FRONTS.neighbour[0]!.says : (FRONTS[person][front] ?? FRONTS[person][0]!).says);
 /** The whole card in words, for anybody who can't see it. */
-export function label(card: CardView): string {
+export function label(card: AnyCard): string {
   const { message, signature, note, asked, under } = parts(card);
   return `Christmas card from ${themOf(card).the}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${asked ? ` You asked: ${asked} ${under}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
 }
 
-function Picture({ card, size }: { card: CardView; size: number }) {
+function Picture({ card, size }: { card: AnyCard; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { code, message, how, name, called, person, front, pause, asked } = card;
+  const { code, message, how, name, called, person, front, pause, asked, guest } = card;
   useEffect(() => {
     let gone = false;
-    void inked().then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
+    void inked(person).then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
     return () => { gone = true; };
-  }, [code, message, how, name, called, person, front, pause, asked, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, message, how, name, called, person, front, pause, asked, JSON.stringify(guest), size]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} width={WIDE * size} height={TALL * size} aria-hidden="true" />;
 }
 
@@ -66,8 +68,8 @@ const Pudding = () => (
 );
 
 /** The cards you've been sent, standing in a row. Tap one to read it properly. */
-export function Mantelpiece({ cards }: { cards: CardView[] }) {
-  const [open, setOpen] = useState<CardView | null>(null);
+export function Mantelpiece({ cards }: { cards: AnyCard[] }) {
+  const [open, setOpen] = useState<AnyCard | null>(null);
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open) box.current?.showModal(); }, [open]);
   if (!cards.length) return null;
@@ -91,7 +93,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
       <dialog ref={box} className="bigcard" aria-label="A Christmas card" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         {open && (
           <div>
-            <div role="img" aria-label={`${(FRONTS[homeOf(open.person)][open.front ?? 0] ?? FRONTS[homeOf(open.person)][0]!).says}. ${label(open)}`}><Picture card={open} size={1} /></div>
+            <div role="img" aria-label={`${says(open)}. ${label(open)}`}><Picture card={open} size={1} /></div>
             <button type="button" className="btn main" onClick={() => box.current?.close()}>Put it back</button>
           </div>
         )}
