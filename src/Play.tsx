@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import { PARTNER, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, toSpare } from "./best";
+import { useFilmAsking, useFilmEnding } from "./clip";
 import { nameTime, useClock } from "./clock";
 import { Counting, Pad, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
@@ -21,6 +22,7 @@ import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
 import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
+import { Remember } from "./Remember";
 import { Ring, type Rang } from "./Ring";
 import { useTheirVoice } from "./speak";
 import { useAsking, useBothLastWords, usePause } from "./partner";
@@ -108,6 +110,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   // The clock waits for them, and starts the moment they stop. If this doesn't get through, it starts by itself a bit later.
   useTheirVoice(game, solo ? (line) => { if (coming.stopped) void finished({ code, key, line }).catch(() => {}); } : undefined);
   useAsking(game, () => { pause.asked(); if (role === "you") void finished({ code, key, line: PARTNER }).catch(() => {}); });
+  useFilmAsking(game, asking);
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading, tonight: game.tonight });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
@@ -184,6 +187,7 @@ function Over({ game, live, go }: { game: GameView & { quotes?: { card: string |
   const [seen, setSeen] = useState(false); // the picture's had its moment
   useEffect(() => { const t = setTimeout(() => setSeen(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useEffect(() => { if (seen && over) setShown(true); }, [seen, over]);
+  const clip = useFilmEnding(game, { live, how, his: last, turn, shown, card, called: ending?.shown ?? null });
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
   const bubble = useArrive<HTMLDivElement>();
@@ -212,10 +216,11 @@ function Over({ game, live, go }: { game: GameView & { quotes?: { card: string |
       <div className="onward">
         <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>
         {game.rang && !lost && <Ring from={person} rang={game.rang} good={how === "right"} />}
-        {card && !lost && <Share card={card} mine={role === "you"} />}
+        {card && !lost && <Share card={card} mine={role === "you"} clip={clip} />}
       </div>
       {game.gap && name && !lost && <Gap person={person} name={name} gap={game.gap} go={go} />}
       <Signal />{error}
+      {name && mine && !lost && <Remember code={code} name={name} />}
       <Went buttons={<>
         {mine && !lost && <button className="btn" disabled={busy} onClick={() => answer(person)}>Same again</button>}
         <button className="btn" onClick={() => go("/friend")}>Play a friend</button>

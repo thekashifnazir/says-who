@@ -141,13 +141,20 @@ function hiss(audio: BaseAudioContext): AudioBuffer {
 }
 
 export const VOLUME = 0.55;
+const hubs = new WeakMap<BaseAudioContext, AudioNode>();
+/** The last stop before the speakers, for voices and noises, so the clip (clip.ts) can hear what you do. The music goes round it, and the microphone's nowhere near it. */
+export function hub(audio: BaseAudioContext): AudioNode {
+  let had = hubs.get(audio);
+  if (!had) { had = new GainNode(audio); had.connect(audio.destination); hubs.set(audio, had); }
+  return had;
+}
 const lids = new WeakMap<BaseAudioContext, AudioNode>();
 /** Where him and a brass band meet. Both at once would crackle, so nothing gets past this any louder than a phone can play. */
 export function lid(audio: BaseAudioContext): AudioNode {
   let had = lids.get(audio);
   if (!had) {
     had = new DynamicsCompressorNode(audio, { threshold: -4, knee: 0, ratio: 20, attack: 0.001, release: 0.08 });
-    had.connect(new GainNode(audio, { gain: 0.74 })).connect(audio.destination); // browsers turn everything up a bit after squashing it
+    had.connect(new GainNode(audio, { gain: 0.74 })).connect(hub(audio)); // browsers turn everything up a bit after squashing it
     lids.set(audio, had);
   }
   return had;
