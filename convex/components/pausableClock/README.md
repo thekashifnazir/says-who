@@ -84,6 +84,10 @@ Times (`at`, and everything below) are in milliseconds, like `Date.now()`. All b
 - **Your function and the end of the clock are one transaction.** If yours throws, what it did is undone and it's tried once more by itself.
 - **It tidies up.** The row goes when the clock ends or stops. A clock held for good stays till you say, so use `atMost` or `stop`.
 
+## Taking it out again
+
+Clocks still going when you unmount it never go off. So first, for each one, `read` it, book its `endsAt` some other way and `stop` it. `handBack` in this repo's `convex/games.ts` does that.
+
 ## What it doesn't do
 
 - Tell you about each second. Work that out from `read`.

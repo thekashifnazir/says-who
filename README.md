@@ -168,7 +168,7 @@ It’s in [`convex/speech.ts`](convex/speech.ts), [`convex/lib/speech.ts`](conve
 
 <br>
 
-The end of the round is a job booked on the server. If your partner drops the shopping, a new one’s booked, and the old one finds it’s out of date and does nothing. It happens once a round at most, never while they’re thinking of an answer, and never near the end. [`tests/arrival.test.ts`](tests/arrival.test.ts) tries each way it could go wrong.
+It’s a Convex component we made, [`convex/components/pausableClock`](convex/components/pausableClock/README.md): a countdown that can be held, let go and moved. It’s reusable, and the game runs on it. Nothing’s published to npm, so to use it you copy the folder. It stops while they think and talk. If your partner drops the shopping, the end’s booked again, and the old booking does nothing. That happens once a round at most, never while they’re thinking of an answer, and never near the end. [Its own tests](convex/components/pausableClock/lib.test.ts) and [`tests/arrival.test.ts`](tests/arrival.test.ts) try each way it could go wrong.
 
 </details>
 
