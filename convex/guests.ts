@@ -5,7 +5,7 @@ import type { Guest, GuestStep } from "../shared/guest.ts";
 import { openerFor } from "../shared/brain.ts";
 import { knownFact } from "../shared/facts.ts";
 import { readJson, type AskModel } from "../shared/ai.ts";
-import { beginGuest, keenOn, finishGuest, MAKE_MESS, MAKE_WHO, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
+import { beginGuest, keenOn, finishGuest, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { grim } from "../shared/smalltalk.ts";
 import type { Two } from "../shared/twos.ts";
 import { findTruth, SOUND, type Truth } from "../shared/truth.ts";
@@ -172,7 +172,7 @@ export const write = internalAction({
     // It's two questions at once: who they are, and what they say. Each is ticked off as it comes back.
     const ticks: Promise<unknown>[] = [], ask: AskModel = async (system, user) => {
       if (!model) throw new Error("No AI to ask");
-      const said = await model(system, user), step = system === MAKE_WHO ? "dressed" : system === MAKE_MESS ? "written" : null;
+      const said = await model(system, user), step = system === MAKE_WHO ? "dressed" : system === MAKE_HELLO ? "written" : null;
       if (step && readJson(said) && !/"no"\s*:\s*"[^"]/.test(said)) ticks.push(ctx.runMutation(internal.guests.tick, { id, step }).catch(() => null));
       return said;
     };

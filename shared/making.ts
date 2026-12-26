@@ -227,7 +227,7 @@ LISTS. hat: ${HATS.join(", ")}. face: ${FACES.join(", ")}. top: ${TOPS.join(", "
 }
 
 /** Asks for some of the pieces, all at once. Any that don't come back are filled with ours. Two of them write odd things, so those are added together. */
-export async function written(about: string, ask: AskModel, pieces = [MAKE_WHO, MAKE_MESS, MAKE_BITS, MAKE_CARDS]): Promise<Record<string, unknown>> {
+export async function written(about: string, ask: AskModel, pieces = [MAKE_WHO, MAKE_HELLO, MAKE_BITS, MAKE_CARDS]): Promise<Record<string, unknown>> {
   // Now and then it forgets a comma, and it's quick, so it gets a second go.
   const got = (await Promise.allSettled(pieces.map(async (system) => readJson(await ask(system, about)) ?? readJson(await ask(system, about))))).map((h) => (h.status === "fulfilled" ? h.value : null));
   if (got.every((g) => !g)) throw new Error("Nothing to read");
@@ -271,7 +271,7 @@ export async function makeGuest(words: string, ask: AskModel, chance: () => numb
 /** Only what's needed for a knock: how they look and talk, where their name is, and what they say first. The rest's ours till `finishGuest` has been. */
 export async function beginGuest(words: string, ask: AskModel, chance: () => number = Math.random): Promise<Guest> {
   const began = begin(words, chance);
-  return checked(await written(began.about, ask, [MAKE_WHO, MAKE_MESS]), began, words);
+  return checked(await written(began.about, ask, [MAKE_WHO, MAKE_HELLO]), began, words);
 }
 /** The rest of their odd things, and their cards, while they're already talking. Nothing that's been used changes: not the look, the name, or the places. If it can't, they're fine as they are. */
 export async function finishGuest(guest: Guest, ask: AskModel): Promise<Guest> {
