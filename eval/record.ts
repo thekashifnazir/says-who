@@ -5,6 +5,8 @@
  *   node eval/record.ts --go --only gym --most 20
  *   node eval/record.ts --go --sample 60       a spread of everything, to listen to first
  *   node eval/record.ts --go --prod            files the finished ones on the live site. Anything already on this Mac isn't paid for again
+ *   node eval/record.ts --go --relevel         does the levelling again from the first takes, and files them. Nothing's paid for
+ * It leaves out the rarest lines, because a new one's made in half a second: --rank 5 does them all.
  * Each clip's read back by Whisper on this Mac. A wrong one gets two more goes, and then it's left out, so the game says that line live.
  */
 import { execFile } from "node:child_process";
@@ -26,7 +28,7 @@ const SHELF = arg("shelf", `${homedir()}/Movies/says-who-footage/voices/library`
 const APP = arg("app", process.cwd()), WHISPER = arg("whisper", `${homedir()}/.cache/hackathon-kit/whisper/ggml-small.en.bin`), GOES = 3;
 mkdirSync(`${SHELF}/raw`, { recursive: true });
 
-type Note = { hash: string; person: PersonId; text: string; letters: number; ok: boolean; heard: string; go: number };
+type Note = { hash: string; person: PersonId; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
 const ledger: Note[] = existsSync(LEDGER) ? readFileSync(LEDGER, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Note) : [];
 let spent = ledger.reduce((n, l) => n + l.letters, 0);
 
@@ -51,11 +53,23 @@ export function matches(want: string, got: string): number {
   return 1 - row[b.length]! / Math.max(1, a.length);
 }
 
-const fine = (want: string, got: string) => matches(want, got) >= (plain(want).length < 4 ? 0.5 : 0.75);
+const score = (want: string, got: string) => +(matches(want, got) + (plain(want).length < 4 ? 0.3 : 0)).toFixed(2); // one word out of three isn't much of a fault
+const PASS = 0.8, RMS = -17;
 
-/** Trims the ends, levels it and makes it small: 6 KB a second, because the free plan has 1 GB of files and 1 GB of downloads a month. */
-async function level(raw: string, done: string) {
-  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=11", "-ar", "44100", "-ac", "1", "-b:a", "48k", done]);
+type Sound = { rms: number; peak: number; seconds: number };
+async function measure(file: string): Promise<Sound> {
+  const { stderr } = await run("ffmpeg", ["-hide_banner", "-i", file, "-af", "astats=measure_perchannel=none", "-f", "null", "-"]);
+  const last = (what: string) => Number([...stderr.matchAll(new RegExp(`${what} level dB: (-?[\\d.]+)`, "g"))].at(-1)?.[1] ?? -99), [, h, m, sec] = [...stderr.matchAll(/time=(\d+):(\d+):([\d.]+)/g)].at(-1) ?? [0, 0, 0, 0];
+  return { rms: last("RMS"), peak: last("Peak"), seconds: Number(h) * 3600 + Number(m) * 60 + Number(sec) };
+}
+/** Starts it on the first word, hurries it up if it drags, sets the same loudness for everybody, and makes it small: 6 KB a second, because the free plan has 1 GB of files and 1 GB of downloads a month. */
+async function level(raw: string, done: string, text: string) {
+  const cut = `${done}.wav`, wpm = (s: number) => (60 * plain(text).length) / s;
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse", "-ar", "44100", "-ac", "1", cut]);
+  const was = await measure(cut), tempo = plain(text).length > 4 ? Math.min(1.25, Math.max(1, 140 / wpm(was.seconds))) : 1;
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", cut, "-af", `${tempo > 1.02 ? `atempo=${tempo.toFixed(3)},` : ""}volume=${(RMS - was.rms).toFixed(2)}dB,alimiter=limit=0.79:attack=1:release=60:level=disabled:latency=1`, "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", "-map_metadata", "-1", done]);
+  await run("rm", [cut]);
+  return { ...(await measure(done)), tempo: +tempo.toFixed(3) };
 }
 async function hear(list: string[]): Promise<string[]> {
   if (!list.length) return [];
@@ -68,7 +82,7 @@ async function hear(list: string[]): Promise<string[]> {
 }
 
 const people = arg("only", ORDER.join(",")).split(",") as PersonId[];
-const all = await Promise.all(people.flatMap((p) => library(p)).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
+const all = await Promise.all(people.flatMap((p) => library(p)).filter((p) => !p.blank || p.rank <= Number(arg("rank", "2"))).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
 type Job = Piece & { hash: string };
 const sum = (list: Piece[]) => `${list.length.toLocaleString("en-GB")} clips, ${list.reduce((n, p) => n + letters(p), 0).toLocaleString("en-GB")} letters`;
 for (const p of people) { const mine = all.filter((x) => x.person === p); console.log(`${p}: ${sum(mine.filter((x) => !x.blank))} with no blank. ${sum(mine.filter((x) => x.blank))} with one.`); }
@@ -80,8 +94,17 @@ for (let i = 0; i < all.length; i += 500) gone.push(...(await server<string[]>("
 const wanted = new Set(gone), given = new Map<string, number>();
 for (const l of ledger) if (!l.ok) given.set(l.hash, (given.get(l.hash) ?? 0) + 1);
 const path = (hash: string) => `${SHELF}/${hash}.mp3`;
-// Turned down before, but fine by today's rules. The last go's still here, so there's nothing to pay.
-for (const l of new Map(ledger.map((n) => [n.hash, n])).values()) if (!existsSync(path(l.hash)) && existsSync(`${SHELF}/raw/${l.hash}.mp3`) && fine(l.text, l.heard)) await level(`${SHELF}/raw/${l.hash}.mp3`, path(l.hash));
+if (on("relevel")) {
+  let n = 0;
+  const mine = all.filter((p) => existsSync(path(p.hash)) && existsSync(`${SHELF}/raw/${p.hash}.mp3`));
+  for (let i = 0; i < Math.min(mine.length, Number(arg("most", "1e9"))); i += 24) {
+    const lot = mine.slice(i, i + 24);
+    await Promise.all(lot.map((p) => level(`${SHELF}/raw/${p.hash}.mp3`, path(p.hash), p.text)));
+    await upload(lot);
+    console.log(`${(n += lot.length)} of ${mine.length} levelled again`);
+  }
+  process.exit();
+}
 /** No blank first, then the most used, taking turns between the three of them. */
 const todo: Job[] = all.filter((p) => wanted.has(p.hash) && (existsSync(path(p.hash)) || (given.get(p.hash) ?? 0) < GOES)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
 // A taste of everything: so many from each of them, spread from the most used to the least.
@@ -96,14 +119,22 @@ const CROWD = on("prod") ? 30 : 24, MOST_AT_ONCE = Number(arg("at-once", "4")); 
 let atOnce = 4;
 let turn: Promise<unknown> = Promise.resolve();
 /** The server does four at once, so a few of these together is how it goes faster. */
-async function recorded(lot: Job[]) {
+async function recorded(lot: Job[], go: number) {
   const fours = Array.from({ length: Math.ceil(lot.length / 4) }, (_, i) => lot.slice(i * 4, i * 4 + 4)), out: (string | { error: string })[][] = [];
   let next = 0;
-  await Promise.all(Array.from({ length: atOnce / 4 }, async () => { for (let i = next++; i < fours.length; i = next++) out[i] = await server("speech:record", { lines: fours[i]!.map((p) => ({ person: p.person, text: `[${p.tag}] ${p.text}` })) }); }));
+  await Promise.all(Array.from({ length: atOnce / 4 }, async () => { for (let i = next++; i < fours.length; i = next++) out[i] = await server("speech:record", { lines: fours[i]!.map((p) => ({ person: p.person, text: `[${p.tag}] ${p.text}` })), as: { seed: 1000 + go } }); }));
   return out.flat();
 }
 /** One lot at a time. */
 const queued = <T>(work: () => Promise<T>): Promise<T> => { const mine = turn.then(work); turn = mine.catch(() => {}); return mine; };
+async function upload(ready: Job[]) {
+  const clips = ready.map((p) => ({ person: p.person, hash: p.hash, sound: readFileSync(path(p.hash)).toString("base64") }));
+  while (clips.length) { // a command can only be so long
+    let size = 0, n = 0;
+    while (n < clips.length && (n === 0 || size + clips[n]!.sound.length < 600_000)) size += clips[n++]!.sound.length;
+    await server("speech:add", { clips: clips.splice(0, n) });
+  }
+}
 async function crowd(jobs: Job[]) {
   let need = jobs.filter((p) => !existsSync(path(p.hash)));
   for (let go = 1; need.length && go <= GOES && !stop; go++) {
@@ -111,29 +142,25 @@ async function crowd(jobs: Job[]) {
     if (spent + cost > CEILING) { stop = `That's the ceiling: ${spent.toLocaleString("en-GB")} letters.`; return; }
     if (on("prod")) { stop = "Some aren't on this Mac yet. Record on practice first."; return; }
     spent += cost;
-    const lot = need, got = await queued(() => recorded(lot)).catch((e: unknown) => { spent -= cost; throw e; });
+    const lot = need, got = await queued(() => recorded(lot, go)).catch((e: unknown) => { spent -= cost; throw e; });
     const many = got.some((g) => typeof g !== "string" && g.error.includes("429"));
     atOnce = many ? 4 : Math.min(MOST_AT_ONCE, atOnce + 4);
     const again: Job[] = [], raw = (p: Job) => `${SHELF}/raw/${p.hash}.mp3`, came = need.filter((_, i) => typeof got[i] === "string");
     need.forEach((p, i) => { const sound = got[i]; if (typeof sound === "string") writeFileSync(raw(p), Buffer.from(sound, "base64")); });
     const words = await hear(came.map(raw));
     await Promise.all(need.map(async (p, i) => {
-      const sound = got[i]!;
-      if (typeof sound !== "string") { spent -= letters(p); if (/40[123]/.test(sound.error)) stop = sound.error; if (/429|5\d\d/.test(sound.error)) await new Promise((r) => setTimeout(r, 4000)); again.push(p); return; }
-      const heard = words[came.indexOf(p)] ?? "", ok = fine(p.text, heard);
-      appendFileSync(LEDGER, `${JSON.stringify({ hash: p.hash, person: p.person, text: p.text, letters: letters(p), ok, heard, go } satisfies Note)}\n`);
-      if (ok) await level(raw(p), path(p.hash)); else again.push(p);
+      const take = got[i]!;
+      if (typeof take !== "string") { spent -= letters(p); if (/40[123]/.test(take.error)) stop = take.error; if (/429|5\d\d/.test(take.error)) await new Promise((r) => setTimeout(r, 4000)); again.push(p); return; }
+      const heard = words[came.indexOf(p)] ?? "", match = score(p.text, heard), ok = match >= PASS;
+      const sound = ok ? await level(raw(p), path(p.hash), p.text) : {};
+      appendFileSync(LEDGER, `${JSON.stringify({ hash: p.hash, person: p.person, text: p.text, tag: p.tag, letters: letters(p), ok, match, heard, go, ...sound } satisfies Note)}\n`);
+      if (!ok) again.push(p);
     }));
     need = again;
   }
   bad += need.length;
   const ready = jobs.filter((p) => existsSync(path(p.hash)));
-  const clips = ready.map((p) => ({ person: p.person, hash: p.hash, sound: readFileSync(path(p.hash)).toString("base64") }));
-  while (clips.length) { // a command can only be so long
-    let size = 0, n = 0;
-    while (n < clips.length && (n === 0 || size + clips[n]!.sound.length < 600_000)) size += clips[n++]!.sound.length;
-    await server("speech:add", { clips: clips.splice(0, n) });
-  }
+  if (ready.length) await upload(ready);
   filedNow += ready.length;
 }
 const began = Date.now();

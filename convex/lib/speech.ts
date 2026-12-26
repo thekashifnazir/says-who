@@ -4,16 +4,26 @@ import type { Ending, Mood, PersonId } from "../../shared/game.ts";
 /** Change how somebody sounds, and put their number up: their old recordings are left behind, and new ones made. Nobody else's change. */
 export const VERSIONS: Record<PersonId, number> = { neighbour: 1, gym: 2, boss: 2 };
 export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "fKLD2a1JhilAQ5jaDdZR", boss: "ge0XVwjxLeOBR6lRcoV6" };
-const LIVELY = { stability: 0.4, similarity_boost: 0.85, style: 0.5 };
-/** Lower stability means more acting, and more risk. */
-export const SETTINGS: Record<PersonId, typeof LIVELY> = { neighbour: LIVELY, gym: LIVELY, boss: LIVELY };
-/** The same for recordings and for lines Claude's just come up with. Their quick model's half a second sooner, but it's a different man: five notes lower, and in a hurry. */
+/** Tried from 0.3 to 0.5 by 0.3 to 0.7, and it made no odds. It's the delivery in square brackets that does the acting. */
+export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5, use_speaker_boost: true };
+/** ElevenLabs' most expressive one, for the recordings. */
 export const MODEL = "eleven_v4";
-/** How to say a line that's not been recorded, going by their mood. The recordings have their own, in eval/lines.ts. */
-export const TONES: Record<PersonId, Record<Mood, string>> = {
-  neighbour: { warm: "warmly", chatty: "deadpan", proud: "deadpan", puzzled: "puzzled", suspicious: "suspicious", hurt: "hurt", delighted: "delighted" },
-  gym: { warm: "cheerful", chatty: "sincerely", proud: "sincerely", puzzled: "puzzled", suspicious: "worried", hurt: "sadly", delighted: "excited" },
-  boss: { warm: "coolly", chatty: "deadpan", proud: "deadpan", puzzled: "coolly", suspicious: "quietly menacing", hurt: "coldly", delighted: "quietly pleased" },
+/** The same one made for speed, for lines Claude's just come up with. In a third of the time it's the same voice: within a note, and the same pace. */
+export const LIVE_MODEL = "eleven_v4_turbo";
+/** How to say a line that's not been recorded, going by their mood: how it starts, then how it goes on. The recordings have their own, in eval/lines.ts. */
+export const TONES: Record<PersonId, Record<Mood, [start: string, then: string]>> = {
+  neighbour: {
+    warm: ["warmly", "deadpan"], chatty: ["cheerful, chatty", "deadpan"], proud: ["proudly", "deadpan"], puzzled: ["puzzled", "amused"],
+    suspicious: ["suspicious", "confiding"], hurt: ["hurt", "quietly dignified"], delighted: ["delighted", "warmly"],
+  },
+  gym: {
+    warm: ["cheerful", "sincerely, cheeky"], chatty: ["excited", "matter of fact, cheeky"], proud: ["proud of himself", "sincerely, cheeky"], puzzled: ["puzzled", "half laughing"],
+    suspicious: ["suspicious", "half laughing"], hurt: ["hurt", "sincerely"], delighted: ["overjoyed", "excited"],
+  },
+  boss: {
+    warm: ["brisk, pleased with herself", "dry, amused"], chatty: ["dry, amused", "deadpan"], proud: ["proudly", "dry, amused"], puzzled: ["puzzled, unimpressed", "dry, amused"],
+    suspicious: ["amused, dangerous", "quietly menacing"], hurt: ["indignant", "coldly"], delighted: ["delighted, trying to hide it", "dry, amused"],
+  },
 };
 
 /** Quotes and dots are typed two ways, and they sound the same. */

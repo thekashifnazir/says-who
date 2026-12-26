@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import { filed, plan, lastWords, LOST, pieces, sentences, VOICES, wanted } from "../convex/lib/speech";
+import { filed, plan, lastWords, LOST, pieces, sentences, TONES, VOICES, wanted } from "../convex/lib/speech";
 import { library } from "../eval/lines";
 import { answer } from "../shared/brain";
 import { NAME_SECONDS, SECONDS, type PersonId } from "../shared/game";
@@ -74,6 +74,11 @@ it("plays recordings that are there, without asking anybody", async () => {
   expect(asked).toEqual([]);
 });
 
+it("says every line with some feeling, and never tells them to clear their throat", () => {
+  const tones = [...Object.values(TONES).flatMap((m) => Object.values(m).flat()), ...ORDER.flatMap((p) => library(p).map((x) => x.tag))];
+  for (const tone of new Set(tones)) { expect(tone).toMatch(/^[a-z ,]+$/); expect(tone).not.toMatch(/\bclear/); }
+});
+
 it("half recorded, half new: he can start on the first bit while the rest's being made", async () => {
   const t = start();
   await record(t, "neighbour", "Only me! I've brought your ladder back.", "It just says Fragile.");
@@ -100,7 +105,7 @@ it("makes a new line there and then, keeps it, and doesn't make it twice", async
   says("I've never seen a goose so pleased.");
   await g.say("Seen the goose?");
   expect((await g.view()).voice).toMatchObject({ line: 2, coming: false, clips: [expect.any(String)] });
-  expect(asked.at(-1)).toEqual({ voice: VOICES.neighbour, text: "[deadpan] I've never seen a goose so pleased.", model: "eleven_v4", key: "secret-key" });
+  expect(asked.at(-1)).toEqual({ voice: VOICES.neighbour, text: "[cheerful, chatty] I've never seen a goose so pleased.", model: "eleven_v4_turbo", key: "secret-key" });
   const before = asked.length, again = await open(t, "203.0.113.2", jo);
   says("I’ve never seen a goose so pleased."); // a curly one's the same
   await again.say("Seen the goose?");

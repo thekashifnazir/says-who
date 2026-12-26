@@ -3,7 +3,7 @@ import type { Mood, PersonId } from "../shared/game.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { filed, MODEL, plan, SETTINGS, spoken, TONES, VOICES, wanted } from "./lib/speech.ts";
+import { filed, LIVE_MODEL, MODEL, plan, SETTINGS, spoken, TONES, VOICES, wanted } from "./lib/speech.ts";
 import { allowed, limits } from "./limits";
 import { person } from "./schema";
 
@@ -27,18 +27,18 @@ export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; perso
   const had = new Map(await Promise.all(wanted(text).map(async (w) => [w, (await clipFor(ctx, await filed(person, w))) ?? undefined] as const)));
   const parts = plan(text, (w) => had.get(w)), files = parts.map((p) => ("got" in p ? p.got.file : null));
   for (const p of parts) if ("got" in p && !p.got.keep && Date.now() - p.got.used > DAY) await ctx.db.patch("clips", p.got._id, { used: Date.now() });
-  const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY);
+  const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text, tone: TONES[person][mood][at ? 1 : 0] }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY);
   await ctx.db.patch("doors", doorId, { voice: { line, files, coming } });
-  if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, tone: TONES[person][mood], missing, whose });
+  if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, missing, whose });
 }
 
-type Try = { model?: string; stability?: number; style?: number };
-async function elevenlabs(person: PersonId, text: string, format: string, waitMs: number, { model = MODEL, ...how }: Try = {}): Promise<ArrayBuffer> {
+type Try = { model?: string; stability?: number; style?: number; seed?: number };
+async function elevenlabs(person: PersonId, text: string, format: string, waitMs: number, { model = MODEL, seed, ...how }: Try = {}): Promise<ArrayBuffer> {
   const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${format}`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
     signal: AbortSignal.timeout(waitMs),
-    body: JSON.stringify({ text: spoken(text), model_id: model, voice_settings: { ...SETTINGS[person], ...how } }),
+    body: JSON.stringify({ text: spoken(text), model_id: model, voice_settings: { ...SETTINGS, ...how }, ...(seed === undefined ? {} : { seed }) }),
   });
   if (!response.ok) throw new Error(`ElevenLabs answered ${response.status}`);
   return await response.arrayBuffer();
@@ -58,15 +58,15 @@ async function twice<T>(work: () => Promise<T>): Promise<T> {
  * told straight away, so it can mumble. `whose` is the scrambled number for their connection.
  */
 export const make = internalAction({
-  args: { doorId: v.id("doors"), person, line: v.number(), tone: v.string(), missing: v.array(v.object({ at: v.number(), text: v.string() })), whose: v.union(v.string(), v.null()) },
+  args: { doorId: v.id("doors"), person, line: v.number(), missing: v.array(v.object({ at: v.number(), text: v.string(), tone: v.string() })), whose: v.union(v.string(), v.null()) },
   returns: v.null(),
-  handler: async (ctx, { doorId, person, line, tone, missing, whose }) => {
-    const fine = await allowed(ctx, "Speech", missing.reduce((n, m) => n + m.text.length + tone.length + 3, 0), whose);
+  handler: async (ctx, { doorId, person, line, missing, whose }) => {
+    const fine = await allowed(ctx, "Speech", missing.reduce((n, m) => n + m.text.length + m.tone.length + 3, 0), whose);
     if (!fine && (await limits.limit(ctx, "speechCapAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-used-up" });
-    await Promise.all(missing.map(async ({ at, text }) => {
+    await Promise.all(missing.map(async ({ at, text, tone }) => {
       let file: Id<"_storage"> | null = null;
       try {
-        if (fine) file = await ctx.storage.store(new Blob([await twice(() => elevenlabs(person, `[${tone}] ${text}`, "mp3_24000_48", TOO_LATE))], { type: "audio/mpeg" }));
+        if (fine) file = await ctx.storage.store(new Blob([await twice(() => elevenlabs(person, `[${tone}] ${text}`, "mp3_24000_48", TOO_LATE, { model: LIVE_MODEL }))], { type: "audio/mpeg" }));
       } catch (error) {
         if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
       }
@@ -89,10 +89,10 @@ export const made = internalMutation({
   },
 });
 
-/** Files a recording. One from the library takes over from one made in a game. Otherwise whichever was here first stays. */
+/** Files a recording. One from the library always takes over. One made in a game only stays if there isn't one already. */
 async function put(ctx: MutationCtx, person: PersonId, hash: string, file: Id<"_storage">, keep: boolean): Promise<Id<"_storage">> {
   const had = await clipFor(ctx, hash);
-  if (had && (had.keep || !keep)) { await ctx.storage.delete(file); return had.file; }
+  if (had && !keep) { await ctx.storage.delete(file); return had.file; }
   if (had) { await ctx.storage.delete(had.file); await ctx.db.patch("clips", had._id, { file, keep }); return file; }
   await ctx.db.insert("clips", { hash, person, file, keep, used: Date.now() });
   return file;
@@ -126,7 +126,7 @@ export const missing = internalQuery({
 
 /** Records a few lines, four at a time, and hands back the sound to be checked and levelled. `as` is for trying out other ways of saying them. */
 export const record = internalAction({
-  args: { lines: v.array(v.object({ person, text: v.string() })), as: v.optional(v.object({ model: v.optional(v.string()), stability: v.optional(v.number()), style: v.optional(v.number()) })) },
+  args: { lines: v.array(v.object({ person, text: v.string() })), as: v.optional(v.object({ model: v.optional(v.string()), stability: v.optional(v.number()), style: v.optional(v.number()), seed: v.optional(v.number()) })) },
   returns: v.array(v.union(v.string(), v.object({ error: v.string() }))),
   handler: async (_ctx, { lines, as }) => {
     const out: (string | { error: string })[] = [], one = async ({ person, text }: (typeof lines)[number]) => { try {

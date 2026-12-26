@@ -11,10 +11,10 @@ import { stopsShort, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
 /** `rank`: how soon it's worth recording. Lines without a blank come first, then the ones with a name, or a bit of one, in them. */
 export type Piece = { person: PersonId; text: string; tag: string; blank: boolean; rank: number };
 
-const HOW: Record<PersonId, { plain: string; warm: string; wary: string; proud: string; pleased: string; sorry: string; startled: string }> = {
-  neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
-  gym: { plain: "sincerely", warm: "cheerful", wary: "worried", proud: "proudly", pleased: "excited", sorry: "sadly", startled: "distracted" },
-  boss: { plain: "deadpan", warm: "coolly", wary: "quietly menacing", proud: "drily", pleased: "quietly pleased", sorry: "coldly", startled: "distracted" },
+const HOW: Record<PersonId, { plain: string; warm: string; wary: string; gossip: string; proud: string; pleased: string; sorry: string; startled: string }> = {
+  neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", gossip: "confiding", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
+  gym: { plain: "sincerely, cheeky", warm: "cheerful", wary: "suspicious, half laughing", gossip: "gossipy", proud: "proud of himself", pleased: "overjoyed", sorry: "hurt", startled: "suddenly distracted" },
+  boss: { plain: "dry, amused", warm: "brisk, pleased with herself", wary: "amused, dangerous", gossip: "scandalised, enjoying it", proud: "proudly", pleased: "delighted, trying to hide it", sorry: "indignant", startled: "breaking off, appalled" },
 };
 type Feel = keyof (typeof HOW)["neighbour"];
 /** How each kind of line's said, and how often it comes up. */
@@ -71,7 +71,7 @@ export function library(person: PersonId): Piece[] {
   add(strings(FEELS_LEFT_OUT[person]), "warm", 1);
   for (const from of ORDER) {
     if (from === person) continue;
-    for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed)], "wary", f.what ? 2 : 1);
+    for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed)], "gossip", f.what ? 2 : 1);
   }
   for (const how of ["right", "wrong", "silent"] as const) add([lastWords(how, "{name}")], ({ right: "pleased", wrong: "sorry", silent: "plain" } as const)[how], 0);
   return [...all.values()].filter((p) => /\p{L}/u.test(p.text)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
