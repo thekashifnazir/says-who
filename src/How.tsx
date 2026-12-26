@@ -24,7 +24,7 @@ const CLEVER = [["Where’s it written?", "What does it say on your mug?"], ["Wh
 const CLUMSY = ["What’s your name again?", "Sorry, who are you?"];
 const PEOPLE = [
   ["neighbour", "Your neighbour", "Chatty. Lets things slip.", "Your neighbour, beaming, in a paper crown."],
-  ["gym", "The gym regular", "Calls everybody “mate”.", "The gym regular in a headband, grinning."],
+  ["gym", "The gym regular", "Enormous. Sincere. Took up reading this week.", "The gym regular in a headband, grinning."],
   ["boss", "Your partner’s boss", "Notices when you’re fishing.", "Your partner’s boss, one eyebrow up over her glasses."],
 ] as const;
 
@@ -50,7 +50,7 @@ export const How = () => (
     <p className="hunch"><b>Got a hunch?</b> A fair guess earns a clue too.</p>
 
     <h2>Three people, each harder</h2>
-    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id}><img src={at(`/how/${id}.webp`)} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
+    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id} data-who={id}><img src={at(`/how/${id}.webp`)} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
     <p className="hunch"><b>Word gets round.</b> They gossip about you, so your best trick might not work twice.</p>
 
     <section className="pal"><h2>Got a friend handy?</h2><p>They hide the name. You get it out of them.</p><a className="btn" href="/friend">Play a friend</a></section>

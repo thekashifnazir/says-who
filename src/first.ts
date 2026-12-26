@@ -7,9 +7,15 @@ import { stillAt } from "./studio/layout";
 const root = document.documentElement, img = document.querySelector<HTMLImageElement>("#shell .still");
 if (!/^\/(index\.html)?$/.test(location.pathname) || !img) root.classList.add("elsewhere");
 else {
-  const { width, height } = img.parentElement!.getBoundingClientRect(), s = stillAt("neighbour", "shut", width, height);
-  Object.assign(img.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px`, backgroundImage: `var(--${s.name})` });
-  img.src = `/studio/${s.name}.webp?v=${__PICS__}`;
+  const hang = (who: string) => {
+    const { width, height } = img.parentElement!.getBoundingClientRect(), s = stillAt(who, "shut", width, height);
+    Object.assign(img.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px`, backgroundImage: `var(--${s.name})` });
+    img.src = `/studio/${s.name}.webp?v=${__PICS__}`;
+  };
+  // Browsers put your last choice back when you come back to a page. This one always opens on your neighbour.
+  document.querySelector<HTMLInputElement>("#shell [value=neighbour]")!.checked = true;
+  hang("neighbour");
+  document.getElementById("shell")!.addEventListener("change", (e) => { const who = (e.target as HTMLInputElement).value as NonNullable<Window["picked"]>; window.picked = who; root.dataset.who = who; hang(who); });
   try { if (localStorage.getItem("sound") === "off") document.querySelector("#shell .sound")!.setAttribute("aria-pressed", "false"); } catch { /* no storage, so the sound's on */ }
   document.getElementById("shell")!.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("[data-tap]");

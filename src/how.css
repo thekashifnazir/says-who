@@ -39,7 +39,7 @@
 .tries q::after { content: ""; position: absolute; left: 1.2rem; bottom: -0.58rem; width: 0.8rem; height: 0.8rem; background: inherit; border: 3px solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .hunch { background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.1rem; padding: 0.6rem 1rem; max-width: 34rem; font-size: 1.1rem; line-height: 1.3; text-align: center; text-wrap: balance; }
 .cast { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 56rem; display: grid; gap: 0.9rem; }
-.cast li { display: flex; align-items: center; background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1.2rem; overflow: hidden; box-shadow: 0 5px 0 var(--ink); }
+.cast li { display: flex; align-items: center; background: var(--who); color: var(--ink); border: var(--line); border-radius: 1.2rem; overflow: hidden; box-shadow: 0 5px 0 var(--ink); }
 .cast img { width: 38%; max-width: 11rem; height: auto; border-right: var(--line); }
 .cast div { flex: 1; padding: 0.6rem 1rem; }
 .cast p { font-size: 1.08rem; font-weight: 600; line-height: 1.25; margin-top: 0.2rem; }

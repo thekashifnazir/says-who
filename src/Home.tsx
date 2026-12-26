@@ -1,11 +1,13 @@
 import { useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
-import { CLOSED, PEOPLE_IDS, WHO, type Go } from "./types";
+import { CLOSED, WHO, type Go } from "./types";
+import { WhoPicker } from "./WhoPicker";
 
 // Only the front door's needed straight away. The rest comes along behind it.
 export const loadPlay = () => import("./Play");
@@ -35,14 +37,31 @@ function useKnocks(): "none" | "odd" | "even" {
 }
 const Knocks = ({ beat }: { beat: string }) => <div className="knocks" data-beat={beat} aria-hidden="true"><b>Knock</b><b>Knock!</b></div>;
 
+/** What each of them's been called. It follows whoever you've picked, till you choose somebody else. */
+function Board({ who }: { who: PersonId }) {
+  const [person, setPerson] = useState(who);
+  useEffect(() => setPerson(who), [who]);
+  return <Street key={person} person={person} small><WhoPicker small name="board" value={person} onPick={setPerson} /></Street>;
+}
+
+/** The new colours open out from whichever face was tapped. Where a browser can't, or motion's off, they're just there. */
+function swap(from: HTMLElement, change: () => void) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  const { left, top, width, height } = from.getBoundingClientRect(), { style } = document.documentElement;
+  style.setProperty("--tap-x", `${Math.round(left + width / 2)}px`); style.setProperty("--tap-y", `${Math.round(top + height / 3)}px`);
+  const turn = document.startViewTransition(() => flushSync(change));
+  turn.ready.catch(() => {}); turn.finished.catch(() => {}); // tapped again before it had finished
+}
+
 export function Home({ go }: { go: Go }) {
   const { answer, busy, error } = useStart(go);
   const cards = useQuery(api.games.cards, { key: playerKey() });
-  const beat = useKnocks();
-  useScene(CLOSED);
+  const beat = useKnocks(), [who, setWho] = useState<PersonId>(() => window.picked ?? "neighbour");
+  const { he, pitch } = WHO[who];
+  useScene({ ...CLOSED, person: who });
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   // Somebody quick pressed a button before any of this was here.
-  useEffect(() => { const early = window.tapped; delete window.tapped; if (early === "answer") answer("neighbour"); else if (early === "friend") setTimeout(() => go("/friend")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer") answer(who); else if (early === "friend") setTimeout(() => go("/friend")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <section className="front welcome">
@@ -50,28 +69,26 @@ export function Home({ go }: { go: Go }) {
         <Sound />
         <Knocks beat={beat} />
         <div className="sheet" data-beat={beat}>
-          <p>Six years next door. You’ve forgotten his name. Your partner’s coming.</p>
+          <p>{pitch}</p>
           <Signal />{error}
-          <button className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button>
-          <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
+          <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
+          <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={() => go("/friend")}>Play a friend</button></div>
         </div>
       </section>
       <div className="below">
         <section className="how">
           <h2>How it works</h2>
           <ol className="steps">
-            <li><b>Be clever.</b> He lets a clue slip.</li>
-            <li><b>Be clumsy.</b> Up goes an eyebrow. Three, and he’s rumbled you.</li>
+            <li><b>Be clever.</b> {he === "he" ? "He" : "She"} lets a clue slip.</li>
+            <li><b>Be clumsy.</b> Up goes an eyebrow. Three, and {he}’s rumbled you.</li>
             <li><b>Say, “This is…”</b> Wrong name? Gunge.</li>
           </ol>
         </section>
-        <Suspense><Street person="neighbour" small /></Suspense>
+        <Suspense><Board who={who} /></Suspense>
         {cards && cards.length > 0 && (
           <section>
             <h2>On your mantelpiece</h2>
             <Suspense><Mantelpiece cards={cards} /></Suspense>
-            <h2>Who’s at the door?</h2>
-            <div className="people">{PEOPLE_IDS.map((id) => <button key={id} className="btn person" disabled={busy} onClick={() => answer(id)}><b>{WHO[id].title}</b><span>{WHO[id].about}</span></button>)}</div>
           </section>
         )}
         <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>

@@ -194,7 +194,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
-        <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? `Next: ${WHO[next].the}` : "Answer a door yourself"}</button>
+        <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>
         {card && !lost && <Share card={card} code={code} />}
       </div>
       <Signal />{error}

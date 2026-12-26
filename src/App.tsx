@@ -1,8 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Home, loadPlay, NoSuchDoor } from "./Home";
 import { SetScene } from "./bits";
 import "./mumble"; // it needs to hear the first tap, or phones keep it quiet
 import { Door } from "./studio/Door";
+import { COLOURS } from "./theme";
 import { CLOSED, type Scene } from "./types";
 
 function go(path: string) {
@@ -24,13 +25,19 @@ export function App() {
   const [scene, setScene] = useState<Scene>(CLOSED);
   // Come straight to a game and we don't know what's on the doorstep yet, so the picture waits to be told.
   const [told, setTold] = useState(() => !CODE.test(location.pathname));
-  const change = useCallback((next: Scene) => { if (!next.guess) setTold(true); setScene((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next)); }, []);
+  const change = useCallback((next: Scene) => { if (!next.guess) setTold(true); setScene((now) => { const then = next.guess ? { ...next, person: now.person } : next; return JSON.stringify(now) === JSON.stringify(then) ? now : then; }); }, []);
   useEffect(() => {
     const on = () => setPath(location.pathname);
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
+  // Their colours go on the whole page. Anywhere that isn't anybody's in particular is your neighbour's.
+  const whose = Page || scene.look === "none" ? "neighbour" : scene.person;
+  useLayoutEffect(() => {
+    document.documentElement.dataset.who = whose;
+    document.querySelector("meta[name=theme-color]")?.setAttribute("content", COLOURS[whose].page.panel);
+  }, [whose]);
   if (Page) return <Suspense><Page /></Suspense>;
   const code = CODE.exec(path)?.[1]?.toUpperCase();
   const { look, guess: _, ...door } = scene;

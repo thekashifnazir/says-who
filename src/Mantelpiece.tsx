@@ -78,7 +78,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
           <Candle />
           <ul>
             {cards.map((card, i) => (
-              <li key={card.code} style={{ rotate: `${LEAN[i % LEAN.length]}deg` }}>
+              <li key={card.code} data-who={card.person} style={{ rotate: `${LEAN[i % LEAN.length]}deg` }}>
                 <button type="button" aria-haspopup="dialog" aria-label={`${label(card)} See it big.`} onClick={() => setOpen(card)}><Picture card={card} size={0.5} /></button>
               </li>
             ))}

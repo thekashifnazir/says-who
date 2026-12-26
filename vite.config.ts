@@ -4,18 +4,16 @@ import { readdirSync, readFileSync } from "node:fs";
 import { build, defineConfig, type Plugin } from "vite";
 import { TITLE } from "./shared/title.ts";
 import { FRONTS } from "./src/studio/layout.ts";
-import { css, LOOKS, pick } from "./src/theme.ts";
+import { COLOURS, css } from "./src/theme.ts";
 
 const here = import.meta.dirname;
-
-const look = pick(process.env.VITE_LOOK);
 
 /** Links that need the real web address. Set SITE_URL when building for the live site; without it they're left out. */
 function site(): Plugin {
   const url = process.env.SITE_URL?.replace(/\/$/, "");
   return {
     name: "site-address",
-    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replaceAll("%PICS%", stamp).replaceAll("%PANEL%", LOOKS[look].page.panel).replace("<!--COLOURS-->", `<style>${css(look)}</style>`).replace("<!--SITE-->", url
+    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replaceAll("%PICS%", stamp).replaceAll("%PANEL%", COLOURS.neighbour.page.panel).replace("<!--COLOURS-->", `<style>${css()}</style>`).replace("<!--SITE-->", url
       ? `<link rel="canonical" href="${url}/" /><meta property="og:url" content="${url}/" /><meta property="og:image" content="${url}/door.jpg?v=${stamp}" /><meta property="og:image:alt" content="A front door. Somebody’s knocking, and you’ve forgotten his name." />`
       : ""),
     generateBundle() {
@@ -43,7 +41,7 @@ function firstPaint(): Plugin {
     transformIndexHtml: { order: "post", handler: async (html, { bundle }) => {
       const made = await build({ configFile: false, logLevel: "silent", define, build: { write: false, lib: { entry: `${here}/src/first.ts`, formats: ["iife"], name: "first" } } });
       const script = [made].flat().flatMap((m) => ("output" in m ? m.output : [])).find((o) => o.type === "chunk")!.code;
-      const tiny = FRONTS.map((n) => `--front-${n}:${inline(`src/fronts/${n}.webp`, "image/webp")}`).join(";");
+      const tiny = FRONTS.map((n) => `--front-neighbour-${n}:${inline(`src/fronts/neighbour-${n}.webp`, "image/webp")}`).concat(["neighbour", "gym", "boss"].map((who) => `--face-${who}:${inline(`src/fronts/face-${who}.webp`, "image/webp")}`)).join(";");
       html = html.replace("<!--FIRST-->", () => `<style>${face("Bagel First", "bagel-first", 400)}${face("Bricolage First", "bricolage-first", 700)}:root{${tiny}}</style>`).replace("<!--SCRIPT-->", () => `<script>${script.trim()}</script>`);
       return html.replace(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/, (link, file: string) => {
         const css = bundle?.[file];

@@ -15,8 +15,10 @@ type Props = {
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const address = (s: Still) => pic(`/studio/${s.name}.webp`);
-/** The tiny blurred ones are written into index.html, as --front-62 and so on. */
-const place = (s: Still) => ({ left: s.x, top: s.y, width: s.w, height: s.h, backgroundImage: s.name.startsWith("front-") ? `var(--${s.name})` : undefined });
+/** The tiny blurred ones. Your neighbour's are written into index.html, because he's there first. */
+const TINY = import.meta.glob<string>("../fronts/{gym,boss}-*.webp", { eager: true, query: "?inline", import: "default" });
+const tiny = (name: string) => { const mine = TINY[`../fronts/${name.replace("front-", "")}.webp`]; return mine ? `url(${mine})` : name.startsWith("front-") ? `var(--${name})` : undefined; };
+const place = (s: Still) => ({ left: s.x, top: s.y, width: s.w, height: s.h, backgroundImage: tiny(s.name) });
 /** In milliseconds: his three knocks, and how often he tries again. */
 const RAPS = [0, 210, 430], AGAIN = 6000;
 
@@ -34,8 +36,9 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
   const scene = slammed && ending === "caught" ? "slam" : ending ?? (open ? "open" : "shut"), still = size ? stillAt(person, scene, ...size) : null;
   // The old picture stays underneath until the new one's in, and the last one stays until the 3D has faded up over it.
   const [under, setUnder] = useState<Still | null>(null), [covered, setCovered] = useState(false);
-  const base = under ?? still;
-  useEffect(() => { if (!under && still) setUnder(still); }, [under, still]);
+  const other = under && !under.name.includes(person); // never the last one's face while the next one's loads
+  const base = other ? still : under ?? still;
+  useEffect(() => { if ((!under || other) && still) setUnder(still); }, [under, still, other]);
   useEffect(() => { if (state !== "live") return; const id = setTimeout(() => setCovered(true), 500); return () => clearTimeout(id); }, [state]);
   // Fetch the next one early, but only if there's no 3D. Otherwise it'd be in the way of the 3D arriving.
   const next = open ? (ending === "caught" ? "slam" : "") : "open", after = next && size && address(stillAt(person, next, ...size));
