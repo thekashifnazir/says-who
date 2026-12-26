@@ -5,7 +5,7 @@ import type { Line } from "../shared/game.ts";
 import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, TOPS, type Guest } from "../shared/guest.ts";
 import { ALL_GUEST_NAMES, namesFor } from "../shared/guestnames.ts";
 import { heard } from "../shared/heard.ts";
-import { keenOn, makeGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
+import { beginGuest, finishGuest, keenOn, makeGuest, MAKE_BITS, MAKE_CARDS, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { sameName } from "../shared/names.ts";
 import { DOUBTS } from "../shared/tricks.ts";
 import { idOf, loveOf, mentions, nounOf, placeIn } from "../shared/who.ts";
@@ -72,6 +72,18 @@ describe("somebody made up", () => {
     await expect(makeGuest("My plumber. Ferrets.", broken)).rejects.not.toBeInstanceOf(NotThem);
     await expect(makeGuest("My plumber. Ferrets.", async () => '{"no":"famous"}')).rejects.toMatchObject({ name: "NotThem", instead: expect.stringMatching(/ferrets/) });
     await expect(makeGuest("My nan. Ferrets.", async () => "{}")).rejects.toBeInstanceOf(NotThem);
+  });
+  it("can come in two halves, and the second changes nothing anybody's already seen or heard", async () => {
+    const asks: string[] = [], bits = ["I've got a van full of left gloves", "I iron my own shoelaces on Sundays"], more = ["I came third in a queue once", "I've got a spanner for best, and it's never been out"];
+    const g = await beginGuest("My plumber. Really into ferrets.", async (s) => { asks.push(s); return JSON.stringify({ bits, openers: ["Evening! Your tap's fine. It's my ferret that's dripping."] }); });
+    expect(asks).toEqual([MAKE_WHO, MAKE_HELLO]);
+    sound(g);
+    const all = await finishGuest(g, async (s) => JSON.stringify(s === MAKE_BITS ? { bits: more } : s === MAKE_CARDS ? { cards: { right: ["The ferret's having a day off to celebrate."] } } : {}));
+    sound(all);
+    expect(all.bits.slice(0, 4)).toEqual([...bits, ...more]);
+    expect(all.cards.right[0]).toBe("The ferret's having a day off to celebrate. Love from {name}");
+    expect({ ...all, bits: 0, cards: 0 }).toEqual({ ...g, bits: 0, cards: 0 });
+    expect(await finishGuest(g, broken)).toBe(g);
   });
   it("isn't told to Claude by name, and a name's never picked from what they do", async () => {
     const sent: string[] = [];

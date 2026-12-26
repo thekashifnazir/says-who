@@ -21,7 +21,9 @@ export function personOf(who: Caller): Somebody {
   const names = GUEST_NAMES[who.they], love = loveOf(who);
   const made: Somebody = {
     title: who.title, line: who.line, look: "", they: who.they, sounds: names.sounds, beats: names.beats, names: Object.keys(names.sounds), leads: ANY_LEADS, hellos: who.hellos, grudges: ANY_GRUDGES, openers: who.openers, bits: who.bits,
-    voice: `${who.manner} You're ${toThem(who.title)}. What you love is ${love}. Your own name is on ${who.places.map((p) => p.place.replace(/\byour\b/g, "your own")).join(", on ")}.`,
+    voice: `${who.manner} You're ${toThem(who.title)}. What you love is ${love}. Your own name is on ${who.places.map((p) => p.place.replace(/\byour\b/g, "your own")).join(", on ")}.
+Every answer you give has one odd, exact thing in it that only you would say: a number, an object, a place, somebody's reaction. A clear answer with nothing odd in it is a wasted one. What you love comes up in about one answer in three. The rest of the time it's the job, your coat, your kitchen, the walk here, or something small you're proud of.
+True things about you. Use them when they fit, one at a time, in your own words, and never the same one twice: ${who.bits.join(" / ")}`,
     // One word for each odd thing about them, so there's never two at once. What they love doesn't count, or they could never mention it.
     themes: [...new Set(who.bits.map((b) => (b.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((w) => !shares(w, love) && !PLAIN.has(w)).sort((x, y) => y.length - x.length)[0]).filter((w) => w !== undefined))],
   };
