@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TITLE } from "../shared/title";
+import { Back } from "./Back";
 import { pic as at } from "./pic";
 import "./how.css";
 
@@ -30,10 +30,10 @@ const PEOPLE = [
 
 export const How = () => (
   <main className="comic">
-    <a className="brand" href="/">{TITLE}</a>
+    <Back />
     <h1>How it works</h1>
     <ol className="strip">
-      <Bit pic="knock" alt="A man in a paper crown squashes his fist and his face against the glass in your front door. Your doormat says OH NO.">You’ve got 90 seconds.</Bit>
+      <Bit pic="knock" alt="A man in a paper crown squashes his fist and his face against the glass in your front door. Your doormat says OH NO.">You’ve got about 90 seconds.</Bit>
       <Bit pic="parcel" you="What’s on the parcel?" them="Just my initial, a big K. It saves on ink." note="Starts with K" alt="He’s on the step with your parcel, delighted to be asked.">Be clever. Get a clue.</Bit>
       <Bit pic="eyebrow" you="No, really. What’s your name?" them="You’ll be asking me where I live next." brows="up" alt="One of his eyebrows goes up, and the smile goes.">Be clumsy. Three eyebrows and you’re rumbled.</Bit>
       <Bit pic="paper" you="Nine kittens! Did you see?" them="I’d have it on the front page every single day." brows="down" alt="He’s got today’s paper up in front of him, and he’s forgotten to be suspicious.">Chat about today’s paper. Down it comes.</Bit>
@@ -50,11 +50,10 @@ export const How = () => (
     <p className="hunch"><b>Got a hunch?</b> A fair guess earns a clue too.</p>
 
     <h2>Three people, each harder</h2>
-    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id}><img src={at(`/how/${id}.webp`)} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
+    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id} data-who={id}><img src={at(`/how/${id}.webp`)} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
     <p className="hunch"><b>Word gets round.</b> They gossip about you, so your best trick might not work twice.</p>
 
     <section className="pal"><h2>Got a friend handy?</h2><p>They hide the name. You get it out of them.</p><a className="btn" href="/friend">Play a friend</a></section>
-    <a className="btn main huge" href="/">Answer the door</a>
     <a className="tobuilt" href="/built">How it’s built</a>
   </main>
 );

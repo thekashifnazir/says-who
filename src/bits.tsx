@@ -4,6 +4,7 @@ import { CAUGHT } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { mic, prefersTyping } from "./keys";
 import { warm } from "./listen";
+import { Twisted } from "./Twisted";
 import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
 
@@ -111,6 +112,7 @@ export function Path({ left, partner, here, whose = "your" }: { left: number; pa
         <path className="doorway" d="M182 21V4q0-3 3-3h10q3 0 3 3v17z" />
       </svg>
       <span className="sr" aria-live="polite">{call}</span>
+      <Twisted />
     </div>
   );
 }

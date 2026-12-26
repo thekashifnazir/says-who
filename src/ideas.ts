@@ -3,7 +3,7 @@ import { GUESSING, propsIn } from "../shared/tricks";
 import { aboutPaper, WHO } from "./types";
 
 /** Ways of thinking about it, not questions to copy: one idea at a time, whichever makes sense just now. */
-export type Way = "calm" | "written" | "shouted" | "reason" | "guess";
+export type Way = "got" | "calm" | "written" | "shouted" | "reason" | "guess";
 export type Idea = { way: Way; idea: string; such: string; /** The start of a sentence, for them to finish. */ start: string };
 
 type Prop = ReturnType<typeof propsIn>[number];
@@ -40,16 +40,17 @@ export function subject(story: string): string {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-type Seen = Pick<GameView, "person" | "lines" | "suspicion" | "wondering" | "clues" | "paper">;
+type Seen = Pick<GameView, "person" | "lines" | "suspicion" | "wondering" | "clues" | "paper"> & { heard?: string | null };
 
 /** Every idea that fits the moment, best first. There's always one. */
-export function ideas({ person, lines, suspicion, wondering = false, clues = [], paper }: Seen): Idea[] {
+export function ideas({ person, lines, suspicion, wondering = false, clues = [], paper, heard }: Seen): Idea[] {
   const { he, his } = WHO[person], He = cap(he), yours = lines.filter((l) => l.who === "you").map((l) => l.text), last = yours.at(-1) ?? "";
   const tried = new Set(yours.flatMap(propsIn)), used = new Set([...tried].map((p) => WAY[p])), out: Idea[] = [];
   const add = (way: "written" | "shouted" | "reason", idea: string) => {
     const { start, such } = THINGS[person][way], fresh = such.filter(([p]) => !tried.has(p));
     return { way, idea, start, such: cap((fresh.length ? fresh : such).map(([, s]) => s).join(", ")) + "…" };
   };
+  if (heard) out.push({ way: "got", idea: `You’ve got ${his} name!`, such: `Introduce ${he === "he" ? "him" : "her"}.`, start: "" });
   // They've only just chatted about it, so give it a moment to work.
   if ((wondering || suspicion > 0) && !(paper && aboutPaper(last, paper.text))) out.push({
     way: "calm", idea: `${wondering ? `${He}’s wondering` : `${He}’s suspicious`}. Chat about ${paper ? "the paper" : `${his} day`}.`,

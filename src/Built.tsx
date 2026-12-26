@@ -1,3 +1,4 @@
+import { Back } from "./Back";
 import { useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
@@ -37,8 +38,8 @@ export function Built() {
   useEffect(() => { document.title = `How it’s built · ${TITLE}`; }, []);
   return (
     <main className="built">
+      <Back />
       <div className="bt-in bt-top">
-        <a className="brand" href="/">{TITLE}</a>
         <h1>How it’s built</h1>
         <picture>
           <source media="(min-width: 1000px)" srcSet={wide} width="1200" height="840" />
@@ -89,7 +90,7 @@ heard:
         <ul className="bt-score">
           <li><b>230+</b> automated tests</li>
           <li><b>{leaks.length}</b> names let out early, in {replies} replies to AI players</li>
-          <li><b>94</b> of 108 hints made sense to a second AI</li>
+          <li><b>{__CHAT__.sense}</b> of {__CHAT__.of} bits of small talk made sense to a second AI</li>
         </ul>
         <div className="bt-revyl">
           <div>
@@ -103,7 +104,6 @@ heard:
         </div>
         <p className="bt-honest">It hasn’t been tested by many real people yet.</p>
         <p>The code is AI-generated under Kashif Nazir’s direction.</p>
-        <p><a className="btn main huge" href="/">Back to the door</a></p>
       </section>
     </main>
   );

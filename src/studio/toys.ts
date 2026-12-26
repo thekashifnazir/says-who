@@ -16,7 +16,8 @@ const ramp = (() => {
 
 const RIM = `#include <opaque_fragment>
   float rimF = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 2.6);
-  gl_FragColor.rgb += vec3(0.42, 0.56, 1.0) * rimF * RIMK * (0.35 + 0.65 * saturate(normal.y + 0.35));`;
+  gl_FragColor.rgb += vec3(0.42, 0.56, 1.0) * rimF * RIMK * (0.35 + 0.65 * saturate(normal.y + 0.35));
+  if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.0)) gl_FragColor.rgb = diffuse * 0.8;`; // where a surface pinches to a point the sums fail, and the glass turned that one dot into a black smudge
 
 export function toy(color: number, { rim = 0.35, glow = 0 } = {}) {
   const m = new T.MeshToonMaterial({ color, gradientMap: ramp, emissive: glow ? color : 0, emissiveIntensity: glow });

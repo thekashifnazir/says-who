@@ -72,7 +72,7 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
     let wrote = "";
-    const got = await answer({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories }, async (s, u) => {
+    const got = await answer({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour" }, async (s, u) => {
       const from = Date.now();
       const text = await claude(s, u);
       wrote += text;

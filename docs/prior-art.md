@@ -1,10 +1,10 @@
-# Prior art: "What's His Name?"
+# Prior art: Have You Two Met?
 
-Checked 2026-12-25.
+Checked 2026-12-25, when the game was called "What's His Name?".
 
-**The short version:** the premise has been done, at least once almost exactly, as a small click-through game. We found nobody who has done it out loud, with an AI neighbour, a friend playing the neighbour, or the Christmas card. Build it, but don't say nobody has thought of it.
+**The short version:** the premise has been done, at least once almost exactly, as a small click-through game. We found nobody who has done it out loud, with an AI neighbour, a friend playing the neighbour, or the Christmas card. So we don't say it's the first.
 
-The game as we understood it: you've chatted to a neighbour for six years and forgotten his name. Your partner arrives in 90 seconds and you have to introduce them. You talk to him out loud and try to get the name without admitting it. You get a Christmas card signed with whatever you called him. A friend can play the neighbour from their own phone. This comes from the brief, not from playing the build.
+The game as we understood it: you've chatted to a neighbour for six years and forgotten his name. Your partner arrives in 90 seconds and you have to introduce them. You talk to him out loud and try to get the name without admitting it. You get a Christmas card signed with whatever you called him. A friend can play the neighbour from their own phone.
 
 ## Prior art (checked 2026-12-25)
 
@@ -33,7 +33,7 @@ Closest first. "Licence" matters only if we wanted to reuse something, and we do
 | [Talk to Me Human](https://store.steampowered.com/app/3203160/Talk_to_Me_Human/) by Least Significant Bit, Steam and web, $9.99 | You talk out loud to AI characters to get out of awkward social situations. The first example is a friend asking why you missed his birthday | **Same way of playing.** We found no forgotten-name level, but it has dozens of levels and we haven't played them, so there could be one. It's single-player | Commercial | Learn from |
 | [amnesi.app ("Wha-Where am I...?")](https://electrically-challenged.itch.io/amnesiapp), GMTK Game Jam 2021 | You have amnesia at a party. Guests come up and chat, and you work out who they are from their social pages. Three wrong names and you're out | Same embarrassment, different puzzle. You read and look things up. You never talk back to get the name | None stated | Learn from |
 | [Suck Up!](https://store.steampowered.com/app/2726370/Suck_Up/) by Proxima, Steam | You're a vampire using your real voice to talk AI neighbours into letting you in | Neighbours, voice and comedy, but you want to get into the house, not find a name | Commercial | Learn from |
-| [Talk Me Down](https://talkmedown.lufutu.com/), **Build Break Week 2** | You're the control tower. Talk Gary, a scared carpet salesman, down to the runway with your voice in 3 minutes, while up to 4 friends help or get in the way | Different story, but **the one judges are most likely to compare us with**: a short, funny voice game against the clock, with friends joining in | Apache 2.0 | Learn from |
+| [Talk Me Down](https://talkmedown.lufutu.com/), **Build Break Week 2** | You're the control tower. Talk Gary, a scared carpet salesman, down to the runway with your voice in 3 minutes, while up to 4 friends help or get in the way | Different story, but **the closest in feel from the same week**: a short, funny voice game against the clock, with friends joining in | Apache 2.0 | Learn from |
 | [Waspada](https://quirky-porpoise-190.convex.site/), **Build Break Week 2** | Practise a scam call. Family watch live and can play the caller | It also lets a person take the character's part, though they choose from written lines. It's safety training, not a comedy | MIT | Learn from |
 | [The Suspect](https://devpost.com/software/the-suspect-interrogate-eddie-voss) and [Alibi Line](https://devpost.com/software/alibi-line), Devpost | Detective games over a phone call. Question AI suspects out loud and catch the lie | Same skill, getting something out of a character by talking. There you're openly questioning them. Here you have to hide what you're after | Not checked | Learn from |
 | [Gandalf](https://www.lakera.ai/blog/gandalf-agent-breaker) by Lakera | Type messages to trick an AI into giving up a password. The original has since moved on to a new game, Agent Breaker | The best-known "get the secret out of the AI" game. It's typed, and about security. Ours could be described as "Gandalf, but it's Keith from number 12" | Commercial | Learn from |
@@ -57,7 +57,7 @@ Taken one at a time, none of the parts is new. Voice games with AI characters ex
 3. The introduction as the ending, with a partner about to walk in.
 4. The Christmas card signed with whatever you called him.
 
-The second and fourth are the strongest. They're what somebody would remember and send on, so the demo should show both.
+The second and fourth are the strongest. They're what somebody would remember and send on.
 
 ### What we couldn't check
 
@@ -65,19 +65,19 @@ The second and fourth are the strongest. They're what somebody would remember an
 - Reddit, Google Play and Devpost were covered less well than itch.io and the App Store.
 - Many GitHub searches came back empty, so read that as "nothing obvious", not "nothing there".
 - BoardGameGeek blocked us, so board games come from other sites.
-- Week 2 of the gallery is still open, so look again before submitting.
+- Week 2 of the gallery is still open, so there may be newer entries we haven't seen.
 
 ## Verdict
 
-**Build as planned, and change what we claim.** It still counts as an original entry: nothing in either week's gallery has this idea, and nothing we found puts these parts together. But the premise isn't new, because Reunion got there first.
+**We built it, and changed what we claim.** Nothing we saw in either week's gallery has this idea, and nothing we found puts these parts together. But the premise isn't new, because Reunion got there first.
 
-- Don't write "the first", "nobody's done this" or "a completely new idea".
-- Safe to say: "We looked, and couldn't find another game where you do this out loud, or where a friend can be the neighbour."
-- If anyone asks, name Reunion and Talk to Me Human before they do.
+- We don't say "the first", "nobody's done this" or "a completely new idea".
+- What we do say: "We looked, and couldn't find another game where you do this out loud, or where a friend can be the neighbour."
+- Reunion and Talk to Me Human are the two to know about.
 
 ## The name
 
-**"What's His Name?" isn't blocked, but it isn't a great name.** We found no current app, Steam game or itch.io game with exactly that name. What does exist:
+We chose **Have You Two Met?** This is why the working title went. We found no current app, Steam game or itch.io game with exactly that name. What does exist:
 
 - Two old parlour games: a [1902 trivia card game](https://rulecraft.app/en/game/31164/what-s-his-name) and a [party game from around the 1930s](https://gamecatalog.org/game/42787). Neither looks like a practical problem.
 - Close names on the App Store: [What's Their Name Again?](https://apps.apple.com/gb/app/whats-their-name-again/id6747117116) (helps you remember a name), WhatsHisFaceAgain (the same sort of thing) and [whatshisface](https://apps.apple.com/gb/app/whatshisface/id920523707) (a Facebook friends quiz, last updated in 2015).
@@ -87,12 +87,12 @@ The bigger problems are that it's an everyday phrase, so it's hard to search for
 
 | Name | Why | Watch out for |
 |---|---|---|
-| **Have You Two Met?** (our pick) | It's the line you dread saying, at the exact moment the game ends. Works for anyone | Doesn't mention names, so the line underneath has to |
+| **Have You Two Met?** (chosen) | It's the line you dread saying, at the exact moment the game ends. Works for anyone | Doesn't mention names, so the line underneath has to |
 | **This Is... Um** | The introduction going wrong, in three words. Funny said out loud | Awkward to type and search for |
 | **Too Late to Ask** | Says why you're stuck: six years in, you can't ask now | Could be about anything |
 | **Have You Met, Um** | Same joke as the first, with the panic left in | People will get the comma wrong |
 | **Oh, It's You** | What you say when you can't say the name | There's already an itch.io game called Oh, It's You! |
 
-We looked for each of these on the UK App Store, Steam, itch.io and GitHub. Only "Oh, It's You" had an exact match. We didn't check trademark registers or web addresses, so do that before using a name beyond the hackathon.
+We looked for each of these on the UK App Store, Steam, itch.io and GitHub. Only "Oh, It's You" had an exact match. We didn't check trademark registers or web addresses, so that's still to do before using the name beyond the hackathon.
 
-Suggested line under the title: **"You've known him six years. What's his name?"** It keeps the old title's joke, and "him" can change with the character.
+The line under the title in the README, "You've known him six years. What's his name?", keeps the old title's joke.

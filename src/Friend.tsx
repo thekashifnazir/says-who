@@ -2,11 +2,11 @@ import usePresence from "@convex-dev/presence/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
-import { SECONDS, type GameView } from "../shared/game";
+import { type GameView } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
+import { useClock } from "./clock";
 import { playerKey } from "./keys";
 import { pic } from "./pic";
-import { useLeft } from "./Play";
 import { useTheirVoice } from "./speak";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
@@ -23,7 +23,7 @@ export function PickFriend({ go }: { go: Go }) {
       <p>They hide the name. You get it out of them.</p>
       <Signal />{error}
       <div className="faces">{PEOPLE_IDS.map((id) => (
-        <button key={id} className="btn face" disabled={busy} onClick={() => void run(async () => { const { code } = await invite({ key: playerKey(), person: id }); go(`/d/${code}`); })}>
+        <button key={id} data-who={id} className="btn face" disabled={busy} onClick={() => void run(async () => { const { code } = await invite({ key: playerKey(), person: id }); go(`/d/${code}`); })}>
           <i aria-hidden="true" style={{ backgroundImage: `url(${pic(`/studio/${id}-open-laptop.webp`)})` }} /><span><b>{WHO[id].title}</b>{WHO[id].about}</span>
         </button>
       ))}</div>
@@ -72,14 +72,15 @@ const DODGES = ["You know me!", "Same as ever.", "Is that a new doormat?", "My l
 
 /** Says you're here, and whether the other phone still is. */
 export function StillThere({ code, me }: { code: string; me: "you" | "them" }) {
-  const here = usePresence(api.presence, code, `${me}|${playerKey()}`)?.some((p) => p.userId !== me && p.online);
-  return <p className={`there ${here ? "on" : ""}`} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s wandered off"}</p>;
+  // Two seconds apart, so two missed and they're gone. A closed tab on a phone doesn't get to say goodbye.
+  const here = usePresence(api.presence, code, `${me}|${playerKey()}`, 2000)?.some((p) => p.userId !== me && p.online);
+  return <p className={`there ${here ? "on" : here === false ? "gone" : ""}`} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s left"}</p>;
 }
 
 /** The friend's side: they are the person at the door, with a secret name and somebody fishing for it. */
 export function Hider({ game, go }: { game: GameView; go: Go }) {
-  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), left = useLeft(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
-  const { code, name, person } = game, here = game.phase === "introduce", key = playerKey(), partner = here ? 1 : 1 - left / SECONDS;
+  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), { left, partner } = useClock(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
+  const { code, name, person } = game, here = game.phase === "introduce", key = playerKey();
   const asked = game.lines.findLast((l) => l.who === "you"), yours = game.lines.filter((l) => l.who === "them"), last = yours.at(-1);
   const from = (yours.length * 3) % DODGES.length; // three new ones after every reply
   const send = (words: string) => run(() => reply({ code, key, words }));

@@ -9,7 +9,7 @@
 .mantel li { flex: none; width: var(--card); scroll-snap-align: center; transform-origin: 50% 100%; margin-bottom: -3px; }
 /* The back half of the card, folded out behind it, so it stands up. */
 .mantel li button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: translate 0.15s ease-out; }
-.mantel li button::before { content: ""; position: absolute; inset: 0.5rem -0.75rem 0 auto; width: 2.4rem; background: #cfdcf6; border: 3px solid var(--ink); border-radius: 2px; transform: skewY(-9deg); transform-origin: 0 100%; }
+.mantel li button::before { content: ""; position: absolute; inset: 0.5rem -0.75rem 0 auto; width: 2.4rem; background: var(--who); border: 3px solid var(--ink); border-radius: 2px; transform: skewY(-9deg); transform-origin: 0 100%; }
 .mantel li canvas { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: 3px; }
 .mantel li button:hover { translate: 0 -0.5rem; }
 .mantel li button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }

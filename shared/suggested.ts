@@ -1,11 +1,11 @@
 /**
  * The questions the game suggests itself: the parcel, his number, his cards, the mug, the badge and the coach.
  * They always work, so code answers them, never the AI. A line is an answer and a remark, so there are dozens for each.
- * What comes out first, what he's cagey about and whether he stops himself halfway all change from game to game.
+ * What comes out first, and whether he stops himself halfway, both change from game to game.
  */
-import type { PersonId } from "./game.ts";
-import type { Clue, Form } from "./ready.ts";
-import { ASTRAY, BLUNT, mainProp } from "./tricks.ts";
+import type { Line, PersonId } from "./game.ts";
+import type { Clue, Form, Trick } from "./ready.ts";
+import { ASTRAY, BLUNT, mainProp, propsIn } from "./tricks.ts";
 
 export const SUGGESTED = ["label", "phone", "card", "mug", "tag", "call"] as const;
 export type Suggested = (typeof SUGGESTED)[number];
@@ -22,6 +22,24 @@ const OTHERWISE = /\b(from|sent|heavy|open(ed)?|inside|in it|in the (parcel|mug|
 
 /** "I'm saving your number. What shall I put?" The second bit's still about the first. */
 const CARRIES_ON = /\b(what|how|read)\b.*\b(it|that|i put)\b|\bunder what\b/i;
+
+/** Everything the hints on the screen point at. A question about one of these that's after his name always earns something. */
+export const HINTED = new Set<Trick>(["label", "mug", "tag", "phone", "card", "form", "call", "others", "order"]);
+/** "Who's it to?" and "whose name's on it?" It's whatever they were just talking about. */
+const ITS = /\bwho('?s| is) (it|that|this) (to|for)\b|\b(who|how)('?s| is) (it|that|this) addressed\b|\bwho('?s| is) (it|that) (made )?out to\b|\bwhose name\b|\bwhat name('?s| is)\b/i;
+const ITS_WORDS = /\bwhat does (it|that) say\b|\bwhat('?s| is) (written |printed )?on it\b|\bread it (out|to me)\b/i;
+/** "Where's your name written down?" is asking to be shown. */
+const WHERE = /\bwhere('?s| is|'d) (your name|(can|would|do) i (find|see|read) your name)\b|\bwhere (can|could|would|do) i (find|see|read) your name\b|\byour name (written |printed )?(down |on )?(anywhere|somewhere|anything|something)\b/i;
+export function shown(said: string, lines: Line[], used: Trick[]): { thing: Suggested; where: boolean } | null {
+  if (mainProp(said) || BLUNT.test(said) || /\bmy name\b/i.test(said)) return null;
+  if (WHERE.test(said)) return { thing: (["label", "mug", "tag"] as const).find((t) => !used.includes(t)) ?? "card", where: true };
+  if (!ITS.test(said) && !ITS_WORDS.test(said)) return null;
+  const last = lines.slice(-2).map((l) => l.text).join(" ");
+  const about = propsIn(last).find((t): t is "label" | "mug" | "tag" | "card" => t === "label" || t === "mug" || t === "tag" || t === "card");
+  return about ? { thing: about, where: false } : ITS.test(said) ? { thing: "label", where: false } : null;
+}
+const PLACE: Record<Suggested, string> = { label: "parcel", mug: "mug", tag: "badge", card: "cards", phone: "phone", call: "team list" };
+export const pointsAt = (thing: Suggested) => `Here, on my ${PLACE[thing]}.`;
 
 /** Which of them this is, if any. Only the last thing they asked counts, not something they mentioned on the way. */
 export function suggested(whole: string): Suggested | null {
@@ -141,11 +159,3 @@ const STOPS: Record<PersonId, string[]> = {
   boss: ["excuse me, my phone. It's work. It's always work.", "one moment. Your doorbell's crooked.", "no. I think that's sufficient.", "excuse me, there's a draught.", "sorry, I've just seen your recycling.", "one moment, it's four o'clock. I have to note that down.", "I'm sorry, is that clock right?", "excuse me, somebody's parked badly.", "one moment. I've remembered an email.", "sorry, I believe that's my taxi. It isn't."],
 };
 export const stopsShort = (person: PersonId, form: Form): string[] => STOPS[person].flatMap((s) => STARTS[form].map((l) => `${l} ${s}`));
-
-/** Things he won't be drawn on today. Never one of the suggested ones, because those always work. */
-export const CAGEY = ["introduce", "sign", "order", "email", "nickname", "song", "home", "spell"] as const;
-export type Cagey = (typeof CAGEY)[number];
-export function cageyToday(game: number): Cagey[] {
-  const one = game % CAGEY.length;
-  return [CAGEY[one]!, CAGEY[(one + 1 + ((game >>> 4) % (CAGEY.length - 1))) % CAGEY.length]!];
-}

@@ -47,17 +47,16 @@ export const GATE = -31;
 /** How deep in the picture your partner is: always the same share closer, so it feels quicker near the end. */
 export const partnerZ = (at: number) => { const far = EYE - GATE + 6, near = EYE + 2.5; return EYE - far * (near / far) ** (clamp(at, 0, 1) ** 1.15); };
 
-/** Where the gnome stands. */
+/** Where the gnome stands, and the little one further back. */
 export const gnomeAt = (p: Plan): [x: number, z: number] => (p.tall ? [-2.95, -10] : [-3.35, -5.5]);
+export const littleGnomeAt = (p: Plan): [x: number, z: number] => [pathAt(p, -14) + (p.tall ? 1.3 : 1.8), -14];
+/** How far through the walk they are at a depth. The other way round from partnerZ. */
+export const walkedTo = (z: number) => { const far = EYE - GATE + 6, near = EYE + 2.5; return (Math.log((EYE - z) / far) / Math.log(near / far)) ** (1 / 1.15); };
 /**
- * They stop at the gnome on the way, then have to hurry. `pats` is when, as a share of the walk. Either side of that it's a
- * steady walk that begins and ends exactly when it always did.
+ * One step up the path. `was` and `at` are shares of the wait, and `pace` is how keen they are: 0 stands still, 1's a steady walk, 2 is hurrying.
+ * However much they've dawdled, they're there exactly when the time's up, because it goes by what's left of both.
  */
-export const pats = (p: Plan): [from: number, to: number] => (p.tall ? [0.62, 0.72] : [0.79, 0.87]);
-export function strolled(p: Plan, at: number): number {
-  const [a, b] = pats(p), stop = p.tall ? 0.67 : 0.845;
-  return at <= a ? (at / a) * stop : at < b ? stop : stop + ((at - b) / (1 - b)) * (1 - stop);
-}
+export const stepOn = (walk: number, was: number, at: number, pace: number) => (at >= 0.9999 ? 1 : at <= was ? walk : 1 - (1 - walk) * ((1 - at) / (1 - was)) ** pace);
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -83,7 +82,7 @@ export const faceAt = (p: Plan, W: number, H: number, open: boolean) => seen(ope
 export const STILLS = { phone: [780, 1696], /** A phone with the browser's bars showing. */ short: [780, 1356], laptop: [1600, 900] } as const;
 export const stillFor = (W: number, H: number): keyof typeof STILLS => (W / H < 0.515 ? "phone" : W / H < 1 ? "short" : "laptop");
 /**
- * Your neighbour behind the shut door is the first thing anybody sees, so he's been taken at lots of shapes (these are
+ * Somebody behind the shut door is the first thing you see, so they've each been taken at lots of shapes (these are
  * widths, for a height of 100), with a bit over at the edges. Each is laid so its door frame lands exactly on the 3D one.
  */
 export const FRONTS = [46, 55, 62, 70, 82, 98, 135, 178, 225] as const;
@@ -99,13 +98,13 @@ export function frameAt(p: Plan, W: number, H: number): [l: number, r: number, t
 /** Which picture to put up in a space this big, and exactly where. */
 export function stillAt(person: string, scene: string, W: number, H: number): Still {
   const p = plan(W, H);
-  if (scene === "shut" && person === "neighbour") {
+  if (scene === "shut") {
     const near = (n: number) => Math.abs(Math.log((n * H) / (100 * W))), n = FRONTS.filter((f) => f < 100 === p.tall).reduce((a, b) => (near(b) < near(a) ? b : a));
     const w = n * 10, h = 1000, a = frameAt(plan(w, h), w, h), b = frameAt(p, W, H), kx = (b[1] - b[0]) / (a[1] - a[0]), ky = (b[3] - b[2]) / (a[3] - a[2]);
-    return { name: `front-${n}`, x: b[0] - (a[0] + w * SPARE.x) * kx, y: b[2] - (a[2] + h * SPARE.y) * ky, w: w * (1 + 2 * SPARE.x) * kx, h: h * (1 + 2 * SPARE.y) * ky };
+    return { name: `front-${person}-${n}`, x: b[0] - (a[0] + w * SPARE.x) * kx, y: b[2] - (a[2] + h * SPARE.y) * ky, w: w * (1 + 2 * SPARE.x) * kx, h: h * (1 + 2 * SPARE.y) * ky };
   }
   // The rest are laid so the face is where the 3D one will be, or as near as still covers the space.
-  const shape = stillFor(W, H), [w, h] = STILLS[shape], q = plan(w, h), open = scene !== "shut" && scene !== "slam";
+  const shape = stillFor(W, H), [w, h] = STILLS[shape], q = plan(w, h), open = scene !== "slam";
   const k = Math.max(W / w, H / h, open ? (H / p.open.tan) / (h / q.open.tan) : 0), [fx, fy] = faceAt(p, W, H, open), [sx, sy] = faceAt(q, w, h, open);
   return { name: `${person}-${scene}-${shape}`, x: clamp(fx - sx * k, W - w * k, 0), y: clamp(fy - sy * k, H - h * k, 0), w: w * k, h: h * k };
 }

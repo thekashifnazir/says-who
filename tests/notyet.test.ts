@@ -1,0 +1,78 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { api } from "../convex/_generated/api";
+import { NAME_SECONDS, SECONDS } from "../shared/game";
+import { asksInstead } from "../shared/names";
+import { jo, sam, start } from "./helpers";
+
+vi.mock("../shared/arrival", async (real) => ({ ...(await real<typeof import("../shared/arrival")>()), draw: () => null }));
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); });
+
+async function game() {
+  const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam };
+  return {
+    view: async () => (await t.query(api.games.view, me))!, ready: () => t.mutation(api.games.ready, me), notYet: (key = sam) => t.mutation(api.games.notYet, { code, key }),
+    introduce: (words: string) => t.mutation(api.games.introduce, { ...me, words }),
+    pass: async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); },
+  };
+}
+
+it("goes back to the chat with exactly the time there'd have been anyway, however often", async () => {
+  const { view, ready, notYet, pass } = await game(), { endsAt } = await view();
+  for (const wait of [10, 7]) {
+    await pass(wait);
+    await ready();
+    expect(await view()).toMatchObject({ phase: "introduce", before: endsAt });
+    await pass(3);
+    await notYet();
+    expect(await view()).toMatchObject({ phase: "door", endsAt, before: null });
+    await notYet(); // twice does nothing
+    expect(await view()).toMatchObject({ phase: "door", endsAt });
+  }
+  await pass(NAME_SECONDS); // the "this is" clocks they left behind don't end it
+  expect(await view()).toMatchObject({ phase: "door", endsAt });
+  await pass(SECONDS - 23 - NAME_SECONDS + 1); // and the chat's own clock still works, once
+  const last = await view();
+  expect(last).toMatchObject({ phase: "introduce", before: null });
+  expect(last.endsAt! - endsAt!).toBe(NAME_SECONDS * 1000);
+  await pass(NAME_SECONDS + 1);
+  expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent" } });
+});
+
+it("doesn't go back once the chat would have been over, and only you can", async () => {
+  const { view, ready, notYet, pass } = await game();
+  await pass(SECONDS - 4);
+  await ready();
+  await expect(notYet(jo)).rejects.toThrow("only watching");
+  await pass(5);
+  await notYet();
+  expect((await view()).phase).toBe("introduce");
+});
+
+it("a question isn't a name, and doesn't end it", async () => {
+  const { view, ready, introduce } = await game();
+  await ready();
+  const { endsAt } = await view();
+  await expect(introduce("What is on your bottle?")).rejects.toThrow("Just the name!");
+  expect(await view()).toMatchObject({ phase: "introduce", endsAt });
+  await introduce("Is it Zebedee?");
+  expect((await view()).ending?.called).toBe("Zebedee");
+});
+
+it("knows a question from a guess", () => {
+  for (const said of ["What is on your bottle?", "what does it say on your mug", "Um, who are you?", "What's your name?", "How do you sign your cards?", "Can you tell me again?", "Did your coach shout it?", "Is that your parcel?", "So, where's it written?", "Tell me your name"]) expect(asksInstead(said), said).toBe(true);
+  for (const said of ["Keith", "This is Keith?", "Is it Keith?", "Is it Zebedee?", "Will", "Will?", "This is... um, Wendy", "What about Keith?", "What's his name, Keith", "May", "Who, Barbara?", "This is my neighbour, Hugo", "Art", "Is that Zebedee?", "Dee"]) expect(asksInstead(said), said).toBe(false);
+});
+
+it("a friend who's closed the tab is gone in about five seconds", async () => {
+  const t = start(), { code } = await t.mutation(api.games.invite, { key: sam, person: "neighbour" });
+  await t.mutation(api.games.join, { code, key: jo });
+  const beat = (who: string, key: string) => t.mutation(api.presence.heartbeat, { roomId: code, userId: `${who}|${key}`, sessionId: who, interval: 2000 });
+  const pass = async (ms: number) => { await vi.advanceTimersByTimeAsync(ms); await t.finishInProgressScheduledFunctions(); };
+  const { roomToken } = await beat("you", sam), online = async () => (await t.query(api.presence.list, { roomToken })).find((p) => p.userId === "them")?.online;
+  await beat("them", jo);
+  for (let i = 0; i < 4; i++) { await pass(2000); await beat("you", sam); await beat("them", jo); expect(await online()).toBe(true); }
+  let gone = 0;
+  while (gone < 20 && (await online())) { await pass(1000); gone++; if (gone % 2 === 0) await beat("you", sam); }
+  expect(gone).toBeLessThanOrEqual(6);
+});

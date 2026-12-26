@@ -1,12 +1,11 @@
 /** Your hall: the wall, the coats, and the front door with a frosted window in it. */
 import * as T from "three";
-import { look, view } from "../look";
+import type { PersonId } from "../../shared/game";
+import { view } from "../look";
+import { COLOURS } from "../theme";
 import { standBack, type Plan } from "./layout";
-import { daylight } from "./paint";
 import { fairyLights, halo, type Lights } from "./street";
 import { ball, box, ease, flat, INK, part, print, put, SKY, squircle, toy, words, YELLOW } from "./toys";
-
-const { hall: PAINT } = look, WHITE = PAINT.trim;
 
 /**
  * Reeded glass: whoever's behind it, in soft upright ripples. The door stands further off than they do, so the glass
@@ -42,7 +41,8 @@ function plate(w: number, h: number, r: number) {
   return new T.ShapeGeometry(s, 6);
 }
 
-export function hall(p: Plan, behind: T.Texture) {
+export function hall(p: Plan, behind: T.Texture, person: PersonId) {
+  const PAINT = COLOURS[person].hall, WHITE = PAINT.trim;
   const set = new T.Group(), door = new T.Group(), lights: Lights[] = [], { z, half, h } = p.door, string = (points: [number, number][], sag: number, each: number) => { const f = fairyLights(points.map(([x, y]) => new T.Vector3(x, y, z + 0.42)), sag, 0.12, each, 0.03); set.add(f.group); lights.push(f.lights); };
   const room = 9, wall = toy(PAINT.wall, { rim: 0 }), stripe = toy(PAINT.stripe, { rim: 0 });
   for (const s of [-1, 1]) {
@@ -50,9 +50,9 @@ export function hall(p: Plan, behind: T.Texture) {
     for (let i = 0; i < 6; i++) { const b = new T.Mesh(new T.PlaneGeometry(0.42, 11), stripe); b.receiveShadow = true; set.add(put(b, s * (half + 0.85 + i * 0.95), 4.4, z + 0.01)); }
     set.add(put(part(box(room, 0.62, 0.2, 0.07), WHITE, { rim: 0 }), s * (half + 0.42 + room / 2), 0.26, z + 0.08));
     // Frame.
-    set.add(put(part(box(0.42, h + 1.1, 0.44, 0.08), WHITE, { rim: 0 }), s * (half + 0.21), h / 2 - 0.1, z + 0.02));
+    set.add(put(part(box(0.42, h + 1.1, 0.44, 0.08), PAINT.frame, { rim: 0 }), s * (half + 0.21), h / 2 - 0.1, z + 0.02));
   }
-  const over = new T.Mesh(new T.PlaneGeometry(half * 2 + 0.6, 4), wall); set.add(put(over, 0, h + 2.4, z), put(part(box(half * 2 + 0.95, 0.46, 0.5, 0.1), WHITE, { rim: 0 }), 0, h + 0.18, z + 0.03));
+  const over = new T.Mesh(new T.PlaneGeometry(half * 2 + 0.6, 4), wall); set.add(put(over, 0, h + 2.4, z), put(part(box(half * 2 + 0.95, 0.46, 0.5, 0.1), PAINT.frame, { rim: 0 }), 0, h + 0.18, z + 0.03));
   const floor = new T.Mesh(new T.PlaneGeometry(22, 12), toy(PAINT.floor, { rim: 0 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; set.add(put(floor, 0, -0.05, z + 5.9));
   for (let i = -7; i <= 7; i++) { const l = new T.Mesh(new T.PlaneGeometry(0.035, 12), flat(PAINT.boards)); l.rotation.x = -Math.PI / 2; set.add(put(l, i * 0.95, -0.04, z + 5.9)); }
 // The mat. It says what you're thinking.
@@ -119,7 +119,6 @@ export function hall(p: Plan, behind: T.Texture) {
   function shed() { for (let i = 0; i < 9; i++) { const f = fleck[next++ % FLECKS]!; Object.assign(f, { x: (Math.random() * 2 - 1) * (half + 0.3), y: h + 0.1, vx: (Math.random() - 0.5) * 1.6, vy: 0.6 + Math.random() * 1.4, s: 0.5 + Math.random() * 1.1 }); } snow.visible = true; }
   function settle(dt: number) { let up = 0; fleck.forEach((f, i) => { f.vy -= 7 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y > 0) up++; o.position.set(f.x, f.y, z + 0.6); o.scale.setScalar(f.y > 0 ? f.s : 0.0001); o.updateMatrix(); snow.setMatrixAt(i, o.matrix); }); snow.instanceMatrix.needsUpdate = true; snow.visible = up > 0; }
   set.traverse((m) => { m.castShadow = false; });
-  let painted = false; over.frustumCulled = false; over.onBeforeRender = (_, scene) => { if (!painted) { painted = true; daylight(scene); } };
   return {
     set, lights, glass: frost, frame: set.getObjectByName("photo"),
     /** Be where you should be next time, without gliding there. */

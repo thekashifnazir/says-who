@@ -95,6 +95,17 @@ export function nameIn(heard: string): string {
   }
   return "";
 }
+/** Still asking questions when it's time to say the name: "What is on your bottle?" Trying a name out ("Is it Keith?") isn't that. */
+export function asksInstead(heard: string): boolean {
+  if (knownNames(heard).length) return false;
+  const said = heard.trim().replace(/^((so|and|but|oh|er+|erm+|um+|uh|well|ok|okay|right|sorry|hang on|wait)[\s,.…]+)+/i, "").replace(/’/g, "'");
+  return /^(what|where|when|how|why|who|which|whose)('s|'re|'d)? (?!about )\S+ \S/i.test(said)
+    || /^(who|where|what)('s| is| are) (that|this|it|you|he|she)\W*$/i.test(said)
+    || /^(do|does|did|can|could|would|will|have|has|are|were|shall|should|may) (you|your|i|we|they|he|she|it|the|that|this|my)\b/i.test(said)
+    || /^is (there|your|the|that) \S+ \S/i.test(said)
+    || /^(tell|remind|give|show) (me|us) (your|what|how|who|where|again|a)\b/i.test(said);
+}
+
 const title = (w: string) => (w[0]!.toUpperCase() + w.slice(1)).slice(0, 24);
 
 const NOT_NAMES = new Set("christmas boxing santa monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december tesco starbucks costa english british scottish welsh irish maybe honestly anyway still what where when how why who did does are was were would could should shall will sounds something someone anything nothing lovely merry happy right quick fair ooh oooh ahh hiya blimey gosh bless cheers thanks thank plain read tell give come pop sign spell say put let look have has can could you your they that this there then here some any all rhyl mind well just looks from".split(" "));

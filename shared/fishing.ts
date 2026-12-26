@@ -7,14 +7,18 @@ import { guessed } from "./names.ts";
 import { PEOPLE } from "./people.ts";
 import { asksSize, BLUNT, FOLLOW, guess, HACKING, isSpelling, mainProp, PARTIAL, shares } from "./tricks.ts";
 
-/** Which question in a row raises an eyebrow. */
+/** Which question in a row raises an eyebrow, and only once he's said he'd like a chat. */
 export const TOO_MANY: Record<PersonId, number> = { neighbour: 3, gym: 3, boss: 2 };
+/** The first time anybody plays, the neighbour gives them one more. */
+export const limitFor = (person: PersonId, first = false) => TOO_MANY[person] + (first && person === "neighbour" ? 1 : 0);
+/** For that first game: why chatting helps, said plainly. */
+export const WHY_CHAT = ["Have a chat with me as well. I get twitchy if it's all questions.", "You can just chat, you know. I worry less when we chat.", "Ask me about my day too. I get nervous when it's all questions."];
 
 /** How they say so. {n} is how many in a row. */
 export const FISHY: Record<PersonId, string[]> = {
   neighbour: ["Hang on, that's {n} questions about my things in a row. Are you filling in a form?", "That's {n} questions in a row. Is this a survey?", "You've asked me {n} questions now, one after the other. Are you from the council?", "That's {n} questions on the trot, you know. We usually have a chat."],
   gym: ["That's {n} questions in a row. Is this a quiz?", "That's {n} questions on the trot. Do I need a lawyer?", "You've done {n} questions in a row. You're meant to rest between sets.", "That's {n} questions straight. We normally just chat."],
-  boss: ["I notice that's {n} questions in a row. Is this an interview?", "That's {n} questions, back to back. I normally ask those.", "You've asked me {n} questions running. Is there a form I should see?", "That's {n} questions in a row. Small talk is customary."],
+  boss: ["I notice that's {n} questions in a row. Is this an interview?", "That's {n} questions, back to back. I'm usually the one asking.", "You've asked me {n} questions running. Is there a form I should see?", "That's {n} questions in a row. Small talk is customary."],
 };
 /** The hint before it happens. `told` is for when he's already brought up the news. */
 export const FEELS_LEFT_OUT: Record<PersonId, { told: string[]; paper: string[]; any: string[] }> = {
@@ -35,6 +39,8 @@ export const FEELS_LEFT_OUT: Record<PersonId, { told: string[]; paper: string[];
   },
 };
 const ending = (l: string) => l.split(/(?<=[.?!])\s+/).at(-1)!;
+/** Has he told them yet that he'd like a chat? */
+export const wantsChat = (person: PersonId, text: string) => [...Object.values(FEELS_LEFT_OUT[person]).flat(), ...WHY_CHAT].some((l) => text.includes(l));
 /** Did he say why he's wondering? Then that line earned something, even with a raised eyebrow. */
 export const saysFishy = (person: PersonId, text: string) => FISHY[person].some((l) => text.includes(ending(l)));
 

@@ -1,37 +1,21 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { NAME_SECONDS, SECONDS, type CardView, type GameView, type Line } from "../shared/game";
+import { NAME_SECONDS, type CardView, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { drawCard } from "./card";
+import { useClock } from "./clock";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
-import { fresh, playerKey } from "./keys";
+import { playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
+import { useMusic } from "./music";
 import { Ideas, Notepad, Paper, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
-
-/** Seconds left. A phone's clock can be minutes out, so when we saw this part begin, we go by that instead. */
-export function useLeft(game: GameView): number {
-  const seen = useRef<{ phase: string; ends: number | null } | null>(null), [, tick] = useState(0);
-  const total = game.phase === "introduce" ? NAME_SECONDS : SECONDS;
-  if (seen.current?.phase !== game.phase) {
-    const sawItStart = seen.current !== null || fresh.has(game.code);
-    const honest = Date.now() + total * 1000;
-    seen.current = { phase: game.phase, ends: game.endsAt && sawItStart && Math.abs(game.endsAt - honest) > 4000 ? honest : game.endsAt };
-  }
-  const { ends } = seen.current;
-  useEffect(() => {
-    if (!ends) return;
-    const timer = setInterval(() => tick((n) => n + 1), 250);
-    return () => clearInterval(timer);
-  }, [ends]);
-  return ends ? Math.min(total, Math.max(0, Math.ceil((ends - Date.now()) / 1000))) : total;
-}
 
 /**
  * How much room there is. A phone's keyboard covers the page without changing its size, so ask what can really be seen.
@@ -83,12 +67,14 @@ const lastOf = (lines: Line[], who: Line["who"]) => lines.findLast((l) => l.who 
 /** Names that were said, by game. If one never got through, that isn't them standing there. */
 const named = new Map<string, string>();
 
-function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go: Go }) {
+/** How long you can change your mind for, in seconds. */
+const SECOND_THOUGHTS = 5;
+function Doorstep({ game, go }: { game: GameView & { heard?: string | null; before?: number | null }; go: Go }) {
   const { code, person, role } = game, key = playerKey();
-  const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce);
+  const say = useAction(api.games.say), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce), notYet = useMutation(api.games.notYet);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
-  const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
-  const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS, { his } = WHO[person];
+  const { left, partner } = useClock(game), talking = useMumbling(), [listening, setListening] = useState(false);
+  const here = game.phase === "introduce", { his } = WHO[person];
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
   const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
   const [calm, setCalm] = useState(false), [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), folded = useRef<HTMLButtonElement>(null), read = useRef(false);
@@ -102,6 +88,9 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
     if (!worked) named.delete(code);
     return worked;
   };
+  const gotIt = () => { setChose(code); setCut(""); void naming.run(() => ready({ code, key })).then((ok) => { if (!ok) setChose(""); }); };
+  // The first few seconds, if there's any chat left to go back to. Our own clock, because a phone's can be minutes out.
+  const spare = game.before && game.endsAt ? (game.before - game.endsAt) / 1000 + left : 0, sorry = here && role === "you" && left > NAME_SECONDS - SECOND_THOUGHTS && spare > 1;
   useTheirVoice(game);
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
   const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
@@ -110,7 +99,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
       <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} />}</div>
       {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} />}
-      <Bubble box={bubble} text={theirs?.text ?? "…"} thinking={thinking} />
+      <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} />
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
@@ -119,7 +108,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
         {here && (clues.length > 0 || game.heard) && <Notepad clues={clues} heard={game.heard} big />}
         {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
         {!here && (solo
-          ? <Ideas game={game} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm}
+          ? <Ideas game={game} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm} onGot={gotIt}
               onPaper={() => { if (read.current || !folded.current) return false; folded.current.click(); return true; }}>{said}</Ideas>
           : said)}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
@@ -129,9 +118,10 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
               {!here && <><Before lines={game.lines} title={`What ${WHO[person].he}’s said`} />
-                <button type="button" className="link" disabled={naming.busy} onClick={() => { setChose(code); void naming.run(() => ready({ code, key })).then((ok) => { if (!ok) setChose(""); }); }}>I’ve got it</button></>}
+                <button type="button" className={`link got ${game.heard ? "ready" : ""}`} disabled={naming.busy} onClick={gotIt}>I’ve got it<small>Introduce {WHO[person].he === "he" ? "him" : "her"}</small></button></>}
             </TalkBox>
           )}
+        {here && role === "you" && game.before && <button type="button" className={`btn notyet ${sorry ? "" : "past"}`} disabled={naming.busy || !sorry} onClick={() => { setChose(""); setCut(""); void naming.run(() => notYet({ code, key })); }}>Not yet, back to chatting</button>}
         {here && cut && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
       </div>
     </section>
@@ -169,6 +159,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   useEffect(() => cool(), []);
   useLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
+  useMusic(shown && !talking && !busy ? "card" : null);
   useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
@@ -194,7 +185,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
-        <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? `Next: ${WHO[next].the}` : "Answer a door yourself"}</button>
+        <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>
         {card && !lost && <Share card={card} code={code} />}
       </div>
       <Signal />{error}

@@ -38,3 +38,7 @@ it("says what the story's about, or nothing", () => {
   expect(subject("Scientists have taught a crow to count.")).toBe("");
   expect(subject("A man who lives in a shed has won a prize.")).toBe("");
 });
+it("once he's let his name out, the first idea is to use it", () => {
+  const first = ideas({ person: "boss", lines: [], suspicion: 1, heard: "Leila" })[0]!;
+  expect(first).toMatchObject({ way: "got", idea: "You’ve got her name!", such: "Introduce her." });
+});

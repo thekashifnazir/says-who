@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partnerZ, pats, plan, strolled } from "../src/studio/layout";
+import { GATE, gnomeAt, littleGnomeAt, partnerZ, plan, stepOn, walkedTo } from "../src/studio/layout";
 import { Restless, shuffle } from "../src/studio/moves";
 
 const ALL = ["peer", "knock", "wave", "shake", "pace", "letterbox", "wander", "stamp", "watch"] as const;
@@ -40,12 +40,18 @@ it("stops dead for an ending", () => {
   expect(Object.values(rest).every((n) => n === 0)).toBe(true);
 });
 
-it("your partner stops for the gnome and still arrives on time", () => {
-  for (const p of [plan(390, 844), plan(1366, 768)]) {
-    const [from, to] = pats(p);
-    expect(strolled(p, 0)).toBe(0);
-    expect(partnerZ(strolled(p, 1))).toBeCloseTo(partnerZ(1), 9);
-    expect(strolled(p, from)).toBeCloseTo(strolled(p, to), 9);
-    for (let a = 0; a < 1; a += 0.01) expect(strolled(p, a + 0.01)).toBeGreaterThanOrEqual(strolled(p, a));
+it("however your partner dawdles or runs, they arrive exactly on time and never go backwards", () => {
+  for (const seed of [1, 2, 3]) {
+    let walk = 0, was = 0;
+    for (let i = 1; i <= 2700; i++) {
+      const at = i / 2700, pace = [0, 1, 0.35, 2.6, 4][Math.floor(i / (150 * seed)) % 5]!, next = stepOn(walk, was, at, pace);
+      expect(next).toBeGreaterThanOrEqual(walk); expect(next).toBeLessThanOrEqual(1);
+      walk = next; was = at;
+    }
+    expect(walk).toBe(1);
   }
+});
+
+it("knows how far up the path a gnome is", () => {
+  for (const p of [plan(390, 844), plan(1366, 768)]) for (const [, z] of [gnomeAt(p), littleGnomeAt(p)]) { expect(partnerZ(walkedTo(z))).toBeCloseTo(z, 6); expect(z).toBeGreaterThan(GATE); }
 });

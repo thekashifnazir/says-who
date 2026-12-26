@@ -13,7 +13,7 @@ export const heartbeat = mutation({
     // "you" or "them", then the key that proves it. Only the first half is passed on for the other phone to see.
     const [who = "", key = ""] = userId.split("|"), role = roleOf(door, key);
     if (role === "watcher" || role !== who) throw new ConvexError("You're not in this game.");
-    return await presence.heartbeat(ctx, door.code, role, sessionId, Math.max(5000, Math.min(interval, 60_000)));
+    return await presence.heartbeat(ctx, door.code, role, sessionId, Math.max(2000, Math.min(interval, 60_000)));
   },
 });
 
