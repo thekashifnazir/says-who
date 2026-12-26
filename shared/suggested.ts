@@ -3,9 +3,10 @@
  * They always work, so code answers them, never the AI. A line is an answer and a remark, so there are dozens for each.
  * What comes out first, and whether he stops himself halfway, both change from game to game.
  */
-import type { Line, PersonId } from "./game.ts";
+import type { Line, Who } from "./game.ts";
 import type { Clue, Form, Trick } from "./ready.ts";
 import { ASTRAY, BLUNT, mainProp, propsIn } from "./tricks.ts";
+import { idOf, type Caller } from "./who.ts";
 
 export const SUGGESTED = ["label", "phone", "card", "mug", "tag", "call"] as const;
 export type Suggested = (typeof SUGGESTED)[number];
@@ -105,7 +106,7 @@ const ANSWERS: Record<Suggested, Record<Told, string[]>> = {
   },
 };
 
-const REMARKS: Record<PersonId, Record<Suggested, string[]>> = {
+const REMARKS: Record<Who, Record<Suggested, string[]>> = {
   neighbour: {
     label: ["There's only slippers in the parcel.", "The courier and I have been through a lot.", "I'm saving the parcel till I've had my tea.", "I've been carrying the parcel about all day."],
     mug: ["The mug was a present. From me.", "Nobody else is allowed to use that mug.", "It's my good mug. I've got another for paint.", "I've brought the good mug out specially."],
@@ -130,6 +131,14 @@ const REMARKS: Record<PersonId, Record<Suggested, string[]>> = {
     card: ["I don't do kisses.", "At Christmas I stretch to 'Warm regards'.", "They go out on the first of November.", "I keep a list of who sends one back."],
     call: ["It was only rounders. I took it very seriously.", "I was already winning.", "I'd brought my own whistle.", "I've written to them about the offside rule."],
   },
+  guest: {
+    label: ["I've been carrying the parcel about since lunch.", "I ordered it in March, so I've forgotten what it is.", "I've shaken the parcel. It's either soup or a clock.", "The courier waved. I think we're friends now."],
+    mug: ["I bought six of those mugs, so do say if you'd like one.", "It keeps the tea hot till about Thursday.", "I've dropped that mug twice, and it bounced.", "I take the mug everywhere. It's got its own seat belt."],
+    tag: ["I've worn the badge to two weddings.", "The pin's gone, so it's mostly sticky tape.", "I forget I've got the badge on, and then I go swimming.", "Strangers say hello to me now, and I've had to buy more biscuits."],
+    phone: ["I ring once, and then I worry.", "I do leave long messages.", "I hold the phone upside down, so shout.", "If it's after nine, I'll be whispering."],
+    card: ["I do the envelope first, in case I run out of steam.", "I draw a robin. It takes me all evening.", "Then I carry on up the side.", "I've still got one from last year that I couldn't let go of."],
+    call: ["Then I wave, and that's how I missed the ball.", "I'd usually stopped to talk to somebody.", "I was in defence, but I was very friendly about it.", "I've still got the bib."],
+  },
 };
 
 /** What's on his mug and his parcel in the picture: "No. 2 Neighbour" on the front of one, and a big FRAGILE sticker on the other. */
@@ -138,8 +147,25 @@ const NOT_IN_VIEW = /\b(on the side|front|My hand's in the way)\b/;
 export const ROUND_THE_BACK = "It's round the back, where only I look.";
 
 /** Every way this person might let that clue out. The gaps for the clue are still in. */
-export const waysToSay = (person: PersonId, ask: Suggested, clue: Told): string[] =>
-  ANSWERS[ask][clue].filter((a) => person !== "neighbour" || !NOT_IN_VIEW.test(a)).flatMap((a) => REMARKS[person][ask].map((r) => `${a} ${r}`));
+export const waysToSay = (person: Caller, ask: Suggested, clue: Told): string[] =>
+  ANSWERS[ask][clue].filter((a) => person !== "neighbour" || !NOT_IN_VIEW.test(a)).flatMap((a) => REMARKS[idOf(person)][ask].map((r) => `${a} ${r}`));
+
+/** For a place in a guest's own world, where we don't know what it looks like. Claude writes the remark, or it goes without one. */
+const AT: Record<"label" | "call" | "sign", Record<Told, string[]>> = {
+  label: {
+    letter: ["Just my initial, a big {letter}.", "It's only got a {letter} on it."], count: ["It's got my full name on. All {count} letters.", "My name, all {count} letters of it."], rhyme: ["It's got my name on. It sounds a bit like '{rhyme}'.", "My name, and that sounds a bit like '{rhyme}'."],
+    last: ["It's a bit worn, but my name ends with a {last}.", "It's my name, and it ends with a {last}."], vowels: ["It says my name. That's got {vowels} in it.", "It's got my name on. There are {vowels} in it."],
+  },
+  call: {
+    letter: ["Just my initial, a very long {letter}.", "Only a {letter}. There's no time for the rest."], count: ["My whole name, all {count} letters of it.", "My name. It's only {count} letters, so it's soon over."], rhyme: ["My name. It sounds a bit like '{rhyme}' when it's shouted.", "Just my name. It sounds a bit like '{rhyme}'."],
+    last: ["My name, but I only catch the end. It ends with a {last}.", "Just my name. It ends with a {last}, if you hang on for it."], vowels: ["My name. It's got {vowels} in it, and they really stretch them.", "Just my name. It's got {vowels} in it."],
+  },
+  sign: {
+    letter: ["Just a {letter}, with a line under it.", "I put a big {letter}, and a squiggle."], count: ["I put my whole name, all {count} letters.", "With my full name. It's {count} letters, all joined up."], rhyme: ["I put my name. It sounds a bit like '{rhyme}'.", "Just my name, which sounds a bit like '{rhyme}'."],
+    last: ["It's mostly squiggle, but my name ends with a very clear {last}.", "With my name. It ends with a {last}, with a big tail."], vowels: ["I put my name. It's got {vowels} in it.", "With my name. It's got {vowels} in it, all nicely rounded."],
+  },
+};
+export const waysAt = (trick: keyof typeof AT, clue: Told): string[] => AT[trick][clue];
 
 /** What tends to come out first today, so the same three questions don't go the same way twice. */
 const HABITS: Told[][] = [
@@ -148,7 +174,7 @@ const HABITS: Told[][] = [
 ];
 /** The boss parts with the least useful ones first, and only gives a rhyme if she's asked for it, or there's nothing else left. */
 const GUARDED: Told[][] = [["count", "last", "letter", "vowels", "rhyme"], ["vowels", "last", "letter", "count", "rhyme"], ["last", "count", "letter", "vowels", "rhyme"], ["count", "vowels", "letter", "last", "rhyme"]];
-export const habitToday = (game: number, person?: PersonId): Told[] => (person === "boss" ? GUARDED[game % GUARDED.length]! : HABITS[game % HABITS.length]!);
+export const habitToday = (game: number, person?: Caller): Told[] => (person === "boss" ? GUARDED[game % GUARDED.length]! : HABITS[game % HABITS.length]!);
 
 /** In half of games he stops himself halfway through his name, and that's the third clue. */
 export const stopsHimself = (game: number): boolean => (game >>> 7) % 2 === 0;
@@ -158,9 +184,10 @@ const STARTS: Record<Form, string[]> = {
   spell: ["It goes {start}...", "Well, it starts {start}..."], put: ["Just put {start}...", "Put me down as {start}..."], introduce: ["Just say it's {start}...", "Tell them it's {start}..."],
   others: ["It's always {start}...", "Well, it's {start}..."],
 };
-const STOPS: Record<PersonId, string[]> = {
+const STOPS: Record<Who, string[]> = {
   neighbour: ["sorry, van going past.", "ooh, hang on, is that rain?", "oh, look, a wagtail! Where was I?", "sorry, hiccups.", "hold on, my slipper's come off.", "sorry, I thought that was my phone.", "sorry, a sneeze. No, it's gone.", "ooh, there goes the milkman. What were we saying?", "wait, was that my gate?", "oh, your porch light's flickering. I'll fetch my ladder."],
   gym: ["sorry, cramp.", "hang on, shoelace.", "sorry, I forgot to breathe.", "ooh, is that a protein bar?", "hold on, my watch says I've got to stand up.", "sorry, dropped my chicken.", "one sec, I've got to stretch.", "sorry, big yawn. Leg day.", "whoa, nearly went over that mat.", "sorry, was that my car alarm?"],
   boss: ["excuse me, my phone. It's work. It's always work.", "one moment. Your doorbell's crooked.", "no. I think that's sufficient.", "excuse me, there's a draught.", "sorry, I've just seen your recycling.", "one moment, it's four o'clock. I have to note that down.", "I'm sorry, is that clock right?", "excuse me, somebody's parked badly.", "one moment. I've remembered an email.", "sorry, I believe that's my taxi. It isn't."],
+  guest: ["sorry, my scarf's caught in my zip.", "ooh, was that an owl?", "hang on, I've got a stone in my shoe.", "sorry, I thought somebody waved.", "ooh, I've just remembered I left the oven on. No, I haven't.", "sorry, that was my stomach.", "hold on, I've lost a glove. It's on my hand.", "sorry, I've gone all shy.", "ooh, your doorbell's still going.", "sorry, big yawn. It's the walk."],
 };
-export const stopsShort = (person: PersonId, form: Form): string[] => STOPS[person].flatMap((s) => STARTS[form].map((l) => `${l} ${s}`));
+export const stopsShort = (person: Caller, form: Form): string[] => STOPS[idOf(person)].flatMap((s) => STARTS[form].map((l) => `${l} ${s}`));

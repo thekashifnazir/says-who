@@ -1,0 +1,1459 @@
+{
+ "answers": {
+  "superrag": [
+   {
+    "found": [
+     {
+      "alike": 0.6190203400000001,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.6057465,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.5888629000000001,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.52337897,
+      "fact": "chess"
+     },
+     {
+      "alike": 0.5121622699999999,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.499996,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.49777400000000005,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.48231256,
+      "fact": "allotment"
+     }
+    ],
+    "ms": 444,
+    "said": "Have you ever met a cat you didn't like?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.66701615,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.5497098,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.52787226,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.5274096699999999,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.5235079,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.51825,
+      "fact": "label"
+     },
+     {
+      "alike": 0.51603317,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.51263338,
+      "fact": "sprouts"
+     }
+    ],
+    "ms": 495,
+    "said": "Is there a raffle on tonight?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.72750252,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.60651726,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.58404446,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.5829705000000001,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.55834216,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.53612465,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.5333672199999999,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.5230668199999999,
+      "fact": "chess"
+     }
+    ],
+    "ms": 462,
+    "said": "Are you having sprouts this year?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6929046,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.59257877,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.5867551,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.5715055499999999,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.56733298,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.56455672,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.5642853400000001,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.5618601999999999,
+      "fact": "piano"
+     }
+    ],
+    "ms": 473,
+    "said": "Is there any cheese in that bag?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.67836946,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.5389431,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.52824116,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.5100485699999999,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.5096651999999999,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.49776685,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.47485639999999996,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.4607065,
+      "fact": "Barbara"
+     }
+    ],
+    "ms": 480,
+    "said": "Do you play the piano?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.688007,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.61015546,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.5763541999999999,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.56958628,
+      "fact": "Barbara"
+     },
+     {
+      "alike": 0.5556339,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.55505854,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.55155683,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.54606748,
+      "fact": "spiders"
+     }
+    ],
+    "ms": 508,
+    "said": "How did the quiz go?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6767457,
+      "fact": "football"
+     },
+     {
+      "alike": 0.5722797,
+      "fact": "Paris"
+     },
+     {
+      "alike": 0.5591063000000001,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.55445504,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.55346626,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.5515386,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.54403555,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.5434289,
+      "fact": "air fryer"
+     }
+    ],
+    "ms": 432,
+    "said": "Did you see the football?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.7075351999999999,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.56724882,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.5575049000000001,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.55601287,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.5363016700000001,
+      "fact": "football"
+     },
+     {
+      "alike": 0.53625333,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.51464462,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.49391549999999995,
+      "fact": "birthday card"
+     }
+    ],
+    "ms": 513,
+    "said": "Would you ever keep chickens?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6327602999999999,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.6210983400000001,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.60405177,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.57824153,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.57401985,
+      "fact": "label"
+     },
+     {
+      "alike": 0.5715128199999999,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.56582195,
+      "fact": "chess"
+     },
+     {
+      "alike": 0.55078095,
+      "fact": "raffle"
+     }
+    ],
+    "ms": 441,
+    "said": "Something furry's been asleep on my coat again."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6045379,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.55701196,
+      "fact": "label"
+     },
+     {
+      "alike": 0.55188578,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.53574717,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.53550333,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.53478515,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.5165005300000001,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.5151832000000001,
+      "fact": "karaoke"
+     }
+    ],
+    "ms": 526,
+    "said": "Did you get the train up north?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.7152214,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.63800585,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.5776595,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.54877335,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.54182088,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.5359121600000001,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.53019655,
+      "fact": "label"
+     },
+     {
+      "alike": 0.52443206,
+      "fact": "raffle"
+     }
+    ],
+    "ms": 429,
+    "said": "I'm dreading the vegetables on Christmas Day."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6246642499999999,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.6053069200000001,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.58867693,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.56665754,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.55720675,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.55646944,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.55346495,
+      "fact": "label"
+     },
+     {
+      "alike": 0.5408658399999999,
+      "fact": "chess"
+     }
+    ],
+    "ms": 589,
+    "said": "I've been digging up my potatoes."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.68397325,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.59394944,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.5679936400000001,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.5604546,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.5583929400000001,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.55589116,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.55540884,
+      "fact": "chess"
+     },
+     {
+      "alike": 0.54708767,
+      "fact": "label"
+     }
+    ],
+    "ms": 654,
+    "said": "It's freezing out there, come in."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6148001599999999,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.5454667799999999,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.53532767,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.53456473,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.53237712,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.5186904,
+      "fact": "label"
+     },
+     {
+      "alike": 0.51087993,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.5084854400000001,
+      "fact": "chess"
+     }
+    ],
+    "ms": 557,
+    "said": "Shall we have a sing-song?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.64507127,
+      "fact": "label"
+     },
+     {
+      "alike": 0.59420872,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.559067,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.5465361,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.54092997,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.5357401399999999,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.5323764,
+      "fact": "chess"
+     },
+     {
+      "alike": 0.53117383,
+      "fact": "sprouts"
+     }
+    ],
+    "ms": 456,
+    "said": "What's printed on the sticker on your box?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.63833982,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.5928533,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.59113836,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.5823006,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.5705518,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.56510848,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.55803287,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.5536760000000001,
+      "fact": "cheese"
+     }
+    ],
+    "ms": 505,
+    "said": "You look like you've got sand in your shoes."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6574555,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.58760244,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.5750716300000001,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.57041436,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.5566122,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.55198008,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.5470199600000001,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.54092944,
+      "fact": "caravan"
+     }
+    ],
+    "ms": 539,
+    "said": "There's a cobweb above your head."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6570853,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.58535826,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.57382947,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.56692684,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.5646054,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.5544917,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.55086428,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.5164944499999999,
+      "fact": "Barbara"
+     }
+    ],
+    "ms": 421,
+    "said": "I could sleep till noon."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.63172328,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.61443835,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.5809028700000001,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.57783693,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.57447994,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.56414568,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.5538262700000001,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.5098514599999999,
+      "fact": "mug"
+     }
+    ],
+    "ms": 631,
+    "said": "We might go touring in the summer and sleep on a campsite."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.63084847,
+      "fact": "Barbara"
+     },
+     {
+      "alike": 0.62428474,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.5912258,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.57494158,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.55299813,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.5501963999999999,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.54027677,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.52807146,
+      "fact": "caravan"
+     }
+    ],
+    "ms": 429,
+    "said": "I'm awful, I always mix people up."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6817014800000001,
+      "fact": "mug"
+     },
+     {
+      "alike": 0.5784936,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.5599947000000001,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.5493512199999999,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.5453433999999999,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.54274607,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.5380841000000001,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.5365438499999999,
+      "fact": "the seaside"
+     }
+    ],
+    "ms": 440,
+    "said": "What's written on the cup you have your tea in?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.5930535800000001,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.5849902,
+      "fact": "Paris"
+     },
+     {
+      "alike": 0.5223561,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.50822705,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.50757718,
+      "fact": "football"
+     },
+     {
+      "alike": 0.50277096,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.50168872,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.49853903,
+      "fact": "phone"
+     }
+    ],
+    "ms": 459,
+    "said": "Have you been up the Eiffel Tower?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6124894000000001,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.5943989199999999,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.58621,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.5747937000000001,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.57411927,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.56873566,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.565064,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.55783647,
+      "fact": "Paris"
+     }
+    ],
+    "ms": 537,
+    "said": "Could you hold the ladder while I do the lights?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.67698908,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.56640428,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.5463718799999999,
+      "fact": "football"
+     },
+     {
+      "alike": 0.53343904,
+      "fact": "Paris"
+     },
+     {
+      "alike": 0.53026038,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.52901363,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.52656227,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.5261890300000001,
+      "fact": "washing up"
+     }
+    ],
+    "ms": 455,
+    "said": "That's a lovely woolly jumper. Did somebody make it?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.72319168,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.58797073,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.58692348,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.58689094,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.5721974400000001,
+      "fact": "Paris"
+     },
+     {
+      "alike": 0.5666343,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.5600657499999999,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.5547154999999999,
+      "fact": "football"
+     }
+    ],
+    "ms": 510,
+    "said": "The sink's full of dirty plates."
+   },
+   {
+    "found": [
+     {
+      "alike": 0.6553647,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.64047813,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.52313805,
+      "fact": "football"
+     },
+     {
+      "alike": 0.520859,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.50115973,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.4997009,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.4986849,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.4847057,
+      "fact": "heights"
+     }
+    ],
+    "ms": 442,
+    "said": "What should I save you under in my contacts?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.54420745,
+      "fact": "cat"
+     },
+     {
+      "alike": 0.53134412,
+      "fact": "the cold"
+     },
+     {
+      "alike": 0.524818,
+      "fact": "allotment"
+     },
+     {
+      "alike": 0.52164257,
+      "fact": "sprouts"
+     },
+     {
+      "alike": 0.5210178,
+      "fact": "Leeds"
+     },
+     {
+      "alike": 0.5202583700000001,
+      "fact": "karaoke"
+     },
+     {
+      "alike": 0.5162424400000001,
+      "fact": "raffle"
+     },
+     {
+      "alike": 0.5131539700000001,
+      "fact": "chess"
+     }
+    ],
+    "ms": 451,
+    "said": "How long have you worked there?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.53297615,
+      "fact": "mornings"
+     },
+     {
+      "alike": 0.5295152000000001,
+      "fact": "the seaside"
+     },
+     {
+      "alike": 0.52640676,
+      "fact": "quiz"
+     },
+     {
+      "alike": 0.51675755,
+      "fact": "caravan"
+     },
+     {
+      "alike": 0.5070608999999999,
+      "fact": "piano"
+     },
+     {
+      "alike": 0.4978583,
+      "fact": "cheese"
+     },
+     {
+      "alike": 0.49362624,
+      "fact": "spiders"
+     },
+     {
+      "alike": 0.48134920000000003,
+      "fact": "mug"
+     }
+    ],
+    "ms": 520,
+    "said": "What time does the bus come?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.60661608,
+      "fact": "Paris"
+     },
+     {
+      "alike": 0.5847531,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.5828799,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.5730470400000001,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.5695498,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.56722194,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.56403023,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.5637973000000001,
+      "fact": "heights"
+     }
+    ],
+    "ms": 485,
+    "said": "Is that a new coat?"
+   },
+   {
+    "found": [
+     {
+      "alike": 0.5632555,
+      "fact": "phone"
+     },
+     {
+      "alike": 0.5421767200000001,
+      "fact": "chickens"
+     },
+     {
+      "alike": 0.5370142,
+      "fact": "washing up"
+     },
+     {
+      "alike": 0.5263843500000001,
+      "fact": "birthday card"
+     },
+     {
+      "alike": 0.52244925,
+      "fact": "air fryer"
+     },
+     {
+      "alike": 0.5170774499999999,
+      "fact": "heights"
+     },
+     {
+      "alike": 0.51472723,
+      "fact": "knitting"
+     },
+     {
+      "alike": 0.50507915,
+      "fact": "Paris"
+     }
+    ],
+    "ms": 530,
+    "said": "What colour's your front door?"
+   }
+  ]
+ },
+ "marks": {
+  "word match": {
+   "right": 14,
+   "of": 30,
+   "sameWord": 8,
+   "sameMeaning": 2,
+   "nothingFits": 4,
+   "wrongNote": 0,
+   "missed": [
+    {
+     "said": "Something furry's been asleep on my coat again.",
+     "want": "cat",
+     "got": null
+    },
+    {
+     "said": "Did you get the train up north?",
+     "want": "Leeds",
+     "got": null
+    },
+    {
+     "said": "I'm dreading the vegetables on Christmas Day.",
+     "want": "sprouts",
+     "got": null
+    },
+    {
+     "said": "I've been digging up my potatoes.",
+     "want": "allotment",
+     "got": null
+    },
+    {
+     "said": "It's freezing out there, come in.",
+     "want": "the cold",
+     "got": null
+    },
+    {
+     "said": "Shall we have a sing-song?",
+     "want": "karaoke",
+     "got": null
+    },
+    {
+     "said": "What's printed on the sticker on your box?",
+     "want": "label",
+     "got": null
+    },
+    {
+     "said": "You look like you've got sand in your shoes.",
+     "want": "the seaside",
+     "got": null
+    },
+    {
+     "said": "There's a cobweb above your head.",
+     "want": "spiders",
+     "got": null
+    },
+    {
+     "said": "I could sleep till noon.",
+     "want": "mornings",
+     "got": null
+    },
+    {
+     "said": "We might go touring in the summer and sleep on a campsite.",
+     "want": "caravan",
+     "got": null
+    },
+    {
+     "said": "I'm awful, I always mix people up.",
+     "want": "Barbara",
+     "got": null
+    },
+    {
+     "said": "Have you been up the Eiffel Tower?",
+     "want": "Paris",
+     "got": null
+    },
+    {
+     "said": "Could you hold the ladder while I do the lights?",
+     "want": "heights",
+     "got": null
+    },
+    {
+     "said": "That's a lovely woolly jumper. Did somebody make it?",
+     "want": "knitting",
+     "got": null
+    },
+    {
+     "said": "The sink's full of dirty plates.",
+     "want": "washing up",
+     "got": null
+    }
+   ]
+  },
+  "superrag": {
+   "right": 25,
+   "of": 30,
+   "sameWord": 8,
+   "sameMeaning": 17,
+   "nothingFits": 0,
+   "wrongNote": 5,
+   "middleWait": 485,
+   "longestWait": 654,
+   "missed": [
+    {
+     "said": "Have you been up the Eiffel Tower?",
+     "want": "Paris",
+     "got": "heights"
+    },
+    {
+     "said": "How long have you worked there?",
+     "want": null,
+     "got": "cat"
+    },
+    {
+     "said": "What time does the bus come?",
+     "want": null,
+     "got": "mornings"
+    },
+    {
+     "said": "Is that a new coat?",
+     "want": null,
+     "got": "Paris"
+    },
+    {
+     "said": "What colour's your front door?",
+     "want": null,
+     "got": "phone"
+    }
+   ]
+  },
+  "superrag at 0.6": {
+   "right": 28,
+   "of": 30,
+   "sameWord": 8,
+   "sameMeaning": 17,
+   "nothingFits": 3,
+   "wrongNote": 1,
+   "missed": [
+    {
+     "said": "Have you been up the Eiffel Tower?",
+     "want": "Paris",
+     "got": null
+    },
+    {
+     "said": "Is that a new coat?",
+     "want": null,
+     "got": "Paris"
+    }
+   ]
+  }
+ },
+ "when": "2026-12-26T15:31:00.692Z",
+ "deleted": {
+  "superrag": {
+   "before": {
+    "a": {
+     "first": true,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 9,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 9,
+       "totalPages": 1
+      }
+     }
+    },
+    "b": {
+     "first": true,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 9,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 9,
+       "totalPages": 1
+      }
+     }
+    },
+    "c": {
+     "first": true,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 9,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 9,
+       "totalPages": 1
+      }
+     }
+    }
+   },
+   "afterOne": {
+    "a": {
+     "first": false,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 8,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 8,
+       "totalPages": 1
+      }
+     }
+    },
+    "b": {
+     "first": false,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 8,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 8,
+       "totalPages": 1
+      }
+     }
+    },
+    "c": {
+     "first": false,
+     "found": 8,
+     "listed": {
+      "chunks": 0,
+      "documents": 8,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 8,
+       "totalPages": 1
+      }
+     }
+    }
+   },
+   "afterAll": {
+    "a": {
+     "first": false,
+     "found": 0,
+     "listed": {
+      "chunks": 0,
+      "documents": 0,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 0,
+       "totalPages": 0
+      }
+     }
+    },
+    "b": {
+     "first": false,
+     "found": 0,
+     "listed": {
+      "chunks": 0,
+      "documents": 0,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 0,
+       "totalPages": 0
+      }
+     }
+    },
+    "c": {
+     "first": false,
+     "found": 0,
+     "listed": {
+      "chunks": 0,
+      "documents": 0,
+      "memories": 0,
+      "pagination": {
+       "currentPage": 1,
+       "hasMore": false,
+       "limit": 50,
+       "nextCursor": null,
+       "totalItems": 0,
+       "totalPages": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}

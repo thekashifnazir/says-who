@@ -1,4 +1,16 @@
-.share { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
-.share .btn { flex: 1 1 8rem; max-width: 14rem; white-space: nowrap; }
-.share .note { flex: 1 0 100%; overflow-wrap: anywhere; }
-.share .note:has(> .sr) { position: absolute; }
+/* One coral button, and everything there is to send behind it. */
+.btn.bold { background: var(--hot); color: var(--ink); }
+.sharing { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.sharing .icon, .sends .icon { flex: none; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sends { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 30rem; background: none; color: var(--on-page); overflow: visible; }
+.sends::backdrop { background: #14213dcc; }
+.sends[open] { animation: slide-up 0.22s ease-out; }
+@keyframes slide-up { from { transform: translateY(3rem); opacity: 0; } }
+.sends > div { display: grid; gap: 0.6rem; padding: 1.1rem 1rem max(0.6rem, env(safe-area-inset-bottom)); background: var(--page); border: var(--line); border-bottom: 0; border-radius: 1.4rem 1.4rem 0 0; }
+.sends > div > .btn { display: flex; align-items: center; gap: 0.8rem; min-height: 54px; font-size: 1.1rem; text-align: left; }
+.sends > div > .bold { font: 400 1.3rem/1.1 var(--display); min-height: 62px; }
+.sends .onit, .sends .note { margin: 0; text-align: center; font-size: 0.92rem; line-height: 1.3; overflow-wrap: anywhere; }
+.sends .note:empty, .sends .note:has(> .sr) { position: absolute; }
+.sends > div > .link { justify-self: center; min-height: 44px; }
+@media (min-width: 800px) { .sends { margin: auto; } .sends > div { border-bottom: var(--line); border-radius: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .sends[open] { animation: none; } }

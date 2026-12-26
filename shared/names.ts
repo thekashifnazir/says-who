@@ -1,3 +1,4 @@
+import { ALL_GUEST_NAMES } from "./guestnames.ts";
 import { ORDER, PEOPLE } from "./people.ts";
 
 /** Speech to text spells names its own way. First is the proper one, the rest are the same name. */
@@ -8,9 +9,10 @@ const SPELLINGS = [
   "callum calum kallum", "rhys reece reese rees rhees", "connor conor conner konnor", "diego deigo", "wayne wain wayn", "danny danni dannie dani",
   "femi femmy phemi femmi", "tyrone tyron tairone", "gareth garath garreth", "bruno broono", "margaret margret margarette margareth",
   "deborah debra debora", "helen hellen helin", "sunita suneeta sunitha", "monique moneek monik", "bridget brigit bridgette brigitte bridgit",
-  "philippa phillipa philipa filippa phillippa", "carmen karmen", "beatrice beatriz beatris", "siobhan shivaun shevaun chevonne shivon shavon shevonne siobahn shivorn",
+  "philippa phillipa philipa filippa phillippa", "carmen karmen carman", "beatrice beatriz beatris", "siobhan shivaun shevaun chevonne shivon shavon shevonne siobahn shivorn",
   "geraldine jeraldine", "leila layla laila leyla", "parveen parvin perveen", "thandi tandy tandi thandie tandie", "soraya suraya zoraya",
   "geoff jeff geof", "stephen steven stephan", "sean shaun shawn", "ann anne", "niamh neve neeve", "john jon", "catherine katherine kathryn katharine cathryn", "hugh hugh huw",
+  "tamsin tamzin", "paulette paulet", "colette collette", "noreen norene norine", "nadine nadeen nadene", "rukhsana ruksana ruxana", "jules jools", "frankie franky franki", "charlie charley", "billie billy", "morgan morgen", "jordan jordon", "casey kasey kaycee", "noor nour nur",
 ].map((group) => group.split(" "));
 
 /** Everyday words it gets misheard as. Fine for "this is...", but no use for spotting a slip: coffee isn't Kofi. */
@@ -65,7 +67,7 @@ export function says(name: string, text: string): boolean {
   return joined.split(" ").some((run) => run.includes(want)) || words.includes(back);
 }
 
-const KNOWN = new Set([...PROPER.keys(), ...ORDER.flatMap((id) => PEOPLE[id].names.map(plain))]);
+const KNOWN = new Set([...PROPER.keys(), ...ORDER.flatMap((id) => PEOPLE[id].names.map(plain)), ...ALL_GUEST_NAMES.map(plain)]);
 /** Every name we'd recognise in there, each once. */
 export const knownNames = (text: string) => [...new Set(wordsIn(text).filter((w) => KNOWN.has(w)).map((w) => PROPER.get(w) ?? w))];
 
@@ -94,6 +96,14 @@ export function nameIn(heard: string): string {
     if (pick) return title(pick);
   }
   return "";
+}
+const CORRECTS = /\b(no|not|i mean|i meant|sorry|actually|wait)\b/i;
+/** Whatever they changed it to after `first`: "This is Barry... I mean Brian!" Empty if they didn't. `known` is for the ones who don't say "I mean". */
+export function changedTo(heard: string, first: string, known: (name: string) => boolean): string {
+  const at = [...heard.matchAll(/\p{L}[\p{L}'’-]*/gu)].findLast((w) => sameName(w[0], first));
+  if (!at) return "";
+  const rest = heard.slice(at.index + at[0].length), name = nameIn(rest);
+  return name && (CORRECTS.test(rest) || known(name)) ? name : "";
 }
 /** Still asking questions when it's time to say the name: "What is on your bottle?" Trying a name out ("Is it Keith?") isn't that. */
 export function asksInstead(heard: string): boolean {

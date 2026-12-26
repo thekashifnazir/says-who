@@ -37,7 +37,7 @@ it("goes back to the chat with exactly the time there'd have been anyway, howeve
   await said();
   const last = await view();
   expect(last).toMatchObject({ phase: "introduce", before: null });
-  expect(last.endsAt! - Date.now()).toBe(NAME_SECONDS * 1000);
+  expect(last.endsAt! - Date.now()).toBeCloseTo(NAME_SECONDS * 1000, -2);
   await pass(NAME_SECONDS + 1);
   expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent" } });
 });

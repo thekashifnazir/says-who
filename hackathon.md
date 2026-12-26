@@ -7,13 +7,13 @@
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
-- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow
-- **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry
+- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow, and our own pausableClock
+- **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry, revyl
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
 - **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. AssemblyAI does speech to text, with ElevenLabs as the backup. ElevenLabs speaks: `eleven_v4` for recordings, `eleven_v4_turbo` for new lines
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-26T13:15:00Z
+- **Last updated:** 2026-12-26T14:13:00Z
 
 ## The two things to know
 
@@ -30,11 +30,11 @@
 
 **What to look for:** the name isn't sent to your phone until the game's over, unless they say it out loud. Look at the network traffic. `tests/game.test.ts` tries to cheat.
 
-It isn't the first game about a forgotten name. Reunion, on itch.io, is close. The rest is in `docs/prior-art.md`.
+It isn't the first game about a forgotten name. Reunion, on itch.io, is close. See `docs/prior-art.md`.
 
 ## How well it works
 
-Most of this is six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs played these, not people.** Two real people have played so far: the maker, who won a spoken round, and one outside player. That player called the voice recognition "great", got most of the names, and asked for clearer help, a way out and a link to share.
+Most of this is six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs played these, not people.**
 
 | Test | Result | Saved in |
 |---|---|---|
@@ -56,22 +56,22 @@ Each ends with what's been seen working on the live site.
 
 - **Convex:** runs the whole game, and keeps the name.
   - One query feeds every phone, and leaves the name out unless you're the friend hiding it or it's over (`view` in `convex/games.ts`).
-  - The clock is a scheduled function. If your partner's held up or hurries, a new one's booked and the old one finds it's out of date (`twist` and `timeUp`, `tests/arrival.test.ts`).
+  - The clock's a component we made, `convex/components/pausableClock/`: a countdown you can hold, let go and move, and old timers do nothing. It's reusable, with its own README and tests, and the game runs on it.
   - If the AI takes over 12 seconds a stand-in answers, and the late one's thrown away (`answered`).
   - Presence tells each friend whether the other's still there (`convex/presence.ts`). An HTTP action gives chat apps a preview of the link (`convex/http.ts`).
   - Wrong first names are counted live for the whole street (`convex/lib/street.ts`).
   - The day's paper is a workflow of saved steps, so a hiccup repeats one, not the lot (`edition` in `convex/news.ts`). Voices and photos sit in file storage.
   - Crons fetch the news and delete old games (`convex/crons.ts`).
   - *Seen live, 26 December 2026, 12:32 UTC:* its `street` query counted 112 rounds finished that day, tests included.
-- **AssemblyAI:** the way you play, as above. Nothing's sent while the button's up. It listens for a hundred first names, the same for everybody, so the list gives nothing away. *Seen live, 26 December 2026:* whole spoken rounds on one connection each, one of them by the maker.
+- **AssemblyAI:** the way you play, as above. It listens for a hundred first names, the same for everybody. *Seen live, 26 December 2026:* whole spoken rounds on one connection each, one of them by the maker.
 - **Firecrawl:** The Firecrawl Times, today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`). *Seen live, 26 December 2026:* that day's real story in the paper.
-- **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it (`plainFit` in `shared/gossip.ts`). *Seen live, 25 December 2026:* nine searches out of nine answered, in 399 to 479 ms. "The sticker on your locker" brought up "Your neighbour says you're very interested in parcels".
-- **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen live:* not seen. The tests check what's sent (`tests/game.test.ts`), but nothing here shows a report arriving.
+- **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it. *Run for real, 26 December 2026* (`eval/results/remember.json`): the right memory came up in 25 of 30 situations, against 14 for the word match. Its weak spot: when nothing fits, it offers something anyway. *Seen live that day:* asked about Christmas vegetables, the boss said "a man from your gym says you can't stand sprouts".
+- **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen in Sentry, 26 December 2026:* about 5,400 timings in a day, practice and live together, and a report that Supermemory hadn't answered in 1.5 seconds. It also had a crash from the old game, `navigator.share is not a function`. An AI player found that too (dd18d2a). The gap had come back in `src/Share.tsx`, so that's closed.
+- **Revyl:** `npm run test:phone` plays the live site on a simulated phone: the tutorial, a typed question, giving up, the results (`verify/doorstep.mts`). *Seen live, 26 December 2026:* passed on an iPhone and a Pixel 7. It found four faults, with before and after pictures in `docs/phone-test/`: a dark picture (fixed in cc653d5), names printed over his face (e550fc1), the text box half hidden by a keyboard, and an arrow on top of "Copy link" (both 3538231).
 
-Two more tools that aren't in the partner list:
+One more tool that isn't in the partner list:
 
 - **ElevenLabs,** which isn't a partner, gives the three of them their voices. Ready-written lines are recorded (`eval/record.ts`), and new ones are made on the spot and reused (`convex/speech.ts`). *Seen live, 26 December 2026:* his voice on every reply, your clock restarting 0.2 to 0.55 seconds after he stops, and the music.
-- **Revyl** is a partner, but we only used it by hand, so there's no test file here to prove it. On 25 December 2026 it opened the game on a simulated iPhone 18 Pro Max and Pixel 7. That showed the results sliding over his face (`docs/media/results-before.webp`, fixed in e550fc1) and shadows that turned the picture dark (fixed in cc653d5).
 
 ## Who decides what
 
@@ -88,9 +88,9 @@ Two more tools that aren't in the partner list:
 
 ## Not proven yet
 
-- **That it's fun.** Two people have played, and one's the maker. That's too few to say.
+- **That it's fun.** By 26 December 2026 two real people had played, and one's the maker.
 - **That it works on a real phone in a noisy room.** Revyl's were simulated.
-- **That Supermemory's week-old notes get deleted.** The code's there and tested, but none's a week old.
+- **The weekly clear-out at Supermemory.** Deleting works, but no note's a week old yet.
 - **How the longer clock plays.** The saved games came before it.
 
 ## Log
@@ -98,7 +98,7 @@ Two more tools that aren't in the partner list:
 The entry began as a different game. Its code and results are in the git history, up to 221707f.
 
 ### 2026-12-24 to 25 - 6bf78e7 to 221707f
-Started as "Says Who?", which settled arguments with a line from a real web page. Became a party game, then a dare between friends. Learned: let an AI offer the answer, and code decide whether to believe it. The green gunge stayed.
+Started as "Says Who?", which settled arguments with a real web page. Learned: let an AI offer the answer, and code decide whether to believe it.
 
 ### 2026-12-25 - 208f6ec to f929c79
 Rebuilt as this game, because it fits in a sentence.

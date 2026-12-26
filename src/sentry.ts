@@ -4,6 +4,7 @@ import { captureException, init } from "@sentry/react";
 export function begin(dsn: string, missed: unknown[]) {
   init({
     dsn,
+    environment: location.hostname.endsWith(".convex.site") ? "live" : "practice",
     dataCollection: { userInfo: false },
     // What people said stays out of error reports: no clicks, page text or addresses.
     beforeBreadcrumb: () => null,

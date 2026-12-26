@@ -10,13 +10,20 @@ import type { ActionCtx, MutationCtx } from "./_generated/server";
 export const limits = new RateLimiter(components.rateLimiter, {
   dayStart: { kind: "token bucket", rate: 150, period: HOUR, capacity: 1000 }, // it fills back up, so nobody can shut the door for a whole day
   homeStart: { kind: "fixed window", rate: 200, period: DAY },
+  // Making somebody up. A look-up is one Firecrawl credit, or five if the first page is no good. There are 1,000 a month and the paper has about half, so 100 is safe at the very worst.
+  // Without one, they still turn up, only without their true fact, and shared/facts.ts has the common ones for nothing.
+  playerMake: { kind: "fixed window", rate: 5, period: DAY },
+  homeMake: { kind: "fixed window", rate: 25, period: DAY },
+  dayMake: { kind: "fixed window", rate: 200, period: DAY },
+  dayLook: { kind: "fixed window", rate: 8, period: DAY },
+  monthLook: { kind: "fixed window", rate: 98, period: 30 * DAY },
   dayReply: { kind: "fixed window", rate: 1500, period: DAY },
   homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
   // A microphone pass does a whole round, or two if the backup's needed. See voice.ts for what this doesn't stop.
   dayListen: { kind: "fixed window", rate: 400, period: DAY },
   homeListen: { kind: "fixed window", rate: 100, period: DAY },
   browserListen: { kind: "token bucket", rate: 40, period: HOUR, capacity: 30 }, // five games in a row, even on the backup
-  // Supermemory's $5 a month: a search is a two-thousandth of a cent and a game's notes are under a hundredth, so a full month is about 50 cents.
+  // Supermemory's $5 a month, from its price list: a search is a two-thousandth of a cent, and a game's six notes at most are about a hundredth. With every limit here used up every day, a month is under 70 cents.
   dayMemory: { kind: "fixed window", rate: 60, period: DAY },
   playerMemory: { kind: "fixed window", rate: 10, period: DAY },
   dayRecall: { kind: "fixed window", rate: 3000, period: DAY },
@@ -25,6 +32,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
   homeSpeech: { kind: "fixed window", rate: 40_000, period: DAY }, // about 60 games
   speechCapAlert: { kind: "fixed window", rate: 1, period: DAY },
   speechAlert: { kind: "fixed window", rate: 1, period: DAY },
+  /** Used once when Supermemory says there are too many, and then it's left alone for a minute. */
+  memoryBusy: { kind: "token bucket", rate: 1, period: 60 * 1000, capacity: 1 },
   memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
 });

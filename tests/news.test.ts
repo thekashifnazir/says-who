@@ -227,6 +227,25 @@ describe("on the server", () => {
     expect(await pictures(t)).toBe(0);
   });
 
+  test("makes the quiz from the same visit: no more Firecrawl, two questions to Claude, and no photo left over", async () => {
+    const t = start(), text = "The goose has its own parking space, next to the trolleys.", page = `# Goose\n\n${text}`;
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      const body = init?.body ? JSON.parse(init.body) : {}, came = await real(url, init);
+      if (!body.actions) return came;
+      const seen = body.url.endsWith("goose") ? JSON.stringify({ sentences: [{ text: "Not this one, because of what's next to it.", near: "A man was killed in a crash.", boxes: [{ x: 0, y: 0, w: 1, h: 0.1 }] }, { text, near: text, boxes: [{ x: 0, y: 0, w: 1, h: 0.1 }] }] }) : "";
+      const shown = { value: onShow };
+      return Response.json({ data: { markdown: page, actions: { screenshots: [1, 2, 3, 4].map((n) => `https://shots.test/${n}.png`), javascriptReturns: [shown, shown, shown, { value: seen }, { value: seen }, { value: "" }, { value: "" }, { value: seen }, { value: seen }] } } });
+    });
+    claude.push(JSON.stringify({ pairs: [{ story: 1, real: "A", fibs: ["The goose keeps a neat list of its favourite trolleys."] }] }), '{"good":[1]}');
+    await morning(t);
+    expect(paid()).toBe(5 + LINES.length);
+    expect(calls.filter((c) => c.url.includes("anthropic"))).toHaveLength(4);
+    const [news] = await t.run((ctx) => ctx.db.query("news").collect());
+    expect(news!.twos).toMatchObject([{ fact: text, fib: "The goose keeps a neat list of its favourite trolleys.", url: expect.stringContaining("goose") }]);
+    expect(await pictures(t)).toBe(4); // the paper's three, and one for the quiz
+  });
+
   test("no photo if the headline can't be seen, or there's something sad on show", async () => {
     for (const words of ["", "Goose moves in. Most read: man killed in crash"]) {
       const t = start();

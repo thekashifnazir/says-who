@@ -7,6 +7,7 @@ import { Person, type Now } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
 import { hall } from "./hall";
 import { faceAt, gnomeAt, MOUTH, plan, roomFor, type Plan } from "./layout";
+import { lens } from "./lens";
 import { Partner } from "./partner";
 import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
@@ -14,7 +15,7 @@ import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, W
 
 /** All a phone's ever told about how a guest looks. Without `made`, or once it's 6, they're finished and they knock. */
 export type Seen = { look?: GuestLook; they?: "he" | "she" | "they"; /** How many of STEPS have landed. */ made?: number };
-export type Cue = { person: Who; /** When that's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
+export type Cue = { person: Who; /** When that's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
@@ -56,7 +57,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   const blur = new T.WebGLRenderTarget(64, 64, { type: T.HalfFloatType });
   let out: ReturnType<typeof street> | null = null, inside: ReturnType<typeof hall> | null = null, lights: Lights[] = [];
   const same = (a?: Seen, b?: Seen) => a?.look === b?.look || JSON.stringify(a?.look) === JSON.stringify(b?.look), someone = (c: Cue) => new Person(c.person, c.guest);
-  let who = someone(first);
+  let who = someone(first); who.bring(first.tonight ?? null);
   const partner = new Partner(), gunge = new Gunge();
   scene.add(who.group, partner.group, gunge.mesh);
   // No real shadows on this phone? A soft patch on the snow by them, and one by the gnome.
@@ -193,6 +194,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     }
     gl.render(scene, camera);
     gl.shadowMap.autoUpdate = true;
+    lens.frame?.(canvas);
   }
   function resize() {
     const r = canvas.parentElement!.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
@@ -219,7 +221,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     if (!shown && ++drawn > 1) show();
     if (real < 200) { clock += real; count++; }
     if (clock > 1000) {
-      fps = (count * 1000) / clock; clock = count = 0;
+      lens.fps = fps = (count * 1000) / clock; clock = count = 0;
       crawl = fps < 12 ? crawl + 1 : 0;
       // A busy start or a phone saving its battery isn't a reason to stop. First make it cheap to draw, and only then give in.
       if (fps < 24 && ratio > 1) { ratio = 1; gl.setPixelRatio(ratio); gl.setSize(W, H, false); slow = crawl = 0; }
@@ -240,6 +242,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
       const was = cue; cue = c;
       const moved = c.person !== who.id;
       if (moved || !same(c.guest, was.guest)) { const { z } = who.group.position; scene.remove(who.group); bin(who.group); who = someone(c); who.group.position.z = z; raps = 0; scene.add(who.group); if (moved) { build(); cam.set = false; } settle(); } // their own hall comes with them
+      who.bring(c.tonight ?? null);
       if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
       else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();
@@ -258,6 +261,6 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     resize,
     run(want) { if (still || want === on) return; on = want; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     stats: () => ({ fps, ratio, calls: gl.info.render.calls, triangles: gl.info.render.triangles }),
-    dispose() { gone = true; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); spare.dispose(); gl.dispose(); },
+    dispose() { gone = true; lens.fps = 0; clearTimeout(cut); cancelAnimationFrame(raf); on = false; bin(scene); blur.dispose(); spare.dispose(); gl.dispose(); },
   };
 }

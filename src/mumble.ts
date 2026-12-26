@@ -38,7 +38,10 @@ export function beats(text: string): Beat[] {
 
 /** pitch: in Hz. range: how far it wanders, in semitones. pace: seconds a beat. gap: the part of each beat that's silent. bounce: each beat jumps up then drops. */
 type Voice = { pitch: number; range: number; pace: number; gap: number; bounce: number; size: number; wobble: number };
-const VOICES: Record<Speaker, Voice> = {
+/** Whoever's talking. The phone's never told which voice somebody you made up has got, so they all mumble the same. */
+export type Talker = Speaker | "guest";
+const VOICES: Record<Talker, Voice> = {
+  guest: { pitch: 170, range: 3.8, pace: 0.18, gap: 0.16, bounce: 1.1, size: 1.02, wobble: 0.2 },
   partner: { pitch: 212, range: 4.2, pace: 0.165, gap: 0.14, bounce: 1.4, size: 1.04, wobble: 0.2 },
   neighbour: { pitch: 148, range: 3.6, pace: 0.19, gap: 0.12, bounce: 0.8, size: 1, wobble: 0.25 },
   gym: { pitch: 96, range: 2.6, pace: 0.18, gap: 0.34, bounce: 2.6, size: 0.88, wobble: 0.1 },
@@ -59,7 +62,7 @@ export type Note = { at: number; length: number; from: number; to: number; vowel
 const LONGEST = 7; // seconds. There's a clock running, so a long story gets told faster.
 
 /** The whole line as notes, worked out before a sound is made. The same words always come out the same. */
-export function score(text: string, person: Speaker, mood: Mood): { notes: Note[]; seconds: number } {
+export function score(text: string, person: Talker, mood: Mood): { notes: Note[]; seconds: number } {
   const v = VOICES[person], f = FEELINGS[mood], list = beats(text);
   let seed = 7;
   for (const c of text) seed = (seed * 31 + c.codePointAt(0)!) >>> 0;
@@ -86,7 +89,7 @@ export function score(text: string, person: Speaker, mood: Mood): { notes: Note[
 }
 
 /** Plays the notes into anything that takes sound, so it can be checked without speakers. */
-export function perform(audio: BaseAudioContext, out: AudioNode, person: Speaker, notes: Note[], begin: number): () => void {
+export function perform(audio: BaseAudioContext, out: AudioNode, person: Talker, notes: Note[], begin: number): () => void {
   const v = VOICES[person], end = begin + (notes.at(-1) ? notes.at(-1)!.at + notes.at(-1)!.length : 0) + 0.12;
   // A soft buzz, like lips on a trombone. Each step up is quieter than the last.
   const steps = new Float32Array(26).map((_, n) => (n ? 1 / n ** 1.25 : 0));
@@ -141,13 +144,20 @@ function hiss(audio: BaseAudioContext): AudioBuffer {
 }
 
 export const VOLUME = 0.55;
+const hubs = new WeakMap<BaseAudioContext, AudioNode>();
+/** The last stop before the speakers, for voices and noises, so the clip (clip.ts) can hear what you do. The music goes round it, and the microphone's nowhere near it. */
+export function hub(audio: BaseAudioContext): AudioNode {
+  let had = hubs.get(audio);
+  if (!had) { had = new GainNode(audio); had.connect(audio.destination); hubs.set(audio, had); }
+  return had;
+}
 const lids = new WeakMap<BaseAudioContext, AudioNode>();
 /** Where him and a brass band meet. Both at once would crackle, so nothing gets past this any louder than a phone can play. */
 export function lid(audio: BaseAudioContext): AudioNode {
   let had = lids.get(audio);
   if (!had) {
     had = new DynamicsCompressorNode(audio, { threshold: -4, knee: 0, ratio: 20, attack: 0.001, release: 0.08 });
-    had.connect(new GainNode(audio, { gain: 0.74 })).connect(audio.destination); // browsers turn everything up a bit after squashing it
+    had.connect(new GainNode(audio, { gain: 0.74 })).connect(hub(audio)); // browsers turn everything up a bit after squashing it
     lids.set(audio, had);
   }
   return had;
@@ -182,8 +192,8 @@ let talking = false;
 let stopNow: (() => void) | null = null;
 const watchers = new Set<() => void>();
 /** Whose turn it is. Your partner's talking doesn't move his mouth. */
-let who: Speaker = "neighbour";
-const setTalking = (now: boolean, by: Speaker = who) => { if (talking !== now || who !== by) { talking = now; who = by; for (const w of watchers) w(); } };
+let who: Talker = "neighbour";
+const setTalking = (now: boolean, by: Talker = who) => { if (talking !== now || who !== by) { talking = now; who = by; for (const w of watchers) w(); } };
 export const partnerTalks = () => talking && who === "partner";
 
 /** For anything that has to get out of their way. */
@@ -191,7 +201,7 @@ export const isTalking = () => talking;
 export const whenTalking = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 
 /** Says it, near enough. Finishes when they do. With the sound off the mouth still moves. */
-export function mumble(text: string, person: Speaker, mood: Mood): Promise<void> {
+export function mumble(text: string, person: Talker, mood: Mood): Promise<void> {
   hush();
   const { notes, seconds } = score(text, person, mood);
   if (!notes.length) return Promise.resolve();
@@ -210,7 +220,7 @@ export function mumble(text: string, person: Speaker, mood: Mood): Promise<void>
 }
 
 /** For another way of talking: it takes over the mouth, and says how to stop it. Gives back what to call when it's finished. */
-export function takeOver(stop: () => void, person: Speaker = "neighbour"): { started: () => void; finished: () => void } {
+export function takeOver(stop: () => void, person: Talker = "neighbour"): { started: () => void; finished: () => void } {
   hush();
   const mine = () => { stopNow = null; stop(); setTalking(false); };
   stopNow = mine;

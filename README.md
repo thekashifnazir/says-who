@@ -33,7 +33,7 @@ _Built for Build Break, December 2026_
 |:---:|:---:|:---:|:---:|
 | for a usual reply<br><sub>live site, 15 typed questions</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | games where it came out early<br><sub>says a strict AI reader. <a href="#compared">Compared with what?</a></sub> |
 
-<sub>AIs played all 74 of the games in the middle two, and the 24 in the last one. The reply times were measured separately, from one laptop. Only two real people have played so far, and one of them made it. <a href="#results">Full results</a>.</sub>
+<sub>AIs played all 74 of the games in the middle two, and the 24 in the last one. The reply times were measured separately, from one laptop. <a href="#results">Full results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -73,7 +73,11 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **A few more** | They let the name slip, sometimes after stopping halfway through it |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
+| **“…I mean…”** | Playing on your own, his face falls when he hears the wrong name. You get one go at saving it, out loud or typed, and it’s worth half the time to spare |
 | **The card** | It goes on your mantelpiece. Share it, and the picture, a line and a link to play go together |
+| **Your own words** | Your clumsiest question comes back on the card, exactly as you said it. If none’s funny enough, nothing does |
+| **A clip** | About ten seconds of how it ended, with sound and captions, to keep or send. Quick phones only, and your voice isn’t in it |
+| **Something to keep** | A daft way to remember that name, and one tip about names from a real study |
 | **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
 
 **New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) is five taps, or say it out loud. **Had enough?** The menu lets you give up, start again or go home.
@@ -150,6 +154,34 @@ If Claude’s slow or down, there are lines written in advance for every kind of
 </details>
 
 <details>
+<summary><b>How your own words come back</b></summary>
+
+<br>
+
+- **Plain code picks it, not an AI.** It looks for near misses, daft excuses, wild guesses and lost threads, in that round only. It can trim the ends of what you said, and never changes a word.
+- **If in doubt, it’s left out.** Numbers, addresses, surnames, anything rude or sad, and his real name all rule out everything said in that go. No filter’s perfect, so your question’s written next to the share button too.
+- **Only you’re sent it.** It’s on your picture of the card. It’s not in the link, the link’s preview or the gossip, and it isn’t saved a second time.
+
+It’s in [`convex/lib/quote.ts`](convex/lib/quote.ts), and [`tests/quote.test.ts`](tests/quote.test.ts) has the rounds it was tried on.
+
+</details>
+
+<details>
+<summary><b>How the clip’s made</b></summary>
+
+<br>
+
+- **Your browser films it, as it happens.** Nothing’s uploaded, and it costs nothing. It waits while you’re thinking of the name, so there’s no long silence in the middle.
+- **Your voice can’t be in it.** The microphone has a sound system of its own, and the clip only listens to the game’s.
+- **The ending comes first.** It only starts if the picture’s running smoothly, and if that slips it’s thrown away and there’s no button. In Chrome on one Mac, the ending ran at 57 to 60 pictures a second with it and without it.
+- **It’s an MP4 where the browser can make one.** Otherwise a computer gets a WebM, and a phone gets no button.
+- **It hasn’t been tried on a real phone yet.**
+
+It’s in [`src/clip.ts`](src/clip.ts). Where the memory tips come from is in [`shared/remember.ts`](shared/remember.ts).
+
+</details>
+
+<details>
 <summary><b>How they talk</b></summary>
 
 <br>
@@ -168,7 +200,7 @@ It’s in [`convex/speech.ts`](convex/speech.ts), [`convex/lib/speech.ts`](conve
 
 <br>
 
-The end of the round is a job booked on the server. If your partner drops the shopping, a new one’s booked, and the old one finds it’s out of date and does nothing. It happens once a round at most, never while they’re thinking of an answer, and never near the end. [`tests/arrival.test.ts`](tests/arrival.test.ts) tries each way it could go wrong.
+It’s a Convex component we made, [`convex/components/pausableClock`](convex/components/pausableClock/README.md): a countdown that can be held, let go and moved. It’s reusable, and the game runs on it. Nothing’s published to npm, so to use it you copy the folder. It stops while they think and talk. If your partner drops the shopping, the end’s booked again, and the old booking does nothing. That happens once a round at most, never while they’re thinking of an answer, and never near the end. [Its own tests](convex/components/pausableClock/lib.test.ts) and [`tests/arrival.test.ts`](tests/arrival.test.ts) try each way it could go wrong.
 
 </details>
 
@@ -193,9 +225,22 @@ The end of the round is a job booked on the server. If your partner drops the sh
 
 <br>
 
-It’s sent the same short sentences Convex keeps about how a game went, plus what you say next, so it can find the one that fits. The notes have nothing you typed in them, except a wrong first name if it’s on our list of ordinary ones.
+**In a real round on 26 December 2026,** the player asked your partner’s boss about Christmas vegetables. The question never said sprouts. She said, “a man from your gym says you can’t stand sprouts.”
 
-We tried it on the live site on 25 December 2026. Nine searches out of nine answered, in 399 to 479 milliseconds. Notes are deleted after a week, but none’s been a week old yet, so that hasn’t happened for real.
+The same day we put 30 situations to the real service. Did the right memory come up?
+
+| | Supermemory | Plain word match |
+|---|---|---|
+| **Right** | **25** of 30 | 14 of 30 |
+| Same meaning, different words | 17 of 18 | 2 of 18 |
+| Nothing fits, so it should stay quiet | 0 of 4 | 4 of 4 |
+
+- **Its weak spot** is that last row. It always offers something.
+- **It usually took 485 milliseconds,** and 654 at most.
+- **Deleting works.** Three test streets had 9 notes each, then none. “Make them forget”, on [What the street knows about you](https://enchanted-avocet-117.eu-west-1.convex.site/street), emptied the page after that real round. No note’s been a week old yet, so we haven’t seen the weekly clear-out.
+- **What it’s sent:** short notes on how each game went and a few things you let slip, like a pet or something you can’t stand. They’re picked off our own lists and written in our words, never yours. What you say is sent too, to find the note that fits.
+
+[Every answer](eval/results/remember.json), from [`eval/remember.ts`](eval/remember.ts).
 
 </details>
 
@@ -276,12 +321,29 @@ By our own code’s count, our side gave away none. That was our code marking it
 
 ### Other checks
 
+**What Revyl’s simulated phones caught:**
+
+| | Before | After | Fix |
+|---|:---:|:---:|---|
+| All in shadow | <img src="docs/phone-test/dark-before.webp" width="170" alt="The doorstep in deep shadow on an iPhone"> | <img src="docs/phone-test/dark-after.webp" width="170" alt="The doorstep properly lit"> | cc653d5 |
+| Names on his face | <img src="docs/phone-test/face-before.webp" width="170" alt="Wrong names printed across his gunged face"> | <img src="docs/phone-test/face-after.webp" width="170" alt="The names in bubbles above his head"> | e550fc1 |
+| Half a text box | <img src="docs/phone-test/box-before.webp" width="170" alt="The box half behind Android’s keyboard bar"> | <img src="docs/phone-test/box-after.webp" width="170" alt="The whole box above the keyboard bar"> | 3538231 |
+| Arrow on a button | <img src="docs/phone-test/copy-before.webp" width="170" alt="A round arrow over the end of Copy link"> | <img src="docs/phone-test/copy-after.webp" width="170" alt="Copy link with the arrow beside it"> | 3538231 |
+
+**What Sentry’s told:** when a partner lets us down, and how long each partner took over an answer. In a test round on 26 December 2026, Supermemory hadn’t answered after 1.5 seconds. The gym regular answered without it, and Sentry took the report. [Four answers, timed](docs/reply-times.json).
+
+It had also recorded a crash in the older game: `navigator.share is not a function`. An AI player found that one too, and it was fixed on 25 December. Looking it up again on 26 December showed the same gap was back in [`src/Share.tsx`](src/Share.tsx), so it’s closed now.
+
+<img src="docs/media/sentry.webp" width="700" alt="Sentry’s own page: a bar chart of a day’s timings, then a list of the steps in each answer">
+
+<sub>About 5,400 timings in a day, on 26 December 2026. Practice and live together.</sub>
+
 | Check | What it found |
 |---|---|
 | **Automatic tests** | Run on every push to `main`. One fails if a number on this page doesn’t match the saved games |
-| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
+| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | [One script](verify/doorstep.mts) does the tutorial, asks him something, gives up and reads the results, on the live site. On 26 December 2026 it passed on both: [iPhone](docs/phone-test/2026-12-26-iphone.json), [Android](docs/phone-test/2026-12-26-android.json). The Android took a few goes, mostly the script’s fault. It also showed the text box [half covered](docs/phone-test/android-box-covered.webp) and an arrow on top of “Copy link” |
+| **Revyl, by hand** | The results slid over his face, and shadows turned the picture dark on the iPhone |
 | **AI judges** | One good question used to give the whole name away, and nobody noticed the news. Now there are clues first, and a paper to read |
-| **Real people** | Two so far. The maker won a round out loud. An outside player got most of the names and called the voice recognition “great”, but wanted clearer help, a way out and a link to share |
 
 ---
 
@@ -296,13 +358,15 @@ npm run dev        # second terminal
 npm test
 ```
 
+`npm run test:phone` plays the live site on a simulated phone. It needs a free [Revyl](https://www.revyl.com) sign-in.
+
 An Anthropic key brings them to life, and an ElevenLabs one gives them their voices. The keys are listed in [`.env.example`](.env.example), and putting it online is in [`docs/going-live.md`](docs/going-live.md).
 
 ---
 
 ## <a name="limits"></a>6. 🚧 Known limits
 
-- **Only two real people have played it,** and one of them made it. That’s too few to say if it’s funny.
+- **Only two real people had played it by 26 December 2026,** and one of them made it. That’s too few to say if it’s funny.
 - **Revyl’s phones are simulated.** That isn’t the same as a phone in somebody’s hand.
 - **It’s hard on people who ramble.** Those AI players ended up with a wrong name in 7 of 10 games.
 - **The jokes are written by an AI on the spot,** so now and then one won’t land.

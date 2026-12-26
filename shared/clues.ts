@@ -1,7 +1,6 @@
 /** What code can truthfully say about a name without saying it, and the notes that go on the player's notepad. */
-import type { PersonId } from "./game.ts";
-import { PEOPLE } from "./people.ts";
 import type { Clue, Form } from "./ready.ts";
+import { personOf, type Caller } from "./who.ts";
 
 const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const plain = (name: string) => name.normalize("NFD").replace(/[^a-z]/gi, "");
@@ -17,8 +16,8 @@ export function startOf(name: string): string | null {
 }
 
 /** The missing word for each clue, or null if it isn't a safe one for this name. */
-export function factOf(clue: Clue, name: string, person: PersonId): string | null {
-  const letters = plain(name), { sounds, beats } = PEOPLE[person];
+export function factOf(clue: Clue, name: string, person: Caller): string | null {
+  const letters = plain(name), { sounds, beats } = personOf(person);
   switch (clue) {
     case "letter": return letters[0]!.toUpperCase();
     case "start": return startOf(name);
@@ -31,7 +30,7 @@ export function factOf(clue: Clue, name: string, person: PersonId): string | nul
 }
 
 /** The note for the notepad: "Starts with M", "6 letters". */
-export function noteOf(clue: Clue, name: string, person: PersonId): string | null {
+export function noteOf(clue: Clue, name: string, person: Caller): string | null {
   const fact = factOf(clue, name, person);
   if (!fact) return null;
   switch (clue) {
@@ -49,7 +48,7 @@ const ORDERS: Record<Form, Clue[]> = {
   put: ["letter", "rhyme", "count"], introduce: ["letter", "rhyme", "count"], others: ["letter", "rhyme", "last", "count"],
 };
 
-export function nextClue(name: string, person: PersonId, given: (c: Clue) => boolean, form: Form, first?: Clue, habit: Clue[] = []): Clue | undefined {
+export function nextClue(name: string, person: Caller, given: (c: Clue) => boolean, form: Form, first?: Clue, habit: Clue[] = []): Clue | undefined {
   const place = (c: Clue) => habit.indexOf(c), today = [...ORDERS[form]].sort((a, b) => place(a) - place(b));
   return [...(first ? [first, "letter", "count", "last", "rhyme"] as Clue[] : today)].find((c) => !given(c) && factOf(c, name, person));
 }
@@ -58,7 +57,7 @@ export function nextClue(name: string, person: PersonId, given: (c: Clue) => boo
 const alone = (letter: string) => `(?<!\\p{L})(?<!\\p{L}['’])${letter}(?!['’-]?\\p{L})`;
 
 /** Does this line hand over that clue, and the right one? */
-export function gives(clue: Clue, text: string, name: string, person: PersonId): boolean {
+export function gives(clue: Clue, text: string, name: string, person: Caller): boolean {
   const fact = factOf(clue, name, person);
   if (!fact) return false;
   if (clue === "letter") return new RegExp(alone(fact), "u").test(text) && !/\bends?\b/i.test(text);
@@ -70,7 +69,7 @@ export function gives(clue: Clue, text: string, name: string, person: PersonId):
 }
 
 /** A hint nobody asked for, or a wrong one. */
-export function wrongHint(text: string, allowed: Clue | null, name: string, person: PersonId): boolean {
+export function wrongHint(text: string, allowed: Clue | null, name: string, person: Caller): boolean {
   const right = allowed && factOf(allowed, name, person);
   const lone = [...text.matchAll(new RegExp(alone("([B-HJ-Z])"), "gu"))].map((m) => m[1]!);
   // A and I are words too, so those only count as letters after "an".

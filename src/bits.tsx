@@ -82,7 +82,7 @@ export const Top = ({ go, menu, children }: { go: Go; menu?: ReactNode; children
 
 const WORRY = ["Suspects nothing", "One eyebrow up", "One more and you’re rumbled", "You’re rumbled"];
 /** Three marks, and the same thing in words. */
-export function Suspicion({ level, wondering = false }: { level: number; wondering?: boolean }) {
+export function Suspicion({ level, wondering = false, spared = false, he = "he" }: { level: number; wondering?: boolean; /** They let your last one go. */ spared?: boolean; he?: string }) {
   const was = useRef(level), [fell, setFell] = useState<number | null>(null); // the eyebrow that's just come down
   useEffect(() => {
     const before = was.current;
@@ -92,10 +92,17 @@ export function Suspicion({ level, wondering = false }: { level: number; wonderi
     const t = setTimeout(() => setFell(null), 2600);
     return () => clearTimeout(t);
   }, [level]);
+  const [free, setFree] = useState(false); // long enough to read, then it's back to how things are
+  useEffect(() => {
+    setFree(spared);
+    if (!spared) return;
+    const t = setTimeout(() => setFree(false), 5000);
+    return () => clearTimeout(t);
+  }, [spared]);
   return (
     <p className={`worry ${level === CAUGHT - 1 && fell === null ? "close" : ""}`} aria-live="polite">
-      <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
-      {fell !== null ? <em>Calming down</em> : wondering && level < 2 ? "Wondering why you ask" : WORRY[Math.min(level, CAUGHT)]}
+      <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : free && i === level ? "twitch" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
+      {fell !== null ? <em>Calming down</em> : free ? `${he === "he" ? "He" : "She"} let that one go` : wondering && level < 2 ? "Wondering why you ask" : WORRY[Math.min(level, CAUGHT)]}
     </p>
   );
 }

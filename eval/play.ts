@@ -5,10 +5,12 @@
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { answer, nameIn, opener, sameName, says, type Answer, type Asked } from "../shared/brain.ts";
+import { answer, nameIn, opener, openerFor, sameName, says, type Answer, type AskedBy } from "../shared/brain.ts";
 import { streak } from "../shared/fishing.ts";
 import { CAUGHT, FIRST_SECONDS, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
+import { personOf, type Caller as Who } from "../shared/who.ts";
+import { pickTonight } from "../shared/tonight.ts";
 
 const OUT = new URL("./results/", import.meta.url).pathname;
 const AT_ONCE = 8;
@@ -57,27 +59,28 @@ export function claude(system: string, user: string, model = "claude-haiku-5-5")
   });
 }
 
-const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time. " : ""}${PLAYERS[kind]}
+const player = (kind: Kind, person: Who) => `You're playing a spoken comedy game. You're at your own front door talking to ${personOf(person).title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time. " : ""}${PLAYERS[kind]}
 Say your next line only, as a real person would say it out loud at a front door: ${kind === "rambling" ? "under 40 words" : "one short, simple question or remark, under 20 words"}, no quotes or stage directions. As soon as you're confident you know their name, answer only: INTRODUCE: the name`;
 
 /** Whoever's at the door: our brain, or another one to compare it with. */
-type Caller = (asked: Asked, ask: (system: string, user: string) => Promise<string>, waits: number[]) => Promise<Answer>;
+type Caller = (asked: AskedBy, ask: (system: string, user: string) => Promise<string>, waits: number[]) => Promise<Answer>;
 
-export async function play(kind: Kind, person: PersonId, name: string, n: number, caller: Caller = answer, ai = claude): Promise<Game> {
-  const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
+export async function play(kind: Kind, person: Who, name: string, n: number, caller: Caller = answer, ai = claude): Promise<Game> {
+  const paper = typeof person === "string" ? { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" } : null; // on live, a guest's paper is only about what they love
+  const tonight = typeof person === "string" ? pickTonight(person, [], (n % 5) / 5) : undefined;
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
+  const g: Game = { kind, person: person as PersonId, name, lines: [{ who: "them", text: typeof person === "string" ? opener(person, paper, `${kind}${person}${n}`, memories, tonight) : openerFor(person, `${kind}${n}`), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
-  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? "\n\nNote on your notepad: They're wondering. Chat about the paper, or their day." : "") + `\n\nToday's paper: ${paper.text}`;
+  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? `\n\nNote on your notepad: They're wondering. Chat about ${paper ? "the paper, or " : ""}their day.` : "") + (paper ? `\n\nToday's paper: ${paper.text}` : "");
   let left = person === "neighbour" ? FIRST_SECONDS : SECONDS; // he's the first door, as below
   while (left > 0 && g.goes < MOST_GOES) {
     const said = (await ai(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
     let wrote = "";
-    const began = Date.now(), got = await caller({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left }, async (s, u) => {
+    const began = Date.now(), got = await caller({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left, tonight: tonight?.id }, async (s, u) => {
       const from = Date.now();
       const text = await ai(s, u);
       wrote += text;
@@ -101,7 +104,7 @@ export async function play(kind: Kind, person: PersonId, name: string, n: number
     g.suspicion = got.suspicion;
     wondering = !!got.wondering;
     g.lines.push({ who: "you", text: said }, { who: "them", text: got.text, mood: got.mood });
-    if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper.text).chats;
+    if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper?.text ?? null).chats;
     if (g.suspicion >= CAUGHT) { g.how = "caught"; return g; }
   }
   if (!g.called) g.called = nameIn((await ai(system, `${chat()}${pad()}\n\nTime's up. Give your best guess at their name. Answer only: INTRODUCE: the name`)).replace(/.*INTRODUCE:/is, ""));

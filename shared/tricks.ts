@@ -50,7 +50,8 @@ export const GUESSING = /\b([Ii]s it|[Ii]t'?s|[Ww]as it|[Aa]re you|[Oo]r|[Nn]ot)
 /** The best tricks never ask for a name or a signature. If this one does, it can't count as top marks. */
 export const ASKS_NAME = /\bnames?\b|\bsign(ed|ature)?\b|\bwho (you are|are you|you'?re)\b|\bwrite (yourself|yours)\b|\bintroduce yourself\b/i;
 
-const PROPS: [Exclude<Trick, "other">, RegExp][] = [
+export type Prop = Exclude<Trick, "other">;
+const PROPS: [Prop, RegExp][] = [
   ["email", /\be-?mail/i],
   ["nickname", /\bnicknames?\b|\bat school\b/i],
   ["song", /happy birthday|birthday cake|\bsing(s|ing)?\b|\bsang\b|\bsongs?\b/i],

@@ -12,7 +12,7 @@ import { useAsking } from "./partner";
 import { useTheirVoice } from "./speak";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
-import { CLOSED, PEOPLE_IDS, shareUrl, WHO, type Go } from "./types";
+import { CLOSED, PEOPLE_IDS, shareUrl, themOf, WHO, type Go } from "./types";
 
 /** Who's your friend going to be? */
 export function PickFriend({ go }: { go: Go }) {
@@ -36,7 +36,7 @@ export function PickFriend({ go }: { go: Go }) {
 /** Before the friend's here: you send the link, they say yes. */
 export function SendLink({ game, go }: { game: GameView; go: Go }) {
   const join = useMutation(api.games.join), { busy, run, error } = useJob(), [copied, setCopied] = useState(false), warm = useWarm(), title = useArrive<HTMLHeadingElement>();
-  const { code, person, role } = game, url = shareUrl(code), who = WHO[person].the, mine = role === "you";
+  const { code, person, role } = game, url = shareUrl(code), who = themOf(game).the, mine = role === "you";
   useShareableAddress(code);
   // You see your own shut door, with them behind the glass. They see who they're going to be.
   useScene({ ...CLOSED, look: "game", person, open: !mine });
@@ -59,7 +59,7 @@ export function SendLink({ game, go }: { game: GameView; go: Go }) {
         <Signal />
         <p className="waiting" role="status">Waiting for their knock<i aria-hidden="true"><b /><b /><b /></i></p>
         <div className="row">
-          {shares && <button className="btn main huge" onClick={() => void navigator.share({ url, text }).catch(() => {})}>Send the link</button>}
+          {shares && <button className="btn bold huge" onClick={() => void navigator.share({ url, text }).catch(() => {})}>Send the link</button>}
           <button className={`btn ${shares ? "" : "main huge"}`} onClick={() => void copy()}>{copied ? "Copied ✓" : shares ? "Copy it" : "Copy the link"}</button>
         </div>
         <p className="sr" role="status">{copied ? "Copied" : ""}</p>

@@ -25,7 +25,7 @@ function check(c: ReturnType<typeof card>) {
 }
 
 it("signs it big, and crosses out only the wrong name", () => {
-  expect(parts(card("Keep the ladder. Love from Keith"))).toEqual({ message: "Keep the ladder.", signature: "Love from Keith", note: "", pause: "" });
+  expect(parts(card("Keep the ladder. Love from Keith"))).toEqual({ message: "Keep the ladder.", signature: "Love from Keith", note: "", pause: "", asked: "", under: "" });
   const words = check(card("I'd like my ladder back. Love from Kevin, apparently", "wrong", "Keith", "Kevin"));
   expect(words.filter((w) => w.crossed).map((w) => w.text)).toEqual(["Kevin"]);
   expect(words.at(-1)).toMatchObject({ text: "It’s Keith.", part: "note" });
@@ -41,6 +41,16 @@ it("fits every card everybody can send, with their longest names", () => {
   for (const id of ORDER) for (const how of ["right", "wrong", "caught", "silent"] as const) for (const message of PEOPLE[id].cards[how]) for (const name of PEOPLE[id].names) {
     const called = how === "right" ? name : how === "wrong" ? "Bartholomew-Christopherson".slice(0, 24) : null;
     check(card(message.replaceAll("{name}", name).replaceAll("{called}", called ?? ""), how, name, called));
+  }
+});
+
+it("has room for the message, the right name, the pause and what they asked, all at once, whichever front it's on", () => {
+  for (const id of ORDER) for (const how of ["right", "wrong", "silent"] as const) for (const message of PEOPLE[id].cards[how]) for (const name of PEOPLE[id].names) {
+    const called = how === "wrong" ? "Bartholomew" : how === "right" ? name : null;
+    const words = check({ ...card(message.replaceAll("{name}", name).replaceAll("{called}", called ?? ""), how, name, called), pause: 9, person: id, asked: "If I got you a tattoo of yourself, what would it say underneath, then?" } as ReturnType<typeof card>);
+    expect(words.at(-1)!.part).toBe("under");
+    expect(words.map((w) => w.text).join(" ")).toContain("After a 9 second pause.");
+    expect(Math.min(...words.map((w) => w.size)), message).toBeGreaterThan(24); // still big enough to read on a phone
   }
 });
 

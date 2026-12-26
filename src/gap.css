@@ -1,12 +1,18 @@
-/* The secret at the end: his name was a gap all along. */
-.never { box-sizing: border-box; width: 100%; max-width: 34rem; padding: 0.8rem 1rem 0.5rem; text-align: center; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 1.1rem; }
-.never h2 { margin: 0; font-size: 1.3rem; line-height: 1.15; color: var(--ink); }
-.never p { margin: 0.4rem 0 0; font-size: 0.98rem; line-height: 1.35; color: var(--ink); }
+/* The secret at the end: his name was a gap all along. One line, till it's tapped. */
+.never { box-sizing: border-box; width: 100%; max-width: 34rem; text-align: center; color: var(--on-board); background: var(--board); border: 3px solid var(--ink); border-radius: 1rem; }
+.never h2 { margin: 0; }
+.never button { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0.15rem 0.7rem; font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.2; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.never button > i { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; color: var(--ink); background: #ffe14d; }
+.never svg { flex: none; width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.never button > svg { margin-left: auto; transition: rotate 0.2s; }
+.never button[aria-expanded="true"] > svg { rotate: 180deg; }
+.never > div { padding: 0 1rem 0.3rem; }
+.never p { margin: 0.4rem 0 0; font-size: 0.98rem; line-height: 1.35; }
 .never .wrote { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
-.never .blank { display: inline-block; min-width: 3rem; margin: 0 0.1em; line-height: 1.15; border-bottom: 3px solid var(--ink); }
-.never .blank i { display: inline-block; padding: 0 0.25em; font-style: normal; border-radius: 0.3em 0.3em 0 0; background: #ffe14d; clip-path: inset(0 100% 0 0); transition: clip-path 0.6s ease-out; }
+.never .blank { display: inline-block; min-width: 3rem; margin: 0 0.1em; line-height: 1.15; border-bottom: 3px solid currentColor; }
+.never .blank i { display: inline-block; padding: 0 0.25em; font-style: normal; color: var(--ink); border-radius: 0.3em 0.3em 0 0; background: #ffe14d; clip-path: inset(0 100% 0 0); transition: clip-path 0.6s ease-out; }
 .never.full .blank i { clip-path: inset(0); }
-.never a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; font-weight: 700; color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .never .blank i { transition: none; } }
+.never a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; font-weight: 700; color: inherit; }
+@media (prefers-reduced-motion: reduce) { .never .blank i, .never button > svg { transition: none; } }
 /* A long name stays in one piece on a small phone. */
 @media (max-width: 420px) { .result .names dd { font-size: clamp(1.1rem, 5.6vw, 1.5rem); } }

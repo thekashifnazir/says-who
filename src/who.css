@@ -1,0 +1,75 @@
+/* "Make up your own": the front page's door, with a taller sheet under it. The button on the front page is in style.css, because it's there first. */
+.on-home:has(.forget) { --sheet: 28rem; }
+.on-home:has(.forget.making) { --sheet: 18rem; }
+.on-home:has(.forget.here), .on-home:has(.forget .instead) { --sheet: 14rem; }
+.forget .top { position: absolute; inset: 0 0 auto; z-index: 2; }
+.on-home .forget .brand { visibility: visible; font-size: 1.05rem; }
+.forget .logo { max-width: 7.6em; font-size: min(11.5vw, 3.4rem); margin-top: 3.2rem; }
+.forget .sheet { overflow-y: auto; gap: 0.55rem; padding-bottom: 0.8rem; }
+.forget .talkbox { max-width: 25rem; gap: 0.45rem; }
+.forget .talk { min-height: 58px; font-size: 1.25rem; }
+.forget .typebox input { min-height: 48px; font-size: 1rem; }
+.forget .quiet { display: none; }
+.like { width: 100%; max-width: 25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.like .chip { min-height: 48px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0.2rem; font-size: 0.8rem; background: var(--other); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.like .chip span { width: auto; }
+.like .chip:disabled { opacity: 0.6; }
+.five { width: 100%; max-width: 25rem; }
+.five h2 { font-size: 1rem; margin-bottom: 0.4rem; }
+.five ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.five li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.five .btn { width: 100%; min-height: 48px; padding: 0.2rem 0.4rem; border-width: 3px; display: flex; align-items: center; gap: 0.4rem; text-align: left; font-size: 0.74rem; line-height: 1.1; }
+.five canvas { flex: none; border: 2px solid var(--ink); }
+.five li:last-child .btn { justify-content: center; }
+.five .btn span { font-weight: 500; }
+.five .btn b { display: block; font-size: 0.84rem; }
+.instead { display: grid; gap: 1rem; justify-items: center; align-content: center; flex: 1; width: 100%; }
+.sheet .instead p { font-size: 1.25rem; }
+.forget.here .huge { flex: 0 0 auto; min-height: 64px; width: 100%; max-width: 25rem; }
+.intro .dare { font-weight: 700; font-size: 1.05rem; color: var(--logo); }
+.intro span:not(.dare) { display: block; font-weight: 500; font-size: 0.95rem; margin-bottom: 0.2rem; }
+/* What's really happened so far, and what's going on now. */
+.ticks { list-style: none; margin: auto; padding: 0; width: 100%; max-width: 25rem; display: grid; gap: 0.5rem; text-align: left; }
+.ticks li { position: relative; padding-left: 2rem; font-weight: 700; line-height: 1.25; animation: turn-up 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.ticks li::before { content: ""; position: absolute; left: 0.2rem; top: 0.15rem; width: 1rem; height: 1rem; border-radius: 50%; border: 3px solid var(--label); }
+.ticks .now { opacity: 0.85; font-weight: 500; }
+.ticks .now::before { border-right-color: transparent; animation: round 0.9s linear infinite; }
+.ticks .done::before { content: "✓"; border: 0; left: 0.15rem; top: -0.1rem; color: var(--logo); font: 400 1.35rem/1.2 var(--display); }
+.ticks .true { background: var(--paper); color: var(--ink); border: var(--line); border-radius: 1rem; padding: 0.45rem 0.8rem; rotate: -1deg; }
+.ticks .true::before { content: none; }
+.ticks .true b { display: inline-block; margin-right: 0.4rem; font: 400 1.1rem/1 var(--display); color: #c02c14; }
+.ticks .true small { display: block; font-weight: 500; font-size: 0.78rem; }
+@keyframes turn-up { from { transform: translateY(0.8rem) scale(0.9); opacity: 0; } }
+@keyframes round { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .ticks li, .ticks .now::before { animation: none; } }
+/* On its side or on a laptop, the sheet stands next to the door, the same as the front page. */
+@media (max-width: 799px) { [data-h~="short"] .on-home:has(.forget) { --sheet: 27.2rem; } [data-h~="short"] .on-home:has(.forget.making) { --sheet: 17rem; } [data-h~="short"] .on-home:has(.forget.here), [data-h~="short"] .on-home:has(.forget .instead) { --sheet: 13.4rem; } }
+@media (min-width: 800px) {
+  .on-home:is(:has(.forget), :has(.forget.making), :has(.forget.here), :has(.forget .instead)) { --sheet: 0rem; }
+  .forget .logo { font-size: calc(var(--side) / 6.6); margin: 0; }
+  .forget .sheet { max-height: calc(var(--screen) - 9rem); }
+  /* On its side, the ones who're in already get the other wall. */
+  [data-h~="squat"] .forget { padding-top: 2.2rem; gap: 0.4rem; }
+  [data-h~="squat"] .forget .sheet { max-height: calc(var(--screen) - 7.4rem); padding: 0.5rem 0.6rem 0.6rem; }
+  [data-h~="squat"] .forget.making .sheet { max-height: calc(var(--screen) - 3.4rem); padding-block: 0.8rem; } [data-h~="squat"] .ticks { gap: 0.3rem; font-size: 0.84rem; } [data-h~="squat"] .ticks .true { padding: 0.25rem 0.6rem; }
+  [data-h~="squat"] .forget .talk { min-height: 50px; font-size: 1.02rem; padding-inline: 0.4rem; }
+  [data-h~="squat"] .forget .typebox .btn { padding-inline: 0.6rem; }
+  [data-h~="squat"] .forget .then { display: none; }
+  [data-h~="squat"] .like .chip { font-size: 0.7rem; min-height: 44px; }
+  [data-h~="squat"] .five { position: fixed; right: 0.7rem; top: 3.6rem; width: clamp(12rem, 27vw, 16rem); background: var(--page); border: var(--line); border-radius: 1.2rem; padding: 0.5rem; }
+  [data-h~="squat"] .five ul { grid-template-columns: 1fr; gap: 0.3rem; } [data-h~="squat"] .five h2 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  [data-h~="squat"] .five .btn { min-height: 44px; padding-block: 0; }
+}
+/* The front page hangs trouble above the sheet. This sheet scrolls, so there it'd be cut off and nobody would see it. */
+.forget .sheet > .error { position: static; translate: none; transform: none; width: 100%; max-width: 25rem; margin: 0; text-align: center; font-size: 0.95rem; }
+/* With a keyboard up, the door makes way: the box, the examples and "Go" all stay above it, and the rest's a scroll away. */
+:is([data-room="low"], [data-room="tiny"]) .on-home:has(.forget) { --screen: var(--tall, 100svh); --sheet: min(calc(var(--tall, 100svh) - 3.2rem), 17rem); }
+:is([data-room="low"], [data-room="tiny"]) .forget { height: var(--tall, 100svh); padding-top: 0; }
+:is([data-room="low"], [data-room="tiny"]) .forget .logo { display: none; }
+[data-room="low"] .forget .five { margin-top: 0.3rem; }
+[data-room="tiny"] .on-home:has(.forget) { --sheet: 0rem; }
+[data-room="tiny"] .forget .top, [data-room="tiny"] .forget .five, [data-room="tiny"] .forget .sheet > p:not(.error) { display: none; }
+[data-room="tiny"] .forget { justify-content: flex-end; padding-bottom: 0.4rem; }
+[data-room="tiny"] .forget .sheet { width: min(100% - 1rem, 34rem); height: auto; max-height: 100%; padding-block: 0.4rem; margin: 0 auto; }
+[data-room="tiny"] .like, [data-room="tiny"] .forget .talkbox { max-width: none; }
+[data-room="tiny"] .like .chip { display: flex; gap: 0.3rem; justify-content: center; align-items: center; }

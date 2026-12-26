@@ -50,6 +50,8 @@ export type Guest = {
   /** Where their name would be written or shouted, in their world: "the name badge on your white coat". The tricks that work on them. */
   places: { place: string; trick: "label" | "call" | "sign"; hint: string }[];
   cards: { right: string[]; wrong: string[]; caught: string[]; silent: string[] };
+  /** A small, silly disaster, already under way on your doorstep. It gets worse in two more goes, and the card has the last of it. */
+  mess?: { /** What's going on when they knock, told to the AI. */ tell: string; hello: string; worse: string; worst: string; /** The last line of every card. */ after: string };
   /** A true, cheerful thing about what they love, that Firecrawl found, with where it's from. */
   fact?: { text: string; site: string; url: string };
 };

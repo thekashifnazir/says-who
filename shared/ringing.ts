@@ -1,15 +1,16 @@
 /** What they say when they ring the next one up about you. It's all from the facts we keep: never your own words, and never anybody's real name. */
 import type { PersonId } from "./game.ts";
-import { keenOn, type Fact } from "./gossip.ts";
+import { keenOn, type Fact, type Went } from "./gossip.ts";
 import { ORDER } from "./people.ts";
 
 /** Whoever you've just left rings whoever's next. It's the one the button on the results offers you. */
 export const rings = (from: PersonId): PersonId => ORDER[(ORDER.indexOf(from) + 1) % ORDER.length]!;
 
 /** {what} is the name you used, the story or the thing they own. {keen} is what you're supposed to be so interested in. */
-export const CALLS: Record<PersonId, Record<Fact["kind"], string[]>> = {
+export const CALLS: Record<PersonId, Record<Went, string[]>> = {
   neighbour: {
     called: ["Called me {what}. Six years!", "{what}! I've lent them a ladder.", "Introduced me as {what}. I answered to it. I didn't want a fuss."],
+    close: ["Started to say {what}. I pulled a face. It worked.", "Nearly called me {what}. I felt my slippers go cold."],
     right: ["Got my name right. I've told the gnome.", "They remembered! I had to hold on to the hedge.", "Knew my name. I'm having the moment framed."],
     caught: ["Forgot my name. I was stood right there.", "Hadn't a clue who I was. Lovely manners, though.", "Didn't know my name. You could hear the wheels going round."],
     silent: ["Just pointed at me. Not a word. I could hear the snow.", "Said nothing at all. I thought there'd been a power cut.", "Went ever so quiet. I nearly introduced myself."],
@@ -20,6 +21,7 @@ export const CALLS: Record<PersonId, Record<Fact["kind"], string[]>> = {
   },
   gym: {
     called: ["Introduced me as {what}. I checked the mirror. Still me.", "Called me {what}. I said yes. I panicked.", "{what}, apparently. I might get it on a towel."],
+    close: ["Nearly said {what}. My face did the rest.", "Went for {what}, then swerved. Great reflexes."],
     right: ["They knew my name! I've done a lap of honour.", "Got my name right. I've got something in my eye.", "Right name and everything. The whole sauna cheered."],
     caught: ["Forgot my name. I'm fine. I'm lifting it out.", "Didn't know who I was. And I'm not hard to spot.", "No idea what I'm called. I blame the headband."],
     silent: ["Pointed at me and froze. So I froze. It got intense.", "Said nothing. Great posture, though.", "Just stared. I've held shorter planks."],
@@ -30,6 +32,7 @@ export const CALLS: Record<PersonId, Record<Fact["kind"], string[]>> = {
   },
   boss: {
     called: ["Introduced me as {what}. I've minuted it.", "{what}. Said with such confidence. I almost admired it.", "I was {what} for a moment. It didn't suit me."],
+    close: ["Began with {what}. I raised one eyebrow. It was corrected.", "Very nearly {what}. I allowed a second draft."],
     right: ["Got my name right. I've moved them up a column.", "Correct name, clearly said. Standards are rising.", "They knew my name. I was very nearly pleased."],
     caught: ["Didn't know my name, and thought I wouldn't notice.", "Forgot my name. I've opened a file.", "No idea who I was. I let them carry on. I do that."],
     silent: ["Said nothing whatsoever. It was my best meeting all week.", "Pointed at me. Pointed!", "Silence. I let it run. It was very revealing."],
@@ -43,7 +46,7 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** One line down the phone. The same every time for the same game. */
 export function callFor(fact: Fact, seed: number): string {
-  const some = CALLS[fact.from][fact.kind];
+  const some = CALLS[fact.from][fact.kind as Went]; // the call's only ever about how it went
   return capital(some[seed % some.length]!.replaceAll("{what}", () => fact.what).replaceAll("{keen}", () => keenOn(fact)));
 }
 /** A number out of a game's code. */

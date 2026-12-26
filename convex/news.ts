@@ -1,10 +1,12 @@
 import { cleanup, start, vResultValidator, vWorkflowId, WorkflowManager } from "@convex-dev/workflow";
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { checkLines, chooseLines, dayOf, fitStories, isWeather, SPARE_BITS, storiesIn, type Story } from "../shared/smalltalk.ts";
+import { makeTwos } from "../shared/twos.ts";
 import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { canReadNews, modelFromSettings, pictureOf, readPage, searchNews } from "./lib/outside.ts";
+import { canReadNews, modelFromSettings, picturesOf, readPage, searchNews } from "./lib/outside.ts";
+import { box, two } from "./schema";
 
 const DAY = 24 * 60 * 60 * 1000;
 const FEWEST = 3; // fewer than this and yesterday's are better
@@ -30,6 +32,10 @@ export const workflow = new WorkflowManager(components.workflow, {
 const vStory = v.object({ url: v.string(), title: v.string(), text: v.string(), age: v.number(), weather: v.boolean() });
 const vChoice = v.object({ line: v.string(), story: vStory });
 const vBit = v.object({ line: v.string(), source: v.string(), title: v.string() });
+const vSeen = v.object({ text: v.string(), shot: v.number(), boxes: v.array(box) });
+/** What came back from photographing a page: the paper's picture, and for the quiz, a picture of the words and where each sentence is. */
+const vSnaps = v.object({ picture: v.id("_storage"), page: v.string(), shots: v.array(v.id("_storage")), sentences: v.array(vSeen) });
+type Snapped = Infer<typeof vSnaps>;
 const vPictures = v.array(v.union(v.id("_storage"), v.null()));
 
 export const edition = workflow.define({ args: { day: v.string(), at: v.number() }, returns: v.null() }).handler(async (step, { day, at }): Promise<null> => {
@@ -42,8 +48,13 @@ export const edition = workflow.define({ args: { day: v.string(), at: v.number()
   const bits = await step.runAction(internal.news.check, { chosen });
   if (bits.length < FEWEST) throw new Error(`Only ${bits.length} good lines`);
   // A photo's a bonus, so one go each, and nobody minds if it doesn't come out.
-  const pictures = await Promise.all(bits.map((b) => isWeather(b.source) ? null : step.runAction(internal.news.photograph, { url: b.source, title: b.title }, { retry: false }).catch(() => null)));
-  await step.runMutation(internal.news.save, { day, lines: bits.map((b) => b.line), sources: bits.map((b) => b.source), pictures, at });
+  const snaps = await Promise.all(bits.map((b): Promise<Snapped | null> | null => isWeather(b.source) ? null : step.runAction(internal.news.photograph, { url: b.source, title: b.title }, { retry: false }).catch(() => null)));
+  // And so is the quiz. If it can't be made, there's just no quiz today.
+  const matters = bits.flatMap((b, i) => { const s = snaps[i]; return s?.sentences.length ? [{ line: b.line, url: b.source, title: b.title, page: s.page, sentences: s.sentences }] : []; });
+  const made = matters.length ? await step.runAction(internal.news.quiz, { matters }).catch(() => []) : [];
+  const twos = made.map(({ shot, ...t }) => ({ ...t, shot: snaps.find((s) => s?.sentences.some((x) => x.text === t.fact && x.shot === shot))!.shots[shot]! }));
+  const spare = snaps.flatMap((s) => s?.shots ?? []).filter((id) => !twos.some((t) => t.shot === id));
+  await step.runMutation(internal.news.save, { day, lines: bits.map((b) => b.line), sources: bits.map((b) => b.source), pictures: snaps.map((s) => s?.picture ?? null), twos, spare, at });
   return null;
 });
 
@@ -86,19 +97,30 @@ export const check = internalAction({ args: { chosen: v.array(vChoice) }, return
 /** Step 4, once for each story: Firecrawl photographs the real page. */
 export const photograph = internalAction({
   args: { url: v.string(), title: v.string() },
-  returns: v.union(v.id("_storage"), v.null()),
-  handler: async (ctx, { url, title }): Promise<Id<"_storage"> | null> => {
-    const photo = await pictureOf(url, title);
-    return photo ? await ctx.storage.store(photo) : null;
+  returns: v.union(vSnaps, v.null()),
+  handler: async (ctx, { url, title }): Promise<Snapped | null> => {
+    const snaps = await picturesOf(url, title);
+    if (!snaps) return null;
+    const { photo, page, screens, sentences } = snaps;
+    return { picture: await ctx.storage.store(photo), page: page.slice(0, 12_000), shots: await Promise.all(screens.map((x) => ctx.storage.store(x))), sentences };
   },
 });
 
-/** Step 5. One lot a day. `sources` and `pictures` match `lines`, one for one. */
+const vMatter = v.object({ line: v.string(), url: v.string(), title: v.string(), page: v.string(), sentences: v.array(vSeen) });
+/** Step 5: a true sentence off each page and a daft one to go with it, for the end of a round. Two questions to Claude, once a day. */
+export const quiz = internalAction({
+  args: { matters: v.array(vMatter) },
+  returns: v.array(v.object({ fact: v.string(), fib: v.string(), url: v.string(), boxes: v.array(box), shot: v.number() })),
+  handler: async (_ctx, { matters }) => await makeTwos(matters, model()),
+});
+
+/** Step 6. One lot a day. `sources` and `pictures` match `lines`, one for one. */
 export const save = internalMutation({
-  args: { day: v.string(), lines: v.array(v.string()), sources: v.array(v.string()), pictures: v.optional(vPictures), at: v.number() },
+  args: { day: v.string(), lines: v.array(v.string()), sources: v.array(v.string()), pictures: v.optional(vPictures), twos: v.optional(v.array(v.object(two))), /** Photos nobody wanted in the end. */ spare: v.optional(v.array(v.id("_storage"))), at: v.number() },
   returns: v.null(),
-  handler: async (ctx, news) => {
-    if (await isIn(ctx, news.day)) for (const id of news.pictures ?? []) { if (id) await ctx.storage.delete(id); }
+  handler: async (ctx, { spare = [], ...news }) => {
+    for (const id of spare) await ctx.storage.delete(id);
+    if (await isIn(ctx, news.day)) for (const id of photosOf(news)) await ctx.storage.delete(id);
     else await ctx.db.insert("news", news);
     return null;
   },
@@ -125,18 +147,24 @@ export const sweep = internalMutation({
   handler: async (ctx, { workflowId }) => { await cleanup(ctx, components.workflow, workflowId); return null; },
 });
 
+/** Every photo a day has. Two stories can come off one page, but each has its own. */
+const photosOf = ({ pictures = [], twos = [] }: Pick<Doc<"news">, "pictures" | "twos">): Id<"_storage">[] => [...new Set([...pictures, ...twos.map((t) => t.shot)].filter((id) => id != null))];
+
 /** An old day goes, and its photos with it. */
 export async function forget(ctx: MutationCtx, news: Doc<"news">) {
-  for (const id of news.pictures ?? []) if (id) await ctx.storage.delete(id);
+  for (const id of photosOf(news)) await ctx.storage.delete(id);
   await ctx.db.delete("news", news._id);
 }
 
 /** Today's, or the last good day's within a week. Yesterday's weather is no good to anybody. */
+const paperNow = (ctx: QueryCtx) => ctx.db.query("news").withIndex("by_day", (q) => q.gte("day", dayOf(Date.now() - 7 * DAY))).order("desc").first();
 async function latest(ctx: QueryCtx) {
-  const now = Date.now();
-  const news = await ctx.db.query("news").withIndex("by_day", (q) => q.gte("day", dayOf(now - 7 * DAY))).order("desc").first();
+  const now = Date.now(), news = await paperNow(ctx);
   return (news?.lines ?? []).map((line, i) => ({ line, url: news!.sources[i] ?? "", picture: news!.pictures?.[i] ?? null })).filter(({ url }) => news!.day === dayOf(now) || !isWeather(url));
 }
+
+/** The pairs that came with the same paper. */
+export const twosToday = async (ctx: QueryCtx) => (await paperNow(ctx))?.twos ?? [];
 
 /** The story for one game's paper: a real one, not the weather, and not the one they had last time. Null if there isn't one. */
 export async function storyFor(ctx: MutationCtx, last?: string) {

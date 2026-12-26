@@ -13,6 +13,7 @@ type Look = {
     /** The one main button. */ main: string; "on-main": string;
     /** The name of the game, up in lights. Always has an ink outline. */ logo: string;
     /** Trouble: a live microphone, or being rumbled. */ hot: string;
+    /** Another way to play. */ other: string;
     /** The mantelpiece's wallpaper. */ mantel: string; "mantel-2": string;
   };
   /** Paint for the 3D hall. `trim` is the skirting and anything white; `frame` goes round the door. */
@@ -20,7 +21,7 @@ type Look = {
 };
 
 /** The same whoever it is, so the button to press never changes. */
-const ALWAYS = { "on-panel": "#ffffff", "on-page": "#ffffff", "on-board": "#ffffff", logo: "#ffe04a", main: "#ffe04a", "on-main": "#14213d", hot: "#ff7d66" };
+const ALWAYS = { "on-panel": "#ffffff", "on-page": "#ffffff", "on-board": "#ffffff", logo: "#ffe04a", main: "#ffe04a", "on-main": "#14213d", hot: "#ff7d66", other: "#6cc4f7" };
 
 export const COLOURS: Record<Who, Look> = {
   // A coral door in a blue hall.

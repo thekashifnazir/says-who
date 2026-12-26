@@ -137,6 +137,10 @@ export function cool() {
 }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) leaving = false; else if (busy) leaving = true; else cool(); });
 
+let took: number | null = null;
+/** How long the last words took to come back once they'd let go, in milliseconds. Told once, and null if they typed. */
+export const tookToHear = () => { const ms = took; took = null; return ms; };
+
 /** One go at talking: from pressing the button to letting go. `left` is for leaving the page: it lets go of everything. */
 export async function listen(getPass: GetPass, onText: (text: string) => void, onLost: () => void, left: AbortSignal): Promise<Listening> {
   if (busy) throw new Error("Already listening.");
@@ -176,6 +180,8 @@ export async function listen(getPass: GetPass, onText: (text: string) => void, o
     return {
       stop: () => (result ??= (async () => {
         if (over) return mine.ear.text();
+        const letGo = Date.now();
+        took = null;
         await new Promise((r) => setTimeout(r, TAIL));
         stopping = true;
         using?.off();
@@ -185,6 +191,7 @@ export async function listen(getPass: GetPass, onText: (text: string) => void, o
           silent = await Promise.race([final.then(() => false), new Promise<boolean>((r) => setTimeout(() => r(true), GIVE_UP))]);
         }
         const text = heard > 3 ? mine.ear.text() : "";
+        if (text && !silent) took = Date.now() - letGo;
         mine.onHeard = () => {};
         mine.onGone = () => {};
         const left = over;

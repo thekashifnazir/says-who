@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { saying, type GameView, type Mood, type Speaker } from "../shared/game";
+import { saying, type GameView, type Mood } from "../shared/game";
 import { isListening } from "./listen";
-import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
+import { hush, metered, mumble, speakers, takeOver, type Talker, unmeter } from "./mumble";
 
 /** Their real voice. The words are on the screen already, so if it isn't here soon they mumble that line instead. */
 
@@ -73,7 +73,7 @@ function sentence(code: string, line: number, at: number, audio: AudioContext, m
 const spoken = new Set<string>();
 
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
-export async function speak(game: { code: string; person: Speaker; mode: GameView["mode"] }, line: number, text: string, mood: Mood, loud = 1, soon = SOON): Promise<void> {
+export async function speak(game: { code: string; person: Talker; mode: GameView["mode"] }, line: number, text: string, mood: Mood, loud = 1, soon = SOON): Promise<void> {
   const { code, person } = game, on = speakers();
   hush();
   if (isListening()) return;

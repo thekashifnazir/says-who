@@ -1,22 +1,16 @@
+/* The quiet row: a picture and a word each, and clearly not the main thing. */
+.after { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 5.4rem); justify-content: center; gap: 0.3rem; width: 100%; max-width: 34rem; }
+.small-one { display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-width: 0; min-height: 44px; padding: 0.2rem 0; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1.1; color: inherit; background: none; border: 0; border-radius: 0.8rem; cursor: pointer; }
+.small-one i { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 3px solid var(--ink); color: var(--on-board); background: var(--board); }
+.small-one .icon { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.small-one:hover i, .small-one[aria-expanded="true"] i { color: var(--ink); background: var(--paper); }
+.small-one:disabled { opacity: 0.6; cursor: default; }
 /* How it went, once you've asked. */
-.how-went { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
-.how-went svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.2s; }
-.how-went[aria-expanded="true"] svg { rotate: 180deg; }
 .went { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; justify-items: center; scroll-margin-top: 4rem; }
 .went[hidden] { display: none; }
 .went .slip { margin: 0; }
-@media (max-width: 420px) { .result .after { gap: 0.5rem; } .result .after .btn { padding-inline: 0.6rem; font-size: 0.95rem; } }
-/* On a laptop the secret sits beside the card, so it all fits on one screen. */
-@media (min-width: 1100px) {
-  .result:has(.never) { grid-template-columns: minmax(0, 17rem) minmax(0, 21rem); justify-content: center; gap: 0.7rem 0.8rem; padding-bottom: 1rem; --card-room: calc(var(--vh, 100svh) - 32.6rem); }
-  .result:has(.never):has(.spare) .post { --card-room: calc(var(--vh, 100svh) - 34.6rem); }
-  .result:has(.never) > * { grid-column: 1 / -1; }
-  .result:has(.never) > .onward, .result > .never ~ * { order: 2; }
-  .result:has(.never) > .onward { max-width: none; }
-  .result:has(.never) > .post { grid-column: 1; }
-  .result > .never { grid-column: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.5rem 0.8rem 0.2rem; }
-  .result > .never .wrote { font-size: clamp(1.12rem, calc(var(--vh, 100svh) * 0.026), 1.7rem); line-height: 1.4; }
-  .result > .never > p:not(.wrote) { font-size: clamp(0.92rem, calc(var(--vh, 100svh) * 0.02), 1.3rem); }
-  .result > .never h2 { font-size: clamp(1.3rem, calc(var(--vh, 100svh) * 0.03), 2rem); }
-}
-@media (prefers-reduced-motion: reduce) { .how-went svg { transition: none; } }
+/* Your own words, back again. */
+.your-words ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.your-words li { overflow-wrap: anywhere; }
+.your-words li:first-child { font-size: 1.15em; font-weight: 700; }
+.knows { display: inline-flex; align-items: center; text-align: center; }
