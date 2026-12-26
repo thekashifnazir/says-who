@@ -5,7 +5,7 @@ import type { Line } from "../shared/game.ts";
 import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, TOPS, type Guest } from "../shared/guest.ts";
 import { ALL_GUEST_NAMES, namesFor } from "../shared/guestnames.ts";
 import { heard } from "../shared/heard.ts";
-import { askFor, beginGuest, finishGuest, keenOn, makeGuest, MAKE_BITS, MAKE_CARDS, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, plainGuest, READY_GUESTS, refuses, SHAPES } from "../shared/making.ts";
+import { askFor, beginGuest, finishGuest, keenOn, makeGuest, MAKE_BITS, MAKE_CARDS, MAKE_MESS, MAKE_WHO, nameFor, nearest, NotThem, plainGuest, READY_GUESTS, refuses, SHAPES } from "../shared/making.ts";
 import { sameName } from "../shared/names.ts";
 import { DOUBTS } from "../shared/tricks.ts";
 import { idOf, loveOf, mentions, nounOf, placeIn } from "../shared/who.ts";
@@ -48,7 +48,7 @@ describe("the names", () => {
 function sound(g: Guest) {
   expect(HEADS).toContain(g.look.head); expect(HAIRS).toContain(g.look.hair); expect(HATS).toContain(g.look.hat); expect(FACES).toContain(g.look.face); expect(TOPS).toContain(g.look.top); expect(HOLDS).toContain(g.look.holds); expect(PETS).toContain(g.look.pet);
   expect(g.look.love!.length).toBeLessThanOrEqual(13);
-  expect(g.bits.length).toBeGreaterThanOrEqual(7); expect(g.openers.length).toBeGreaterThanOrEqual(2); expect(g.places.length).toBeGreaterThanOrEqual(3);
+  expect(g.bits.length).toBeGreaterThanOrEqual(7); expect(g.openers.length).toBeGreaterThanOrEqual(g.mess ? 1 : 2); expect(g.places.length).toBeGreaterThanOrEqual(3);
   for (const l of strings([g.bits, g.hellos, g.openers, g.places, g.manner])) { expect(l).not.toMatch(/[{}]|—|undefined/); expect(sour(l), l).toBe(false); }
   for (const l of g.openers) { expect(mentions(loveOf(g), l), l).toBe(true); expect(BAD_ALOUD.test(l) || WRONG_TIME.test(l), l).toBe(false); expect(l.split(" ").length, l).toBeLessThanOrEqual(32); }
   expect(mentions(loveOf(g), `${g.places[0]!.place} ${g.places[0]!.hint}`)).toBe(true);
@@ -77,7 +77,7 @@ describe("somebody made up", () => {
   it("can come in two halves, and the second changes nothing anybody's already seen or heard", async () => {
     const asks: string[] = [], bits = ["I've got a van full of left gloves", "I iron my own shoelaces on Sundays"], more = ["I came third in a queue once", "I've got a spanner for best, and it's never been out"];
     const g = await beginGuest("My plumber. Really into ferrets.", async (s) => { asks.push(s); return JSON.stringify({ bits, openers: ["Evening! Your tap's fine. It's my ferret that's dripping."] }); });
-    expect(asks).toEqual([MAKE_WHO, MAKE_HELLO]);
+    expect(asks).toEqual([MAKE_WHO, MAKE_MESS]);
     sound(g);
     const all = await finishGuest(g, async (s) => JSON.stringify(s === MAKE_BITS ? { bits: more } : s === MAKE_CARDS ? { cards: { right: ["The ferret's having a day off to celebrate."] } } : {}));
     sound(all);
@@ -160,7 +160,7 @@ describe("a round with them", () => {
     expect(LOVE_IT.length).toBeGreaterThanOrEqual(10);
     const past: string[] = [], filled = (text: string) => LOVE_IT.filter((l) => new RegExp(l.replace(/[.?]/g, "\\$&").replace("{love}", ".+")).test(text)), used: string[] = [];
     for (const made of READY_GUESTS) {
-      const g = { ...made, bits: [] }, lines: Line[] = [{ who: "them", text: "Hello!", mood: "warm" }], clues: string[] = [];
+      const g = { ...made, bits: [], mess: undefined }, lines: Line[] = [{ who: "them", text: "Hello!", mood: "warm" }], clues: string[] = [];
       for (const said of [`What does it say on ${g.places[0]!.place}?`, `What does it say on ${g.places[2]!.place}?`]) {
         const a = await answer({ person: "guest", guest: g, name: g.name, lines: [...lines], said, suspicion: 0, clues: [...clues], worn: [], smalltalk: [], past }, broken, [50, 50]);
         if (a.clue) clues.push(a.clue);

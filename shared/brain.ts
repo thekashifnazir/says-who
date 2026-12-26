@@ -175,6 +175,14 @@ const COMING = /\b(partner|other half)\b|\bhere (they|she|he) comes?\b|\bcall th
 
 const tonightSays = (input: Asked) => { const up = byId(input.tonight); return up ? `\nTONIGHT: ${up.tell} It's on your mind, so it can come up when they chat, but answer what they said first.` : ""; };
 
+/** What's going wrong on the step, as far as it's got. They're never told what's next, so they can't spoil it. */
+const messOf = (input: Asked) => (typeof input.person === "string" ? undefined : input.person.mess);
+function messSays(input: Asked): string {
+  const mess = messOf(input), heard = input.lines.filter((l) => l.who === "them").map((l) => l.text).join(" ");
+  if (!mess) return "";
+  return `\nWHAT'S GOING ON RIGHT NOW: ${mess.tell}${[mess.worse, mess.worst].filter((l) => heard.includes(l)).map((l) => ` Since then, you've had to say "${l}"`).join("")} Everybody's fine, and it's only silly. You're doing your best to carry on as normal. If they ask about it, answer in a few calm words that make it sound a bit worse than you mean to. Don't make anything new happen, that's done for you. If they don't ask, answer what they said, and leave it out.`;
+}
+
 /** Is the chat about today's story just now? */
 function onStory(input: Asked, more = ""): boolean {
   const story = storyOf(input);
@@ -451,7 +459,7 @@ function freshest(from: string[], input: Asked, was: SoFar): string[] {
 function remark(text: string, clue: Clue, input: Asked, was: SoFar, seed: number): string {
   // If it's got a second sentence already, that's plenty.
   if (clue === "beats" || clue === "vowels" || clue === "start" || words(text) > 9 || (text.replace(/^\W*(yes|no|it is|there|there you go|mine|hello)\b[^.!]{0,8}[.!] /i, "").match(/[.!?…]+(\s|$)/g) ?? []).length > 1) return text;
-  if (typeof input.person !== "string") return `${text.replace(/([^.!?…])$/, "$1.")} ${oddBit(input, was, BY_EAR - words(text), seed)}`;
+  if (typeof input.person !== "string") return `${text.replace(/([^.!?…])$/, "$1.")} ${oddBit(input, was, BY_EAR - words(text), seed)}`.trim();
   const fresh = READY[idOf(input.person)].after[clue].filter((r) => words(text) + words(r) <= BY_EAR && !was.lines.some((l) => l.text.includes(r)));
   return fresh.length ? `${text.replace(/([^.!?…])$/, "$1.")} ${pick(fresh, seed)}` : text;
 }
@@ -731,12 +739,16 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       if (end === "clumsy" && !hintsOf(person).some((h) => line.includes(h))) line = `${brief(line.split(SENTENCES))} ${tipFor(input, was, seed)}`;
       else if ((end === "chat" || end === "news") && !was.out && was.good === 0 && was.goes >= 2 && was.goes % 3 === 2 && !CLUES.some(was.given)) line = `${brief(line.split(SENTENCES).filter((l) => !l.endsWith("?")))} ${pick(PUSH, seed).replace("{tip}", hintsOf(person).find((h) => !was.lines.some((l) => l.text.includes(h))) ?? firstHint(person, was.used))}`.trim();
     }
+    // It takes the place of the joke, never the answer, the clue, or where to look.
+    const beat = fishy ? null : beatFor(input, was, end), clear = beat && ([...(end === "clue" ? [short(), short().split(SENTENCES).find((l) => gives(clue!, l, name, person)) ?? short()] : hintsOf(person).some((h) => line.includes(h)) ? [line] : [line, line.split(SENTENCES)[0]!])]
+      .find((l) => !l.endsWith("?") && words(l) + words(beat) <= BY_EAR));
     const feels = FEELS_LEFT_OUT[idOf(person)], story = storyOf(input);
     // About the story first, if there is one, and then anything he's not said to them lately.
     const aboutIt = input.first && person === "neighbour" ? WHY_CHAT : !story ? [] : was.lines.some((l) => l.who === "them" && l.text.includes(story.slice(0, 24))) ? feels.told : feels.paper, left = [...aboutIt, ...(input.first && person === "neighbour" ? [] : feels.any)].map((l) => withLove(l, person));
     // What they love comes into at least one clue, whoever wrote it.
     if (end === "clue" && clue !== "start" && owesLove(input, was) && !mentions(loveOf(person as Guest), line)) line = `${short()} ${oddBit(input, was, BY_EAR - words(short()), seed)}`;
-    if (fishy && end !== "caught") {
+    if (clear) line = `${clear} ${beat}`;
+    else if (fishy && end !== "caught") {
       // The one sentence with the clue in it, if that's what it takes to fit.
       const only = short().split(SENTENCES).find((l) => end === "clue" && gives(clue!, l, name, person)), least = Math.min(...FISHY[idOf(person)].map(words));
       const start = only && words(short()) + least > BY_EAR ? only : short(), all = FISHY[idOf(person)].map((l) => l.replace("{n}", COUNTS[row] ?? "a lot of").replace(" about my things", was.things && aboutThings(said) ? " about my things" : ""));
@@ -845,7 +857,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     const at = look?.where ? `Here, look, on ${place.place.replace(/\byour\b/g, "my")}.` : "", now = ripe(input, was), next = habit.find(tellable), slips = now === "slip" || (!next && was.good >= 2 && padded(input));
     if (now === "start") return finish("clue", read, pick(freshest(stopsShort(person, read.form as Form), input, was), seed), "start");
     if (slips || next) {
-      const start = `${at} ${pick(freshest(slips ? SLIPS_ON[trick] : waysAt(trick, next!), input, was), seed)}`.trim(), spare = `${start} ${oddBit(input, was, BY_EAR - words(fill(start, input)), seed >>> 3)}`;
+      const start = `${at} ${pick(freshest(slips ? SLIPS_ON[trick] : waysAt(trick, next!), input, was), seed)}`.trim(), spare = `${start} ${oddBit(input, was, BY_EAR - words(fill(start, input)), seed >>> 3)}`.trim();
       const line = !slips && was.row + 1 >= limitFor(person, input.first) ? start : await remarkAfter(start, fill(spare, input), input, was, ask, waits[0]!, `It's about ${place.place.replace(/\byour\b/g, "your own")}.`);
       return finish(slips ? "slip" : "clue", read, line, slips ? undefined : next);
     }
@@ -927,7 +939,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
 
   // A plain answer from somebody made up isn't enough by itself, so they add something odd of their own.
   const oddly = (text: string, plain: boolean) => { const more = plain && words(text) < 10 ? ownBits(input, was, BY_EAR - words(text)) : []; return more.length ? `${text.replace(/([^.!?…])$/, "$1.")} ${capital(pick(more, seed))}.` : text; };
-  const system = `${PROMPT}\n\nYOU ARE: ${personOf(person).voice}${tonightSays(input)}`;
+  const system = `${PROMPT}\n\nYOU ARE: ${personOf(person).voice}${tonightSays(input)}${messSays(input)}`;
   const user = brief(input, heard, was, (form) => clueIn(form, true), right, forced, seed);
   let read: Read | null = null, wrong: string | null = null;
   for (const wait of waits) {
@@ -979,8 +991,17 @@ function toTheClue(line: string, clue: Clue, input: Asked): string {
   return enough < 0 ? line : parts.slice(0, enough + 1).join(" ");
 }
 
+/** It gets worse two or three goes in, and as bad as it's going to near the end. Never twice running, and never when the name's coming out. */
+function beatFor(input: Asked, was: SoFar, end: Outcome): string | null {
+  const mess = messOf(input), theirs = was.lines.filter((l) => l.who === "them").map((l) => l.text);
+  if (!mess || !["chat", "news", "clue", "near", "more", "same", "told", "miss", "enough", "nudge", "worn"].includes(end) || was.goes < 1) return null;
+  const at = theirs.findIndex((l) => l.includes(mess.worse));
+  if (at < 0) return mess.worse;
+  const nearly = was.goes >= 5 || was.good >= 2 || was.out || (input.left ?? 99) <= 45;
+  return nearly && theirs.length - at >= 2 && !theirs.some((l) => l.includes(mess.worst)) ? mess.worst : null;
+}
 /** A guest's first clue has what they love in it, if nothing they've said since hello has. */
-const owesLove = ({ person, said }: Asked, was: SoFar) => typeof person !== "string" && !was.lines.some((l) => l.who === "them" && l.mood === "proud" && mentions(loveOf(person), l.text)) && !mentions(loveOf(person), said);
+const owesLove = ({ person, said }: Asked, was: SoFar) => typeof person !== "string" && !person.mess && !was.lines.some((l) => l.who === "them" && l.mood === "proud" && mentions(loveOf(person), l.text)) && !mentions(loveOf(person), said);
 
 /** Their own odd things that they've not brought up yet, and that there's room for. */
 function ownBits(input: Asked, was: SoFar, room: number): string[] {
@@ -992,8 +1013,9 @@ function oddBit(input: Asked, was: SoFar, room: number, seed: number): string {
   if (typeof input.person === "string") return "";
   const love = loveOf(input.person), all = ownBits(input, was, room + 1), about = owesLove(input, was) ? all.filter((b) => mentions(love, b)) : all;
   // Its own sentence, with a few words in front, or it sounds as if it's about the letter K.
-  if (about.length) return `${pick(["Did I tell you?", "You'll like this.", "Not many people know this.", "While I think of it."], seed >>> 5)} ${capital(pick(about, seed))}.`;
+  if (about.length) return `${pick(["Did I tell you?", "You'll like this."], seed >>> 5)} ${capital(pick(about, seed))}.`;
   const said = was.lines.map((l) => l.text).join("\n"), unheard = LOVE_IT.filter((l) => !stale(l, said) && words(l) < room + 3), left = lately(unheard, input, was.past);
+  if (input.person.mess) return ""; // there's plenty going on already
   return pick(left.length ? left : unheard.length ? unheard : LOVE_IT, seed).replace("{love}", love);
 }
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -1002,7 +1024,7 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 async function remarkAfter(start: string, line: string, input: Asked, was: SoFar, ask: AskModel, wait: number, mood = ""): Promise<string> {
   const { person, name } = input, love = typeof person !== "string" && owesLove(input, was) ? loveOf(person) : null, hide = (t: string) => t.replace(new RegExp(`\\b${name}\\b`, "gi"), "{name}"); // it's never told, even once they've said it
   try {
-    const got = readJson(await late(ask(`${REMARK}\n\nYOU ARE: ${personOf(person).voice}${tonightSays(input)}`, `They said: "${hide(input.said).slice(0, 240)}"\nFirst half: "${hide(fill(start, input))}"${mood ? `\n${mood}` : ""}${love ? `\nThis time, bring ${love} into it by name.` : ""}${was.lines.length ? `\nJust before that, you'd said: "${was.lines.findLast((l) => l.who === "them")?.text.replaceAll(name, "...")}"` : ""}`), wait));
+    const got = readJson(await late(ask(`${REMARK}\n\nYOU ARE: ${personOf(person).voice}${tonightSays(input)}${messSays(input)}`, `They said: "${hide(input.said).slice(0, 240)}"\nFirst half: "${hide(fill(start, input))}"${mood ? `\n${mood}` : ""}${love ? `\nThis time, bring ${love} into it by name.` : ""}${was.lines.length ? `\nJust before that, you'd said: "${was.lines.findLast((l) => l.who === "them")?.text.replaceAll(name, "...")}"` : ""}`), wait));
     for (const one of [got?.one, got?.two]) {
       const text = typeof one === "string" ? tidy(one) : "";
       if ((love && !mentions(love, text)) || words(text) < 3 || words(text) > 13 || words(fill(start, input)) + words(text) > BY_EAR || BAD_ALOUD.test(text) || /[.!…]\s/.test(text) || /[?{}]|\b(names?|letters?|initials?|spel\w+|rhym\w+|vowels?)\b/i.test(text) || DOUBTS.test(text) || DENIES.test(text) || new RegExp(`\\b${factOf("rhyme", name, person) ?? name}\\b`, "i").test(text) || new RegExp(`\\b${startOf(name) ?? name}\\b`).test(text)) continue;
@@ -1152,4 +1174,4 @@ export function opener(person: Caller, paper: { text: string; site?: string } | 
   return (tonight?.opens ?? who.openers).find((l) => !stale(l, heard)) ?? one(hash(seed));
 }
 /** Somebody made up always has their own way of turning up, and it's always got what they love in it. */
-export const openerFor = (guest: Guest, seed: string): string => pick(guest.openers, hash(seed) >>> 6);
+export const openerFor = (guest: Guest, seed: string): string => guest.mess?.hello ?? pick(guest.openers, hash(seed) >>> 6);

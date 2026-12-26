@@ -66,14 +66,14 @@ Say your next line only, as a real person would say it out loud at a front door:
 type Caller = (asked: AskedBy, ask: (system: string, user: string) => Promise<string>, waits: number[]) => Promise<Answer>;
 
 export async function play(kind: Kind, person: Who, name: string, n: number, caller: Caller = answer, ai = claude): Promise<Game> {
-  const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
+  const paper = typeof person === "string" ? { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" } : null; // on live, a guest's paper is only about what they love
   const tonight = typeof person === "string" ? pickTonight(person, [], (n % 5) / 5) : undefined;
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
   const g: Game = { kind, person: person as PersonId, name, lines: [{ who: "them", text: typeof person === "string" ? opener(person, paper, `${kind}${person}${n}`, memories, tonight) : openerFor(person, `${kind}${n}`), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
-  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? "\n\nNote on your notepad: They're wondering. Chat about the paper, or their day." : "") + `\n\nToday's paper: ${paper.text}`;
+  const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? `\n\nNote on your notepad: They're wondering. Chat about ${paper ? "the paper, or " : ""}their day.` : "") + (paper ? `\n\nToday's paper: ${paper.text}` : "");
   let left = person === "neighbour" ? FIRST_SECONDS : SECONDS; // he's the first door, as below
   while (left > 0 && g.goes < MOST_GOES) {
     const said = (await ai(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
@@ -104,7 +104,7 @@ export async function play(kind: Kind, person: Who, name: string, n: number, cal
     g.suspicion = got.suspicion;
     wondering = !!got.wondering;
     g.lines.push({ who: "you", text: said }, { who: "them", text: got.text, mood: got.mood });
-    if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper.text).chats;
+    if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper?.text ?? null).chats;
     if (g.suspicion >= CAUGHT) { g.how = "caught"; return g; }
   }
   if (!g.called) g.called = nameIn((await ai(system, `${chat()}${pad()}\n\nTime's up. Give your best guess at their name. Answer only: INTRODUCE: the name`)).replace(/.*INTRODUCE:/is, ""));

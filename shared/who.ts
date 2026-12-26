@@ -46,6 +46,8 @@ export function placeIn(said: string, who: Caller): Spot | undefined {
   if (typeof who === "string" || /\bmy (name|badge|parcel|mug)\b/i.test(said) || !/\?|\b(read|what|who|whose|how|sign)\b/i.test(said)) return undefined;
   // Only the bit that's asking. A label mentioned on the way isn't a question about one.
   said = said.split(/(?<=[.?!])\s+/).filter((l) => /\?|\b(read|what|whose|how do|sign)\b/i.test(l)).at(-1) ?? said;
+  // "Who do I ring if I find one?" The first place is always to do with whatever's gone wrong.
+  if (who.mess && LOST_ONE.test(said)) return "place0";
   said = said.replace(/\b(did|do) (you|they|i) (say|mean)\b/gi, ""); // "did you say you're coming in?" isn't after what it says
   const love = loveOf(who), fits = who.places.map((p, i) => {
     if (!AFTER_IT[p.trick].test(said)) return { i, n: 0 };
@@ -63,6 +65,7 @@ export function pointedAt(said: string, who: Caller, before: string): Spot | und
   const i = who.places.findIndex((p) => before.includes(p.hint));
   return i >= 0 && (said.split(/\s+/).length < 15 || shares(who.places[i]!.hint, said)) ? `place${i}` : undefined;
 }
+const LOST_ONE = /\bwho (do|should|shall|can|would|am) i (ring|call|phone|tell|contact|shout|give|return|say|hand)\b|\bif (i|we) (find|see|catch|spot|get)\b.*\b(who|whose|name)\b|\b(who|whose)\b.*\bif (i|we) (find|see|catch|spot|get)\b|\bwho (does|do) (it|they|that|this|these|those) belong to\b|\bwhose (is|are) (it|that|this|these|those|they)\b/i;
 const SAYING = /^(what|says?|said|shout\w*|call\w*|sign\w*|your|when|they|them|with|from|people|name|written|write|read|yell\w*|coming|start|front|back|bottom|side|biggest|best|line)$/;
 export const spotOf = (who: Caller, prop: Prop | Spot | undefined) => (typeof who === "string" || !prop?.startsWith("place") ? undefined : who.places[Number(prop.slice(5))]);
 /** "The collar on your biggest ferret" is the collar. */
