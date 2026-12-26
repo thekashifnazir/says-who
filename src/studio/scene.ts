@@ -11,10 +11,11 @@ import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
 import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, WHITE, YELLOW } from "./toys";
 
-export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
+export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
+const QUICK = 0.4, WIPE = 0.6; // and in the lesson, where it gets wiped off again
 /** And how long after you're caught before the door meets its frame. */
 export const SLAM = 2.45;
 /** How long the page takes to swap its still picture for this one, in seconds. Door.tsx and door.css go by it too. */
@@ -51,7 +52,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   // What the frosted glass sees: the same view, very small.
   const blur = new T.WebGLRenderTarget(64, 64, { type: T.HalfFloatType });
   let out: ReturnType<typeof street> | null = null, inside: ReturnType<typeof hall> | null = null, lights: Lights[] = [];
-  let who = new Person(first.person);
+  let who = new Person(first.person); who.bring(first.tonight ?? null);
   const partner = new Partner(), gunge = new Gunge();
   scene.add(who.group, partner.group, gunge.mesh);
   // No real shadows on this phone? A soft patch on the snow by them, and one by the gnome.
@@ -110,6 +111,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   const show = () => { if (!shown && !gone) { shown = true; onShown(); } };
   const pointer = { x: 0, y: 0, at: -9 }, cam = { pos: new T.Vector3(), look: new T.Vector3(), tan: 0.3, set: false }, at = new T.Vector3();
   let faceX = -1, faceY = -1;
+  let wiping = 1;
   const glow = new T.Color();
   // Filled in again every frame.
   const now: Now = { mood: "warm", suspicion: 0, talking: false, listening: false, ending: null, since: 0, closed: true, still, pointer: [0, 0], partner: 0, reading: false, room, relief: 99, gone: -1 };
@@ -135,7 +137,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
 
     // The camera comes to a full stop, so the words and buttons hold still to be read and pressed.
     const hard = still || !cam.set, px = still || t - pointer.at > 6 ? 0 : pointer.x, py = still || t - pointer.at > 6 ? 0 : pointer.y;
-    const near = ending === "wrong" ? (still ? 0.13 : 0.13 * Math.min(1, since / STARE)) : caught && !shut ? 0.12 * Math.min(1, since / 1.2) : ending === "right" ? -0.03 : 0;
+    const stare = coming.quick ? QUICK : STARE;
+    const near = ending === "wrong" ? (still ? 0.13 : 0.13 * Math.min(1, since / stare)) : caught && !shut ? 0.12 * Math.min(1, since / 1.2) : ending === "right" ? -0.03 : 0;
     const glide = (from: number, to: number, rate: number) => (hard || Math.abs(to - from) < 0.0008 ? to : ease(from, to, rate, dt)), rate = bang ? 16 : opened < 2 && !shut ? 3.4 : 4;
     const want = [s.pos[0] + px * (shut ? 0.3 : 0.16), s.pos[1] + py * 0.08, s.pos[2]] as const;
     (["x", "y", "z"] as const).forEach((k, i) => { cam.pos[k] = glide(cam.pos[k], want[i]!, rate); cam.look[k] = glide(cam.look[k], s.look[i]!, rate); });
@@ -167,10 +170,11 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const [fx, fy] = faceAt(p, W, H, !shut);
     if (Math.abs(fx - faceX) + Math.abs(fy - faceY) > 1) { faceX = fx; faceY = fy; onFace(fx, fy); }
 
-    const goo = ending === "wrong" ? since - STARE : -1;
+    wiping = Math.min(1, wiping + dt / WIPE);
+    const goo = ending === "wrong" ? since - stare : wiping < 1 ? 5 : -1;
     if (goo > 0.12 && !landed) { landed = true; sfx.splat(); }
     who.fleck(ending === "wrong" && (still || goo > 0.3) ? Math.min(1, still ? 1 : (goo - 0.3) * 0.6) : 0);
-    gunge.update(still && ending === "wrong" ? 9 : goo, W, H, [x, y - H * 0.055], still);
+    gunge.update(still && ending === "wrong" ? 9 : goo, W, H, [x, y - H * 0.055], still, ending === "wrong" ? 0 : wiping);
   }
 
   function draw(dt: number) {
@@ -231,10 +235,12 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     cue(c) {
       const was = cue; cue = c;
       if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); build(); cam.set = false; settle(); } // their own hall comes with them
+      who.bring(c.tonight ?? null);
       if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
       else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();
       if (c.ending !== was.ending) {
+        if (was.ending === "wrong" && coming.quick && !still) wiping = 0;
         clearTimeout(cut); relief = 99; slammed = false; foot = 0;
         since = still ? (c.ending === "caught" ? SLAM - PUSH - 0.1 : 99) : 0;
         // With motion off there's no swing and no shake: you see their face, and then you see the door.

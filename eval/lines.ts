@@ -1,15 +1,18 @@
 /** Every ready-written thing they can say, cut into the pieces that get recorded. Read from the game's own files, so a new line only has to be written once. */
 import { lastWords, LOST, pieces } from "../convex/lib/speech.ts";
+import { ON_IT } from "../shared/brain.ts";
 import { factOf } from "../shared/clues.ts";
 import { FEELS_LEFT_OUT, FISHY, WHY_CHAT } from "../shared/fishing.ts";
-import type { PersonId } from "../shared/game.ts";
+import type { Mood, PersonId, Speaker } from "../shared/game.ts";
 import { greeting, tell, warned, type Fact } from "../shared/gossip.ts";
+import { FIXED, lovely } from "../shared/met.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 import { CLUES, FORMS, PROP, READY } from "../shared/ready.ts";
+import { TONIGHT } from "../shared/tonight.ts";
 import { pointsAt, ROUND_THE_BACK, stopsShort, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
 
 /** `rank`: how soon it's worth recording. Lines without a blank come first, then the ones with a name, or a bit of one, in them. */
-export type Piece = { person: PersonId; text: string; tag: string; blank: boolean; rank: number };
+export type Piece = { person: Speaker; text: string; tag: string; blank: boolean; rank: number };
 
 const HOW: Record<PersonId, { plain: string; warm: string; wary: string; gossip: string; proud: string; pleased: string; sorry: string; startled: string }> = {
   neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", gossip: "confiding", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
@@ -20,7 +23,7 @@ type Feel = keyof (typeof HOW)["neighbour"];
 /** How each kind of line's said, and how often it comes up. */
 const KINDS: Record<string, [feel: Feel, rank: number]> = {
   slip: ["plain", 3], say: ["plain", 4], spell: ["plain", 5], any: ["plain", 4], shout: ["proud", 4], clue: ["plain", 3], hint: ["plain", 3], after: ["plain", 1], habit: ["plain", 3], brand: ["proud", 5], rest: ["plain", 4],
-  more: ["wary", 2], ramble: ["plain", 2], guess: ["plain", 2], size: ["plain", 3], nearly: ["warm", 1], kinCall: ["plain", 2], tip: ["warm", 1], reason: ["plain", 2], noRhyme: ["plain", 3], rhymeAgain: ["plain", 3], enough: ["warm", 1],
+  more: ["wary", 2], ramble: ["plain", 2], guess: ["plain", 2], size: ["plain", 3], nearly: ["warm", 1], closers: ["warm", 1], kinCall: ["plain", 2], tip: ["warm", 1], reason: ["plain", 2], noRhyme: ["plain", 3], rhymeAgain: ["plain", 3], enough: ["warm", 1],
   worn: ["wary", 2], clumsy: ["wary", 1], wary: ["wary", 1], nudge: ["plain", 0], near: ["warm", 1], same: ["wary", 2], told: ["wary", 2], miss: ["warm", 1], news: ["pleased", 1], spelling: ["plain", 1], chat: ["warm", 1],
   kinClue: ["plain", 3], ask: ["plain", 1], nod: ["warm", 1], kin: ["warm", 1], rude: ["sorry", 2], nonsense: ["plain", 1], right: ["pleased", 2], caught: ["wary", 0], again: ["plain", 4],
 };
@@ -51,7 +54,18 @@ const facts = (about: PersonId): Fact[] => [
   ...(["label", "phone", "call", "mug", "tag", "form", "email", "nickname", "others", "card", "song", "namesake", "order", "story"] as const).flatMap((what) => (["trick", "keen"] as const).map((kind) => ({ from: about, kind, what }))),
 ];
 
-export function library(person: PersonId): Piece[] {
+/** The commonest first names in Britain, near enough. Your partner gets introduced to these, or to one of ours. Anybody else is said there and then. */
+export const COMMON = "David John Paul Mark James Andrew Michael Peter Robert Richard Stephen Christopher Simon Daniel Matthew Thomas Kevin Steven Ian William Brian Anthony Gary Alan Philip Susan Sarah Karen Elizabeth Emma Julie Jane Patricia Christine Claire Laura Rebecca Linda Nicola Mary".split(" ");
+const PARTNER: Partial<Record<Mood, string>> = { warm: "delighted, warmly", delighted: "delighted", puzzled: "puzzled, brightly" };
+/** Your partner only has a few, so they're recorded whole. It's one breath: "Oh, hello! Have you two met?" */
+function partners(): Piece[] {
+  const names = new Set([...COMMON, ...ORDER.flatMap((p) => PEOPLE[p].names)]), piece = (text: string, mood: Mood): Piece => ({ person: "partner", text, tag: PARTNER[mood] ?? "warmly", blank: false, rank: 0 });
+  const all = [...FIXED.map((l) => piece(l.text, l.mood)), ...[...names].map((n) => piece(lovely(n), "delighted"))];
+  return [...new Map(all.map((p) => [p.text, p])).values()];
+}
+
+export function library(person: Speaker): Piece[] {
+  if (person === "partner") return partners();
   const who = PEOPLE[person], all = new Map<string, Piece>();
   const add = (lines: string[], feel: Feel, rank: number) => {
     for (const line of lines) for (const whole of filled(line, person)) for (const text of pieces(whole)) {
@@ -71,6 +85,11 @@ export function library(person: PersonId): Piece[] {
   add(strings(FEELS_LEFT_OUT[person]), "warm", 1);
   if (person === "neighbour") { add(WHY_CHAT, "warm", 0); add([ROUND_THE_BACK], "plain", 0); }
   add(SUGGESTED.map(pointsAt), "plain", 1);
+  for (const t of TONIGHT) if (t.person === person) { add(t.opens, "warm", 0); add([t.brief, t.tip], "warm", 1); add([...t.look, ...t.asides], "proud", 1); add(t.doing, "warm", 1); }
+  add(Object.values(ON_IT), "plain", 1);
+  // The clue after a fair wrong guess, with a different ending.
+  add(Object.values(READY[person].guess.help).map((l) => l.replace(", if that helps.", ".")), "plain", 3);
+  add(["It starts with a {letter}.", "It's got {count} letters.", "It ends with a {last}.", "It sounds a bit like '{rhyme}'."], "plain", 4);
   for (const from of ORDER) {
     if (from === person) continue;
     for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed), greeting(person, f, seed, true)], "gossip", f.what ? 2 : 1);

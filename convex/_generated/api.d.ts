@@ -16,6 +16,7 @@ import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
 import type * as lib_polite from "../lib/polite.js";
+import type * as lib_quote from "../lib/quote.js";
 import type * as lib_speech from "../lib/speech.js";
 import type * as lib_street from "../lib/street.js";
 import type * as limits from "../limits.js";
@@ -40,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;
   "lib/polite": typeof lib_polite;
+  "lib/quote": typeof lib_quote;
   "lib/speech": typeof lib_speech;
   "lib/street": typeof lib_street;
   limits: typeof limits;
@@ -81,4 +83,5 @@ export declare const components: {
   workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
   presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  pausableClock: import("../components/pausableClock/_generated/component.js").ComponentApi<"pausableClock">;
 };

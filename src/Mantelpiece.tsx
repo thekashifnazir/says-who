@@ -3,7 +3,7 @@ import type { CardView } from "../shared/game";
 import { PEOPLE } from "../shared/people";
 import { toSpare } from "./best";
 import { inked, paint, parts, TALL, WIDE } from "./card";
-import { FRONTS } from "./cardart";
+import { FRONTS } from "../shared/fronts";
 import "./mantelpiece.css";
 
 const LEAN = [-2.2, 1.6, -0.8, 2.4, -1.5, 0.9];
@@ -11,18 +11,18 @@ const BULBS = ["#ff6f57", "#ffe04a", "#83cdff", "#7ed321"];
 
 /** The whole card in words, for anybody who can't see it. */
 export function label(card: CardView): string {
-  const { message, signature, note } = parts(card);
-  return `Christmas card from ${PEOPLE[card.person].title.toLowerCase()}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
+  const { message, signature, note, asked, under } = parts(card);
+  return `Christmas card from ${PEOPLE[card.person].title.toLowerCase()}. ${message} ${signature.replace(/([^.!?)])$/, "$1.")}${note ? ` ${card.called} is crossed out. ${note}` : ""}${asked ? ` You asked: ${asked} ${under}` : ""}${card.spare ? ` With ${toSpare(card.spare)}.` : ""}`.trim();
 }
 
 function Picture({ card, size }: { card: CardView; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { code, message, how, name, called, person } = card;
+  const { code, message, how, name, called, person, front, pause, asked } = card;
   useEffect(() => {
     let gone = false;
     void inked().then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
     return () => { gone = true; };
-  }, [code, message, how, name, called, person, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, message, how, name, called, person, front, pause, asked, size]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} width={WIDE * size} height={TALL * size} aria-hidden="true" />;
 }
 
@@ -91,7 +91,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
       <dialog ref={box} className="bigcard" aria-label="A Christmas card" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         {open && (
           <div>
-            <div role="img" aria-label={`${FRONTS[open.person].says}. ${label(open)}`}><Picture card={open} size={1} /></div>
+            <div role="img" aria-label={`${(FRONTS[open.person][open.front ?? 0] ?? FRONTS[open.person][0]!).says}. ${label(open)}`}><Picture card={open} size={1} /></div>
             <button type="button" className="btn main" onClick={() => box.current?.close()}>Put it back</button>
           </div>
         )}

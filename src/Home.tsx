@@ -1,5 +1,6 @@
+import { ALL_FRONTS } from "../shared/fronts";
 import { useMutation, useQuery } from "convex/react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { api } from "../convex/_generated/api";
 import type { PersonId } from "../shared/game";
@@ -7,6 +8,7 @@ import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, hasPlayed, isNew, playerKey } from "./keys";
 import { useMusic } from "./music";
+import { inTime, TooSlow } from "./patience";
 import { CLOSED, WHO, type Go } from "./types";
 import { WhoPicker } from "./WhoPicker";
 
@@ -16,12 +18,17 @@ const Mantelpiece = lazy(async () => ({ default: (await import("./Mantelpiece"))
 const Street = lazy(async () => ({ default: (await import("./Notes")).Street }));
 
 export function useStart(go: Go) {
-  const start = useMutation(api.games.start), job = useJob(), warm = useWarm();
+  const start = useMutation(api.games.start), leave = useMutation(api.games.leave), job = useJob(), warm = useWarm(), tries = useRef(0);
+  useEffect(() => () => { tries.current = -1; }, []);
   const answer = (person: PersonId) => void job.run(async () => {
-    await Promise.all([loadPlay(), warm()]); // the clock starts when they do, so be ready first
-    const { code } = await start({ key: playerKey(), person });
-    fresh.add(code); hasPlayed();
-    go(`/d/${code}`);
+    const mine = ++tries.current;
+    await Promise.all([inTime(loadPlay()), warm()]); // the clock starts when they do, so be ready first
+    const asked = start({ key: playerKey(), person }), enter = ({ code }: { code: string }) => { fresh.add(code); hasPlayed(); go(`/d/${code}`); };
+    try { enter(await inTime(asked)); } catch (e) {
+      // It may still turn up. If they're waiting here, in they go. If they've tapped again or gone, nobody's left standing on the step.
+      if (e instanceof TooSlow) void asked.then((late) => (tries.current === mine ? enter(late) : leave({ code: late.code, key: playerKey(), tell: false }))).catch(() => {});
+      throw e;
+    }
   });
   return { answer, busy: job.busy, error: job.error };
 }
@@ -95,6 +102,7 @@ export function Home({ go }: { go: Go }) {
           <section>
             <h2>On your mantelpiece</h2>
             <Suspense><Mantelpiece cards={cards} /></Suspense>
+            <p className="collected">{cards.length < ALL_FRONTS ? `${cards.length} of ${ALL_FRONTS} cards. Everybody’s got five to send.` : `All ${ALL_FRONTS} cards. You’re very popular.`}</p>
           </section>
         )}
         <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>

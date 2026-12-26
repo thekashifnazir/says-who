@@ -7,6 +7,8 @@ export const MOODS = ["warm", "chatty", "proud", "puzzled", "suspicious", "hurt"
 export type Mood = (typeof MOODS)[number];
 
 export type PersonId = "neighbour" | "gym" | "boss";
+/** Anybody with a voice. Your partner's only ever on their way, till they aren't. */
+export type Speaker = PersonId | "partner";
 export type Line = { who: "you" | "them"; text: string; mood?: Mood };
 
 /** waiting: a friend hasn't joined yet. door: talking. introduce: your partner's here, so say the name. over: it's done. */
@@ -19,6 +21,8 @@ export const FIRST_SECONDS = 150; // your first game ever
 export const FRIEND_SECONDS = 150; // a friend's typing their answers, so the clock can't tell when they're talking
 export const NAME_SECONDS = 30; // to say "this is...", or whatever time you had left if that's more
 export const LAST = 10; // and for the last ten of those, everybody's staring at you
+/** What the phone calls your partner's line, when it says they've finished. */
+export const PARTNER = -1;
 export const MID_WORD = 5; // once, if you're halfway through saying it
 export const CAUGHT = 3; // three clumsy questions and they've worked it out
 export const MAX_WORDS = 240; // letters in one go
@@ -46,10 +50,14 @@ export type GameView = {
   resumes?: number | null;
   /** When the server last set the clock, which tells a phone how wrong its own is. */
   setAt?: number | null;
+  /** What your partner's just said: 0 is the question, and 1 is what they say when it's over. */
+  aside?: { line: number; text: string; coming: boolean; clips: (string | null)[] } | null;
   /** How long this chat was given, in seconds. */
   total?: number;
   /** The time ran out while they were halfway through the name, so this is their last few seconds. */
   grace?: boolean;
+  /** What they're up to tonight: an id from tonight.ts. Null in a game with a friend. */
+  tonight?: string | null;
   /** What moved the clock, if anything has. */
   twist?: Twist | null;
   /** 0 to CAUGHT. */
@@ -66,6 +74,8 @@ export type GameView = {
   clues?: string[];
   /** They've noticed you only ever ask about their things. A proper chat puts it right. */
   wondering?: boolean;
+  /** They could have raised an eyebrow at your last one, and let it go. */
+  spared?: boolean;
   /** What you said each time their eyebrow went up. Only once it's over, for playing back. */
   tells?: string[];
   /** A true story from today's news. Chatting about it brings an eyebrow back down. */
@@ -75,4 +85,4 @@ export type GameView = {
 };
 
 /** A Christmas card for your mantelpiece. `called` is what you said, right or wrong. */
-export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number };
+export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** Which of their cards it is: see fronts.ts. */ front?: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How many seconds you stood there before you said a name, if it was long enough to notice. */ pause?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number; /** Something they really asked. Only on their own results, never saved with the card or sent with its link. */ asked?: string };

@@ -1,11 +1,15 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { CAST_IDS } from "../shared/cast.ts";
 
 export const person = v.union(v.literal("neighbour"), v.literal("gym"), v.literal("boss"));
 export const mood = v.union(v.literal("warm"), v.literal("chatty"), v.literal("proud"), v.literal("puzzled"), v.literal("suspicious"), v.literal("hurt"), v.literal("delighted"));
 export const line = v.object({ who: v.union(v.literal("you"), v.literal("them")), text: v.string(), mood: v.optional(mood) });
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
 export const phase = v.union(v.literal("waiting"), v.literal("door"), v.literal("introduce"), v.literal("over"));
+export const speaker = v.union(person, v.literal("partner"));
+/** Anybody with a voice, and that's the cast too. */
+export const voiced = v.union(speaker, ...CAST_IDS.map((id) => v.literal(id)));
 /** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
 export const fact = v.object({
   from: person, what: v.string(),
@@ -31,6 +35,7 @@ export default defineSchema({
     resumes: v.optional(v.number()),
     /** When the clock was last set, and how many seconds they were given for the chat. */
     setAt: v.optional(v.number()),
+    timed: v.optional(v.boolean()), // it's going, its clock's in the component, and those three are a copy. Not on rounds from before it was
     total: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
@@ -39,6 +44,10 @@ export default defineSchema({
     busy: v.optional(v.number()), // when they were last heard talking or typing, near the end of saying the name
     grace: v.optional(v.boolean()), // and they've had their extra seconds for it
     twist: v.optional(twist),
+    /** What they're up to, from shared/tonight.ts. */
+    tonight: v.optional(v.string()),
+    /** What they said to this player in their last three rounds, so it isn't said again. Gone as the round ends. */
+    past: v.optional(v.array(v.string())),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES
     goes: v.number(),
@@ -51,6 +60,7 @@ export default defineSchema({
     heard: v.optional(v.number()),
     wary: v.optional(v.array(v.string())),
     slack: v.optional(v.boolean()),
+    free: v.optional(v.number()), // the last go they let go, so the meter can say so
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     /** They've rung the next one up about you, and what they said. Gone once it's been brought up. */
     rang: v.optional(v.object({ to: person, fact, gossip: v.id("gossip"), told: v.optional(v.boolean()) })),
@@ -62,10 +72,13 @@ export default defineSchema({
     /** For the end: the line that let the name out, as the AI wrote it, with its gap. Or that it was one of ours, or that you said it first. */
     gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })),
     thrown: v.optional(v.number()), // how many of the AI's lines our checks wouldn't have
+    /** The same for your partner, who only ever says two things. */
+    aside: v.optional(v.object({ line: v.number(), text: v.string(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
-    .index("by_you", ["you"]),
+    .index("by_you", ["you"])
+    .index("by_timed", ["timed"]),
 
   /** Christmas cards. They belong to a browser, and anybody with the link can see one. */
   cards: defineTable({
@@ -79,7 +92,9 @@ export default defineSchema({
     goes: v.number(),
     at: v.number(),
     spare: v.optional(v.number()),
+    pause: v.optional(v.number()), // seconds of silence before the name
     extra: v.optional(v.number()), // how much longer than usual they were given
+    front: v.optional(v.number()), // which picture, from shared/fronts.ts. Older cards all have the first
   })
     .index("by_key", ["key"])
     .index("by_code", ["code"]),
@@ -97,7 +112,7 @@ export default defineSchema({
   gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
 
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
-  clips: defineTable({ hash: v.string(), person, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
+  clips: defineTable({ hash: v.string(), person: voiced, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])
     .index("by_keep_and_used", ["keep", "used"]),
 

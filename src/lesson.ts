@@ -13,6 +13,8 @@ export const LINES = {
   coach: { text: "My name! It sounds a bit like 'teeth' when it's loud.", mood: "suspicious", tag: "suspicious" },
   paper: { text: "A goose got on the number nine bus. It had the right change, and everything.", mood: "delighted", tag: "delighted" },
   eh: { text: "Sorry, I was admiring your doormat. What was that?", mood: "puzzled", tag: "puzzled" },
+  "not-kevin": { text: "It's... not Kevin.", mood: "hurt", tag: "hurt, very still" },
+  "not-kenneth": { text: "It's... not Kenneth.", mood: "hurt", tag: "hurt, very still" },
   keith: { text: "Keith! That's me! You remembered! I'm telling the gnome.", mood: "delighted", tag: "delighted" },
 } as const satisfies Record<string, { text: string; mood: Mood; tag: string }>;
 export type LineId = keyof typeof LINES;
@@ -28,12 +30,12 @@ const PARCEL: Said = { say: "What’s on that parcel?", to: "clue" }, COACH: Sai
 
 export const STEPS: Record<Step, Scene> = {
   hello: { line: "hello", tip: "You’ve forgotten his name. Don’t ask him for it. Ask what it’s written on.", taps: [PARCEL, { say: "What’s your name?", to: "blunt" }], clues: [], partner: 0.12 },
-  blunt: { line: "blunt", tip: "Asking straight out makes him suspicious. Three of these and you’re rumbled.", taps: [PARCEL], clues: [], partner: 0.2 },
+  blunt: { line: "blunt", tip: "Asking straight out makes him suspicious. He might let one go, but three eyebrows and you’re rumbled.", taps: [PARCEL], clues: [], partner: 0.2 },
   clue: { line: "parcel", tip: "A clue! You need two or three. So, who shouts his name?", taps: [COACH], clues: [K], partner: 0.36 },
   blunter: { line: "blunt", tip: "Too blunt! Ask about somebody who shouts his name.", taps: [COACH], clues: [K], partner: 0.42 },
   second: { line: "coach", tip: "Another clue! But that’s too many questions in a row. Chat for a second.", taps: [{ say: "What’s in the paper today?", to: "calm" }], clues: [K, TEETH], partner: 0.52 },
   calm: { line: "paper", tip: "He’s calmed down. Need a third? Give him a reason to tell you, like saving his number.", taps: [{ say: "So, who is he?", to: "guess" }], clues: [K, TEETH], partner: 0.7, reading: true },
-  guess: { line: "paper", tip: "Starts with K. Sounds like teeth. So he’s…", taps: [], clues: [K, TEETH], partner: 0.8 },
+  guess: { line: "paper", tip: "Your partner’s here! Starts with K. Sounds like teeth. So this is…", taps: [], clues: [K, TEETH], partner: 1 },
   right: { line: "keith", tip: "That’s it! You get about two minutes, and the clock stops while he’s talking.", taps: [], clues: [K, TEETH], partner: 1 },
 };
 /** The dots along the top. Being blunt isn't a step forward. */
@@ -46,8 +48,10 @@ export const canTalk = (step: Step) => (TALKS as readonly Step[]).includes(step)
 export const TO_ASK = ["What does it say on your mug?", "What did your coach shout?", "I’m saving your number. What do I put?", "How do you sign your cards?", "What do the bin men call out?"];
 
 export const NAMES: Name[] = ["Kevin", "Keith", "Kenneth"];
-/** Why it isn't that one. */
-export const WRONG: Record<Exclude<Name, "Keith">, string> = { Kevin: "Kevin starts with K, but it doesn’t sound like teeth.", Kenneth: "Kenneth starts with K. Now say it next to “teeth”. Not quite." };
+/** Why it isn't that one, once the gunge has been wiped off. */
+export const WRONG: Record<Exclude<Name, "Keith">, string> = { Kevin: "That’s what happens if you get it wrong! Kevin doesn’t sound like teeth. Have another go.", Kenneth: "That’s what happens if you get it wrong! Kenneth doesn’t sound like teeth. Have another go." };
+/** For anybody who gets it first time, because it's the best bit. */
+export const AND_IF = "And if you’d said Kevin?";
 
 /** The first two ways in. Near enough's good enough: they're talking to a phone, for the first time. */
 const WRITTEN = /\b(parcel|package|pack(ing|et)|box|post(ed|age|man|ie)?|deliver\w*|labels?|address\w*|envelope|letters?|mug|cup|badge|tag|writ(e|ten|ing)|wrote|print(ed)?|says?|said|read(s|ing)?)\b/i;

@@ -1,3 +1,4 @@
+import { TooSlow } from "./patience";
 import { ConvexError } from "convex/values";
 import type { Ending, GameView, Mood, PersonId } from "../shared/game";
 
@@ -9,6 +10,8 @@ export type Scene = {
   person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null;
   /** They've got today's paper up in front of them. */
   reading: boolean;
+  /** What they've turned up with tonight. */
+  tonight?: string | null;
   /** Only a guess, while we ask. A page that's come straight here shows nothing rather than the wrong thing. */
   guess?: true;
 };
@@ -25,6 +28,7 @@ export const nextUp = (person: PersonId): PersonId => PEOPLE_IDS[(PEOPLE_IDS.ind
 
 export function sayError(error: unknown): string {
   if (error instanceof ConvexError && typeof error.data === "string") return error.data;
+  if (error instanceof TooSlow) return "Nobody’s come to the door. That’s us, not you. Try again.";
   return "That didn’t work. Try again.";
 }
 

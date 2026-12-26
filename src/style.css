@@ -128,6 +128,8 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .worry svg.up { stroke: var(--brow); animation: up 0.4s; }
 @keyframes up { 40% { transform: translateY(-6px) scale(1.25); } }
 .worry svg.down { animation: down 1.3s both; }
+.worry svg.twitch { animation: twitch 2.4s both; }
+@keyframes twitch { 0%, 100% { stroke: #b4bdd8; transform: none; } 12%, 40% { stroke: var(--brow); transform: translateY(-3px) rotate(-6deg); } 26%, 60% { stroke: var(--brow); transform: translateY(-1px); } }
 .worry.close { color: #c02c14; }
 .worry em { font-style: normal; color: #1d6b34; }
 @keyframes down { 0%, 25% { stroke: var(--brow); transform: translateY(-7px) scale(1.35); } 60% { stroke: #2fa84f; transform: translateY(4px); } 100% { transform: none; } }
@@ -448,3 +450,6 @@ main:has(> .back) { padding-top: 0; }
 [data-room="wide"] .peek img { width: 3rem; height: 3.6rem; }
 /* On a laptop it hangs under its own button, off to the side. */
 @media (min-width: 800px) { :root:not([data-h~="squat"]) .peek { position: absolute; right: 1rem; top: 4.4rem; width: 18rem; } }
+/* Trouble goes over the doormat on a phone, and in place of the pitch on its side, so it never pushes the button off the bottom. */
+@media (max-width: 799px) { .front .sheet { position: relative; } .sheet > .error { position: absolute; z-index: 5; bottom: calc(100% + 0.5rem); left: 1rem; right: 1rem; text-align: center; font-size: 1rem; } }
+@media (min-width: 800px) { [data-h~="squat"] .sheet:has(> .error) > p:not(.error) { display: none; } [data-h~="squat"] .sheet > .error { padding: 0.25rem 0.4rem; font-size: 0.82rem; } }

@@ -8,8 +8,8 @@ export type Person = {
   /** For whoever draws them or gives them a voice. */
   look: string;
   they: "he" | "she";
-  /** Each name, and an everyday word it sounds a bit like. */
-  sounds: Record<string, string>;
+  /** Each name, and an everyday word you'd hear as a rhyme, or nearly. Null if there isn't a fair one. */
+  sounds: Record<string, string | null>;
   /** Syllables, for the names everybody says the same way. */
   beats: Record<string, number>;
   names: string[];
@@ -42,8 +42,8 @@ export const PEOPLE: Record<PersonId, Person> = {
     look: "A cheerful man in his sixties, cardigan, slippers, holding something of yours.",
     they: "he",
     sounds: {
-      Keith: "teeth", Clive: "five", Trevor: "clever", Gordon: "warden", Winston: "piston", Desmond: "diamond", Vikram: "tram",
-      Stavros: "albatross", Omar: "guitar", Derek: "generic", Leroy: "corduroy", Mehmet: "helmet", Dougal: "bugle", Colin: "pollen",
+      Keith: "teeth", Clive: "five", Trevor: "clever", Gordon: "warden", Winston: "piston", Desmond: null, Vikram: "tram",
+      Stavros: null, Omar: "guitar", Derek: "generic", Leroy: "corduroy", Mehmet: "helmet", Dougal: "bugle", Colin: "pollen",
     },
     beats: { Keith: 1, Clive: 1, Trevor: 2, Gordon: 2, Winston: 2, Desmond: 2, Vikram: 2, Stavros: 2, Omar: 2, Derek: 2, Leroy: 2, Mehmet: 2, Dougal: 2, Colin: 2 },
     hellos: ["Only me!", "Evening!", "Ah, there you are!"],
@@ -102,8 +102,8 @@ export const PEOPLE: Record<PersonId, Person> = {
     look: "A big, friendly man in his thirties, vest in all weathers, towel round his neck, protein shaker.",
     they: "he",
     sounds: {
-      Kofi: "toffee", Jamal: "canal", Dylan: "villain", Marcus: "circus", Callum: "album", Rhys: "fleece", Connor: "honour",
-      Diego: "Lego", Wayne: "drain", Danny: "canny", Femi: "semi", Tyrone: "headphone", Gareth: "carrot", Bruno: "you know",
+      Kofi: "toffee", Jamal: "canal", Dylan: "villain", Marcus: null, Callum: null, Rhys: "fleece", Connor: "honour",
+      Diego: null, Wayne: "drain", Danny: "canny", Femi: "semi", Tyrone: "headphone", Gareth: "carrot", Bruno: "you know",
     },
     beats: { Kofi: 2, Jamal: 2, Dylan: 2, Marcus: 2, Callum: 2, Rhys: 1, Connor: 2, Diego: 3, Wayne: 1, Danny: 2, Femi: 2, Tyrone: 2, Gareth: 2, Bruno: 2 },
     hellos: ["Alright!", "Oh, brilliant, you're in!", "It's only me!"],
@@ -163,7 +163,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     they: "she",
     sounds: {
       Margaret: "target", Deborah: "zebra", Helen: "melon", Sunita: "cheetah", Monique: "antique", Bridget: "fidget", Philippa: "kipper",
-      Carmen: "barman", Beatrice: "mattress", Siobhan: "yawn", Geraldine: "tambourine", Leila: "sailor", Parveen: "machine",
+      Carmen: "barman", Beatrice: null, Siobhan: "yawn", Geraldine: "tambourine", Leila: "sailor", Parveen: "machine",
       Thandi: "handy", Soraya: "papaya",
     },
     beats: { Helen: 2, Sunita: 3, Monique: 2, Bridget: 2, Philippa: 3, Carmen: 2, Siobhan: 2, Geraldine: 3, Leila: 2, Parveen: 2, Thandi: 2, Soraya: 3 },

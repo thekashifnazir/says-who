@@ -8,6 +8,7 @@ import { useClock } from "./clock";
 import { playerKey } from "./keys";
 import { pic } from "./pic";
 import { Menu } from "./Menu";
+import { useAsking } from "./partner";
 import { useTheirVoice } from "./speak";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
@@ -80,13 +81,14 @@ export function StillThere({ code, me }: { code: string; me: "you" | "them" }) {
 
 /** The friend's side: they are the person at the door, with a secret name and somebody fishing for it. */
 export function Hider({ game, go }: { game: GameView; go: Go }) {
-  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), { left, partner } = useClock(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
+  const reply = useMutation(api.games.reply), { busy, run, error } = useJob(), { left, partner, stopped } = useClock(game), talking = useMumbling(), offline = useOffline(), ask = useArrive<HTMLDivElement>();
   const { code, name, person } = game, here = game.phase === "introduce", key = playerKey();
   const asked = game.lines.findLast((l) => l.who === "you"), yours = game.lines.filter((l) => l.who === "them"), last = yours.at(-1);
   const from = (yours.length * 3) % DODGES.length; // three new ones after every reply
   const send = (words: string) => run(() => reply({ code, key, words }));
-  const words = here ? "“Er… this is…”" : asked ? asked.text : "Say hello. You’ve known them for six years.";
+  const words = here ? (stopped && game.aside ? game.aside.text.replaceAll("...", "…").replaceAll("'", "’") : "“Er… this is…”") : asked ? asked.text : "Say hello. You’ve known them for six years.";
   useTheirVoice(game);
+  useAsking(game);
   useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null, reading: false });
   return (
     <section className="play hider">
@@ -95,7 +97,7 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
         <div className="when"><Path left={left} partner={partner} here={here} whose="their" /><StillThere code={code} me="them" /></div>
         <div className="secret"><span>Your secret name</span><strong className={name && name.length > 7 ? "long" : ""}>{name}</strong><span>Don’t let them get it.</span></div>
       </div>
-      <div ref={ask} tabIndex={-1} className={`ask ${words.length > 110 ? "long" : ""}`} aria-live="polite"><span>{asked || here ? "They said" : "They’re at the door"}</span><p>{words}</p></div>
+      <div ref={ask} tabIndex={-1} className={`ask ${words.length > 110 ? "long" : ""}`} aria-live="polite"><span>{here && stopped ? "Their partner said" : asked || here ? "They said" : "They’re at the door"}</span><p>{words}</p></div>
       <div className="gap" />
       <div className="controls">
         <Signal />{error}
