@@ -218,7 +218,7 @@ export class Person {
   private paper = newspaper(); private lift = 0; private puff: T.Mesh;
   private a = new T.Vector3(); private q = new T.Quaternion(); private e = new T.Euler();
   private glance = { x: 0, until: 0, next: 3 };
-  /** How much there is of their body, head and arms, 0 to 1, while they're being made. */
+  /** How much there is of their body, face and arms, 0 to 1, while they're being made. */
   private grown = [1, 1, 1];
   constructor(readonly id: Who, seen?: Seen) {
     const l = (this.l = id === "guest" ? guest(seen?.look, seen?.they === "she") : MAKERS[id]()); this.grown = this.grown.map((_, i) => ((seen?.made ?? 9) > i ? 1 : 0));
@@ -295,6 +295,7 @@ export class Person {
       want.lx += (m.lx - want.lx) * m.lk; want.ly += (m.ly - want.ly) * m.lk; want.lz += (m.lz - want.lz) * m.lk;
       want.rx += (m.rx - want.rx) * m.rk; want.ry += (m.ry - want.ry) * m.rk; want.rz += (m.rz - want.rz) * m.rk;
       quick = Math.max(quick, m.rate);
+      if (s.closed && l.manner) b.z = Math.min(b.z, 0.3); // there may be a dog in the way
       if (!s.closed) { // it's their head that has to stay in the gap, and tipping over moves that as well
         const tipped = l.headY * Math.sin(b.roll), near = 1 - Math.max(0, b.z) * 0.12; b.x = Math.min(room.right * near, Math.max(-room.left * near, b.x - tipped)) + tipped;
         const most = s.partner >= 1 ? Math.min(0.35, room.lean) : room.lean; // more buttons once your partner's here
@@ -337,9 +338,9 @@ export class Person {
     // Up against the glass everything goes flat, the nose most of all.
     l.head.scale.set(1 + m.press * 0.1, 1, 1 - m.press * 0.24); l.nose.scale.set(1 + m.press * 0.75, 1 + m.press * 0.35, 1 - m.press * 0.55);
     l.arms[0].reach(p.lx + w(1.9) * 0.01, p.ly + w(1.9, 0.4) * 0.02, p.lz); l.arms[1].reach(p.rx, p.ry + w(1.9, 0.9) * 0.02, p.rz);
-    if (this.id === "guest") { // up they come: a body, then a head, then arms
-      const g = this.grown, [body, head, arms] = g; for (let i = 0; i < 3; i++) g[i] = ease(g[i]!, s.made > i ? 1 : 0, still ? 1e4 : 5, dt);
-      this.lean.scale.set(0.6 + body! * 0.4, Math.max(0.001, body!), 0.6 + body! * 0.4); l.head.scale.multiplyScalar(Math.max(0.001, head!)); l.limbs!.scale.setScalar(Math.max(0.001, arms!)); this.paper.visible = arms! > 0.9;
+    if (this.id === "guest") { // up they come: a lump, then it opens its eyes, then it finds its hands
+      const g = this.grown, [body, face, arms] = g; for (let i = 0; i < 3; i++) g[i] = ease(g[i]!, s.made > i ? 1 : 0, still ? 1e4 : 5, dt);
+      this.lean.scale.set(0.6 + body! * 0.4, Math.max(0.001, body!), 0.6 + body! * 0.4); l.face.group.visible = face! > 0.05; l.face.group.scale.y = Math.max(0.001, face!); l.nose.scale.multiplyScalar(Math.max(0.001, face!)); l.limbs!.scale.setScalar(Math.max(0.001, arms!)); this.paper.visible = arms! > 0.9;
     }
     l.extra?.(t, dt, s, m);
     // The paper: out of the pocket and up in front. The mug or the shaker's behind it for now.
