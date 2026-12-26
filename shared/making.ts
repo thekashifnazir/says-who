@@ -12,7 +12,7 @@ import { heard, LOVES, noWith, pickBy, refuses, type No } from "./heard.ts";
 import { READY_GUESTS } from "./readyguests.ts";
 import { says } from "./names.ts";
 import { FIRST_NAMES, namesSomebody } from "./smalltalk.ts";
-import { mentions } from "./who.ts";
+import { loveOf, mentions } from "./who.ts";
 
 export { keenOn, refuses } from "./heard.ts";
 
@@ -55,40 +55,33 @@ RULES
 - It's dark, and near Christmas. No spring, summer, morning or afternoon.`;
 const LAST = `For every line, think of the first version that comes to you, and write a better one.`;
 
-export const MAKE_LIFE = `${CORE}
+/** Asked for in four short pieces, so nobody waits for one long one. The first two are all that's needed for a knock, and the rest can come while they're talking. */
+const piece = (what: string, keys: Parameters<typeof shown>[1], json: string, withCards = false) => `${CORE}
 
-WRITE THESE
-"no": normally "". If who they are is really family, a partner, a child, somebody famous or named, or not a person, put "family" or "famous". If what they love is cruel, sexual, illegal, religious or political, put "unkind". Then leave the rest out.
-"manner": 30 to 45 words to the actor. Start with the word you're given for how they talk. Then how they treat the job and the hobby, and what they do when they're pleased. It says "you", as in the examples.
-"look": hat, face, top, holds and pet from the lists, to suit the job and the hobby. A pet only if they love that animal. topColour, 0 to 7.
-"bits": ten things about them, 8 to 22 words each, all different subjects, in this order:
- 1 the hobby, and they've gone too far with it at home. 2 the job, using something from the hobby. 3 the hobby, using something from the job. 4 a competition or a certificate. 5 something nice they've misunderstood.
- 6 the job, and a small thing they're very strict about. 7 something they did once, and other people are still dealing with it. 8 a secret at work. 9 nothing to do with either: a habit at home. 10 nothing to do with either: something in their coat or their car.
-"places": four places where their own name would be written, called out or signed. "trick" is "label" if it's written there, "call" if people shout it, "sign" if they sign it. "place" is said to them, with "your". "hint" is said by them, with "my", and carries on from "Ask me". The first two are about the hobby and have its name in them, and the second's a "call". No parcels, mugs or phones.
+WRITE THESE, and nothing else
+${what}
 
 TWO THAT ARE RIGHT, written by hand. Be as good, and use nothing of theirs:
-${READY_GUESTS.slice(0, 2).map((g) => shown(g, ["manner", "bits", "places"])).join("\n\n")}
+${READY_GUESTS.slice(0, 2).map((g) => shown(g, keys, withCards)).join("\n\n")}
 
 ${LAST}
-JSON only: {"no":"","manner":"","look":{"hat":"","face":"","top":"","holds":"","pet":"","topColour":0},"bits":[],"places":[{"place":"","trick":"","hint":""}]}`;
-
-export const MAKE_SAYS = `${CORE}
-
-WRITE THESE
-"hellos": three, 2 to 5 words each, the way only they'd say it.
+JSON only: ${json}`;
+export const MAKE_WHO = piece(`"no": normally "". If who they are is really family, a partner, a child, somebody famous or named, or not a person, put "family" or "famous". If what they love is cruel, sexual, illegal, religious or political, put "unkind". Then leave the rest out.
+"manner": 30 to 45 words to the actor. Start with the word you're given for how they talk. Then how they treat the job and the hobby, and what they do when they're pleased. It says "you", as in the examples.
+"look": hat, face, top, holds and pet from the lists, to suit the job and the hobby. A pet only if they love that animal. topColour, 0 to 7.
+"places": four places where their own name would be written, called out or signed. "trick" is "label" if it's written there, "call" if people shout it, "sign" if they sign it. "place" is said to them, with "your". "hint" is said by them, with "my", and carries on from "Ask me". The first two are about the hobby and have its name in them, and the second's a "call". No parcels, mugs or phones.`, ["manner", "places"], `{"no":"","manner":"","look":{"hat":"","face":"","top":"","holds":"","pet":"","topColour":0},"places":[{"place":"","trick":"","hint":""}]}`);
+export const MAKE_HELLO = piece(`"hellos": three, 2 to 5 words each, the way only they'd say it.
 "openers": five first lines at the door, 12 to 24 words each: a quick hello, why they've come, and the turn. Each one names the hobby, or the main thing in it: the bird, the truck, the shield. In this order:
  1 the player was once polite about the hobby, and they've taken it to heart. 2 the player left something behind, and they've used it for the hobby. 3 something to do with the hobby has ended up at the player's house. 4 they've done the player a favour nobody asked for, with the hobby's things or the job's. 5 any other reason, and it's a tiny emergency.
-"cards": notes through the player's door afterwards, 6 to 18 words each, about whether they got MY name right. It's my name, on my things, never theirs on anything, so call it "it" and don't say "your name". Each is a different joke, and every one names the hobby, or the main thing in it: the bird, the truck, the shield. It has to sound natural. No hello and no sign-off.
+"bits": two odd things about them, 8 to 22 words each. The first's about the job, and the second's nothing to do with the job or the hobby.`, ["hellos", "openers", "bits"], `{"hellos":[],"openers":[],"bits":[]}`);
+export const MAKE_BITS = piece(`"bits": ten things about them, 8 to 22 words each, all different subjects, in this order:
+ 1 the hobby, and they've gone too far with it at home. 2 the job, using something from the hobby. 3 the hobby, using something from the job. 4 a competition or a certificate. 5 something nice they've misunderstood.
+ 6 the job, and a small thing they're very strict about. 7 something they did once, and other people are still dealing with it. 8 a secret at work. 9 nothing to do with either: a habit at home. 10 nothing to do with either: something in their coat or their car.`, ["bits"], `{"bits":[]}`);
+export const MAKE_CARDS = piece(`"cards": notes through the player's door afterwards, 6 to 18 words each, about whether they got MY name right. It's my name, on my things, never theirs on anything, so call it "it" and don't say "your name". Each is a different joke, and every one names the hobby, or the main thing in it: the bird, the truck, the shield. It has to sound natural. No hello and no sign-off.
  "right", three: you got my name right, so here's who I told, what I've given you, and how I got carried away.
  "wrong", three: you got it wrong. How long I've been good to you, with a number. What of mine I've changed to what they called me, and how that went. What I did when I got home.
  "caught", two: I found out you didn't know it. Where it's been written all along. What this would be in my line of work, or in the hobby.
- "silent", two: you just stood there and said nothing. What takes less time than that, in my job. What I got done while I waited.
-
-TWO THAT ARE RIGHT, written by hand. Be as good, and use nothing of theirs:
-${READY_GUESTS.slice(0, 2).map((g) => shown(g, ["hellos", "openers"], true)).join("\n\n")}
-
-${LAST}
-JSON only: {"hellos":[],"openers":[],"cards":{"right":[],"wrong":[],"caught":[],"silent":[]}}`;
+ "silent", two: you just stood there and said nothing. What takes less time than that, in my job. What I got done while I waited.`, [], `{"cards":{"right":[],"wrong":[],"caught":[],"silent":[]}}`, true);
 
 const wordsIn = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 const tidy = (s: unknown) => (typeof s === "string" ? s : "").replace(/[’‘]/g, "'").replace(/\s*[—–;]\s*/g, ", ").replace(/["“”*_#]/g, "").replace(/…/g, "...").replace(/\s+/g, " ").trim();
@@ -115,6 +108,8 @@ export function nameFor(guest: Pick<Guest, "they"> & Partial<Guest>, used: strin
 /** Short enough to print on a bag, or not there at all. */
 const printed = (love: string) => { const cut = [love, love.split(" ").at(-1)!, love.split(" ")[0]!].find((l) => l.length <= 13); return cut ? { love: cut.toLowerCase() } : {}; };
 
+const fillCards = (love: string): Guest["cards"] => { const put = (l: string) => l.replaceAll("{love}", love); return { right: ANY_CARDS.right.map(put), wrong: ANY_CARDS.wrong.map(put), caught: ANY_CARDS.caught.map(put), silent: ANY_CARDS.silent.map(put) }; };
+
 /** Who they are before Claude's had a say, all ours. It's also what fills the gaps. */
 export function plainGuest(words: string, chance: () => number = Math.random): { guest: Guest; love: string } {
   const got = heard(words)!, love = got.love || pickBy(LOVES, words), they = got.they ?? chosen(["he", "she"] as const, chance);
@@ -125,7 +120,7 @@ export function plainGuest(words: string, chance: () => number = Math.random): {
     look: { ...printed(love), head: chosen(HEADS, chance), hair, hat: "none", face: "none", top: "jumper", holds: "bag", pet: "none", skin: Math.floor(chance() * 6) as 0, hairColour: Math.floor(chance() * 6) as 0, topColour: Math.floor(chance() * 8) as 0 },
     manner: put(ANY_MANNER), bits: ANY_BITS.map(put), hellos: [...ANY_HELLOS], openers: ANY_OPENERS.map(put),
     places: ANY_PLACES.map((p) => ({ ...p, place: put(p.place), hint: put(p.hint) })),
-    cards: { right: ANY_CARDS.right.map(put), wrong: ANY_CARDS.wrong.map(put), caught: ANY_CARDS.caught.map(put), silent: ANY_CARDS.silent.map(put) },
+    cards: fillCards(love),
   } };
 }
 
@@ -173,12 +168,12 @@ export function askFor({ title, line, they }: Pick<Guest, "title" | "line" | "th
 LISTS. hat: ${HATS.join(", ")}. face: ${FACES.join(", ")}. top: ${TOPS.join(", ")}. holds: ${HOLDS.join(", ")}. pet: ${PETS.join(", ")}.`;
 }
 
-/** Asks for both halves at once. If only one comes back, that'll do: ours fill in the other. */
-export async function written(about: string, ask: AskModel): Promise<Record<string, unknown>> {
-  const [life, says] = await Promise.allSettled([MAKE_LIFE, MAKE_SAYS].map(async (system) => readJson(await ask(system, about)) ?? readJson(await ask(system, about)))) /* now and then it forgets a comma, and it's quick */;
-  const [a, b] = [says!, life!].map((h) => (h.status === "fulfilled" ? h.value : null));
-  if (!a && !b) throw new Error("Nothing to read");
-  return { ...a, ...b };
+/** Asks for some of the pieces, all at once. Any that don't come back are filled with ours. Two of them write odd things, so those are added together. */
+export async function written(about: string, ask: AskModel, pieces = [MAKE_WHO, MAKE_HELLO, MAKE_BITS, MAKE_CARDS]): Promise<Record<string, unknown>> {
+  // Now and then it forgets a comma, and it's quick, so it gets a second go.
+  const got = (await Promise.allSettled(pieces.map(async (system) => readJson(await ask(system, about)) ?? readJson(await ask(system, about))))).map((h) => (h.status === "fulfilled" ? h.value : null));
+  if (got.every((g) => !g)) throw new Error("Nothing to read");
+  return { ...Object.assign({}, ...got), bits: got.flatMap((g) => list(g?.bits)) };
 }
 
 /** Claude's a better judge of a line than a writer of one, so it's asked which to leave out. If it's slow or no help, they all stay. */
@@ -195,14 +190,39 @@ export async function edited(guest: Guest, about: string, ask: AskModel, wait = 
   return { ...guest, bits: keep("bits"), openers: keep("openers"), cards: { right: keep("right"), wrong: keep("wrong"), caught: keep("caught"), silent: keep("silent") } };
 }
 
-/** The one for the server. Throws NotThem if it can't be them, and anything else means the AI was no help, so use `nearest`. */
-export async function makeGuest(words: string, ask: AskModel, chance: () => number = Math.random): Promise<Guest> {
+type Began = { plain: ReturnType<typeof plainGuest>; about: string };
+/** Turns down what it should, and sorts out everything that's ours. */
+function begin(words: string, chance: () => number): Began {
   const no = refuses(words);
   if (no) throw new NotThem(no);
-  const plain = plainGuest(words, chance), about = askFor(plain.guest, plain.love, chance), wrote = await written(about, ask), why = typeof wrote.no === "string" ? wrote.no.trim() : "";
+  const plain = plainGuest(words, chance);
+  return { plain, about: askFor(plain.guest, plain.love, chance) };
+}
+function checked(wrote: Record<string, unknown>, { plain }: Began, words: string): Guest {
+  const why = typeof wrote.no === "string" ? wrote.no.trim() : "";
   // If it's the hobby that won't do, it isn't offered again.
   if (why) throw new NotThem(noWith(/family/i.test(why) ? "Not family, you really should know that one." : /famous/i.test(why) ? "Nobody famous. They'd be recognised." : "Maybe not that one.", /unkind/i.test(why) ? plain.guest.title : words));
-  return edited(dressed(wrote, plain), about, ask);
+  return dressed(wrote, plain);
+}
+
+/** All of them in one go. Throws NotThem if it can't be them, and anything else means the AI was no help, so use `nearest`. */
+export async function makeGuest(words: string, ask: AskModel, chance: () => number = Math.random): Promise<Guest> {
+  const began = begin(words, chance);
+  return edited(checked(await written(began.about, ask), began, words), began.about, ask);
+}
+/** Only what's needed for a knock: how they look and talk, where their name is, and what they say first. The rest's ours till `finishGuest` has been. */
+export async function beginGuest(words: string, ask: AskModel, chance: () => number = Math.random): Promise<Guest> {
+  const began = begin(words, chance);
+  return checked(await written(began.about, ask, [MAKE_WHO, MAKE_HELLO]), began, words);
+}
+/** The rest of their odd things, and their cards, while they're already talking. Nothing that's been used changes: not the look, the name, or the places. If it can't, they're fine as they are. */
+export async function finishGuest(guest: Guest, ask: AskModel): Promise<Guest> {
+  const love = loveOf(guest), ours = ANY_BITS.map((b) => b.replaceAll("{love}", love)), own = guest.bits.filter((b) => !ours.includes(b));
+  const about = `WHO, as the player puts it: ${guest.title}\nWHAT THE PLAYER SAID ABOUT THEM: ${guest.line}\nTHE HOBBY: ${love}\nTHEY ARE: ${guest.they}\nHOW THEY TALK, told to them: ${guest.manner}\nTHEY'VE SAID ALREADY, so don't use it again: ${JSON.stringify([...guest.openers, ...own])}`;
+  try {
+    const wrote = await written(about, ask, [MAKE_BITS, MAKE_CARDS]), more = dressed({ ...wrote, bits: [...own, ...list(wrote.bits)] }, { guest: { ...guest, bits: ours, cards: fillCards(love) }, love });
+    return edited({ ...guest, bits: more.bits, cards: more.cards }, about, ask);
+  } catch { return guest; }
 }
 
 /** Whichever of ours is most like who they asked for. */

@@ -446,6 +446,7 @@ function freshest(from: string[], input: Asked, was: SoFar): string[] {
 function remark(text: string, clue: Clue, input: Asked, was: SoFar, seed: number): string {
   // If it's got a second sentence already, that's plenty.
   if (clue === "beats" || clue === "vowels" || clue === "start" || words(text) > 9 || (text.replace(/^\W*(yes|no|it is|there|there you go|mine|hello)\b[^.!]{0,8}[.!] /i, "").match(/[.!?…]+(\s|$)/g) ?? []).length > 1) return text;
+  if (typeof input.person !== "string") return `${text.replace(/([^.!?…])$/, "$1.")} ${oddBit(input, was, BY_EAR - words(text), seed)}`;
   const fresh = READY[idOf(input.person)].after[clue].filter((r) => words(text) + words(r) <= BY_EAR && !was.lines.some((l) => l.text.includes(r)));
   return fresh.length ? `${text.replace(/([^.!?…])$/, "$1.")} ${pick(fresh, seed)}` : text;
 }
@@ -463,7 +464,7 @@ function ready(outcome: Outcome, input: Asked, was: SoFar, clue: Clue | undefine
   if (outcome === "chat" || outcome === "news") {
     // Without the AI, it has to be something that fits whatever they said.
     // Somebody made up has odd things of their own to say, and they beat any line that fits anybody.
-    const own = typeof input.person === "string" || asksKin(input.said) || !(HOW_ARE_YOU.test(input.said) || !/\?/.test(input.said)) ? [] : input.person.bits.filter((b) => words(b) <= 20).map((b) => `${HOW_ARE_YOU.test(input.said) ? "Not bad, thanks." : "Well, quite."} ${b[0]!.toUpperCase()}${b.slice(1)}.`);
+    const own = typeof input.person === "string" || asksKin(input.said) || !(HOW_ARE_YOU.test(input.said) || !/\?/.test(input.said)) ? [] : ownBits(input, was, 21).map((b) => `${HOW_ARE_YOU.test(input.said) ? "Not bad, thanks." : "Well, quite."} ${b[0]!.toUpperCase()}${b.slice(1)}.`);
     const from = own.length ? own : was.up?.words.test(input.said) && /\?/.test(input.said) ? was.up.doing : asksKin(input.said) ? lines.kin : outcome === "chat" && HOW_ARE_YOU.test(input.said) ? lines.chat : /\?/.test(input.said) ? lines.ask : onStory(input) ? lines.news : lines.nod;
     const left = unsaid(from), fresh = lately(left, input, was.past);
     return fill(pick(fresh.length ? fresh : left.length ? left : unsaid([...lines.nod, ...lines.kin]).concat(from), seed), input);
@@ -719,7 +720,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     // About the story first, if there is one, and then anything he's not said to them lately.
     const aboutIt = input.first && person === "neighbour" ? WHY_CHAT : !story ? [] : was.lines.some((l) => l.who === "them" && l.text.includes(story.slice(0, 24))) ? feels.told : feels.paper, left = [...aboutIt, ...(input.first && person === "neighbour" ? [] : feels.any)].map((l) => withLove(l, person));
     // What they love comes into at least one clue, whoever wrote it.
-    if (end === "clue" && clue !== "start" && owesLove(input, was) && !mentions(loveOf(person as Guest), line)) line = `${short()} ${loveBit(input, was, BY_EAR - words(short()), seed)}`;
+    if (end === "clue" && clue !== "start" && owesLove(input, was) && !mentions(loveOf(person as Guest), line)) line = `${short()} ${oddBit(input, was, BY_EAR - words(short()), seed)}`;
     if (fishy && end !== "caught") {
       // The one sentence with the clue in it, if that's what it takes to fit.
       const only = short().split(SENTENCES).find((l) => end === "clue" && gives(clue!, l, name, person)), least = Math.min(...FISHY[idOf(person)].map(words));
@@ -828,7 +829,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     const at = look?.where ? `Here, look, on ${place.place.replace(/\byour\b/g, "my")}.` : "", now = ripe(input, was), next = habit.find(tellable), slips = now === "slip" || (!next && was.good >= 2 && padded(input));
     if (now === "start") return finish("clue", read, pick(freshest(stopsShort(person, read.form as Form), input, was), seed), "start");
     if (slips || next) {
-      const start = `${at} ${pick(freshest(slips ? SLIPS_ON[trick] : waysAt(trick, next!), input, was), seed)}`.trim(), spare = `${start} ${loveBit(input, was, BY_EAR - words(fill(start, input)), seed >>> 3)}`;
+      const start = `${at} ${pick(freshest(slips ? SLIPS_ON[trick] : waysAt(trick, next!), input, was), seed)}`.trim(), spare = `${start} ${oddBit(input, was, BY_EAR - words(fill(start, input)), seed >>> 3)}`;
       const line = !slips && was.row + 1 >= limitFor(person, input.first) ? start : await remarkAfter(start, fill(spare, input), input, was, ask, waits[0]!, `It's about ${place.place.replace(/\byour\b/g, "your own")}.`);
       return finish(slips ? "slip" : "clue", read, line, slips ? undefined : next);
     }
@@ -908,6 +909,8 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   }
   if (!forced && !was.out && first && was.given(first)) return finish("told", as("partial"), null); // they've had that one
 
+  // A plain answer from somebody made up isn't enough by itself, so they add something odd of their own.
+  const oddly = (text: string, plain: boolean) => { const more = plain && words(text) < 10 ? ownBits(input, was, BY_EAR - words(text)) : []; return more.length ? `${text.replace(/([^.!?…])$/, "$1.")} ${pick(more, seed).replace(/^./, (c) => c.toUpperCase())}.` : text; };
   const system = `${PROMPT}\n\nYOU ARE: ${personOf(person).voice}${tonightSays(input)}`;
   const user = brief(input, heard, was, (form) => clueIn(form, true), right, forced, seed);
   let read: Read | null = null, wrong: string | null = null;
@@ -939,7 +942,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       // Not the time for a question, so leave it off.
       if ((outcome === "chat" || outcome === "news") && !mayAsk(input, was, seed)) text = text.replace(/(?<=[.!])\s+[^.!?]+\?$/, "");
       const why = wrongWith(text, outcome, clue, formOf(read), input, was);
-      if (!why) return finish(outcome, read, outcome === "clue" ? again(clue!) ?? remark(text, clue!, input, was, seed) : text, undefined, text);
+      if (!why) return finish(outcome, read, outcome === "clue" ? again(clue!) ?? remark(text, clue!, input, was, seed) : oddly(text, line === got.plain && (outcome === "chat" || outcome === "news")), undefined, text);
       if (input.count) input.count.thrown++;
       wrong ??= why;
     }
@@ -963,11 +966,16 @@ function toTheClue(line: string, clue: Clue, input: Asked): string {
 /** A guest's first clue has what they love in it, if nothing they've said since hello has. */
 const owesLove = ({ person, said }: Asked, was: SoFar) => typeof person !== "string" && !was.lines.some((l) => l.who === "them" && l.mood === "proud" && mentions(loveOf(person), l.text)) && !mentions(loveOf(person), said);
 
-/** Something of theirs about what they love, straight after a clue: "Just a big T. Anyway, I entered a ferret race and came second." */
-function loveBit(input: Asked, was: SoFar, room: number, seed: number): string {
+/** Their own odd things that they've not brought up yet, and that there's room for. */
+function ownBits(input: Asked, was: SoFar, room: number): string[] {
+  if (typeof input.person === "string") return [];
+  return input.person.bits.filter((b) => words(b) < room && !repeatsPhrase(b, was.lines) && !echoes(b, was.lines));
+}
+/** After a clue: "Just a big T. Anyway, I entered a ferret race and came second." It's what they love if that's not come up, and anything at all once it has. */
+function oddBit(input: Asked, was: SoFar, room: number, seed: number): string {
   if (typeof input.person === "string") return "";
-  const love = loveOf(input.person), own = input.person.bits.filter((b) => mentions(love, b) && words(b) < room && !was.lines.some((l) => shares(b, l.text) && echoes(b, [l])));
-  return own.length ? `Anyway, ${lower(pick(own, seed))}.` : pick(LOVE_IT, seed).replace("{love}", love);
+  const love = loveOf(input.person), all = ownBits(input, was, room), about = owesLove(input, was) ? all.filter((b) => mentions(love, b)) : all;
+  return about.length ? `${pick(["Anyway,", "By the way,", "Sorry, my mind's gone,"], seed >>> 5)} ${lower(pick(about, seed))}.` : pick(LOVE_IT, seed).replace("{love}", love);
 }
 const lower = (s: string) => (/^I\b/.test(s) ? s : s[0]!.toLowerCase() + s.slice(1));
 
