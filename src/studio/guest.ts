@@ -66,7 +66,7 @@ function hair(kind: GuestLook["hair"], s: Skull, c: number, tie: number, covered
   if (kind === "rollers") for (const [x, yy, z, r] of [[-0.42, 0.9, 0.3, 0.3], [0, 1.0, 0.34, 0], [0.42, 0.9, 0.3, -0.3], [-0.26, 1.16, -0.05, 0.2], [0.26, 1.16, -0.05, -0.2]] as const) { const at0 = [x * (W / 0.8), yy * (H / 0.82), z] as const, turn = [0, 0, PI / 2 + r] as const; g.add(at(tube(0.16, 0.16, 0.36, 16), tie, ...at0, "thin", turn), at(tube(0.18, 0.18, 0.16, 16), c, ...at0, "thin", turn)); }
 }
 
-function hat(kind: GuestLook["hat"], s: Skull, felt: number, tint: number, g: T.Group) {
+function hat(kind: GuestLook["hat"], s: Skull, felt: number, tint: number, bald: boolean, g: T.Group) {
   // Clear of the eyebrows, even the one that goes up: that's how you know you're in trouble.
   const y = s.face.browY + (kind === "hardhat" ? 0.41 : kind === "headband" || kind === "goggles" ? 0.31 : 0.35), r = s.half(y - 0.1) + 0.11, d = (r / s.W) * s.D * 1.04, dome = (h: number, k = 1, n = 2.4) => squircle(r * k, h, d * k, n);
   switch (kind) {
@@ -78,12 +78,12 @@ function hat(kind: GuestLook["hat"], s: Skull, felt: number, tint: number, g: T.
     }
     case "bobble": g.add(at(dome(0.46), tint, 0, y + 0.14, 0, "thick"), at(squircle(r * 1.07, 0.14, d * 1.07, 3), CREAM, 0, y, 0), at(ball(0.21, 18), CREAM, 0.02, y + 0.7, 0)); return;
     case "cap": g.add(at(dome(0.44, 1.02), tint, 0, y + 0.08, -0.02, "thick"), at(squircle(r * 0.72, 0.055, 0.36, 2.6), tint, 0, y - 0.02, d + 0.1, "thin", [0.12, 0, 0]), at(ball(0.06, 10), CREAM, 0, y + 0.53, -0.02)); return;
-    case "beret": g.add(at(squircle(r * 1.34, 0.21, d * 1.28, 2.2), tint, -0.1, y + 0.2, 0, "thick", [-0.08, 0, 0.19]), at(squircle(r * 1.02, 0.08, d * 1.02, 3), mix(tint, INK, 0.35), 0, y + 0.02, 0), at(rod(0.04, 0.1), tint, -0.16, y + 0.45, 0, "thin", [0, 0, 0.2])); return;
+    case "beret": g.add(at(squircle(r * 1.27, 0.21, d * 1.24, 2.2), tint, -0.1, y + 0.2, 0, "thick", [-0.08, 0, 0.19]), at(squircle(r * 1.02, 0.08, d * 1.02, 3), mix(tint, INK, 0.35), 0, y + 0.02, 0), at(rod(0.04, 0.1), tint, -0.16, y + 0.45, 0, "thin", [0, 0, 0.2])); return;
     case "chef": { const band = at(tube(r * 0.98, r * 0.95, 0.34, 30), WHITE, 0, y + 0.1, 0, "thick"); band.scale.z = d / r; g.add(band); for (const [x, yy, z, q] of [[-0.42, 0.5, 0.1, 0.33], [0.42, 0.5, 0.1, 0.33], [0, 0.6, 0.26, 0.36], [0, 0.66, -0.2, 0.42]] as const) g.add(at(ball(q, 20), WHITE, x * r * 1.2, y + yy, z)); return; }
     case "hardhat": g.add(at(dome(0.5, 1.03), YELLOW, 0, y + 0.02, -0.02, "thick"), at(squircle(r * 1.18, 0.05, d * 1.24, 2.4), YELLOW, 0, y - 0.03, 0.03), at(squircle(0.15, 0.57, d * 1.06, 2.5), mix(YELLOW, CORAL, 0.3), 0, y + 0.02, -0.02)); return;
     case "trilby": g.add(at(squircle(r * 1.36, 0.05, d * 1.32, 2.3), felt, 0, y, 0, "thick", [0.06, 0, 0.04]), at(squircle(r * 0.88, 0.38, d * 0.86, 3), felt, 0, y + 0.3, -0.02, "thick"), at(squircle(r * 0.92, 0.09, d * 0.9, 3.2), INK, 0, y + 0.1, -0.02, "none"), at(squircle(0.06, 0.24, 0.05, 2), CORAL, r * 0.78, y + 0.3, 0.16, "thin", [0, 0, -0.35])); return;
     case "headband": case "goggles": {
-      const w = s.half(y - 0.06) + 0.05, deep = (w / s.W) * s.D + 0.06; g.add(at(squircle(w, 0.1, deep, 2.8), kind === "goggles" ? INK : tint, 0, y - 0.04, 0));
+      const w = s.half(y - 0.06) + (bald ? 0.05 : 0.09), deep = (w / s.W) * s.D + (bald ? 0.06 : 0.17); g.add(at(squircle(w, 0.1, deep, 2.8), kind === "goggles" ? INK : tint, 0, y - 0.04, 0));
       if (kind === "goggles") for (const q of [-1, 1]) g.add(at(tube(0.21, 0.23, 0.16, 26), tint, q * 0.25, y + 0.05, deep - 0.03, "thin", [PI / 2 - 0.25, 0, 0]), at(tube(0.15, 0.15, 0.03, 22), SKY, q * 0.25, y + 0.03, deep + 0.05, "none", [PI / 2 - 0.25, 0, 0]));
     }
   }
@@ -128,7 +128,7 @@ function clothes(kind: GuestLook["top"], c: number, surf: Surf, w: number, front
       for (const q of [-1, 1]) torso.add(at(squircle(0.19, 0.13, 0.09, 1.8), CORAL, q * 0.17, 1.93, 0.6, "thin", [0, 0, q * 0.12])); torso.add(at(ball(0.075, 12), CORAL, 0, 1.93, 0.65)); return { body: 0xfffdf8, sleeve: 0xfffdf8, cuff: 0xe7ebfb, legs: mix(c, INK, 0.6) };
     case "apron": add(cloth(surf, c, -0.62, 0.62, () => 0.52, () => -1.12, { lift: 0.04, order: 2 }), cloth(surf, dark, -0.34, 0.34, () => -0.28, () => -0.72, { lift: 0.07, order: 4 }));
       for (const q of [-1, 1]) add(cloth(surf, c, q * 0.47 - 0.08, q * 0.47 + 0.08, () => 0.98, () => 0.5, { lift: 0.04, order: 3 })); collar(shirt); return { body: 0xe3ecff, sleeve: 0xe3ecff, cuff: WHITE, legs: blue };
-    case "overalls": add(cloth(surf, c, -0.66, 0.66, () => 0.34, () => -1.12, { lift: 0.04, order: 2 }), cloth(surf, c, -0.99, 0.99, () => -0.5, () => -1.12, { lift: 0.035 }), cloth(surf, dark, -0.27, 0.27, () => 0.12, () => -0.22, { lift: 0.07, order: 4 }));
+    case "overalls": add(cloth(surf, c, -0.66, 0.66, () => 0.34, () => -1.12, { lift: 0.04, order: 2 }), cloth(surf, c, -0.88, 0.88, () => -0.5, () => -1.12, { lift: 0.035 }), cloth(surf, dark, -0.27, 0.27, () => 0.12, () => -0.22, { lift: 0.07, order: 4 }));
       for (const q of [-1, 1]) add(cloth(surf, c, q * 0.5 - 0.09, q * 0.5 + 0.09, () => 0.98, () => 0.3, { lift: 0.05, order: 3 }), at(ball(0.085, 14), BRASS, q * 0.5, 0.26, surf(0.5, 0.26) + 0.08)); return { body: shirt, sleeve: shirt, cuff: mix(shirt, INK, 0.12), legs: c };
     case "hivis": halves(0xe3f04a, 0.3, () => -0.98, 2);
       for (const y of [-0.12, -0.56]) add(cloth(surf, 0xdfe6f5, -0.95, 0.95, () => y, () => y - 0.17, { lift: 0.065, order: 4, edge: 0.02 })); add(cloth(surf, INK, -0.02, 0.02, () => 0.4, () => -0.98, { lift: 0.08, order: 6, edge: 0 })); return { body: c, sleeve: c, cuff: dark, legs: blue };
@@ -215,8 +215,8 @@ function pet(kind: Exclude<GuestLook["pet"], "none">, n: number, pocket: number)
       const c = [0xff8a3c, 0xff6fa0, 0xffd24a][n % 3]!, tail = at(new T.ConeGeometry(0.1, 0.16, 3), c, -0.17, 0, 0, "thin", [0, 0, -PI / 2]), swim = group(head), glass = (colour: number, opacity: number) => Object.assign(flat(colour), { transparent: true, opacity, depthWrite: false });
       head.add(at(squircle(0.15, 0.12, 0.07, 2.1), c, 0, 0, 0), tail); eye(0.06, 0.03, 0.055, 0.045);
       const edge = new T.Mesh(ball(0.425, 26), flat(INK)); (edge.material as T.Material).side = T.BackSide; const back = at(ball(0.4, 22), 0xbfe3ff, 0, 0, -0.12, "none"); back.scale.z = 0.5;
-      const water = new T.Mesh(new T.SphereGeometry(0.385, 26, 14, 0, PI * 2, PI * 0.4, PI * 0.6), glass(0x83cdff, 0.45)), shine = new T.Mesh(squircle(0.045, 0.11, 0.02, 2), flat(WHITE)); shine.rotation.z = 0.5;
-      g.add(edge, back, swim, water, new T.Mesh(ball(0.4, 26), glass(0xeaf6ff, 0.2)), at(ring(0.27, 0.035), WHITE, 0, 0.3, 0, "thin", [PI / 2, 0, 0]), put(shine, -0.2, 0.12, 0.34), ...([[-0.14, CORAL], [0.02, WHITE], [0.15, YELLOW]] as const).map(([x, k]) => at(ball(0.055, 8), k, x, -0.3, 0.12, "none")));
+      const water = new T.Mesh(new T.SphereGeometry(0.385, 26, 14, 0, PI * 2, PI * 0.4, PI * 0.6), glass(0x83cdff, 0.28)), shine = new T.Mesh(squircle(0.045, 0.11, 0.02, 2), flat(WHITE)); shine.rotation.z = 0.5;
+      g.add(edge, back, swim, water, new T.Mesh(ball(0.4, 26), glass(0xeaf6ff, 0.12)), at(ring(0.27, 0.035), WHITE, 0, 0.3, 0, "thin", [PI / 2, 0, 0]), put(shine, -0.2, 0.12, 0.34), ...([[-0.14, CORAL], [0.02, WHITE], [0.15, YELLOW]] as const).map(([x, k]) => at(ball(0.055, 8), k, x, -0.3, 0.12, "none")));
       return { g, sits: "arm", at: [0.04, 0.46, 0.1], from: [0.9, -0.4], live(t, dt, s) { alive(t, dt, s); const u = now.still ? 0.6 : t * 0.9; swim.position.set(cos(u) * 0.12, -0.02 + sin(u * 1.7) * 0.05 - now.duck * 0.12, 0.16); swim.rotation.y = now.still || sin(u) < 0 ? 0.12 : PI * 0.88; tail.rotation.y = now.still ? 0 : sin(t * 13) * 0.6; water.rotation.z = now.still ? 0 : sin(t * 2.3) * 0.07; } };
     }
   }
@@ -236,7 +236,7 @@ export function guest(seen?: GuestLook, she = false): Looks {
   const [nw, nh, nd] = ({ round: [0.18, 0.15, 0.16], tall: [0.115, 0.21, 0.17], square: [0.19, 0.14, 0.14], pear: [0.14, 0.13, 0.15] } as const)[k.head], nose = at(squircle(nw, nh, nd, 2.1), NOSE[k.skin]!, 0, f.eyeY - 0.23, s.surf(0, f.eyeY - 0.23) + 0.06); head.add(nose);
   if (k.hair !== "long") for (const q of [-1, 1]) head.add(at(squircle(0.145, 0.2, 0.12, 2.2), skin, q * (s.half(0) + 0.05), -0.03, -0.02));
   if (she) for (const q of [-1, 1]) head.add(at(ring(0.1, 0.03), BRASS, q * (s.half(0) + 0.1), -0.34, 0.06), at(ball(0.05, 10), BRASS, q * (s.half(0) + 0.1), -0.22, 0.08, "none"));
-  hair(k.hair, s, locks, two, !["none", "headband", "goggles"].includes(k.hat), head); hat(k.hat, s, mix(locks, 0x8a6a4a, 0.5), two, head); features(she && /beard|stub|mou/.test(k.face) ? "none" : k.face, s, locks, skin, head);
+  hair(k.hair, s, locks, two, !["none", "headband", "goggles"].includes(k.hat), head); hat(k.hat, s, mix(locks, 0x8a6a4a, 0.5), two, k.hair === "none", head); features(she && /beard|stub|mou/.test(k.face) ? "none" : k.face, s, locks, skin, head);
   const face = new Face(f, s.surf); head.add(face.group);
 
   const make = (q: number) => new Limb(limbs, { sleeve: dress.sleeve, skin, cuff: dress.cuff, thick: 0.185, fist: 0.225 }, new T.Vector3(q * (bw - 0.2), 1.72, 0.05)), arms: [Limb, Limb] = [make(-1), make(1)];
@@ -248,6 +248,7 @@ export function guest(seen?: GuestLook, she = false): Looks {
 
   const rest: Pose = busy ? { lx: -0.64, ly: 0.66, lz: 1.0, rx: 0.84, ry: 0.86, rz: 0.94 } : { lx: -0.62, ly: 0.7, lz: 0.98, rx: 0.86, ry: 1.0, rz: 0.92 };
   torso.add(limbs);
+  if (!seen) it.g.visible = badge.visible = false;
   if (!seen) for (const o of [torso, head]) o.traverse((m) => { if (m instanceof T.Mesh && m.material instanceof T.MeshToonMaterial) { m.material.map = null; m.material.color.setHex(CLAY); } });
   const spot = new T.Vector3();
   return {
@@ -258,7 +259,7 @@ export function guest(seen?: GuestLook, she = false): Looks {
       // Wherever that arm goes, it goes too, unless the hand's wanted for the paper or the door. Then it stays tucked in.
       if (mate && busy) {
         const h = m.fist > 0.05 || now.reading ? spot.set(rest.rx + 0.12, rest.ry, rest.rz) : spot.copy(arms[1].hand.position), p = mate.g.position, k = now.still ? 1e4 : 14;
-        p.set(ease(p.x, h.x + mate.at[0], k, dt), ease(p.y, min(h.y, 2.3) + mate.at[1], k, dt), ease(p.z, now.closed ? min(h.z + mate.at[2], 0.75) : h.z + mate.at[2], k, dt));
+        p.set(ease(p.x, h.x + mate.at[0], k, dt), ease(p.y, min(h.y, 2.3) + mate.at[1], k, dt), ease(p.z, now.closed ? min(h.z + mate.at[2], 0.52) : h.z + mate.at[2], k, dt));
       }
       if (right && k.holds === "mug") it.g.rotation.x = m.tip * -0.75; badge.rotation.z = -0.07 + (now.still ? 0 : sin(t * 1.7) * 0.02);
     },

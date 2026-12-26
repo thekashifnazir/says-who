@@ -8,6 +8,7 @@ import * as lists from "../shared/guest";
 import type { GuestLook } from "../shared/guest";
 import { somebody } from "./somebody";
 import { Person, type Now } from "../src/studio/cast";
+import { drawGuest, portrait } from "../src/guestart";
 import { pixel } from "../src/studio/toys";
 
 const q = new URLSearchParams(location.search), n = Number(q.get("n") ?? 24), across = Number(q.get("across") ?? 6), size = Number(q.get("size") ?? 300), tall = 1.25;
@@ -16,6 +17,16 @@ const KEYS = { heads: "head", hairs: "hair", hats: "hat", faces: "face", tops: "
 const list = only ? (lists as unknown as Record<string, readonly string[]>)[only.toUpperCase()]! : [];
 const looks = Array.from({ length: only ? list.length : n }, (_, i) => (only ? { ...somebody(seed * 100 + i), ...(only === "hairs" ? { hat: "none" } : {}), [KEYS[only]]: list[i] } : somebody(seed * 100 + i)) as GuestLook);
 
+/** The drawn ones: ?drawn for all of them, ?drawn=portrait for the round pictures. */
+if (q.has("drawn")) {
+  await document.fonts.load('40px "Bagel Fat One"'); const round = q.get("drawn") === "portrait", row = document.getElementById("row")!; row.style.setProperty("--across", String(across));
+  for (const [i, look] of looks.entries()) {
+    const f = document.createElement("figure"), cv = Object.assign(document.createElement("canvas"), { width: size, height: round ? size : size * tall }), c = cv.getContext("2d")!, she = (i * 7 + seed) % 5 > 2, mood = (q.get("mood") ?? "warm") as "warm"; c.fillStyle = "#6ec6ff"; if (round) cv.style.borderRadius = "50%"; c.fillRect(0, 0, size, size * tall);
+    if (round) portrait(c, look, size, { she, mood }); else { c.translate(size / 2, size * tall * 0.96); c.scale(size / 390, size / 390); drawGuest(c, look, { she, mood }); }
+    f.append(cv); row.append(f);
+  }
+  document.title = "ready"; throw new Error("that's all of them drawn");
+}
 await document.fonts.load('40px "Bagel Fat One"');
 const row = document.getElementById("row")!; row.style.setProperty("--across", String(across));
 const gl = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(size, size * tall); gl.shadowMap.enabled = true; gl.toneMapping = T.NoToneMapping;

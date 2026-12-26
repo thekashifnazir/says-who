@@ -1,16 +1,17 @@
 /* The doorstep. The scene is drawn behind; everything else in it is the page's own words and buttons. */
 .doorstep { position: relative; isolation: isolate; overflow: clip; width: 100%; height: 100%; background: var(--panel); }
-.doorstep > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.doorstep > canvas:not(.drawn) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
 /* Placed by stillAt(), so it lines up with the 3D. Until it's loaded there's a tiny blurred one in its place. */
 .doorstep > .still { position: absolute; max-width: none; display: block; z-index: -1; background: 0 0 / 100% 100% no-repeat; }
-.doorstep > canvas { opacity: 0; }
+.doorstep > canvas:not(.drawn) { opacity: 0; }
+.doorstep > .drawn { inset: 0; width: 100%; height: 100%; }
 /* As long as FADE in scene.ts, and nothing in it moves till then. */
-.doorstep.live > canvas { opacity: 1; transition: opacity 0.4s; }
-.doorstep.flat > canvas { display: none; }
+.doorstep.live > canvas:not(.drawn) { opacity: 1; transition: opacity 0.4s; }
+.doorstep.flat > canvas:not(.drawn) { display: none; }
 /* The bubble's tail slides over when the picture gives way to the 3D. */
 @property --face-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --face-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .doorstep.live { transition: --face-x 0.4s, --face-y 0.4s; }
 .doorstep > .next { animation: doorstep-in 0.3s ease-out; }
 @keyframes doorstep-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .doorstep > .next { animation: none; } .doorstep.live, .doorstep.live > canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .doorstep > .next { animation: none; } .doorstep.live, .doorstep.live > canvas:not(.drawn) { transition: none; } }

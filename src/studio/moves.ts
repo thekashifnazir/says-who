@@ -212,10 +212,11 @@ export class Restless {
     clear(m);
     if (s.closed !== this.shut) { this.shut = s.closed; this.act = null; this.wait = s.closed ? 0.1 : 0.7; this.fresh = s.closed; this.knocked = false; this.from = this.to = 0; this.walked = 9; }
     if (s.ending) { this.act = null; this.from = this.to = 0; this.walked = 9; this.due = false; return m; }
-    // Not all here yet. They stand there turning round to see what they've been given, and once they've a voice they wave.
+    // Not all here yet. They stand there turning round, have a good look at their new hands, and once they've a voice they wave.
     if (s.closed && (s.made ?? 9) < 6) {
-      m.z = -1.1; m.rate = 7; this.wait = 0.1; this.fresh = true; this.n = 9;
-      if (this.run(dt, 0, false) && s.made! >= 5) this.begin(WAITING.wave); else if (!this.act) { this.beat += dt; m.yaw = sin(this.beat * 1.3) * 0.5; m.x = sin(this.beat * 0.9) * 0.12; m.hx = 0.1 * sin(this.beat * 2.1); }
+      m.z = s.made! >= 1 ? -0.8 : -1.1; m.rate = 7; this.wait = 0.1; this.fresh = true; this.n = 9;
+      if (this.run(dt, 0, false) && s.made! >= 5) this.begin(WAITING.wave); else if (!this.act) { this.beat += dt; m.yaw = sin(this.beat * 1.3) * 0.5; m.x = sin(this.beat * 0.9) * 0.12; m.hx = 0.1 * sin(this.beat * 2.1);
+        if (s.made === 3) { const w = sin(this.beat * 5) * 0.12; right(m, 1, 0.72, 2.5 + w, 0.75); left(m, 1, -0.72, 2.5 - w, 0.75); look(m, 1, sin(this.beat * 1.6) > 0 ? 0.8 : -0.8, -0.6); m.x = m.yaw = 0; m.wide = 0.3; } }
       return m;
     }
     if (s.closed) {
