@@ -8,12 +8,12 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow, and our own pausableClock
-- **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry
+- **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry, revyl
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
 - **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. AssemblyAI does speech to text, with ElevenLabs as the backup. ElevenLabs speaks: `eleven_v4` for recordings, `eleven_v4_turbo` for new lines
 - **Started:** 2026-12-24T00:14:27Z
-- **Last updated:** 2026-12-26T13:15:00Z
+- **Last updated:** 2026-12-26T14:13:00Z
 
 ## The two things to know
 
@@ -67,11 +67,11 @@ Each ends with what's been seen working on the live site.
 - **Firecrawl:** The Firecrawl Times, today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`). *Seen live, 26 December 2026:* that day's real story in the paper.
 - **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it (`plainFit` in `shared/gossip.ts`). *Seen live, 25 December 2026:* nine searches out of nine answered, in 399 to 479 ms. "The sticker on your locker" brought up "Your neighbour says you're very interested in parcels".
 - **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen live:* not seen. The tests check what's sent (`tests/game.test.ts`), but nothing here shows a report arriving.
+- **Revyl:** `npm run test:phone` plays the live site on a simulated phone: the tutorial, a typed question, giving up, the results (`verify/doorstep.mts`). *Seen live, 26 December 2026:* passed on an iPhone and a Pixel 7 (`docs/phone-test/`). It found the text box half covered on that Pixel, not fixed yet. By hand, it had caught the results sliding over his face (fixed in e550fc1) and a dark picture (cc653d5).
 
-Two more tools that aren't in the partner list:
+One more tool that isn't in the partner list:
 
 - **ElevenLabs,** which isn't a partner, gives the three of them their voices. Ready-written lines are recorded (`eval/record.ts`), and new ones are made on the spot and reused (`convex/speech.ts`). *Seen live, 26 December 2026:* his voice on every reply, your clock restarting 0.2 to 0.55 seconds after he stops, and the music.
-- **Revyl** is a partner, but we only used it by hand, so there's no test file here to prove it. On 25 December 2026 it opened the game on a simulated iPhone 18 Pro Max and Pixel 7. That showed the results sliding over his face (`docs/media/results-before.webp`, fixed in e550fc1) and shadows that turned the picture dark (fixed in cc653d5).
 
 ## Who decides what
 
