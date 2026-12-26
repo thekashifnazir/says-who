@@ -1,0 +1,163 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import { PATIENCE } from "../convex/guests";
+import { STEPS } from "../shared/guest";
+import * as making from "../shared/making";
+import { rows } from "../src/rows";
+import { jo, sam, start } from "./helpers";
+
+vi.mock("../shared/making", async (real) => { const all = await real<typeof making>(); return { ...all, makeGuest: vi.fn(all.makeGuest) }; });
+const make = vi.mocked(making.makeGuest), FERRETS = "My dentist. Really into ferrets.";
+type T = ReturnType<typeof start>;
+const later = (t: T) => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(200), 3000);
+const forgot = async (t: T, words = FERRETS, key = sam) => { const got = await t.mutation(api.guests.forgot, { key, words }); if (!("code" in got) || !got.code) throw new Error(got.sorry?.say); return got.code; };
+const see = (t: T, code: string, key = sam) => t.query(api.guests.coming, { code, key });
+/** A good one, whatever the AI's up to. */
+const good = () => ({ ...making.READY_GUESTS[0]!, title: "Your plumber", line: "Really into ferrets." });
+
+beforeEach(() => { vi.useFakeTimers(); make.mockReset(); make.mockImplementation(async () => good()); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe("making somebody", () => {
+  it("goes from what you said to a knock, a step at a time", async () => {
+    const t = start(), code = await forgot(t);
+    expect(await see(t, code)).toMatchObject({ mine: true, state: "making", topic: "ferrets", guest: null, steps: [{ step: "heard" }] });
+    await later(t);
+    const them = (await see(t, code))!;
+    expect(them).toMatchObject({ state: "ready", standin: false, guest: { title: "Your plumber" } });
+    expect(them.steps.map((s) => s.step)).toEqual(["heard", "written", "dressed", "voiced", "knocking"]); // no Firecrawl here, so it doesn't say it looked
+    expect(STEPS).toEqual(expect.arrayContaining(them.steps.map((s) => s.step)));
+    expect(await t.run(async (ctx) => (await ctx.db.query("guests").first())?.words ?? "")).toBe("");
+  });
+
+  it("has another go if the AI falls over once", async () => {
+    make.mockImplementationOnce(async () => { throw new Error("Claude answered 529"); });
+    const t = start(), code = await forgot(t);
+    await later(t);
+    expect(await see(t, code)).toMatchObject({ state: "ready", standin: false, guest: { title: "Your plumber" } });
+  });
+
+  it("sends the nearest of ours if it can't be done, and says so", async () => {
+    make.mockImplementation(async () => { throw new Error("Claude answered 500"); });
+    const t = start(), code = await forgot(t, "My bus driver. Loves kites.");
+    await later(t);
+    const them = (await see(t, code))!;
+    expect(them).toMatchObject({ state: "ready", standin: true, guest: { title: "Your bus driver" } });
+    expect(them.steps.map((s) => s.step)).toEqual(["heard", "knocking"]);
+  });
+
+  it("never keeps anybody waiting past the time, and whatever turns up after that's ignored", async () => {
+    const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
+    await t.mutation(internal.guests.late, { id });
+    expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", standin: true });
+    await t.mutation(internal.guests.written, { id, guest: good() });
+    await t.mutation(internal.guests.looked, { id, fact: { text: "x", site: "x", url: "https://x.test" } });
+    expect(await see(t, "BCDFGHJK")).toMatchObject({ standin: true, fact: null, guest: { title: "Your dentist" } });
+    expect(PATIENCE).toBe(30_000);
+  });
+
+  it("knocks with whoever's ready when the time's up", async () => {
+    const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
+    await t.mutation(internal.guests.written, { id, guest: good() });
+    await t.mutation(internal.guests.late, { id });
+    expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", standin: false, guest: { title: "Your plumber" } });
+  });
+
+  it("asks for somebody else, keeps the hobby, and it doesn't cost a go", async () => {
+    const t = start(), said = await t.mutation(api.guests.forgot, { key: sam, words: "My uncle. Loves trains" });
+    expect(said).toMatchObject({ sorry: { say: expect.stringContaining("trains"), instead: expect.stringContaining("trains") } });
+    expect(await t.run((ctx) => ctx.db.query("guests").collect())).toEqual([]);
+  });
+  it("and so can the AI", async () => {
+    make.mockImplementation(async () => { throw new making.NotThem({ say: "Not somebody famous.", instead: FERRETS }); });
+    const t = start(), code = await forgot(t);
+    await later(t);
+    expect(await see(t, code)).toMatchObject({ state: "sorry", sorry: { say: "Not somebody famous.", instead: FERRETS }, guest: null });
+    await expect(t.mutation(api.games.start, { key: sam, person: "guest", guest: code })).rejects.toThrow();
+  });
+
+  it("stops at five a day, but ours are always in", async () => {
+    const t = start();
+    for (let i = 0; i < 5; i++) await forgot(t);
+    await expect(forgot(t)).rejects.toThrow(/five people/);
+    await forgot(t, FERRETS, jo);
+    for (const { code } of await t.query(api.guests.ready, {})) await t.mutation(api.games.start, { key: sam, person: "guest", guest: code });
+  });
+});
+
+describe("at the door", () => {
+  const made = async (t: T) => { const code = await forgot(t); await later(t); return code; };
+
+  it("plays a whole round, and none of their secrets reach a phone", async () => {
+    const t = start(), from = await made(t), { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: from });
+    const view = (await t.query(api.games.view, { code, key: sam }))!, door = (await t.run((ctx) => ctx.db.query("doors").first()))!, { guest } = door;
+    expect(view).toMatchObject({ person: "guest", from, name: null, guest: { title: "Your plumber" } });
+    for (const said of [JSON.stringify(view), JSON.stringify(await see(t, from))]) for (const secret of [door.name!, guest!.voice, guest!.manner, ...guest!.bits, ...guest!.places.map((p) => p.place), ...guest!.cards.right]) expect(said).not.toContain(secret);
+    await t.action(api.games.say, { code, key: sam, words: "What does it say on your badge?" });
+    expect((await t.query(api.games.view, { code, key: sam }))!.lines).toHaveLength(3);
+    await t.mutation(api.games.introduce, { code, key: sam, words: door.name! });
+    expect(await t.query(api.games.view, { code, key: sam })).toMatchObject({ phase: "over", name: door.name, ending: { how: "right" }, rang: null });
+    const card = (await t.query(api.games.card, { code }))!;
+    expect(card).toMatchObject({ person: "guest", guest: { title: "Your plumber" }, name: door.name });
+    expect(card.message).toContain(door.name);
+    expect(card.message).not.toMatch(/\{\w+\}/);
+  });
+
+  it("brings their true thing as the paper", async () => {
+    const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
+    const fact = { text: "A group of ferrets is known as a business.", site: "bbc.co.uk", url: "https://www.bbc.co.uk/x" };
+    await t.mutation(internal.guests.looked, { id, fact }); await t.mutation(internal.guests.written, { id, guest: good() }); await t.mutation(internal.guests.knock, { id });
+    const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: "BCDFGHJK" });
+    expect((await t.query(api.games.view, { code, key: sam }))!.paper).toEqual(fact);
+    // The next ferret fan has the same one, and nobody has to look it up again.
+    const next = await forgot(t, FERRETS, jo);
+    await later(t);
+    expect(await see(t, next, jo)).toMatchObject({ fact });
+  });
+
+  it("goes round to a friend once it's been sent, with a different name each time", async () => {
+    const t = start(), from = await made(t);
+    expect(await see(t, from, jo)).toBeNull();
+    await expect(t.mutation(api.games.start, { key: jo, person: "guest", guest: from })).rejects.toThrow(/gone/);
+    await expect(t.mutation(api.guests.share, { code: from, key: jo })).rejects.toThrow(/gone/);
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    expect(await see(t, from, jo)).toMatchObject({ mine: false, state: "ready", steps: [], topic: "", guest: { title: "Your plumber" } });
+    const names = new Set<string>();
+    for (let i = 0; i < 4; i++) { await t.mutation(api.games.start, { key: jo, person: "guest", guest: from }); }
+    for (const d of await t.run((ctx) => ctx.db.query("doors").collect())) names.add(d.name!);
+    expect(names.size).toBe(4);
+    expect(await (await t.fetch(`/who/${from}`)).text()).toContain("Your plumber’s at your door");
+  });
+
+  it("is hidden at once when it's reported", async () => {
+    const t = start(), from = await made(t);
+    await t.mutation(api.guests.report, { code: from, key: jo }); // it hasn't been sent, so there's nothing to hide
+    await t.mutation(api.guests.share, { code: from, key: sam });
+    await t.mutation(api.guests.report, { code: from, key: jo });
+    expect(await see(t, from, jo)).toBeNull();
+    expect(await (await t.fetch(`/who/${from}`)).text()).not.toContain("plumber");
+    await expect(t.mutation(api.games.start, { key: jo, person: "guest", guest: from })).rejects.toThrow(/gone/);
+    await expect(t.mutation(api.guests.share, { code: from, key: sam })).rejects.toThrow(/reported/);
+  });
+
+  it("is thrown away after a week, or a month if it's been sent", async () => {
+    const t = start(), from = await made(t), sent = await made(t), day = 86_400_000, left = async () => (await t.run((ctx) => ctx.db.query("guests").collect())).map((g) => g.code);
+    await t.mutation(api.guests.share, { code: sent, key: sam });
+    vi.setSystemTime(Date.now() + 8 * day); await t.mutation(internal.games.tidy, {});
+    expect(await left()).toEqual([sent]);
+    expect(from).not.toBe(sent);
+    vi.setSystemTime(Date.now() + 23 * day); await t.mutation(internal.games.tidy, {});
+    expect(await left()).toEqual([]);
+  });
+});
+
+describe("what the screen says", () => {
+  const at = (...steps: (typeof STEPS)[number][]) => rows({ topic: "ferrets", steps: steps.map((step) => ({ step })), guest: null, fact: null });
+  it("only ticks what's happened", () => {
+    expect(at("heard").map((r) => [r.step, r.done])).toEqual([["heard", true], ["looked", false], ["written", false]]);
+    expect(at("heard", "written").filter((r) => r.done).map((r) => r.step)).toEqual(["heard", "written"]);
+  });
+  it("doesn't pretend it found something out", () => {
+    expect(at("heard", "written", "dressed").some((r) => r.step === "looked")).toBe(false);
+  });
+});

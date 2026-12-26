@@ -28,7 +28,7 @@ const one = <T>(list: readonly T[], chance: () => number) => list[Math.floor(cha
 function somebody(title: string, keen: string, look: Partial<GuestLook>, they: Guest["they"], bits: string[]): Guest {
   return {
     title, line: `Really into ${keen}.`, they, voice: "", name: "",
-    look: { head: "round", hair: "short", hat: "none", face: "none", top: "jumper", holds: "bag", pet: "none", skin: 2, hairColour: 1, topColour: 3, ...look },
+    look: { head: "round", hair: "short", hat: "none", face: "none", top: "jumper", holds: "bag", pet: "none", skin: 2, hairColour: 1, topColour: 3, love: keen, ...look },
     manner: `Warm and a bit distracted. Brings everything back to ${keen}.`,
     bits, hellos: ["Hello! Only me."], openers: [`Hello! I was only passing, and I thought, who'd like to hear about ${keen}?`],
     places: [{ place: "the badge on my coat", trick: "label", hint: "" }, { place: "the shout across the waiting room", trick: "call", hint: "" }],
@@ -51,7 +51,7 @@ export const nearest = (words: string): Guest => READY_GUESTS.find((g) => words.
 export async function makeGuest(words: string, _ask: AskModel, chance: () => number = Math.random): Promise<Guest> {
   const who = words.split(/[.,!?]| who | she | he /i)[0]!.replace(/^\s*(my|the|a|our)\s+/i, "").trim().toLowerCase().slice(0, 30) || "dentist";
   const like = nearest(words);
-  return somebody(`Your ${who}`, keenOn(words) || "ferrets", like.look, one(["he", "she"] as const, chance), like.bits);
+  return somebody(`Your ${who}`, keenOn(words) || "ferrets", { ...like.look, love: keenOn(words) || "ferrets" }, one(["he", "she"] as const, chance), like.bits);
 }
 const NAMES = { he: PEOPLE.neighbour.names, she: PEOPLE.boss.names };
 export function nameFor(guest: Pick<Guest, "they">, used: readonly string[]): string {

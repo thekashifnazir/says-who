@@ -1,4 +1,4 @@
-import type { PersonId } from "../shared/game";
+import type { Who } from "../shared/game";
 
 /**
  * Everybody's got their own colours: the page's and the hall's. Whoever's at the door, `data-who` on the page (or on one
@@ -22,7 +22,7 @@ type Look = {
 /** The same whoever it is, so the button to press never changes. */
 const ALWAYS = { "on-panel": "#ffffff", "on-page": "#ffffff", "on-board": "#ffffff", logo: "#ffe04a", main: "#ffe04a", "on-main": "#14213d", hot: "#ff7d66" };
 
-export const COLOURS: Record<PersonId, Look> = {
+export const COLOURS: Record<Who, Look> = {
   // A coral door in a blue hall.
   neighbour: {
     page: { ...ALWAYS, who: "#ff6f57", panel: "#1f3590", label: "#a9dcff", page: "#1f3590", board: "#15256b", "label-b": "#a9dcff", shade: "#0b1440b0", mantel: "#3f5fd0", "mantel-2": "#3856c2" },
@@ -38,10 +38,15 @@ export const COLOURS: Record<PersonId, Look> = {
     page: { ...ALWAYS, who: "#c79bff", panel: "#4a1b66", label: "#ffd98a", page: "#4a1b66", board: "#34104a", "label-b": "#ffd98a", shade: "#1c0529b0", mantel: "#8a4bb0", "mantel-2": "#7f43a4" },
     hall: { door: 0x8f45d6, deep: 0x7030b0, brass: 0xffd24a, wall: 0x4c1c69, stripe: 0x5a2579, trim: 0xfff3df, frame: 0xffcb45, floor: 0x5f3434, boards: 0x40211f, scarf: 0xffcb45 },
   },
+  // Anybody else: a sky blue door in a berry red hall.
+  guest: {
+    page: { ...ALWAYS, who: "#6ec6ff", panel: "#7a1b45", label: "#ffd3e2", page: "#7a1b45", board: "#570f30", "label-b": "#ffd3e2", shade: "#2b0517b0", mantel: "#c23d6e", "mantel-2": "#b53564" },
+    hall: { door: 0x4fb4f7, deep: 0x2f92d8, brass: 0xffd24a, wall: 0x7c1d47, stripe: 0x8c2854, trim: 0xffffff, frame: 0xffffff, floor: 0x7d4a35, boards: 0x552f24, scarf: 0xffd24a },
+  },
 };
 
 /** The page's colours for the style sheet. The build writes them into the page, so they're there before anything's drawn. */
-export const css = () => (Object.keys(COLOURS) as PersonId[]).map((who) => {
+export const css = () => (Object.keys(COLOURS) as Who[]).map((who) => {
   const { page, hall } = COLOURS[who];
   return `${who === "neighbour" ? ":root," : ""}[data-who="${who}"]{${Object.entries(page).map(([k, v]) => `--${k}:${v}`).join(";")};--hall-door:#${hall.door.toString(16).padStart(6, "0")}}`;
 }).join("");

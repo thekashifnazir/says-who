@@ -32,7 +32,7 @@ export function themOf({ person, guest }: { person: Who; guest?: Omit<GuestSeen,
   return { title, the: title[0]!.toLowerCase() + title.slice(1), ...WORDS[guest?.they ?? "they"] };
 }
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** Whose hall and colours a visitor borrows. */
+/** Whose cards a visitor borrows, till they've got their own. */
 export const homeOf = (person: Who): PersonId => (person === "guest" ? "neighbour" : person);
 /** For the picture behind the page. */
 export const bodyOf = (guest?: GuestSeen | null) => (guest ? { guest: { look: guest.look, they: guest.they } } : {});

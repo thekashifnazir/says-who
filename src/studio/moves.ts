@@ -2,7 +2,8 @@
  * What they do with themselves: waiting outside a shut door, and standing at an open one. No three.js in here.
  * It's all numbers written into one Move that's used again every frame, so nothing's thrown away while it runs.
  */
-import type { Mood, PersonId } from "../../shared/game";
+import type { Mood, PersonId, Who } from "../../shared/game";
+import type { Manner } from "./body";
 
 const ZERO = {
   /** The whole body, on top of how they're standing already. */ x: 0, y: 0, z: 0, yaw: 0, roll: 0, pitch: 0,
@@ -83,7 +84,7 @@ const QUEUE: Record<PersonId, Wait[]> = {
   boss: ["loom", "peer", "knock", "watch", "letterbox"],
 };
 /** It's a door: these two knock first, and again after everything else they do. She thinks once is enough. */
-const KNOCKERS: PersonId[] = ["neighbour", "gym"];
+const KNOCKERS: Who[] = ["neighbour", "gym", "guest"];
 const BRISK = 4; // seconds. Anything longer between knocks gets hurried along
 /** You can't miss these, so one of them's always first. */
 const BOLD: Wait[] = ["peer", "wave", "knock"];
@@ -156,7 +157,7 @@ export const FIDGETS = {
   preen: { long: 3.8, do(u, m) { const on = hold(u, 0, 3.7, 0.9, 0.8); right(m, on, 0.88, 2.75, 0.72); m.hx = on * -0.15; m.hy = on * -0.16; look(m, on, 0.15, -0.35); m.rate = 7; } },
 } satisfies Record<string, Act>;
 type Fidget = keyof typeof FIDGETS;
-type Ways = {
+export type Ways = {
   idle: Fidget[]; talk: Fidget[]; proud: Fidget; suspicious: Fidget; /** For when your partner's close. */ behind: Fidget;
   /** Seconds between fidgets, and between steps to the side: least, and how much more. */ gap: [number, number]; step: [number, number];
   /** How long one step takes, how high, and how far they'll go. */ pace: number; hop: number; far: number;
@@ -168,7 +169,18 @@ export const WAYS: Record<PersonId, Ways> = {
   boss: { idle: ["turn", "lean", "price", "tap", "tilt"], talk: ["lean", "tilt"], proud: "preen", suspicious: "lean", behind: "turn", gap: [1.4, 1.8], step: [6, 4], pace: 2.4, hop: 0, far: 0.7, loud: 0.45, sway: 0.4 },
 };
 
-type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room; /** You're working out their name. */ naming?: "" | "ask" | "wait" | "stare" };
+/** A guest gets one of these. Nobody waves an arm about that's got an animal under it. */
+const MANNERS: Record<Manner["kind"], Ways & { wait: Wait[] }> = {
+  bustle: { ...WAYS.neighbour, idle: ["nosy", "gossip", "glance", "juggle", "tilt"], wait: QUEUE.neighbour },
+  bounce: { ...WAYS.gym, idle: ["jog", "stretch", "neck", "nosy", "hello"], talk: ["chop", "jog", "chop", "gossip"], proud: "jig", hop: 0.09, loud: 1.4, wait: ["peer", "wave", "stamp", "pace", "letterbox", "wander", "watch"] },
+  calm: { idle: ["tilt", "nosy", "turn", "lean", "neck"], talk: ["tilt", "nosy", "lean"], proud: "jig", suspicious: "inspect", behind: "turn", gap: [0.9, 1.6], step: [2.4, 2.4], pace: 0.9, hop: 0.03, far: 0.85, loud: 0.9, sway: 0.8, wait: ["peer", "loom", "wave", "letterbox", "watch", "wander"] },
+};
+const waysOf = ({ kind, busy, sips }: Manner): Ways => {
+  const w = MANNERS[kind];
+  return busy ? { ...w, idle: ["nosy", "glance", "tilt", "juggle", "lean", "neck"], talk: ["nosy", "tilt", "glance"], behind: "glance", proud: "jig", suspicious: "inspect" } : sips ? { ...w, idle: [...w.idle, "sip"] } : w;
+};
+
+type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room; /** You're working out their name. */ naming?: "" | "ask" | "wait" | "stare"; /** Under 6 and they're still being made. */ made?: number };
 /** How far they can go either way without leaving the gap the page leaves for them, and how far out of sight is when the door's shut. */
 export type Room = { left: number; right: number; up: number; lean: number; across: number };
 
@@ -179,7 +191,8 @@ export class Restless {
   private knocked = false; private speed = 1; private queue: Wait[] = []; private n = 0; private fresh = true; private shut = false;
   private last: Fidget | "" = ""; private mood: Mood = "warm"; private due = false; private hush = 0; private spoke = false;
   private from = 0; private to = 0; private walked = 9; private rest = 1;
-  constructor(readonly id: PersonId) {}
+  readonly way: Ways; private waits: Wait[];
+  constructor(readonly id: Who, manner: Manner = { kind: "bustle", busy: false, sips: false }) { this.way = id === "guest" ? waysOf(manner) : WAYS[id]; this.waits = id === "guest" ? MANNERS[manner.kind].wait : QUEUE[id]; }
 
   private begin(act: Act, speed = 1) { this.act = act; this.u = 0; this.k = 1; this.speed = speed; }
   /** Runs what's on, and says if there's nothing on. A thing that's cut short fades instead of stopping dead. */
@@ -195,15 +208,21 @@ export class Restless {
   }
 
   step(dt: number, s: Now): Move {
-    const m = this.move, way = WAYS[this.id];
+    const { move: m, way } = this;
     clear(m);
     if (s.closed !== this.shut) { this.shut = s.closed; this.act = null; this.wait = s.closed ? 0.1 : 0.7; this.fresh = s.closed; this.knocked = false; this.from = this.to = 0; this.walked = 9; }
     if (s.ending) { this.act = null; this.from = this.to = 0; this.walked = 9; this.due = false; return m; }
+    // Not all here yet. They stand there turning round to see what they've been given, and once they've a voice they wave.
+    if (s.closed && (s.made ?? 9) < 6) {
+      m.z = -1.1; m.rate = 7; this.wait = 0.1; this.fresh = true; this.n = 9;
+      if (this.run(dt, 0, false) && s.made! >= 5) this.begin(WAITING.wave); else if (!this.act) { this.beat += dt; m.yaw = sin(this.beat * 1.3) * 0.5; m.x = sin(this.beat * 0.9) * 0.12; m.hx = 0.1 * sin(this.beat * 2.1); }
+      return m;
+    }
     if (s.closed) {
       if (this.run(dt, s.room.across, false)) {
         m.z = -0.7; m.rate = 10; this.wait -= dt;
         if (this.wait < 0) {
-          if (this.fresh || this.n >= this.queue.length) { this.queue = shuffle(QUEUE[this.id], this.queue, this.fresh); this.n = 0; this.fresh = false; }
+          if (this.fresh || this.n >= this.queue.length) { this.queue = shuffle(this.waits, this.queue, this.fresh); this.n = 0; this.fresh = false; }
           this.knocked = !this.knocked && KNOCKERS.includes(this.id);
           const next: Act = this.knocked ? WAITING.knock : WAITING[this.queue[this.n++]!];
           this.begin(next, Math.max(1, next.long / BRISK)); this.wait = 0.12 + Math.random() * 0.4;

@@ -4,7 +4,7 @@ import { SetScene } from "./bits";
 import "./mumble"; // it needs to hear the first tap, or phones keep it quiet
 import { Door } from "./studio/Door";
 import { COLOURS } from "./theme";
-import { CLOSED, homeOf, type Scene } from "./types";
+import { CLOSED, type Scene } from "./types";
 
 function go(path: string) {
   history.pushState(null, "", path);
@@ -37,19 +37,19 @@ export function App() {
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
   // Their colours go on the whole page. Anywhere that isn't anybody's in particular is your neighbour's.
-  const whose = Page || scene.look === "none" ? "neighbour" : homeOf(scene.person);
+  const whose = Page || scene.look === "none" ? "neighbour" : scene.person;
   useLayoutEffect(() => {
     document.documentElement.dataset.who = whose;
     document.querySelector("meta[name=theme-color]")?.setAttribute("content", COLOURS[whose].page.panel);
   }, [whose]);
   if (Page) return <Suspense><Page /></Suspense>;
   const code = CODE.exec(path)?.[1]?.toUpperCase();
-  const { look, guess: _, person, guest: __, ...door } = scene, who = WHO.exec(path);
+  const { look, guess: _, ...door } = scene, who = WHO.exec(path);
   // One doorstep behind every screen, so the door you knock on is the door that opens.
   return (
     <SetScene value={change}>
       <main className={`house on-${look}`}>
-        {look !== "none" && <div className="stage"><Door {...door} person={homeOf(person)} told={told} onNo3D={nothing}>{null}</Door></div>}
+        {look !== "none" && <div className="stage"><Door {...door} told={told} onNo3D={nothing}>{null}</Door></div>}
         <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : who ? <Who key={who[1] ?? "ask"} code={who[1]?.toUpperCase()} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
     </SetScene>
