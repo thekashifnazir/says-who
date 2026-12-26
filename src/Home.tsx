@@ -41,6 +41,8 @@ export function Home({ go }: { go: Go }) {
   const beat = useKnocks();
   useScene(CLOSED);
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
+  // Somebody quick pressed a button before any of this was here.
+  useEffect(() => { const early = window.tapped; delete window.tapped; if (early === "answer") answer("neighbour"); else if (early === "friend") setTimeout(() => go("/friend")); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <section className="front welcome">

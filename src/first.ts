@@ -1,0 +1,22 @@
+/**
+ * Runs inside index.html, before anything else has arrived. It hangs the right picture of the door on the front page
+ * that's already written there, and remembers anything you press until the game's ready. Built into the page by vite.config.ts.
+ */
+import { stillAt } from "./studio/layout";
+
+const root = document.documentElement, img = document.querySelector<HTMLImageElement>("#shell .still");
+if (!/^\/(index\.html)?$/.test(location.pathname) || !img) root.classList.add("elsewhere");
+else {
+  const { width, height } = img.parentElement!.getBoundingClientRect(), s = stillAt("neighbour", "shut", width, height);
+  Object.assign(img.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px`, backgroundImage: `var(--${s.name})` });
+  img.src = `/studio/${s.name}.webp?v=${__PICS__}`;
+  try { if (localStorage.getItem("sound") === "off") document.querySelector("#shell .sound")!.setAttribute("aria-pressed", "false"); } catch { /* no storage, so the sound's on */ }
+  document.getElementById("shell")!.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("[data-tap]");
+    if (!b) return;
+    const what = b.dataset.tap!;
+    if (what === "sound") { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("sound", on ? "on" : "off"); } catch { /* it'll be on */ } return; }
+    window.tapped = what as "answer" | "friend";
+    if (what === "answer") { b.textContent = "Coming…"; b.disabled = true; }
+  });
+}

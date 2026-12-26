@@ -1,4 +1,5 @@
 /** Your voice to words, by AssemblyAI, or ElevenLabs if that won't start. The sound never touches our server. */
+import { pic } from "./pic";
 import { assemblyai, elevenlabs, type Ear, type Heard } from "./ears";
 import { hush } from "./mumble";
 
@@ -31,7 +32,7 @@ async function openMic(): Promise<Mic> {
   const live = (on: boolean) => { for (const t of tracks) t.enabled = on; };
   live(false);
   try {
-    await audio.audioWorklet.addModule("/mic-worklet.js");
+    await audio.audioWorklet.addModule(pic("/mic-worklet.js"));
     const chunks = new AudioWorkletNode(audio, "mic"), silent = new GainNode(audio, { gain: 0 });
     audio.createMediaStreamSource(stream).connect(chunks).connect(silent).connect(audio.destination);
     await within(4000, audio.resume(), "The microphone wouldn't start.");

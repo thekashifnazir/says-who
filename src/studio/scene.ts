@@ -16,6 +16,8 @@ export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => 
 export const STARE = 2.3;
 /** And how long after you're caught before the door meets its frame. */
 export const SLAM = 2.45;
+/** How long the page takes to swap its still picture for this one, in seconds. Door.tsx and door.css go by it too. */
+export const FADE = 0.4;
 const PUSH = 0.24; // how long the door takes to get there
 
 /** No graphics chip: the processor would have to draw every dot, at about eight pictures a second. */
@@ -27,7 +29,7 @@ function byHand() {
   return /swiftshader|llvmpipe|software|basic render/i.test(name);
 }
 
-export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boolean, onFace: (x: number, y: number) => void, onSlow: () => void): Doorstep {
+export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boolean, onFace: (x: number, y: number) => void, onSlow: () => void, onShown: () => void): Doorstep {
   if (byHand()) throw new Error("no graphics chip");
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", stencil: false });
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.toneMapping = T.NoToneMapping;
@@ -101,6 +103,9 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
 
   /* running order */
   let cue = first, t = 0, since = 99, opened = first.open ? 99 : 0, hinge = first.open ? 1 : 0, spin = 0, raps = 0, heard = 0, rap = 0, landed = false, relief = 99, slammed = false, cut = 0, gloom = 0, foot = 0, squeaked = first.partner > 0.05;
+  // Nothing moves until the first pictures have really been drawn, and the page has faded them in over the still one.
+  let shown = false, drawn = 0, held = FADE;
+  const show = () => { if (!shown && !gone) { shown = true; onShown(); } };
   const pointer = { x: 0, y: 0, at: -9 }, cam = { pos: new T.Vector3(), look: new T.Vector3(), tan: 0.3, set: false }, at = new T.Vector3();
   let faceX = -1, faceY = -1;
   const glow = new T.Color();
@@ -196,7 +201,12 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const real = now - last; last = now;
-    draw(Math.min(0.05, real / 1000));
+    // The picture was asked for before `last` was read if starting up took a while, so this can come out less than nothing.
+    // Time running backwards once threw him through the door and into the hall.
+    const dt = Math.min(0.05, Math.max(0, real / 1000)), wait = held > 0;
+    if (shown && wait) held -= dt;
+    draw(wait ? 0 : dt);
+    if (!shown && ++drawn > 1) show();
     if (real < 200) { clock += real; count++; }
     if (clock > 1000) {
       fps = (count * 1000) / clock; clock = count = 0;
@@ -213,13 +223,14 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   resize();
   // With motion off nothing's redrawn by itself, so do it once the lettering on the props has arrived.
   const sigh = () => { relief = 0; if (still) { clearTimeout(cut); cut = window.setTimeout(() => { if (!gone) { relief = 99; draw(0.016); } }, 1600); } else sfx.phew(); };
-  const settle = () => { if (still) void document.fonts.load('40px "Bagel Fat One"').finally(() => setTimeout(() => { if (!gone) draw(0.016); }, 30)); };
+  const settle = () => { if (still) void document.fonts.load('40px "Bagel Fat One"').finally(() => setTimeout(() => { if (!gone) { draw(0.016); show(); } }, 30)); };
   settle();
   return {
     cue(c) {
       const was = cue; cue = c;
       if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); settle(); }
-      if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
+      if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
+      else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();
       if (c.ending !== was.ending) {
         clearTimeout(cut); relief = 99; slammed = false; foot = 0;

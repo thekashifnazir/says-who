@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { TITLE } from "../shared/title";
+import { pic as at } from "./pic";
 import "./how.css";
 
 /** One bit of a round: the picture, what's said over it, and a few words underneath. `alt` tells the joke to anybody who can't see it. */
@@ -7,7 +8,7 @@ function Bit({ pic, alt, you, them, brows, note, wide, children }: { pic: string
   return (
     <li className={`bit bit-${pic} ${wide ? "wide" : ""}`}>
       <div className="frame">
-        <img src={`/how/${pic}.webp`} alt={alt} width={pic === "card" ? 400 : 500} height={pic === "card" ? 500 : 480} loading="lazy" decoding="async" />
+        <img src={at(`/how/${pic}.webp`)} alt={alt} width={pic === "card" ? 400 : 500} height={pic === "card" ? 500 : 480} loading="lazy" decoding="async" />
         {pic === "knock" && <span className="bang" aria-hidden="true"><b>Knock</b><b>Knock!</b></span>}
         {them && <q className="them">{them}</q>}
         {note && <span className="scrap">{note}</span>}
@@ -49,7 +50,7 @@ export const How = () => (
     <p className="hunch"><b>Got a hunch?</b> A fair guess earns a clue too.</p>
 
     <h2>Three people, each harder</h2>
-    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id}><img src={`/how/${id}.webp`} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
+    <ol className="cast">{PEOPLE.map(([id, who, how, alt]) => <li key={id}><img src={at(`/how/${id}.webp`)} alt={alt} width={240} height={240} loading="lazy" decoding="async" /><div><h3>{who}</h3><p>{how}</p></div></li>)}</ol>
     <p className="hunch"><b>Word gets round.</b> They gossip about you, so your best trick might not work twice.</p>
 
     <section className="pal"><h2>Got a friend handy?</h2><p>They hide the name. You get it out of them.</p><a className="btn" href="/friend">Play a friend</a></section>

@@ -9,6 +9,8 @@ export type Scene = {
   person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null;
   /** They've got today's paper up in front of them. */
   reading: boolean;
+  /** Only a guess, while we ask. A page that's come straight here shows nothing rather than the wrong thing. */
+  guess?: true;
 };
 export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null, reading: false };
 

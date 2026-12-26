@@ -5,6 +5,7 @@ import { api } from "../convex/_generated/api";
 import { SECONDS, type GameView } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
 import { playerKey } from "./keys";
+import { pic } from "./pic";
 import { useLeft, useTheirVoice } from "./Play";
 import { useMumbling } from "./mumble";
 import { TalkBox } from "./Talk";
@@ -22,7 +23,7 @@ export function PickFriend({ go }: { go: Go }) {
       <Signal />{error}
       <div className="faces">{PEOPLE_IDS.map((id) => (
         <button key={id} className="btn face" disabled={busy} onClick={() => void run(async () => { const { code } = await invite({ key: playerKey(), person: id }); go(`/d/${code}`); })}>
-          <i aria-hidden="true" style={{ backgroundImage: `url(/studio/${id}-open-laptop.webp)` }} /><span><b>{WHO[id].title}</b>{WHO[id].about}</span>
+          <i aria-hidden="true" style={{ backgroundImage: `url(${pic(`/studio/${id}-open-laptop.webp`)})` }} /><span><b>{WHO[id].title}</b>{WHO[id].about}</span>
         </button>
       ))}</div>
     </section>

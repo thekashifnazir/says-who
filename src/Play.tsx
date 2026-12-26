@@ -64,7 +64,7 @@ export function PlayGame({ code, go }: { code: string; go: Go }) {
   const game = useQuery(api.games.view, { code, key: playerKey() }), live = useRef(false);
   useRoomAboveKeyboard();
   if (game && game.phase !== "over") live.current = true;
-  if (game === undefined) return <Quiet go={go}><p aria-busy="true">Knock knock…</p></Quiet>;
+  if (game === undefined) return <Quiet go={go} guess><p aria-busy="true">Knock knock…</p></Quiet>;
   if (!game) return <Quiet go={go}><h1>Nobody’s home.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Quiet>;
   if (game.phase === "waiting") return <SendLink game={game} go={go} />;
   if (game.phase === "over") return <Over game={game} live={live.current} go={go} />;
@@ -72,8 +72,8 @@ export function PlayGame({ code, go }: { code: string; go: Go }) {
   return <Doorstep game={game} go={go} />;
 }
 
-function Quiet({ go, children }: { go: Go; children: React.ReactNode }) {
-  useScene(CLOSED);
+function Quiet({ go, guess, children }: { go: Go; guess?: true; children: React.ReactNode }) {
+  useScene(guess ? { ...CLOSED, guess } : CLOSED);
   return <section className="front"><Top go={go} /><div className="pitch">{children}</div></section>;
 }
 

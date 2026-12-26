@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Ending, Mood, PersonId } from "../../shared/game";
 import { view } from "../look";
-import { stillFace, stillFor } from "./layout";
+import { pic } from "../pic";
+import { faceAt, plan, stillAt, stillFace, type Still } from "./layout";
 import type { Cue, Doorstep } from "./scene";
 import "./door.css";
 
@@ -9,48 +10,57 @@ type Props = {
   person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number;
   /** 0 at the gate to 1 on the step behind them. */
   partner: number;
-  ending: Ending | null; /** They've lifted the paper and they're looking at it. */ reading?: boolean; onNo3D: () => void; children?: ReactNode;
+  ending: Ending | null; /** They've lifted the paper and they're looking at it. */ reading?: boolean; /** False until the page knows who's there. Nothing's shown before that. */ told?: boolean; onNo3D: () => void; children?: ReactNode;
 };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const address = (s: Still) => pic(`/studio/${s.name}.webp`);
+/** The tiny blurred ones are written into index.html, as --front-62 and so on. */
+const place = (s: Still) => ({ left: s.x, top: s.y, width: s.w, height: s.h, backgroundImage: s.name.startsWith("front-") ? `var(--${s.name})` : undefined });
 /** In milliseconds: his three knocks, and how often he tries again. */
 const RAPS = [0, 210, 430], AGAIN = 6000;
 
 /** The front door and whoever's behind it. The words and buttons are ordinary page elements laid over the top; --face-x and --face-y say where the mouth is. */
-export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, reading = false, onNo3D, children }: Props) {
+export function Door({ person, open, mood, talking, listening, suspicion, partner, ending, reading = false, told = true, onNo3D, children }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), live = useRef<Doorstep | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "flat">("waiting");
-  const [shape, setShape] = useState<ReturnType<typeof stillFor>>(() => stillFor(innerWidth, innerHeight));
+  const [size, setSize] = useState<[w: number, h: number] | null>(null); // measured before anything's painted
   const cue: Cue = { person, open, mood, talking, listening, suspicion, partner, ending, reading }, latest = useRef(cue);
   latest.current = cue;
   view.whole = !open;
   // Without 3D, being caught is two pictures: their face, then your own front door.
   const [slammed, setSlammed] = useState(false);
   useEffect(() => { setSlammed(false); if (ending !== "caught") return; const id = setTimeout(() => setSlammed(true), 2300); return () => clearTimeout(id); }, [ending, person]);
-  const scene = slammed && ending === "caught" ? "slam" : ending ?? (open ? "open" : "shut"), src = `/studio/${person}-${scene}-${shape}.webp`;
+  const scene = slammed && ending === "caught" ? "slam" : ending ?? (open ? "open" : "shut"), still = size ? stillAt(person, scene, ...size) : null;
   // The old picture stays underneath until the new one's in, and the last one stays until the 3D has faded up over it.
-  const [under, setUnder] = useState(src), [covered, setCovered] = useState(false);
-  useEffect(() => { if (state !== "live") return; const id = setTimeout(() => setCovered(true), 450); return () => clearTimeout(id); }, [state]);
-  useEffect(() => { if (state === "waiting" || state === "flat") for (const next of open ? (ending === "caught" ? ["slam"] : []) : ["open"]) new Image().src = `/studio/${person}-${next}-${shape}.webp`; }, [state, person, open, ending, shape]);
+  const [under, setUnder] = useState<Still | null>(null), [covered, setCovered] = useState(false);
+  const base = under ?? still;
+  useEffect(() => { if (!under && still) setUnder(still); }, [under, still]);
+  useEffect(() => { if (state !== "live") return; const id = setTimeout(() => setCovered(true), 500); return () => clearTimeout(id); }, [state]);
+  // Fetch the next one early, but only if there's no 3D. Otherwise it'd be in the way of the 3D arriving.
+  const next = open ? (ending === "caught" ? "slam" : "") : "open", after = next && size && address(stillAt(person, next, ...size));
+  useEffect(() => { if (state === "flat" && after) new Image().src = after; }, [state, after]);
   const point = (x: number, y: number) => { const s = box.current?.style; s?.setProperty("--face-x", `${Math.round(x)}px`); s?.setProperty("--face-y", `${Math.round(y)}px`); };
 
   // Until the 3D is ready, or if it never is, there's a still picture taken on this same doorstep.
   useLayoutEffect(() => {
-    if (state === "live") return;
-    const place = () => { const { width: w, height: h } = box.current!.getBoundingClientRect(); setShape(stillFor(w, h)); point(...stillFace(w, h, open)); };
-    place();
-    const watch = new ResizeObserver(place);
+    if (state === "live" || !told) return; // the space changes shape with the page, so not before we know which page
+    const measure = () => { const { width: w, height: h } = box.current!.getBoundingClientRect(); setSize((was) => (was?.[0] === w && was[1] === h ? was : [w, h])); point(...(stillFace(stillAt(latest.current.person, open ? "open" : "shut", w, h), open) ?? faceAt(plan(w, h), w, h, open))); };
+    measure();
+    const watch = new ResizeObserver(measure);
     watch.observe(box.current!);
     return () => watch.disconnect();
-  }, [state, open]);
+  }, [state, open, told]);
 
   useEffect(() => {
     let gone = false, stop = () => {};
     const giveUp = () => { stop(); stop = () => {}; setState("flat"); onNo3D(); };
     const el = canvas.current!, frame = box.current!;
-    void import("./scene").then(({ createDoorstep }) => {
+    const code = import("./scene"); // on its way while we wait
+    if (!told) { code.catch(() => {}); return; }
+    void code.then(({ createDoorstep }) => {
       if (gone) return;
-      const d = createDoorstep(el, latest.current, calm(), point, () => { if (!gone) giveUp(); });
+      const d = createDoorstep(el, latest.current, calm(), point, () => { if (!gone) giveUp(); }, () => { if (!gone) setState("live"); });
       live.current = d;
       let seen = true;
       const start = () => d.run(seen && !document.hidden);
@@ -67,11 +77,10 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
         d.dispose(); live.current = null;
       };
       start();
-      setState("live");
     }).catch(() => { if (!gone) giveUp(); });
     return () => { gone = true; stop(); };
     // One doorstep for the life of the page. Everything after that goes through cue().
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [told]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // No 3D? He still knocks. The page hears it just the same, and the picture of the door shakes.
   useEffect(() => {
@@ -91,8 +100,8 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
 
   return (
     <div ref={box} className={`doorstep ${state} ${open ? "open" : "shut"} ${ending ?? ""}`}>
-      {!covered && <img className="still" src={under} alt="" />}
-      {!covered && src !== under && <img key={src} className="still next" src={src} alt="" onLoad={() => { if (state !== "live") setTimeout(() => setUnder(src), 320); }} />}
+      {!covered && base && <img key={`${base.name} base`} className="still" src={address(base)} style={place(base.name === still?.name ? still : base)} alt="" decoding="sync" fetchPriority="high" />}
+      {!covered && still && base && still.name !== base.name && <img key={still.name} className="still next" src={address(still)} style={place(still)} alt="" onLoad={() => { if (state !== "live") setTimeout(() => setUnder(still), 320); }} />}
       <canvas ref={canvas} aria-hidden="true" />
       {children}
     </div>

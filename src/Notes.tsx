@@ -1,3 +1,4 @@
+import { pic } from "./pic";
 import { useQuery } from "convex/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { api } from "../convex/_generated/api";
@@ -124,7 +125,7 @@ export function Street({ person, but, small = false }: { person: PersonId; but?:
             </li>
           ))}</ul>
         ) : <p className="hush">{but ? "Nothing else. Yet." : `Nothing yet. ${He}’s hopeful.`}</p>}
-        <img src={`/street/${person}-${glum ? "unimpressed" : "hopeful"}.webp`} alt={glum ? `${title}, one eyebrow up, not impressed by any of them.` : `${title}, smiling, still hoping somebody knows.`} width="300" height="380" loading="lazy" />
+        <img src={pic(`/street/${person}-${glum ? "unimpressed" : "hopeful"}.webp`)} alt={glum ? `${title}, one eyebrow up, not impressed by any of them.` : `${title}, smiling, still hoping somebody knows.`} width="300" height="380" loading="lazy" />
       </div>
       {street.played > 0 && <p className="tally">{street.right * 4 >= street.played ? `${street.right} out of ${street.played} got it right` : street.played === 1 ? "One person’s had a go" : `${street.played} people have had a go`}</p>}
     </section>
