@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p convex",
     "build": "npm run typecheck && vite build",
     "deploy": "static-hosting deploy",
-    "eval": "node eval/play.ts"
+    "eval": "node eval/play.ts",
+    "test:phone": "node verify/doorstep.mts"
   },
   "dependencies": {
     "@convex-dev/presence": "^0.4.1",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@revyl/verify": "0.9.4",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

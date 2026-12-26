@@ -6,3 +6,4 @@ eval/pages*
 .env*
 .env.*
 !.env.example
+.verify
