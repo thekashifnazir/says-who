@@ -12,7 +12,7 @@ export function turn<T extends string>(here: readonly T[], wanted: readonly T[],
   return since >= gap ? { here: [...still, next], wait: null } : { here: still, wait: gap - since };
 }
 
-export type Turns<T extends string> = { has: (thing: T) => boolean; /** Has it been long enough for something else? */ free: () => boolean; /** Something's just turned up by itself. */ took: () => void };
+export type Turns<T extends string> = { has: (thing: T) => boolean; /** Has it been long enough for something else? */ free: () => boolean; /** Something's just turned up by itself, or will have in this many milliseconds. */ took: (lands?: number) => void };
 export function useArrivals<T extends string>(wants: readonly (readonly [T, boolean])[], gap: number): Turns<T> {
   const last = useRef<number>(undefined), [here, setHere] = useState<T[]>([]), [, tick] = useState(0), wanted = wants.filter(([, want]) => want).map(([t]) => t);
   last.current ??= performance.now();
@@ -23,7 +23,7 @@ export function useArrivals<T extends string>(wants: readonly (readonly [T, bool
     const t = setTimeout(() => tick((n) => n + 1), wait + 20);
     return () => clearTimeout(t);
   }); // it's cheap, and the clock's ticking anyway
-  return { has: (t) => here.includes(t) && wanted.includes(t), free: () => performance.now() - last.current! >= gap, took: () => { last.current = performance.now(); } };
+  return { has: (t) => here.includes(t) && wanted.includes(t), free: () => performance.now() - last.current! >= gap, took: (lands = 0) => { last.current = performance.now() + lands; } };
 }
 
 /** The first two rounds in this browser, whoever's at the door. */
