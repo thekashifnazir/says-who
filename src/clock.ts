@@ -12,8 +12,11 @@ const NEWS = 3.5;
  * we go by that instead. If the server moves the end, ours moves by the same amount.
  */
 export function useClock(game: GameView): { left: number; partner: number } {
-  const seen = useRef<{ phase: string; told: number | null; ends: number | null } | null>(null), news = useRef<number | null>(null), before = useRef(false), [, tick] = useState(0);
+  const seen = useRef<{ phase: string; told: number | null; ends: number | null } | null>(null), chat = useRef<typeof seen.current>(null), news = useRef<number | null>(null), before = useRef(false), [, tick] = useState(0);
   const here = game.phase === "introduce", total = here ? NAME_SECONDS : SECONDS, twist = game.twist ?? null;
+  // Changed your mind about introducing them? It's the same chat, so it's the same clock.
+  if (seen.current?.phase === "door") chat.current = seen.current;
+  if (seen.current?.phase === "introduce" && game.phase === "door" && chat.current) seen.current = chat.current;
   if (seen.current?.phase !== game.phase) {
     const sawItStart = seen.current !== null || fresh.has(game.code);
     const honest = Date.now() + total * 1000;

@@ -90,7 +90,7 @@ heard:
         <ul className="bt-score">
           <li><b>230+</b> automated tests</li>
           <li><b>{leaks.length}</b> names let out early, in {replies} replies to AI players</li>
-          <li><b>94</b> of 108 hints made sense to a second AI</li>
+          <li><b>{__CHAT__.sense}</b> of {__CHAT__.of} bits of small talk made sense to a second AI</li>
         </ul>
         <div className="bt-revyl">
           <div>
