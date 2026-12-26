@@ -1,7 +1,9 @@
 import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { v, type VUnion } from "convex/values";
+import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, STEPS, TOPS } from "../shared/guest.ts";
 
 export const person = v.union(v.literal("neighbour"), v.literal("gym"), v.literal("boss"));
+export const who = v.union(person, v.literal("guest"));
 export const mood = v.union(v.literal("warm"), v.literal("chatty"), v.literal("proud"), v.literal("puzzled"), v.literal("suspicious"), v.literal("hurt"), v.literal("delighted"));
 export const line = v.object({ who: v.union(v.literal("you"), v.literal("them")), text: v.string(), mood: v.optional(mood) });
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
@@ -17,12 +19,37 @@ export const twistKind = v.union(v.literal("dropped"), v.literal("gnome"), v.lit
 export const twist = v.object({ at: v.number(), seconds: v.number(), kind: twistKind });
 export const mode = v.union(v.literal("solo"), v.literal("friend"));
 
+/** One of these words, and nothing else. */
+const oneOf = <T extends string>(list: readonly T[]) => v.union(...list.map((x) => v.literal(x))) as unknown as VUnion<T, [], "required", never>;
+/** One of these numbers: nought up to, and not including, `n`. */
+const under = <N extends number>(n: number) => v.union(...Array.from({ length: n }, (_, i) => v.literal(i))) as unknown as VUnion<N, [], "required", never>;
+export const guestLook = v.object({
+  head: oneOf(HEADS), hair: oneOf(HAIRS), hat: oneOf(HATS), face: oneOf(FACES), top: oneOf(TOPS), holds: oneOf(HOLDS), pet: oneOf(PETS),
+  skin: under<0 | 1 | 2 | 3 | 4 | 5>(6), hairColour: under<0 | 1 | 2 | 3 | 4 | 5>(6), topColour: under<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(8),
+});
+/** What a phone's told about them. */
+export const guestSeen = v.object({ title: v.string(), line: v.string(), they: oneOf(["he", "she", "they"]), look: guestLook });
+export const truth = v.object({ text: v.string(), site: v.string(), url: v.string() });
+/** And all of them. The same shape as shared/guest.ts. */
+export const guest = v.object({
+  ...guestSeen.fields, voice: v.string(), name: v.string(), manner: v.string(), bits: v.array(v.string()), hellos: v.array(v.string()), openers: v.array(v.string()),
+  places: v.array(v.object({ place: v.string(), trick: oneOf(["label", "call", "sign"]), hint: v.string() })),
+  cards: v.object({ right: v.array(v.string()), wrong: v.array(v.string()), caught: v.array(v.string()), silent: v.array(v.string()) }),
+  fact: v.optional(truth),
+});
+/** When it says no, kindly, and who it suggests. */
+export const sorry = v.object({ say: v.string(), instead: v.string() });
+export const guestStep = oneOf(STEPS);
+
 export default defineSchema({
   /** One go at one front door, from the first hello to how it ended. */
   doors: defineTable({
     code: v.string(),
     mode,
-    person,
+    person: who,
+    /** Somebody made up, all of them, so the round's the same whatever happens to them after. Then where they live, for sending them round. */
+    guest: v.optional(guest),
+    from: v.optional(v.string()),
     name: v.optional(v.string()), // the secret. A friend's isn't picked till they turn up
     you: v.string(), // the key in the player's browser
     them: v.optional(v.string()), // and in the friend's
@@ -74,7 +101,8 @@ export default defineSchema({
   cards: defineTable({
     key: v.string(),
     code: v.string(),
-    person,
+    person: who,
+    guest: v.optional(guestSeen),
     name: v.string(),
     called: v.union(v.string(), v.null()),
     how,
@@ -104,6 +132,28 @@ export default defineSchema({
   clips: defineTable({ hash: v.string(), person: speaker, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])
     .index("by_keep_and_used", ["keep", "used"]),
+
+  /** People somebody's made up: "My dentist. Really into ferrets." See guests.ts. */
+  guests: defineTable({
+    code: v.string(), // for the link
+    key: v.string(), // whoever made them
+    words: v.optional(v.string()), // what they said. Gone as soon as there's a knock
+    topic: v.string(), // only what they love, so the next ferret fan can have the same fact
+    state: v.union(v.literal("making"), v.literal("ready"), v.literal("sorry")),
+    steps: v.array(v.object({ step: guestStep, at: v.number() })), // each goes in when it's really happened
+    began: v.number(),
+    guest: v.optional(guest),
+    fact: v.optional(truth),
+    sorry: v.optional(sorry),
+    standin: v.optional(v.boolean()), // they didn't come out in time, so it's one of ours
+    work: v.optional(v.string()),
+    shared: v.optional(v.boolean()),
+    hidden: v.optional(v.boolean()), // somebody reported them
+    until: v.number(),
+  })
+    .index("by_code", ["code"])
+    .index("by_topic", ["topic"])
+    .index("by_until", ["until"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })

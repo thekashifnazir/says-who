@@ -3,7 +3,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
 import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
@@ -14,8 +14,10 @@ import type { Doc } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import type { vPart } from "./alerts";
 import { presence } from "./lib/here.ts";
+import { comeRound, seen, tidyGuests } from "./guests";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
+import { answerAs, openerFor } from "./lib/who.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
 import { aloud, politely } from "./lib/polite.ts";
@@ -46,14 +48,14 @@ const GONE = "That link has run out.";
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
 /** A new door, shut, with nobody at it yet. */
-async function build(ctx: MutationCtx, key: string, person: PersonId, mode: "solo" | "friend"): Promise<Doc<"doors">> {
+async function build(ctx: MutationCtx, key: string, person: Who, mode: "solo" | "friend", them: Pick<Doc<"doors">, "guest" | "from"> = {}): Promise<Doc<"doors">> {
   checkKey(key);
   if (!(await allowed(ctx, "Start"))) throw new ConvexError("That's a lot of front doors for one day. Try again tomorrow.");
   // The code decides what your partner's wearing, so it's one that looks nothing like last time.
   const last = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("desc").first();
   let code: string, tries = 0;
   do code = Array.from({ length: 8 }, () => pick([...LETTERS])).join(""); while ((last && alike(code, last.code) && tries++ < 50) || (await doorByCode(ctx, code)));
-  const id = await ctx.db.insert("doors", { code, mode, person, you: key, phase: "waiting", suspicion: 0, lines: [], goes: 0 });
+  const id = await ctx.db.insert("doors", { code, mode, person, ...them, you: key, phase: "waiting", suspicion: 0, lines: [], goes: 0 });
   return (await ctx.db.get("doors", id))!;
 }
 
@@ -68,14 +70,16 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(8);
   // On your own, they've got something to say for themselves, and it might be about today's paper.
   const alone = door.mode === "solo", last = lately.find((d) => d._id !== door._id && d.paper)?.paper;
-  const paper = alone ? await storyFor(ctx, last?.text) : null;
+  // Somebody made up has their own true thing to talk about, if there was time to find one.
+  const { person, guest } = door, paper = guest?.fact ?? (alone ? await storyFor(ctx, last?.text) : null);
   // Somebody rang them about you, and you saw it happen, so it's the first thing they say.
-  const caller = alone ? lately.find((d) => d.rang?.to === door.person && !d.rang.told) : undefined, rang = caller?.rang;
-  const used = lately.map((d) => d.name), names = PEOPLE[door.person].names.filter((n) => !rang || safe(rang.fact, n)), fresh = names.filter((n) => !used.includes(n)), name = pick(fresh.length ? fresh : names);
-  const memories = alone ? grudge(lately.find((d) => d._id !== door._id && d.mode === "solo" && d.person === door.person), name) : [];
+  const caller = alone ? lately.find((d) => d.rang?.to === person && !d.rang.told) : undefined, rang = caller?.rang;
+  const used = lately.map((d) => d.name), names = (guest || person === "guest" ? [guest?.name ?? ""] : PEOPLE[person].names).filter((n) => !rang || safe(rang.fact, n)), fresh = names.filter((n) => !used.includes(n)), name = pick(fresh.length ? fresh : names);
+  const memories = alone ? grudge(lately.find((d) => d._id !== door._id && d.mode === "solo" && d.person === person && d.from === door.from), name) : [];
   // Otherwise, now and then the first thing they say is what somebody else said about you.
-  const [gossip] = rang ? [{ ...rang.fact, id: rang.gossip }] : alone && Math.random() < GOSSIPS_FIRST ? await heardBy(ctx, door.you, door.person, name) : [];
-  const text = gossip ? greeting(door.person, gossip, Math.floor(Math.random() * 1000), Boolean(rang)) : alone ? opener(door.person, paper, door.code, memories) : "";
+  const [gossip] = rang ? [{ ...rang.fact, id: rang.gossip }] : alone && person !== "guest" && Math.random() < GOSSIPS_FIRST ? await heardBy(ctx, door.you, person, name) : [];
+  // The first thing they say to you was got ready before they knocked. After that it's a different one.
+  const text = guest ? openerFor(guest, lately.some((d) => d._id !== door._id && d.from === door.from) ? door.code : (door.from ?? door.code)) : person === "guest" ? "" : gossip ? greeting(person, gossip, Math.floor(Math.random() * 1000), Boolean(rang)) : alone ? opener(person, paper, door.code, memories) : "";
   const lines = alone ? [{ who: "them" as const, text, mood: "warm" as const }] : [];
   await ctx.db.patch("doors", door._id, { them, lines, name, memories, ...(paper ? { paper } : {}), ...(gossip ? after(door, gossip) : {}), ...(rang ? { heard: 0 } : {}) }); // the call's extra, so there's still as much for Supermemory to choose
   if (gossip) await tellOnce(ctx, gossip.id);
@@ -86,7 +90,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   await move(ctx, door, "door", total, alone ? waitFor(text) : 0);
   const turn = draw(door.code, Math.random);
   if (turn) await ctx.scheduler.runAfter(turn.at * 1000, internal.games.twist, { doorId: door._id, kind: turn.kind, due: turn.at });
-  if (alone) await voice(ctx, { doorId: door._id, person: door.person, line: 0, text, mood: "warm", whose: await connection(ctx) });
+  if (alone) await voice(ctx, { doorId: door._id, person, voiceId: guest?.voice, line: 0, text, mood: "warm", whose: await connection(ctx) });
 }
 
 /** What's left of their own time, in milliseconds. It doesn't go down while the clock's stopped. */
@@ -117,18 +121,20 @@ const spareOf = (door: Doc<"doors">) => { const left = Math.floor(leftOf(door) /
 
 /** However it went, there's a card. */
 async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, { gaveUp = false, pause }: { gaveUp?: boolean; pause?: number } = {}) {
-  const name = door.name ?? "", { cards } = PEOPLE[door.person];
+  const { person, guest, name = "" } = door, cards = person === "guest" ? guest!.cards : PEOPLE[person].cards;
   const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
-  const shown = politely(called), message = pick(gaveUp ? QUIT_CARDS[door.person] : cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
+  const shown = politely(called), message = pick(gaveUp ? (person === "guest" ? guest!.cards.caught : QUIT_CARDS[person]) : cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
   await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called }, aside: undefined });
-  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  await ctx.db.insert("cards", { key: door.you, code: door.code, person, ...(guest ? { guest: seen(guest) } : {}), name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
   // Whatever you called him, your partner believes you. If you gave up, they never got here. What's said between friends is never sent to be spoken.
   if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
-  await count(ctx, door.person, how, called);
+  const goodbye = async () => { if (how !== "caught") await voice(ctx, { doorId: door._id, person, voiceId: guest?.voice, line: door.lines.length, text: lastWords(how, name), mood: ({ right: "delighted", wrong: "hurt", silent: "puzzled" } as const)[how], whose: await connection(ctx) }); }; // that one's been said already
+  if (person === "guest") return await goodbye(); // the street and the phone are only for the three who live round here
+  await count(ctx, person, how, called);
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten
-  if (kept) await ctx.db.patch("doors", door._id, { rang: { to: rings(door.person), fact: kept.fact, gossip: kept.id } });
-  if (how !== "caught") await voice(ctx, { doorId: door._id, person: door.person, line: door.lines.length, text: lastWords(how, name), mood: ({ right: "delighted", wrong: "hurt", silent: "puzzled" } as const)[how], whose: await connection(ctx) }); // that one's been said already
+  if (kept) await ctx.db.patch("doors", door._id, { rang: { to: rings(person), fact: kept.fact, gossip: kept.id } });
+  await goodbye();
 }
 
 /** Still in this part, with time left? The clock's own message can arrive a moment late. */
@@ -143,10 +149,11 @@ async function mine(ctx: MutationCtx, code: string, key: string, role: "you" | "
 }
 
 export const start = mutation({
-  args: { key: v.string(), person: s.person },
+  args: { key: v.string(), person: s.who, /** Which one, if they're made up: see guests.ts. */ guest: v.optional(v.string()) },
   returns: v.object({ code: v.string() }),
-  handler: async (ctx, { key, person }) => {
-    const door = await build(ctx, key, person, "solo");
+  handler: async (ctx, { key, person, guest }) => {
+    if (person === "guest") checkKey(key);
+    const door = await build(ctx, key, person, "solo", person === "guest" ? await comeRound(ctx, guest ?? "", key) : {});
     await open(ctx, door);
     return { code: door.code };
   },
@@ -172,7 +179,7 @@ export const join = mutation({
 });
 
 const vView = v.object({
-  code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
+  code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.who, guest: v.union(s.guestSeen, v.null()), /** Where to send a friend for them. */ from: v.union(v.string(), v.null()),
   endsAt: v.union(v.number(), v.null()), resumes: v.union(v.number(), v.null()), setAt: v.union(v.number(), v.null()), total: v.number(), grace: v.boolean(), /** When the chat would have ended, if they've gone early. */ before: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
@@ -188,7 +195,7 @@ const vView = v.object({
 export const view = query({
   args: { code: v.string(), key: v.string() },
   returns: v.union(vView, v.null()),
-  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null; heard: string | null; before: number | null; rang: { to: PersonId; says: string } | null; quit: { by: "you" | "them"; told: boolean } | null; gap: { by: "ai" | "us" | "you" | null; line: string | null; thrown: number } | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
+  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { from: string | null; paper: { url: string } | null; heard: string | null; before: number | null; rang: { to: PersonId; says: string } | null; quit: { by: "you" | "them"; told: boolean } | null; gap: { by: "ai" | "us" | "you" | null; line: string | null; thrown: number } | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
     const door = await doorByCode(ctx, code);
     if (!door) return null;
     const { mode, phase, person, suspicion, goes, name = "" } = door, role = roleOf(door, key), mine = role === "you";
@@ -197,7 +204,7 @@ export const view = query({
     const lines = role === "watcher" && mode === "solo" && phase === "over" ? (slip ? [slip] : []) : door.lines;
     const photo = door.paper?.picture ? await ctx.storage.getUrl(door.paper.picture) : null;
     return {
-      code: door.code, mode, role, phase, person, suspicion, lines, goes,
+      code: door.code, mode, role, phase, person, guest: door.guest ? seen(door.guest) : null, from: mine ? (door.from ?? null) : null, suspicion, lines, goes,
       endsAt: door.endsAt ?? null, resumes: door.resumes ?? null, setAt: door.setAt ?? null, total: door.total ?? SECONDS, grace: Boolean(door.grace), before: phase === "introduce" ? (door.before ?? null) : null, twist: door.twist ?? null,
       thinking: door.thinking !== undefined,
       name: role === "them" || phase === "over" ? (door.name ?? null) : null,
@@ -224,15 +231,15 @@ export const say = action({
   handler: async (ctx, { code, key, words }): Promise<null> => {
     const began = Date.now(), heard = await ctx.runMutation(internal.games.heard, { code, key, words });
     if (!heard) return null; // too late, or it's a friend who'll answer
-    const { doorId, go, ...about } = heard, model = quickModel();
-    const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && about.gossip.some((g) => g.sent) ? fitting(ctx, key, about.person, about.said) : null]);
+    const { doorId, go, person, guest, ...about } = heard, model = quickModel();
+    const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && person !== "guest" && about.gossip.some((g) => g.sent) ? fitting(ctx, key, person, about.said) : null]);
     // Supermemory's pick comes first. The plain match covers for it, and for anything too new for it to have read.
     const place = (id: string) => { const at = chosen?.indexOf(id) ?? -1; return at < 0 ? 99 : at; };
     const gossip = about.gossip.map((g) => ({ ...g, fits: place(g.id) < 99 || plainFit(g, about.said) })).sort((a, b) => place(a.id) - place(b.id));
     const input = { ...about, smalltalk, gossip };
     const parts: Infer<typeof vPart>[] = [{ part: "hear", from: began, to: Date.now() }];
     let asked = false, came = false;
-    const said: Answer = await answer(input, async (system, user) => {
+    const ask = async (system: string, user: string) => {
       // Counted here, so it's every real question to the AI and nothing else. Without it, the brain has lines of its own.
       if (!model || !(await allowed(ctx, "Reply"))) throw new Error("No AI to ask");
       asked = true;
@@ -242,14 +249,15 @@ export const say = action({
         came = true;
         return text;
       } finally { parts.push({ part: "ask", from, to: Date.now() }); }
-    }).catch((error: unknown) => {
+    };
+    const said: Answer = await (person === "guest" ? answerAs({ ...input, person, guest: guest! }, ask) : answer({ ...input, person }, ask)).catch((error: unknown) => {
       console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });
     const { text, mood, suspicion, clue, told, spent, eased, wondering, gap, thrown } = said, from = Date.now();
     await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, gap, thrown, whose: await connection(ctx) });
     if (asked) {
-      await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person: about.person });
+      await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
     }
     return null;
@@ -259,7 +267,7 @@ export const say = action({
 /** Saves what you said, and hands over what they need to answer it. Null if there's nothing to answer. */
 export const heard = internalMutation({
   args: { code: v.string(), key: v.string(), words: v.string() },
-  returns: v.union(v.null(), v.object({ doorId: v.id("doors"), go: v.number(), person: s.person, name: v.string(), lines: v.array(s.line), said: v.string(), suspicion: v.number(), worn: v.array(v.string()), clues: v.array(v.string()), paper: v.union(v.string(), v.null()), memories: v.array(v.string()), gossip: v.array(vHeard), heard: v.number(), slack: v.boolean(), first: v.boolean(), left: v.number() })),
+  returns: v.union(v.null(), v.object({ doorId: v.id("doors"), go: v.number(), person: s.who, guest: v.optional(s.guest), name: v.string(), lines: v.array(s.line), said: v.string(), suspicion: v.number(), worn: v.array(v.string()), clues: v.array(v.string()), paper: v.union(v.string(), v.null()), memories: v.array(v.string()), gossip: v.array(vHeard), heard: v.number(), slack: v.boolean(), first: v.boolean(), left: v.number() })),
   handler: async (ctx, { code, key, words }) => {
     const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS);
     if (!said || !during(door, "door")) return null;
@@ -274,8 +282,8 @@ export const heard = internalMutation({
     await setClock(ctx, door, "door", left, PATIENCE + SPEAKING);
     // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
     await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion });
-    const { person, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
-    return { doorId: door._id, go, person, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, key, person, name), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)) }; // nobody should lose their first game for not knowing the rules
+    const { person, guest, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
+    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: person === "guest" ? [] : await heardBy(ctx, key, person, name), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)) }; // nobody should lose their first game for not knowing the rules
   },
 });
 
@@ -303,7 +311,7 @@ export const answered = internalMutation({
       ...(fair ? { clues: [...clues, trimTo(clue, 60)] } : {}),
       ...(now > door.suspicion && yours ? { tells: [...tells, yours] } : {}),
     });
-    await voice(ctx, { doorId, person: door.person, line: lines.length - 1, text, mood, whose });
+    await voice(ctx, { doorId, person: door.person, voiceId: door.guest?.voice, line: lines.length - 1, text, mood, whose });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
     else await setClock(ctx, door, "door", leftOf(door), waitFor(text) * 1000);
     return null;
@@ -449,8 +457,8 @@ export const twist = internalMutation({
   },
 });
 
-const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), pause: v.optional(v.number()), extra: v.optional(v.number()) });
-const showCard = ({ code, person, name, called, how, message, goes, at, spare, pause, extra }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(pause ? { pause } : {}), ...(extra ? { extra } : {}) });
+const vCard = v.object({ code: v.string(), person: s.who, guest: v.optional(s.guestSeen), name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), pause: v.optional(v.number()), extra: v.optional(v.number()) });
+const showCard = ({ code, person, guest, name, called, how, message, goes, at, spare, pause, extra }: Doc<"cards">): CardView => ({ code, person, ...(guest ? { guest } : {}), name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(pause ? { pause } : {}), ...(extra ? { extra } : {}) });
 
 export const cards = query({
   args: { key: v.string() },
@@ -494,7 +502,7 @@ export const preview = internalQuery({
       if (how === "wrong") return { title: `A Christmas card, with love from ${called}, apparently`, text: `It's ${door.name}. It's always been ${door.name}. ${GO}`, how };
       return { title: `A Christmas card from ${door.name}. Yes, ${door.name}`, text: `${how === "caught" ? "They noticed." : door.quit ? "They gave up, and asked." : "There was a very long silence."} ${GO}`, how };
     }
-    if (door?.mode === "friend") return { title: FORGOTTEN[door.person], text: door.phase === "waiting" ? "Open the door, get a secret name, and give nothing away for two and a half minutes." : "It's happening right now. Come and watch." };
+    if (door?.mode === "friend") return { title: FORGOTTEN[door.person === "guest" ? "neighbour" : door.person], text: door.phase === "waiting" ? "Open the door, get a secret name, and give nothing away for two and a half minutes." : "It's happening right now. Come and watch." };
     return { title: TITLE, text: "You've known him six years. You've got about two minutes to find out his name without asking." };
   },
 });
@@ -516,7 +524,7 @@ export const tidy = internalMutation({
     for (const day of news) await forget(ctx, day);
     const street = await ctx.db.query("street").withIndex("by_creation_time", (q) => q.lt("_creationTime", cutoff)).take(SOME);
     for (const row of street) await ctx.db.delete("street", row._id);
-    if ((await tidyClips(ctx)) || [doors, cards, news, street].some((list) => list.length === SOME)) await ctx.scheduler.runAfter(0, internal.games.tidy, {});
+    if ((await tidyClips(ctx)) || (await tidyGuests(ctx)) || [doors, cards, news, street].some((list) => list.length === SOME)) await ctx.scheduler.runAfter(0, internal.games.tidy, {});
     else {
       await ctx.scheduler.runAfter(0, internal.memory.forget, {});
       await ctx.scheduler.runAfter(0, internal.alerts.tidied, {});

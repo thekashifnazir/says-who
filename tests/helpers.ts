@@ -16,5 +16,6 @@ export function start() {
   rateLimiter.register(t);
   presence.register(t);
   workflow.register(t);
+  workflow.register(t, "making");
   return t;
 }

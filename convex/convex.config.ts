@@ -26,6 +26,7 @@ const app = defineApp({
 
 app.use(staticHosting, { httpPrefix: "/" }); // serves the site itself
 app.use(workflow); // finds the day's news, step by step, with retries
+app.use(workflow, { name: "making" }); // makes somebody up while you wait, so it has its own queue and never stands behind the news
 app.use(presence); // is your friend still there?
 app.use(rateLimiter); // stops a public link running up a bill
 

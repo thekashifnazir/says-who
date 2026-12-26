@@ -1,12 +1,17 @@
 /** The words every part of the game agrees on: the server, the screen, the doorstep and the AI. */
 
 import type { Twist } from "./arrival.ts";
+import type { Guest } from "./guest.ts";
 
 /** How they look and sound right now. The face, the voice and the words all follow this. */
 export const MOODS = ["warm", "chatty", "proud", "puzzled", "suspicious", "hurt", "delighted"] as const;
 export type Mood = (typeof MOODS)[number];
 
 export type PersonId = "neighbour" | "gym" | "boss";
+/** Whoever's at the door: one of the three, or somebody you've made up. */
+export type Who = PersonId | "guest";
+/** All a phone's ever told about somebody made up. Never what they might be called, or where it's written. */
+export type GuestSeen = Pick<Guest, "title" | "line" | "they" | "look">;
 /** Anybody with a voice. Your partner's only ever on their way, till they aren't. */
 export type Speaker = PersonId | "partner";
 export type Line = { who: "you" | "them"; text: string; mood?: Mood };
@@ -43,7 +48,9 @@ export type GameView = {
   /** you: finding out the name. them: a friend playing the neighbour. watcher: anybody else with the link. */
   role: "you" | "them" | "watcher";
   phase: Phase;
-  person: PersonId;
+  person: Who;
+  /** Only when it's somebody made up. */
+  guest?: GuestSeen | null;
   /** When this part runs out, in milliseconds, or null if no clock's running. */
   endsAt: number | null;
   /** The clock's stopped till then, because they're thinking or talking. */
@@ -81,4 +88,4 @@ export type GameView = {
 };
 
 /** A Christmas card for your mantelpiece. `called` is what you said, right or wrong. */
-export type CardView = { code: string; person: PersonId; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How many seconds you stood there before you said a name, if it was long enough to notice. */ pause?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number };
+export type CardView = { code: string; person: Who; guest?: GuestSeen; name: string; called: string | null; how: Ending; message: string; goes: number; at: number; /** How many seconds were left when you said you'd got it, if you got it right. */ spare?: number; /** How many seconds you stood there before you said a name, if it was long enough to notice. */ pause?: number; /** How much longer than usual they were given: a first game, or a friend's. Best times leave it out, so they can be beaten. */ extra?: number };
