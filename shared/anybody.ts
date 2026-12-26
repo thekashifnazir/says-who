@@ -122,7 +122,7 @@ export const ANYBODY: Lines = {
 export const ANY_LEADS = ["Hello! Have you heard about this?", "Evening! I've been saving this for you.", "Ah, you're in! I read something today."];
 export const ANY_GRUDGES = ["I've thought about it since.", "I told everybody at work.", "I'm not upset. I did go quiet for a bit."];
 /** For somebody who's only chatting, and has forgotten what they came to the door for. */
-export const PUSH = ["You've not asked me {tip}, you know.", "People usually ask me {tip} by now."];
+export const PUSH = ["You've not asked me {tip}, you know.", "Nobody's asked me {tip} tonight."];
 /** After a clue, when Claude's no help. What they love gets in there somehow. */
 export const LOVE_IT = [
   "I'd sooner talk about {love}, if I'm honest.", "I was miles away just then, thinking about {love}.", "I once said that in the middle of a talk about {love}. It was my talk.", "It's on my folder about {love} as well, and the spare folder.",

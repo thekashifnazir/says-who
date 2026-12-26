@@ -59,9 +59,9 @@ export function placeIn(said: string, who: Caller): Spot | undefined {
 export const isEasy = (who: Caller) => who === "neighbour" || typeof who !== "string";
 /** They've just been told where to look: "Ask me what it says on my ferret's collar." Then nearly anything short about it is them asking. */
 export function pointedAt(said: string, who: Caller, before: string): Spot | undefined {
-  if (typeof who === "string" || said.split(/\s+/).length > 14 || !/\b(says?|said|read|look|see|what|shouts?|sign|written|on it|go on|tell)\b/i.test(said)) return undefined;
+  if (typeof who === "string" || !/\b(says?|said|read|look|see|what|shouts?|sign|writing|written|on it|go on|tell)\b/i.test(said)) return undefined;
   const i = who.places.findIndex((p) => before.includes(p.hint));
-  return i < 0 ? undefined : `place${i}`;
+  return i >= 0 && (said.split(/\s+/).length < 15 || shares(who.places[i]!.hint, said)) ? `place${i}` : undefined;
 }
 const SAYING = /^(what|says?|said|shout\w*|call\w*|sign\w*|your|when|they|them|with|from|people|name|written|write|read|yell\w*|coming|start|front|back|bottom|side|biggest|best|line)$/;
 export const spotOf = (who: Caller, prop: Prop | Spot | undefined) => (typeof who === "string" || !prop?.startsWith("place") ? undefined : who.places[Number(prop.slice(5))]);
