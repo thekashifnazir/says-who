@@ -231,9 +231,9 @@ export const file = query({
     const space = await spaceFor(key);
     const rows = await ctx.db.query("gossip").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(60), seen = new Set<string>();
     const kept = rows.filter((r) => { const once = `${r.fact.from} ${r.fact.guest?.title} ${r.fact.kind} ${r.fact.what}`; return safe(r.fact, "") && !seen.has(once) && seen.add(once); });
-    const excuses = [...new Set(kept.filter((r) => r.fact.kind === "excuse").map((r) => r.fact.what))].slice(0, 3);
+    const said = new Set<string>(), excuses = [...new Set(kept.filter((r) => r.fact.kind === "excuse").map((r) => r.fact.what))].slice(0, 3);
     return {
-      notes: kept.map((r) => ({ id: r._id, at: r._creationTime, from: r.fact.from, ...(r.fact.guest ? { title: r.fact.guest.title } : {}), says: onFile(r.fact, Math.floor(r._creationTime)), ...(r.to ? { to: { person: r.to.person, ...(r.to.title ? { title: r.to.title } : {}) } } : {}) })),
+      notes: kept.map((r) => ({ id: r._id, at: r._creationTime, from: r.fact.from, ...(r.fact.guest ? { title: r.fact.guest.title } : {}), says: onFile(r.fact, Math.floor(r._creationTime), said), ...(r.to ? { to: { person: r.to.person, ...(r.to.title ? { title: r.to.title } : {}) } } : {}) })),
       ...(excuses.length > 1 ? { muddle: excuses } : {}),
       going: (await ctx.db.query("owed").withIndex("by_space", (q) => q.eq("space", space)).first()) !== null,
     };

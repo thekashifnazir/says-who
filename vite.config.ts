@@ -42,7 +42,7 @@ function firstPaint(): Plugin {
     transformIndexHtml: { order: "post", handler: async (html, { bundle }) => {
       const made = await build({ configFile: false, logLevel: "silent", define, build: { write: false, lib: { entry: `${here}/src/first.ts`, formats: ["iife"], name: "first" } } });
       const script = [made].flat().flatMap((m) => ("output" in m ? m.output : [])).find((o) => o.type === "chunk")!.code;
-      const tiny = FRONTS.map((n) => `--front-neighbour-${n}:${inline(`src/fronts/neighbour-${n}.webp`, "image/webp")}`).concat(["neighbour", "gym", "boss"].map((who) => `--face-${who}:${inline(`src/fronts/face-${who}.webp`, "image/webp")}`)).join(";");
+      const tiny = FRONTS.map((n) => `--front-neighbour-${n}:${inline(`src/fronts/neighbour-${n}.webp`, "image/webp")}`).concat(["neighbour", "gym", "boss", "made"].map((who) => `--face-${who}:${inline(`src/fronts/face-${who}.webp`, "image/webp")}`)).join(";");
       html = html.replace("<!--FIRST-->", () => `<style>${face("Bagel First", "bagel-first", 400)}${face("Bricolage First", "bricolage-first", 700)}:root{${tiny}}</style>`).replace("<!--SCRIPT-->", () => `<script>${script.trim()}</script>`);
       return html.replace(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/, (link, file: string) => {
         const css = bundle?.[file];

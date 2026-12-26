@@ -17,6 +17,7 @@ import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
 import { Asked } from "./Asked";
+import { Knows } from "./Knows";
 import { Small, Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
@@ -250,6 +251,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
         {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
         {person !== "guest" && <Street person={person} but={ending?.called} />}
         {game.paper && <Real story={game.paper} />}
+        {mine && <Knows go={go} />}
       </Went>
     </section>
   );
