@@ -75,12 +75,13 @@ function usePaced<T>(steps: T[], live: boolean): T[] {
 }
 
 function Coming({ code, go }: { code: string; go: Go }) {
-  const them = useQuery(api.guests.coming, { code, key: playerKey() }), live = useRef(false);
+  const them = useQuery(api.guests.coming, { code, key: playerKey() }), live = useRef(false), [told, setTold] = useState(false);
   if (them?.state === "making") live.current = true;
   if (them === undefined) return <Shut go={go}><p aria-busy="true">Just looking…</p></Shut>;
+  if (told) return <Shut go={go}><h1>Gone for good.</h1><p>Thanks for telling us. Nobody else can open that door now.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Shut>;
   if (!them) return <Shut go={go}><h1>They’ve gone.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/who")}>Who have you forgotten?</button></Shut>;
   if (them.state === "sorry" && them.sorry) return <NotThem sorry={them.sorry} go={go} />;
-  return <AtTheDoor them={them} live={live.current} go={go} />;
+  return <AtTheDoor them={them} live={live.current} go={go} onReported={() => setTold(true)} />;
 }
 type Them = NonNullable<ReturnType<typeof useQuery<typeof api.guests.coming>>>;
 
@@ -96,9 +97,9 @@ function NotThem({ sorry, go }: { sorry: Sorry; go: Go }) {
 }
 
 /** The front door, with somebody taking shape behind the glass. When they're done, they knock, and it's up to you. */
-function AtTheDoor({ them, live, go }: { them: Them; live: boolean; go: Go }) {
+function AtTheDoor({ them, live, go, onReported }: { them: Them; live: boolean; go: Go; onReported: () => void }) {
   const { code, guest, mine, standin } = them, steps = usePaced(them.steps, live), here = them.state === "ready" && steps.length === them.steps.length, words = themOf({ person: "guest", guest });
-  const { answer, busy, error } = useStart(go), beat = useKnocks(), report = useMutation(api.guests.report), job = useJob(), dressed = steps.some((s) => s.step === "dressed" || s.step === "knocking");
+  const { answer, busy, error } = useStart(go), beat = useKnocks(), report = useMutation(api.guests.report), job = useJob(), dressed = here || steps.some((s) => s.step === "dressed" || s.step === "knocking");
   const title = useArrive<HTMLHeadingElement>(here);
   useScene({ ...CLOSED, person: "guest", guest: { ...(dressed ? bodyOf(guest).guest : {}), ...(here ? {} : { made: Math.min(steps.length, STEPS.length - 1) }) } });
   useMusic(busy ? null : here ? "door" : null);
@@ -114,7 +115,7 @@ function AtTheDoor({ them, live, go }: { them: Them; live: boolean; go: Go }) {
           <Signal />{error}{job.error}
           <button type="button" className="btn main huge" disabled={busy} onClick={() => answer("guest", code)}>{busy ? "Coming…" : "Answer the door"}</button>
           {mine ? <button type="button" className="link" onClick={() => go("/who")}>Somebody else</button>
-            : code.length > 1 && <button type="button" className="link" disabled={job.busy} onClick={() => void job.run(() => report({ code, key: playerKey() }))}>Report this person</button>}
+            : code.length > 1 && <button type="button" className="link" disabled={job.busy} onClick={() => void job.run(async () => { await report({ code, key: playerKey() }); onReported(); })}>Report this person</button>}
         </>}
       </div>
     </section>
