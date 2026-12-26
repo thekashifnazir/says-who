@@ -12,8 +12,8 @@ export const TOO_MANY: Record<PersonId, number> = { neighbour: 3, gym: 3, boss: 
 
 /** How they say so. {n} is how many in a row. */
 export const FISHY: Record<PersonId, string[]> = {
-  neighbour: ["Hang on, that's {n} questions about my things in a row. Are you filling in a form?", "Hang on, that's {n} questions in a row. Is this a survey?", "You've asked me {n} questions now, one after the other. Are you from the council?", "That's {n} questions on the trot, you know. We usually have a chat."],
-  gym: ["Hang on, that's {n} questions in a row, mate. Is this a quiz?", "That's {n} questions on the trot, mate. Do I need a lawyer?", "You've done {n} questions in a row, mate. You're meant to rest between sets.", "Hang on, mate, that's {n} questions straight. We normally just chat."],
+  neighbour: ["Hang on, that's {n} questions about my things in a row. Are you filling in a form?", "That's {n} questions in a row. Is this a survey?", "You've asked me {n} questions now, one after the other. Are you from the council?", "That's {n} questions on the trot, you know. We usually have a chat."],
+  gym: ["That's {n} questions in a row, mate. Is this a quiz?", "That's {n} questions on the trot, mate. Do I need a lawyer?", "You've done {n} questions in a row, mate. You're meant to rest between sets.", "That's {n} questions straight, mate. We normally just chat."],
   boss: ["I notice that's {n} questions in a row. Is this an interview?", "That's {n} questions, back to back. I normally ask those.", "You've asked me {n} questions running. Is there a form I should see?", "That's {n} questions in a row. Small talk is customary."],
 };
 /** The hint before it happens. `told` is for when he's already brought up the news. */

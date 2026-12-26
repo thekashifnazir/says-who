@@ -92,8 +92,8 @@ console.log(`To do: ${sum(todo)}. ${todo.filter((p) => existsSync(path(p.hash)))
 
 let stop = "", filedNow = 0, bad = 0, trouble = 0;
 process.on("SIGINT", () => { stop = "Stopped."; });
-const CROWD = on("prod") ? 30 : 24, MOST_AT_ONCE = Number(arg("at-once", "12"));
-let atOnce = 4; // up four at a time while they're happy, and down by half if they say it's too many
+const CROWD = on("prod") ? 30 : 24, MOST_AT_ONCE = Number(arg("at-once", "4")); // people playing come first, and they share the same allowance
+let atOnce = 4;
 let turn: Promise<unknown> = Promise.resolve();
 /** The server does four at once, so a few of these together is how it goes faster. */
 async function recorded(lot: Job[]) {

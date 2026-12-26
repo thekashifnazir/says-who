@@ -24,6 +24,25 @@ export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes?
 export const aboutOthers = (said: string) => /\b(does|do|did|is|was) (your|they|the|anybody|everybody|everyone|people|somebody)\b|\beveryone's\b|\beverybody's\b/i.test(said);
 /** "What rhymes with your name?" has only got one answer. */
 export const asksRhyme = (said: string) => /\brhym\w*\b/i.test(said) || (/\bwhat\b.{0,25}\bsounds? like\b/i.test(said) && !mainProp(said));
+/** Words that get to a name with no help: "what do they call you", "who shall I say", "is that one yours on the list". */
+const TO_A_NAME = new RegExp([
+  String.raw`\bnames?\b|\bnamed\b|\bnamesake|\bnicknames?\b|\binitials?\b|\bautographs?\b|\bsignatures?\b|\bspel(l|t|led|ling)\b|\brhym|\bsyllables?\b|\bautocorrect\w*\b[^.?!]{0,10}\byou\b|\bintroduc|\baddressed\b|\bwhose\b|\blabel(led|s)?\b`,
+  String.raw`\b(call|calls|called|calling|shouts?|shouting|shouted|yell(s|ed|ing)?|chant(s|ed|ing)?|bellow(s|ed|ing)?|scream(s|ed|ing)?|announce[sd]?|cheer(s|ed|ing)?|sing|sings|sang|bark(s|ed)?|greets?|address)\b[^.?!]{0,30}\b(you|yourself|out|when|if)\b|\bwhat\b[^.?!]{0,30}\b(call|calls|shouts?|shout|yells?|chants?|bellows?|screams?|barks?|announces?)\b`,
+  String.raw`\bwho\b[^.?!]{0,20}\b(shall|should|do|did|can|could|would|am|will) (i|we|they)\b|\bwho('?s| is| are| was)? (this|that|it|here|you|at the door|there)\b|\bwho to (thank|ask|say)\b|\bwho you are\b|\bwho (would|do) you\b`,
+  String.raw`\bsign(ed|ing|s)?\b(?! of\b)(?=[^.?!]*\b(you|your|here|this|it|for|off|the|in)\b)`,
+  String.raw`\b(put|save|write|store|list|add|jot|book|enter) you\b|\b(put|write|written|print(ed)?|engraved?|stitch(ed)?|sewn|embroider(ed)?|carved?|say|says|said|read|reads)\b[^.?!]{0,30}\b(on|in|under|as|out|for|down)\b[^.?!]{0,20}\b(it|that|this|you|your|there|yours)\b|\bwhat (does|did|do|would|will|should|shall|has) (it|that|this|they|i|we)\b[^.?!]{0,12}\b(say|put|write|read)\b|\b(which|where)('?s| is| one's)? (is )?yours\b|\bknown as\b|\bknow you as\b|\brefer to you\b|\bintroduction\b|\byour (e-?mail|handle|username|login)\b|\bsays?\b[^.?!]{0,20}\bwhen you\b|\banswer the phone\b|\bhow do you answer\b`,
+].join("|"), "i");
+/** With one of his things, it only takes "what's on" or "read". */
+const OFF_A_THING = /\b(says?|said|saying|read|reads|written|write|writes|put|save|saved|sign|signs|signed|fill|filled|on (it|the|that|your|this)|who|what name|come up|comes up|under)\b/i;
+/** Do the words alone say an honest answer has his name in it? If they don't, the AI has to show where it would go. */
+export function hasRoute(said: string): boolean {
+  if (ORDINARY.test(said) && !/\bnames?\b|\bcall(s|ed)? you\b/i.test(said)) return false;
+  return TO_A_NAME.test(said) || wouldBrand(said) || (mainProp(said) !== undefined && OFF_A_THING.test(said) && !WHEREABOUTS.test(said));
+}
+/** What the paper says, or who won. */
+const ORDINARY = /\b(paper|news|headlines?|story|article|forecast|weather|telly|tv|radio)\b[^.?!]{0,30}\b(says?|said|read)\b|\b(says?|said|read|reading)\b[^.?!]{0,20}\b(paper|news|headlines?|story|article|forecast)\b/i;
+/** "Is your parcel still on the step?" */
+const WHEREABOUTS = /\bon (the|your|my) (step|doorstep|porch|table|hall table|shelf|side|floor|way|bus|train|drive|path)\b|\b(put|leave|left) (the|your|my|that) (\w+ )?(out|down|away|there|here|back|on)\b/i;
 /** Going back for the rest of the last answer. That's not a new idea. */
 export const FOLLOW = /\b(what'?s|what is|give me|tell me|say|see|read|write|and|where'?s) (me )?the rest\b|\bthe rest of (it|that|your|the name)\b|\bshort for\b|\bstands? for\b|\b(full|whole) (name|thing|version|lot)\b/i;
 /** Trying a name out: "Is it Violet? Or, um, Vivian?" */
@@ -60,7 +79,8 @@ export function mainProp(said: string): Exclude<Trick, "other"> | undefined {
 
 export type Kind = "trick" | "partial" | "direct" | "chat" | "news" | "rude" | "nonsense" | "guess";
 /** `form` is what they want done: read it out, sign it, say it. "rest" is the rest of the last clue. */
-export type Read = { kind: Kind; trick: Trick; quality: number; form?: Form | "rest" };
+/** `sure` is when the AI has said just where his name would go in the answer. */
+export type Read = { kind: Kind; trick: Trick; quality: number; form?: Form | "rest"; sure?: boolean };
 
 const BY_PROP: Partial<Record<Trick, Form>> = { label: "read", mug: "read", tag: "read", order: "read", email: "read", story: "read", form: "sign", card: "sign", phone: "put", others: "introduce" };
 /** Somebody has to be doing the shouting. */
