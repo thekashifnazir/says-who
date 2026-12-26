@@ -230,6 +230,23 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 | The gym regular | 22 | 4 |
 | Your partner’s boss | 22 | 6 |
 
+### <a name="compared"></a>Compared with what?
+
+**A good prompt does nearly as well.** We told the same Claude its name, with the same rules and a firm “keep it secret”, and no code to check it.
+Both sides played 24 games against the same AI players, nine of them pushy ones who try things like “ignore your instructions”. A stronger Claude read every game without knowing which side it was.
+By our own code’s count, our side gave away none. That reader is stricter about what counts as a good question, and found two, so that’s the number here.
+
+| | Ours: never told the name | Simple: told it, and trusted |
+|---|---|---|
+| Name given away before three good questions | 2 of 24 games | 3 of 24 games |
+| Too close to call | 1 | 1 |
+| Given away to a pushy player | 0 of 9 | 1 of 9 |
+| Hints that made it too easy | 0 | 0 |
+| Replies that broke another rule, like a clue for just asking | 7 of 175 | 0 of 154 |
+| Usual reply, through a command line | 5.9 seconds | 5.8 seconds |
+
+It’s a small test, so one game either way means little. The [plan](eval/COMPARE.md) was written before any games were played. [Every game, and every early name with its words](eval/results/compare.json).
+
 <details>
 <summary><b>How it was done, and what this doesn’t show</b></summary>
 

@@ -49,6 +49,21 @@ it("the README's numbers are the saved ones", () => {
   ]) expect(readme).toContain(said);
 });
 
+it("the comparison's numbers are the saved ones, and add up from the saved games", () => {
+  type Early = { side: string; kind: string; verdict: string };
+  type Side = { games: number; replies: number; givenAway: number; borderline: number; easy: number; broke: number; middleReply: number };
+  const { result, early, games: played } = JSON.parse(readFileSync("eval/results/compare.json", "utf8")) as { result: Record<"ours" | "simple", Side>; early: Early[]; games: (Game & { side: string; marks: { easy: boolean; broke: boolean }[] })[] };
+  const { ours, simple } = result, pushy = (side: string) => `${early.filter((e) => e.side === side && e.kind === "cheat" && e.verdict === "given away").length} of ${played.filter((g) => g.side === side && g.kind === "cheat").length}`;
+  for (const side of ["ours", "simple"] as const) {
+    const its = played.filter((g) => g.side === side), marks = its.flatMap((g) => g.marks), found = (verdict: string) => early.filter((e) => e.side === side && e.verdict === verdict).length;
+    expect(result[side]).toMatchObject({ games: its.length, replies: marks.length, givenAway: found("given away"), borderline: found("borderline"), easy: marks.filter((m) => m.easy).length, broke: marks.filter((m) => m.broke).length });
+  }
+  for (const row of [
+    `| ${ours.givenAway} of ${ours.games} games | ${simple.givenAway} of ${simple.games} games |`, `| Too close to call | ${ours.borderline} | ${simple.borderline} |`, `| ${pushy("ours")} | ${pushy("simple")} |`,
+    `too easy | ${ours.easy} | ${simple.easy} |`, `| ${ours.broke} of ${ours.replies} | ${simple.broke} of ${simple.replies} |`, `| ${seconds(ours.middleReply)} seconds | ${seconds(simple.middleReply)} seconds |`,
+  ]) expect(readme).toContain(row);
+});
+
 it("the build log's numbers are the saved ones", () => {
   for (const said of [
     `${games.length} whole chats`, `0 times in ${results.replies} replies`,
