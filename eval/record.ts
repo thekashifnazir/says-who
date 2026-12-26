@@ -41,11 +41,16 @@ async function server<T>(name: string, args: object): Promise<T> {
 const NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
 const CAST = new Set(ORDER.flatMap((p) => PEOPLE[p].names.map((n) => n.toLowerCase())));
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\b\d+\b/g, (n) => NUMBERS[Number(n)] ?? n).replace(/['’]/g, "").replace(/\bok\b/g, "okay").replace(/\balright\b/g, "all right").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+/** Letters, as Whisper writes them down. */
+const LETTERS: Record<string, string> = { b: "be bee", c: "see sea", g: "gee", i: "eye", j: "jay", k: "kay", l: "ell", m: "em", n: "en", o: "oh", p: "pea pee", r: "are", t: "tea tee", u: "you", w: "double", y: "why" };
 /** The share of words that came back. Names and single letters are spelt all sorts of ways, so near enough will do. */
 export function matches(want: string, got: string): number {
-  const a = plain(want), b = plain(got), row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  const a = plain(want), b = plain(got);
+  // He stops halfway through his name, and nobody can write that down. The rest still has to be right.
+  if (want.endsWith("...") && a.length > 2) { if (b.length >= a.length) b.pop(); a.pop(); }
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
   if (a.join("") === b.join("")) return 1;
-  const same = (x: string, y: string) => x === y || (x.length > 2 && sameName(y, x)) || (x.length === 1 && y[0] === x) || (CAST.has(x) && y[0] === x[0] && Math.abs(x.length - y.length) < 3); // "Sariah" is only how Whisper spells Soraya
+  const same = (x: string, y: string) => x === y || (x.length > 2 && sameName(y, x)) || (x.length === 1 && (y[0] === x || (LETTERS[x] ?? "").split(" ").includes(y))) || (CAST.has(x) && y[0] === x[0] && Math.abs(x.length - y.length) < 3); // "Sariah" is only how Whisper spells Soraya
   for (let i = 1; i <= a.length; i++) {
     let last = row[0]!; row[0] = i;
     for (let j = 1; j <= b.length; j++) { const was = row[j]!; row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, last + (same(a[i - 1]!, b[j - 1]!) ? 0 : 1)); last = was; }
@@ -104,6 +109,11 @@ if (on("relevel")) {
     console.log(`${(n += lot.length)} of ${mine.length} levelled again`);
   }
   process.exit();
+}
+// Turned down before, but fine by today's rules. The last go's still here, so there's nothing to pay.
+for (const p of all) {
+  const was = ledger.findLast((l) => l.hash === p.hash);
+  if (was && !was.ok && !existsSync(path(p.hash)) && existsSync(`${SHELF}/raw/${p.hash}.mp3`) && score(p.text, was.heard) >= PASS) await level(`${SHELF}/raw/${p.hash}.mp3`, path(p.hash), p.text);
 }
 /** No blank first, then the most used, taking turns between the three of them. */
 const todo: Job[] = all.filter((p) => wanted.has(p.hash) && (existsSync(path(p.hash)) || (given.get(p.hash) ?? 0) < GOES)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
