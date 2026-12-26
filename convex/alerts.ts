@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { env, internalAction, query } from "./_generated/server";
-import { person } from "./schema";
+import { who } from "./schema";
 
 /** Where the browser sends crash reports. Sentry addresses are public by design. */
 export const address = query({ args: {}, returns: v.union(v.string(), v.null()), handler: () => env.SENTRY_DSN ?? null });
@@ -34,7 +34,7 @@ export const vPart = v.object({ part: v.union(v.literal("hear"), v.literal("ask"
 
 /** How long each part of an answer took, as a trace, so a slow one shows up. Times only, never what was said. */
 export const timing = internalAction({
-  args: { parts: v.array(vPart), ok: v.boolean(), person },
+  args: { parts: v.array(vPart), ok: v.boolean(), person: who },
   returns: v.null(),
   handler: async (_ctx, { parts, ok, person }) => {
     if (!parts.length) return null;

@@ -1,91 +1,17 @@
 /** The three people who come to the door. One body and one way of moving; the clothes, the head and what they're holding are their own. */
 import { mouth } from "../mumble";
 import * as T from "three";
-import type { Ending, Mood, PersonId } from "../../shared/game";
-import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";
+import type { PersonId, Who } from "../../shared/game";
+import type { Seen } from "./scene";
+import { cloth, hold, Limb, type Looks, type Now, type Pose, printed, trunk } from "./body";
+import { babble, Face, LOOKS, type Look, type LookName } from "./face";
+import { guest } from "./guest";
 import { GUNGE } from "./gunge";
-import { newMove, Restless, WAYS, type Move, type Room } from "./moves";
+import { newMove, Restless } from "./moves";
+import { dress } from "./props";
 import { ball, box, CORAL, ease, flat, frontOf, INK, part, print, put, SKY, squircle, toy, WHITE, words, YELLOW } from "./toys";
 
-/* ---------------- arms ---------------- */
-const KNUCKLE = new T.CapsuleGeometry(0.075, 0.5, 3, 6);
-const HAND = ball(1, 20);
-class Limb {
-  hand = new T.Group();
-  private a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
-  private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3(); private elbow = new T.Vector3();
-  private long: number;
-  constructor(parent: T.Object3D, o: { sleeve: number; skin: number; cuff: number; thick: number; fist: number }, private from: T.Vector3) {
-    const geo = new T.CapsuleGeometry(o.thick, 1, 6, 16);
-    this.long = 1 + o.thick * 2;
-    this.a = part(geo, o.sleeve, { line: "thin" }); this.b = part(geo, o.sleeve, { line: "thin" });
-    const fist = part(HAND, o.skin, { line: "thin" }); fist.scale.setScalar(o.fist);
-    for (const x of [-0.36, 0, 0.36]) { const line = part(KNUCKLE, INK, { line: "none", cast: false }); line.rotation.z = x * -0.25; fist.add(put(line, x, 0.2, 0.93 - Math.abs(x) * 0.2)); }
-    this.hand.add(fist);
-    this.cuff = part(new T.CylinderGeometry(o.thick * 1.28, o.thick * 1.28, 0.14, 20), o.cuff, { line: "thin" });
-    parent.add(this.a, this.b, this.hand, this.cuff);
-  }
-  private span(m: T.Mesh, p: T.Vector3, q: T.Vector3) {
-    this.d.subVectors(q, p);
-    const l = this.d.length();
-    m.position.copy(p).addScaledVector(this.d, 0.5);
-    m.scale.set(1, Math.max(0.1, (l + 0.1) / this.long), 1);
-    m.quaternion.setFromUnitVectors(this.up, this.d.normalize());
-  }
-  reach(x: number, y: number, z: number) {
-    const s = Math.sign(this.from.x), hand = this.hand.position.set(x, y, z);
-    const slack = Math.max(0, 1.5 - hand.distanceTo(this.from));
-    this.e.addVectors(this.from, hand).multiplyScalar(0.5).add(this.d.set(s * slack * 0.55, -slack * 0.6, -0.05));
-    const elbow = this.elbow.copy(this.e);
-    this.span(this.a, this.from, elbow); this.span(this.b, elbow, hand);
-    this.cuff.position.lerpVectors(elbow, hand, 0.8);
-    this.cuff.quaternion.copy(this.b.quaternion);
-  }
-}
-
-/* ---------------- clothes that lie on a rounded body ---------------- */
-type Edge = (u: number) => number;
-/** A piece of cloth between two curves, u from -1 to 1 across. */
-function cloth(front: Surf, color: number | T.Material, x0: number, x1: number, top: Edge, bottom: Edge, { lift = 0.03, order = 1, edge = 0.035 } = {}) {
-  const N = 28, M = 10, make = (grow: number, up: number) => {
-    const g = new T.BufferGeometry(), at: number[] = [], uv: number[] = [], index: number[] = [];
-    for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) {
-      const u = (i / N) * 2 - 1, v = j / M, x = x0 + ((u + 1) / 2) * (x1 - x0) + u * grow, t = top(u) + grow, b = Math.min(t, bottom(u) - grow), y = t + (b - t) * v;
-      at.push(x, y, front(x, y) + up); uv.push(i / N, 1 - v);
-      if (i < N && j < M) { const a = i * (M + 1) + j; index.push(a, a + 1, a + M + 1, a + M + 1, a + 1, a + M + 2); }
-    }
-    g.setAttribute("position", new T.Float32BufferAttribute(at, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(index); g.computeVertexNormals();
-    return g;
-  };
-  const mat = typeof color === "number" ? toy(color) : color;
-  Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: -order, polygonOffsetUnits: -order * 4 });
-  const m = new T.Mesh(make(0, lift), mat); m.receiveShadow = true;
-  if (edge) { const e = new T.Mesh(make(edge, lift - 0.008), flat(INK)); Object.assign(e.material, { polygonOffset: true, polygonOffsetFactor: -order + 0.5, polygonOffsetUnits: -order * 4 + 2 }); m.add(e); }
-  return m;
-}
-/** A squircle that's wider at the top or the bottom. */
-function trunk(w: number, h: number, d: number, n: number, taper: number) {
-  const geo = squircle(w, h, d, n), p = geo.attributes.position!, f = frontOf(w, h, d, n);
-  for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 + (taper * p.getY(i)) / h));
-  geo.computeVertexNormals();
-  const surf: Surf = (x, y) => f(x / (1 + (taper * y) / h), y);
-  return { geo, surf };
-}
-const printed = (map: T.Texture) => { const m = toy(WHITE); m.map = map; return m; };
-
-type Pose = { lx: number; ly: number; lz: number; rx: number; ry: number; rz: number };
-type Looks = {
-  torso: T.Group; head: T.Group; face: Face; arms: [Limb, Limb]; rest: Pose;
-  /** What they do with their hands when they're making a point, and when they've remembered whose parcel it is. */
-  chat: Pose; clutch: Pose; headY: number;
-  /** Gets flattened on the glass. */ nose: T.Object3D;
-  extra?: (t: number, dt: number, s: Now, m: Move) => void;
-};
-export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "ask" | "wait" | "stare";
-  reading: boolean; room: Room; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
-
-/** Holding something: it sits in the hand and can be tipped. */
-function hold(limb: Limb, thing: T.Group, x = 0, y = 0, z = 0) { limb.hand.add(put(thing, x, y, z)); return thing; }
+export type { Now } from "./body";
 
 /* ---------------- the neighbour: cardigan, party hat, somebody else's parcel ---------------- */
 function neighbour(): Looks {
@@ -186,9 +112,9 @@ function gym(): Looks {
   shaker.add(part(new T.CylinderGeometry(0.25, 0.21, 0.66, 28), 0xeef3ff), put(part(new T.CylinderGeometry(0.256, 0.225, 0.36, 28), 0xffb3c8, { line: "none" }), 0, -0.13, 0));
   shaker.add(put(part(new T.CylinderGeometry(0.27, 0.27, 0.16, 28), CORAL), 0, 0.38, 0), put(part(new T.CylinderGeometry(0.09, 0.11, 0.14, 16), CORAL, { line: "thin" }), 0.09, 0.5, 0));
   hold(arms[1], shaker, 0, 0.18, 0.2);
-  return { torso, head, face, arms, nose, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
+  return { torso, head, face, arms, nose, spare: bell, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
     extra: (t, _dt, s, m) => { // can't stop training
-      const busy = s.still || s.ending || s.closed || s.mood === "suspicious" ? 0 : 1 - m.lk;
+      const busy = s.still || s.ending || s.closed || !bell.visible || s.mood === "suspicious" ? 0 : 1 - m.lk;
       arms[0].hand.position.y += busy * Math.max(0, Math.sin(t * 3.1)) * 0.42; arms[0].hand.position.z -= busy * Math.max(0, Math.sin(t * 3.1)) * 0.12;
       shaker.rotation.z = busy * (Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 30) * 0.16 : 0) - (s.ending === "wrong" ? Math.min(1.4, s.since * 0.6) : 0);
     } };
@@ -259,10 +185,11 @@ function newspaper() {
   return g;
 }
 /** Where it lives when nobody's reading it: under an arm, or sticking out of a pocket. */
-const TUCK: Record<PersonId, { at: [number, number, number]; turn: [number, number, number]; size: number }> = {
+const TUCK: Record<Who, { at: [number, number, number]; turn: [number, number, number]; size: number }> = {
   neighbour: { at: [0.72, 0.72, 0.5], turn: [-0.1, 0.45, -0.2], size: 0.66 },
   gym: { at: [0.9, 1.28, 0.36], turn: [0.1, 0.5, -1.15], size: 0.72 },
   boss: { at: [0.62, 0.62, 0.56], turn: [-0.1, 0.35, -0.16], size: 0.66 },
+  guest: { at: [0.76, 0.66, 0.46], turn: [-0.1, 0.45, -0.2], size: 0.62 },
 };
 
 const MAKERS: Record<PersonId, () => Looks> = { neighbour, gym, boss };
@@ -291,10 +218,12 @@ export class Person {
   private paper = newspaper(); private lift = 0; private puff: T.Mesh;
   private a = new T.Vector3(); private q = new T.Quaternion(); private e = new T.Euler();
   private glance = { x: 0, until: 0, next: 3 };
-  constructor(readonly id: PersonId) {
-    const l = (this.l = MAKERS[id]());
-    this.pose = { ...l.rest }; this.want = { ...l.rest }; this.restless = new Restless(id);
-    const legs = part(squircle(id === "gym" ? 0.84 : 0.97, 0.95, 0.6, 4), id === "gym" ? 0x2f4a9e : 0x2a3a78); this.lean.add(put(legs, 0, -0.42, -0.03));
+  /** How much there is of their body, face and arms, 0 to 1, while they're being made. */
+  private grown = [1, 1, 1];
+  constructor(readonly id: Who, seen?: Seen) {
+    const l = (this.l = id === "guest" ? guest(seen?.look, seen?.they === "she") : MAKERS[id]()); this.grown = this.grown.map((_, i) => ((seen?.made ?? 9) > i ? 1 : 0));
+    this.pose = { ...l.rest }; this.want = { ...l.rest }; this.restless = new Restless(id, l.manner);
+    const legs = part(squircle(l.legs?.[1] ?? (id === "gym" ? 0.84 : 0.97), 0.95, 0.6, 4), l.legs?.[0] ?? (id === "gym" ? 0x2f4a9e : 0x2a3a78)); this.lean.add(put(legs, 0, -0.42, -0.03));
     l.head.position.y = l.headY; l.torso.add(l.head);
     this.lean.add(l.torso); this.group.add(this.lean);
     l.head.add(put(this.mouth, 0, -0.42, 0.75));
@@ -302,16 +231,26 @@ export class Person {
     this.puff = new T.Mesh(ball(0.2, 16), Object.assign(flat(0xf2f6ff), { transparent: true, opacity: 0, depthWrite: false })); this.puff.visible = false; l.head.add(this.puff);
     // A bit of what lands on you gets them too.
     const goo = toy(GUNGE, { rim: 0.9, glow: 0.12 });
-    for (const [x, y, w, h] of [[-0.5, -0.24, 0.15, 0.12], [-0.53, -0.38, 0.055, 0.13], [0.55, -0.32, 0.08, 0.07]] as const) { const m = part(squircle(w, h, 0.06, 2.1), goo, { line: "thin", cast: false }); m.visible = false; l.head.add(put(m, x, y, 0.66 * Math.sqrt(Math.max(0.1, 1 - x * x)))); this.flecks.push(m); }
+    for (const [x, y, w, h] of [[-0.5, -0.24, 0.15, 0.12], [-0.53, -0.38, 0.055, 0.13], [0.55, -0.32, 0.08, 0.07]] as const) { const m = part(squircle(w, h, 0.06, 2.1), goo, { line: "thin", cast: false }); m.visible = false; l.head.add(put(m, x, y, l.surf ? l.surf(x, y) + 0.01 : 0.66 * Math.sqrt(Math.max(0.1, 1 - x * x)))); this.flecks.push(m); }
+  }
+  private dressed = { instead: false, up: 0, undo: () => {} }; private tonight: string | null = null;
+  /** What they've brought with them tonight. */
+  bring(tonight: string | null) {
+    if (tonight === this.tonight) return;
+    this.tonight = tonight; this.dressed.undo();
+    const { torso, head, arms, spare } = this.l;
+    this.dressed = dress({ torso, head, left: arms[0].hand, right: arms[1].hand, sleeve: arms[1].a }, tonight);
+    if (spare) spare.visible = !this.dressed.instead;
   }
   fleck(k: number) { for (const [i, m] of this.flecks.entries()) { m.visible = k > 0; if (i === 1) m.scale.y = 0.3 + k; } }
 
   update(t: number, dt: number, s: Now) {
     const { l, look, want, b } = this, { still, ending, since, room } = s, frozen = ending === "wrong", live = still || frozen ? 0 : 1, w = (f: number, o = 0) => Math.sin(t * f + o) * live;
     const doubt = ending ? 0 : Math.min(1, Math.max(0, s.suspicion - 1) / 2), wonder = !ending && s.suspicion >= 1;
-    const m = still ? CALM : this.restless.step(dt, s), way = WAYS[this.id], sway = still || ending ? 1 : way.sway, loud = still || ending ? 1 : way.loud * (s.mood === "proud" || s.mood === "suspicious" ? 1.35 : 1);
+    const m = still ? CALM : this.restless.step(dt, s), { way } = this.restless, sway = still || ending ? 1 : way.sway, loud = still || ending ? 1 : way.loud * (s.mood === "proud" || s.mood === "suspicious" ? 1.35 : 1);
     let gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, quick = 9;
     wear(look, LOOKS[s.mood as LookName]); Object.assign(want, l.rest);
+    if (this.id === "boss") want.ry += this.dressed.up; else want.ly += this.dressed.up;
     b.x = w(0.8) * 0.045 * sway; b.y = w(1.9) * 0.018; b.z = doubt * 0.8; b.yaw = w(0.5) * 0.05 * sway; b.roll = w(0.8) * -0.015 * sway; b.pitch = doubt * 0.09; b.hy = b.hx = 0; b.hz = w(1.1) * 0.02 * sway;
     // One: a single eyebrow goes up. Two: the eyes narrow and they lean in. Three: more of both.
     if (wonder && doubt === 0 && s.mood !== "suspicious") { look.happy = look.tilt = look.mouth = 0; look.brow = 0.05; look.cock = 1; look.smile = Math.min(look.smile, 0.25); look.width = Math.min(look.width, 0.8); }
@@ -356,6 +295,7 @@ export class Person {
       want.lx += (m.lx - want.lx) * m.lk; want.ly += (m.ly - want.ly) * m.lk; want.lz += (m.lz - want.lz) * m.lk;
       want.rx += (m.rx - want.rx) * m.rk; want.ry += (m.ry - want.ry) * m.rk; want.rz += (m.rz - want.rz) * m.rk;
       quick = Math.max(quick, m.rate);
+      if (s.closed && l.manner) b.z = Math.min(b.z, 0.3); // there may be a dog in the way
       if (!s.closed) { // it's their head that has to stay in the gap, and tipping over moves that as well
         const tipped = l.headY * Math.sin(b.roll), near = 1 - Math.max(0, b.z) * 0.12; b.x = Math.min(room.right * near, Math.max(-room.left * near, b.x - tipped)) + tipped;
         const most = s.partner >= 1 ? Math.min(0.35, room.lean) : room.lean; // more buttons once your partner's here
@@ -398,6 +338,10 @@ export class Person {
     // Up against the glass everything goes flat, the nose most of all.
     l.head.scale.set(1 + m.press * 0.1, 1, 1 - m.press * 0.24); l.nose.scale.set(1 + m.press * 0.75, 1 + m.press * 0.35, 1 - m.press * 0.55);
     l.arms[0].reach(p.lx + w(1.9) * 0.01, p.ly + w(1.9, 0.4) * 0.02, p.lz); l.arms[1].reach(p.rx, p.ry + w(1.9, 0.9) * 0.02, p.rz);
+    if (this.id === "guest") { // up they come: a lump, then it opens its eyes, then it finds its hands
+      const g = this.grown, [body, face, arms] = g; for (let i = 0; i < 3; i++) g[i] = ease(g[i]!, s.made > i ? 1 : 0, still ? 1e4 : 5, dt);
+      this.lean.scale.set(0.6 + body! * 0.4, Math.max(0.001, body!), 0.6 + body! * 0.4); l.face.group.visible = face! > 0.05; l.face.group.scale.y = Math.max(0.001, face!); l.nose.scale.multiplyScalar(Math.max(0.001, face!)); l.limbs!.scale.setScalar(Math.max(0.001, arms!)); this.paper.visible = arms! > 0.9;
+    }
     l.extra?.(t, dt, s, m);
     // The paper: out of the pocket and up in front. The mug or the shaker's behind it for now.
     this.lift = still ? (page ? 1 : 0) : ease(this.lift, page ? 1 : 0, 7, dt);

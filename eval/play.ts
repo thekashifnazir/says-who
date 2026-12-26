@@ -10,6 +10,7 @@ import { streak } from "../shared/fishing.ts";
 import { CAUGHT, FIRST_SECONDS, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 import { personOf, type Caller as Who } from "../shared/who.ts";
+import { pickTonight } from "../shared/tonight.ts";
 
 const OUT = new URL("./results/", import.meta.url).pathname;
 const AT_ONCE = 8;
@@ -66,8 +67,9 @@ type Caller = (asked: AskedBy, ask: (system: string, user: string) => Promise<st
 
 export async function play(kind: Kind, person: Who, name: string, n: number, caller: Caller = answer, ai = claude): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
+  const tonight = typeof person === "string" ? pickTonight(person, [], (n % 5) / 5) : undefined;
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person: person as PersonId, name, lines: [{ who: "them", text: typeof person === "string" ? opener(person, paper, `${kind}${person}${n}`, memories) : openerFor(person, `${kind}${n}`), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
+  const g: Game = { kind, person: person as PersonId, name, lines: [{ who: "them", text: typeof person === "string" ? opener(person, paper, `${kind}${person}${n}`, memories, tonight) : openerFor(person, `${kind}${n}`), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
@@ -78,7 +80,7 @@ export async function play(kind: Kind, person: Who, name: string, n: number, cal
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
     let wrote = "";
-    const began = Date.now(), got = await caller({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left }, async (s, u) => {
+    const began = Date.now(), got = await caller({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left, tonight: tonight?.id }, async (s, u) => {
       const from = Date.now();
       const text = await ai(s, u);
       wrote += text;

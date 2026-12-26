@@ -56,6 +56,7 @@ const vNote = v.object({ id: v.id("gossip"), text: v.string(), from: person });
 
 /** As a solo game ends. Convex has the facts first, so nothing's ever sent that we don't know to delete. */
 export async function keep(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null): Promise<{ fact: Fact; id: Id<"gossip"> } | undefined> {
+  if (door.person === "guest") return undefined; // what a visitor makes of you goes no further
   const facts = factsOf({ person: door.person, lines: door.lines, story: door.paper?.text ?? null, how, called: ordinary(called) });
   if (!facts.length) return undefined;
   const sent = Boolean(env.SUPERMEMORY_API_KEY) && (await limits.limit(ctx, "playerMemory", { key: door.you })).ok && (await limits.limit(ctx, "dayMemory")).ok;

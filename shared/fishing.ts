@@ -26,17 +26,17 @@ export const FEELS_LEFT_OUT: Record<Who, { told: string[]; paper: string[]; any:
   neighbour: {
     told: ["You know, you've not said a word about that story in the news.", "You never did ask me about that story in the paper."],
     paper: ["You know, you've not asked me what's in the paper.", "Anyway, nobody's asked me about today's paper yet."],
-    any: ["You know, you've not asked me about my shed.", "Anyway, you've not asked how my day's been."],
+    any: ["You know, you've not asked me about my shed.", "Anyway, you've not asked how my day's been.", "I've had quite a day, if anybody wants to ask.", "We've hardly had a chat. I like a chat."],
   },
   gym: {
     told: ["You've not said anything about that story in the paper.", "You never did ask me about that story in the news."],
     paper: ["Anyway, you've not asked me what's in the paper.", "I read the whole paper today, and nobody's asked me about it."],
-    any: ["Anyway, you've not asked how my day's been.", "You've not asked how my training's going."],
+    any: ["Anyway, you've not asked how my day's been.", "You've not asked how my training's going.", "I had a really good lunch, if you want to ask about it.", "We've not had a proper chat yet. I'd like one."],
   },
   boss: {
     told: ["You've not commented on that story in the paper. I'd allowed time for it.", "I did mention that story in the news. I'd expected a comment."],
     paper: ["You've not asked me what's in the paper. I've read all of it.", "I had prepared something about today's paper."],
-    any: ["You've not asked how my day was, incidentally. I'd prepared an answer.", "You've not asked about my walk here, incidentally."],
+    any: ["You've not asked how my day was, incidentally. I'd prepared an answer.", "You've not asked about my walk here, incidentally.", "I'd allowed time for small talk. We've not used any.", "I have had an interesting day. You might enquire."],
   },
   guest: {
     told: ["You've not said what you thought of that thing I read.", "You never did ask me about that story."],

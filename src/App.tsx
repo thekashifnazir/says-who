@@ -14,8 +14,10 @@ function go(path: string) {
 const nothing = () => {};
 const LEARN = /^\/learn\/?$/;
 const CODE = /^\/(?:d|open\/door|api\/d)\/([a-z]{8})\/?$/i;
+const WHO = /^\/who(?:\/([a-z]{8}|[1-9]))?\/?$/i;
 const PlayGame = lazy(async () => ({ default: (await loadPlay()).PlayGame }));
 const Learn = lazy(async () => ({ default: (await import("./Learn")).Learn }));
+const Who = lazy(async () => ({ default: (await import("./Who")).Who }));
 const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickFriend }));
 const How = lazy(async () => ({ default: (await import("./Pages")).How }));
 const Privacy = lazy(async () => ({ default: (await import("./Pages")).Privacy }));
@@ -42,13 +44,13 @@ export function App() {
   }, [whose]);
   if (Page) return <Suspense><Page /></Suspense>;
   const code = CODE.exec(path)?.[1]?.toUpperCase();
-  const { look, guess: _, ...door } = scene;
+  const { look, guess: _, ...door } = scene, who = WHO.exec(path);
   // One doorstep behind every screen, so the door you knock on is the door that opens.
   return (
     <SetScene value={change}>
       <main className={`house on-${look}`}>
         {look !== "none" && <div className="stage"><Door {...door} told={told} onNo3D={nothing}>{null}</Door></div>}
-        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
+        <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : LEARN.test(path) ? <Learn go={go} /> : who ? <Who key={who[1] ?? "ask"} code={who[1]?.toUpperCase()} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
     </SetScene>
   );

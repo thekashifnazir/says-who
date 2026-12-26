@@ -2,7 +2,7 @@
 import type { Guest } from "./guest.ts";
 import { PEOPLE } from "./people.ts";
 
-type Names = { /** An everyday word it sounds a bit like. */ sounds: Record<string, string>; /** Syllables. */ beats: Record<string, number> };
+type Names = { /** An everyday word it sounds a bit like, if there is one. */ sounds: Record<string, string | null>; /** Syllables. */ beats: Record<string, number> };
 const { neighbour, gym, boss } = PEOPLE;
 /** The same rules as people.ts: none that's an everyday word, and none starting with A or I. */
 export const GUEST_NAMES: Record<Guest["they"], Names> = {

@@ -3,7 +3,7 @@ import { along } from "../shared/arrival";
 import { LAST, NAME_SECONDS, SECONDS, type GameView } from "../shared/game";
 import { fresh } from "./keys";
 import { coming } from "./studio/coming";
-import { WHO } from "./types";
+import { themOf } from "./types";
 
 /** How long the banner's up, in seconds. */
 const NEWS = 3.5;
@@ -45,6 +45,6 @@ export function useClock(game: GameView): { left: number; partner: number; stopp
   }, [game.endsAt]);
   // It's only news if it happened while we were looking, not if you've come back to it later.
   if (!twist) before.current = true; else news.current ??= before.current ? Date.now() : 0;
-  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000; coming.stopped = stopped; coming.he = WHO[game.person].he; coming.naming = !here ? "" : stopped ? "ask" : left > LAST ? "wait" : "stare";
+  coming.code = game.code; coming.twist = twist; coming.fresh = !here && Boolean(news.current) && Date.now() - news.current! < NEWS * 1000; coming.stopped = stopped; coming.he = themOf(game).he; coming.naming = !here ? "" : stopped ? "ask" : left > LAST ? "wait" : "stare";
   return { left, stopped, partner: here ? 1 : along(left, twist, game.total) };
 }

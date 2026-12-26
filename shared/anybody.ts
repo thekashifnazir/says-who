@@ -101,6 +101,7 @@ export const ANYBODY: Lines = {
   told: ["You've had that bit! It's not changed since.", "I did tell you that. I can say it slower, if you like.", "That's the one I gave you before. I've only got the one set."],
   miss: ["No, not me! I'd have quite liked that one, though.", "Ooh, no. You said it very kindly, mind.", "It isn't. But do keep going, it's like being on the telly.", "No! I used to work with somebody who looked like that, though."],
   news: ["I've been telling everybody about that. Some of them twice.", "I've cut it out and put it on the fridge. It's holding up a menu.", "I had to sit down when I heard. I was tired anyway, but still."],
+  closers: ["That's between us.", "I'd have told you sooner, if you'd asked.", "There, I've gone and helped."],
   size: "It's {count} letters. I'd say that's a medium.",
   spelling: ["The normal way.", "Normally. I did try it with a silent one, but nobody noticed.", "The same as last time. I'm very loyal to it."],
   chat: ["Not bad, thanks. I had soup, and then I talked about {love}, so that's a full day.", "Very well! I found a pound in this coat. It's my coat, but still.", "I'm having a lovely evening. I've been to four doors, and three were the right ones.", "Oh, you know. Mostly {love}, and then a sandwich.", "Grand, thanks. I've only been lost once, and it was indoors.", "I can't complain. I did, and they gave me a voucher.", "Busy! I made a list, and then I lost it, so I'm free now.", "All the better for being asked. People usually only ask me the time."],

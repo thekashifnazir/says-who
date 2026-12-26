@@ -1,6 +1,7 @@
 /** The doorstep: outside, the hall, who's at the door, and the camera. Loaded after the page is already usable. */
 import * as T from "three";
-import type { Ending, Mood, PersonId } from "../../shared/game";
+import type { Ending, Mood, Who } from "../../shared/game";
+import type { GuestLook } from "../../shared/guest";
 import { coming } from "./coming";
 import { Person, type Now } from "./cast";
 import { GUNGE, Gunge } from "./gunge";
@@ -11,7 +12,9 @@ import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
 import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, WHITE, YELLOW } from "./toys";
 
-export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
+/** All a phone's ever told about how a guest looks. Without `made`, or once it's 6, they're finished and they knock. */
+export type Seen = { look?: GuestLook; they?: "he" | "she" | "they"; /** How many of STEPS have landed. */ made?: number };
+export type Cue = { person: Who; /** When that's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
@@ -52,7 +55,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   // What the frosted glass sees: the same view, very small.
   const blur = new T.WebGLRenderTarget(64, 64, { type: T.HalfFloatType });
   let out: ReturnType<typeof street> | null = null, inside: ReturnType<typeof hall> | null = null, lights: Lights[] = [];
-  let who = new Person(first.person);
+  const same = (a?: Seen, b?: Seen) => a?.look === b?.look || JSON.stringify(a?.look) === JSON.stringify(b?.look), someone = (c: Cue) => new Person(c.person, c.guest);
+  let who = someone(first); who.bring(first.tonight ?? null);
   const partner = new Partner(), gunge = new Gunge();
   scene.add(who.group, partner.group, gunge.mesh);
   // No real shadows on this phone? A soft patch on the snow by them, and one by the gnome.
@@ -114,7 +118,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   let wiping = 1;
   const glow = new T.Color();
   // Filled in again every frame.
-  const now: Now = { mood: "warm", suspicion: 0, talking: false, listening: false, ending: null, since: 0, closed: true, still, pointer: [0, 0], partner: 0, reading: false, room, relief: 99, gone: -1 };
+  const now: Now = { mood: "warm", suspicion: 0, talking: false, listening: false, ending: null, since: 0, closed: true, still, pointer: [0, 0], partner: 0, reading: false, made: 9, room, relief: 99, gone: -1 };
   const walk = { partner: 0, rush: false, ending: null as Ending | null, since: 0, open: false, still };
 
   function step(dt: number) {
@@ -151,7 +155,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
     who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
     now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.reading = Boolean(cue.reading) && !shut;
-    now.naming = coming.naming; now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
+    now.naming = coming.naming; now.made = cue.guest?.made ?? 9; now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
     who.update(t, dt, now); peep(closed && !still && hinge < 0.02 ? who.move.peep : 0, who.move.gx, dt);
     if (patches) patches[0].position.set(p.stand + 1.1 + who.place.x, 0.1, Math.min(-2.3, who.place.z - 2.3 + who.group.position.z));
     walk.partner = caught ? 1 : cue.partner; walk.rush = caught; walk.ending = ending; walk.since = since; walk.open = !shut; partner.update(t, dt, p, walk);
@@ -234,7 +238,9 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   return {
     cue(c) {
       const was = cue; cue = c;
-      if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); build(); cam.set = false; settle(); } // their own hall comes with them
+      const moved = c.person !== who.id;
+      if (moved || !same(c.guest, was.guest)) { const { z } = who.group.position; scene.remove(who.group); bin(who.group); who = someone(c); who.group.position.z = z; raps = 0; scene.add(who.group); if (moved) { build(); cam.set = false; } settle(); } // their own hall comes with them
+      who.bring(c.tonight ?? null);
       if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
       else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();

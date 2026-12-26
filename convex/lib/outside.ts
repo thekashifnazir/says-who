@@ -8,7 +8,7 @@ const HAIKU = "claude-haiku-5-5";
  * Every AI call goes through here. Haiku unless AI_MODEL says otherwise.
  * `quick` is for talking on the doorstep: a short answer, hardly any thinking, and it gives up after 8 seconds.
  */
-export function modelFromSettings({ quick = false }: { quick?: boolean } = {}): AskModel | null {
+export function modelFromSettings({ quick = false, room = 500, wait = 8_000 }: { quick?: boolean; /** For a longer answer, and longer to give it. Only when it's quick. */ room?: number; wait?: number } = {}): AskModel | null {
   const key = env.ANTHROPIC_API_KEY;
   if (!key) return null;
   const model = env.AI_MODEL ?? HAIKU;
@@ -18,11 +18,11 @@ export function modelFromSettings({ quick = false }: { quick?: boolean } = {}): 
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(quick ? 8_000 : 25_000),
+      signal: AbortSignal.timeout(quick ? wait : 25_000),
       body: JSON.stringify({
         model,
         // Thinking spends from this budget too, so leave plenty of room when it's on.
-        max_tokens: noThinking ? 500 : quick ? 2000 : 8000,
+        max_tokens: noThinking ? room : quick ? room + 1500 : 8000,
         ...(noThinking ? { thinking: { type: "disabled" } } : {}),
         output_config: { effort: quick ? "low" : "medium" },
         system,
@@ -44,13 +44,13 @@ export const quickModel = () => modelFromSettings({ quick: true });
 /** Practice copies leave Firecrawl's credits for the real thing. */
 export const canReadNews = () => Boolean(env.FIRECRAWL_API_KEY) && !env.SPARE_FIRECRAWL;
 
-async function firecrawl(path: string, body: unknown): Promise<unknown> {
+async function firecrawl(path: string, body: unknown, wait = 25_000): Promise<unknown> {
   const response = await fetch(`https://api.firecrawl.dev/v2/${path}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.FIRECRAWL_API_KEY}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(wait + 5000),
     // It gives up before we do, so we never pay for the same page twice.
-    body: JSON.stringify({ ...(body as object), timeout: 25_000 }),
+    body: JSON.stringify({ ...(body as object), timeout: wait }),
   });
   if (!response.ok) throw new Error(`Firecrawl answered ${response.status}`);
   return ((await response.json()) as { data?: unknown }).data;
@@ -76,6 +76,15 @@ export async function searchNews(query: string, site: string, limit: number): Pr
     query, limit, safe: true, tbs: "qdr:w", location: "United Kingdom", includeDomains: [site],
     scrapeOptions: { formats: ["markdown"], onlyMainContent: true, maxAge: HOUR },
   })) as { web?: unknown } | undefined;
+  return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
+}
+
+/** Pages about one thing, from sites we trust, with their words. Two credits, and one more for each page. Somebody's waiting, so it gives up early. */
+export async function searchAbout(query: string, sites: string[], limit: number): Promise<Page[]> {
+  const data = (await firecrawl("search", {
+    query, limit, safe: true, location: "United Kingdom", includeDomains: sites,
+    scrapeOptions: { formats: ["markdown"], onlyMainContent: true, maxAge: 30 * 24 * HOUR },
+  }, 12_000)) as { web?: unknown } | undefined;
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
 }
 

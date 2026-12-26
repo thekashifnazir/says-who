@@ -44,7 +44,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .logo, .brand, .result > h1, .plain > h1, .pitch h1 { font-family: var(--display); color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; letter-spacing: 0.015em; }
 .logo { font-size: min(16.6vw, calc(var(--vh, 100svh) * 0.104), 5.4rem); line-height: 0.92; text-align: center; max-width: 5.2em; rotate: -4deg; filter: drop-shadow(0 0.07em 0 var(--ink)); }
 /* The front page. The scene gets the top of the screen to itself, then it ends and the page begins. */
-.on-home { --sheet: 14rem; --screen: max(var(--vh, 100svh), 34rem); }
+.on-home { --sheet: 17.4rem; --screen: max(var(--vh, 100svh), 34rem); }
 .on-home > .stage { height: calc(var(--screen) - var(--sheet) + 1.4rem); }
 .on-home > .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 62% at 50% 58%, #0000 55%, var(--shade) 100%); }
 .welcome { height: var(--screen); }
@@ -87,6 +87,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .whos label:has(:checked) { background: var(--who); color: var(--ink); border-color: var(--ink); }
 .whos label:has(:checked) i { box-shadow: 0 0 0 3px var(--paper); }
 .whos label:has(:focus-visible) { outline: 4px solid var(--main); outline-offset: 2px; }
+/* And a fourth: whoever you say. */
+.forgot { flex: none; width: 100%; max-width: 25rem; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font: inherit; font-size: 0.8rem; line-height: 1.1; text-align: left; color: inherit; background: none; border: 3px dashed var(--label); border-radius: 1rem; padding: 0.15rem 0.6rem; cursor: pointer; }
+.forgot i { flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid var(--ink); background: var(--label); color: var(--ink); display: grid; place-items: center; font: 400 1.15rem/1 var(--display); }
+.forgot b { display: block; font: 400 1.05rem/1.1 var(--display); }
+.forgot:hover { background: color-mix(in srgb, var(--label) 14%, transparent); }
 .whos.small { max-width: 22rem; justify-self: center; }
 .whos.small label { flex-direction: row; justify-content: center; gap: 0.35rem; min-height: 44px; padding: 0.1rem 0.3rem; }
 .whos.small i { width: 1.8rem; height: 1.8rem; border-width: 2px; box-shadow: none !important; }
@@ -128,6 +133,8 @@ footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .worry svg.up { stroke: var(--brow); animation: up 0.4s; }
 @keyframes up { 40% { transform: translateY(-6px) scale(1.25); } }
 .worry svg.down { animation: down 1.3s both; }
+.worry svg.twitch { animation: twitch 2.4s both; }
+@keyframes twitch { 0%, 100% { stroke: #b4bdd8; transform: none; } 12%, 40% { stroke: var(--brow); transform: translateY(-3px) rotate(-6deg); } 26%, 60% { stroke: var(--brow); transform: translateY(-1px); } }
 .worry.close { color: #c02c14; }
 .worry em { font-style: normal; color: #1d6b34; }
 @keyframes down { 0%, 25% { stroke: var(--brow); transform: translateY(-7px) scale(1.35); } 60% { stroke: #2fa84f; transform: translateY(4px); } 100% { transform: none; } }
@@ -409,7 +416,7 @@ main:has(> .back) { padding-top: 0; }
 :is(.play, .front) > .top .sound, .play :is(.yours, .this, .waiting, .url, .there) { border: 3px solid var(--ink); }
 @media (max-width: 799px) { .result > .top .sound { border: 3px solid var(--ink); } }
 /* Shorter screens: smaller words on the front page, so he keeps his room. */
-@media (max-width: 799px) { [data-h~="short"] .on-home { --sheet: 12.4rem; } [data-h~="short"] .sheet { gap: 0.35rem; padding: 0.5rem 0.8rem 0; } [data-h~="short"] .sheet p { font-size: 1.02rem; line-height: 1.22; } [data-h~="short"] .sheet .huge { font-size: 1.45rem; padding: 0.3rem 0.4rem; } [data-h~="short"] .whos:not(.small) { gap: 0.25rem; } [data-h~="short"] .whos:not(.small) i { width: 2.6rem; height: 2.6rem; } [data-h~="short"] .whos:not(.small) label { padding: 0.25rem 0.1rem 0.3rem; } [data-h~="short"] .whos:not(.small) b { font-size: 0.8rem; margin-top: 0.25rem; } [data-h~="short"] .whos span { font-size: 0.68rem; } }
+@media (max-width: 799px) { [data-h~="short"] .on-home { --sheet: 15.6rem; } [data-h~="short"] .sheet { gap: 0.35rem; padding: 0.5rem 0.8rem 0; } [data-h~="short"] .sheet p { font-size: 1.02rem; line-height: 1.22; } [data-h~="short"] .sheet .huge { font-size: 1.45rem; padding: 0.3rem 0.4rem; } [data-h~="short"] .whos:not(.small) { gap: 0.25rem; } [data-h~="short"] .whos:not(.small) i { width: 2.6rem; height: 2.6rem; } [data-h~="short"] .whos:not(.small) label { padding: 0.25rem 0.1rem 0.3rem; } [data-h~="short"] .whos:not(.small) b { font-size: 0.8rem; margin-top: 0.25rem; } [data-h~="short"] .whos span { font-size: 0.68rem; } }
 @media (min-width: 800px) {
   [data-h~="squat"] .on-home { --screen: max(var(--vh, 100svh), 20rem); }
   [data-h~="squat"] .welcome { gap: 0.7rem; }
@@ -417,6 +424,9 @@ main:has(> .back) { padding-top: 0; }
   [data-h~="squat"] .sheet p { font-size: 0.9rem; line-height: 1.2; }
   [data-h~="squat"] .whos { gap: 0.15rem; } [data-h~="squat"] .whos label { padding: 0.25rem 0.1rem; } [data-h~="squat"] .whos i { width: 2.3rem; height: 2.3rem; } [data-h~="squat"] .sheet .whos span { display: none; } [data-h~="squat"] .whos b { font-size: 0.74rem; }
   [data-h~="squat"] .go { gap: 0.4rem; } [data-h~="squat"] .go .btn { min-height: 44px; padding-block: 0.25rem; }
+  [data-h~="squat"] .forgot { min-height: 44px; font-size: 0; gap: 0.4rem; padding: 0.1rem 0.3rem; } [data-h~="squat"] .forgot b { font-size: 0.92rem; } [data-h~="squat"] .forgot i { width: 1.6rem; height: 1.6rem; font-size: 1rem; }
+  [data-h~="squat"] .sheet:not(.new) .go { flex-direction: row; align-items: stretch; } [data-h~="squat"] .sheet:not(.new) .go .btn:last-child { flex: 0 0 4.3rem; font-size: 0.82rem; padding: 0.2rem; } [data-h~="squat"] .sheet:not(.new) .go .huge { font-size: 1.02rem; padding-inline: 0.3rem; white-space: normal; min-width: 0; }
+  [data-h~="squat"] .welcome:has(.new) { gap: 0.4rem; } [data-h~="squat"] .welcome:has(.new) .logo { font-size: calc(var(--side) / 6.2); }
   [data-h~="squat"] .sheet .huge { font-size: 1.15rem; padding: 0.5rem; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .knocks b { opacity: 1; } }
@@ -436,7 +446,7 @@ main:has(> .back) { padding-top: 0; }
   [data-h~="squat"] .sheet.new .go .btn:last-child { flex: 0 0 5.4rem; font-size: 0.82rem; padding: 0.2rem; }
 }
 /* One more line on the first visit, so the page takes a little from the hall floor. */
-@media (max-width: 799px) { .on-home:has(.sheet.new) { --sheet: 15.3rem; } [data-h~="short"] .on-home:has(.sheet.new) { --sheet: 13.7rem; } .sheet.new .whos:not(.small) i { width: 2.5rem; height: 2.5rem; } }
+@media (max-width: 799px) { .on-home:has(.sheet.new) { --sheet: 18.7rem; } [data-h~="short"] .on-home:has(.sheet.new) { --sheet: 17rem; } .sheet.new .whos:not(.small) i { width: 2.5rem; height: 2.5rem; } }
 /* With the keyboard up there's one row to spare, so while the paper's out it has it. Sideways it has the idea's place too. */
 [data-room="wide"] .controls:has(.peek) .ideas { display: none; }
 [data-room="low"] .peek b { display: none; } /* no higher than the idea it's standing in for, or it's up to his moustache */
@@ -448,3 +458,6 @@ main:has(> .back) { padding-top: 0; }
 [data-room="wide"] .peek img { width: 3rem; height: 3.6rem; }
 /* On a laptop it hangs under its own button, off to the side. */
 @media (min-width: 800px) { :root:not([data-h~="squat"]) .peek { position: absolute; right: 1rem; top: 4.4rem; width: 18rem; } }
+/* Trouble goes over the doormat on a phone, and in place of the pitch on its side, so it never pushes the button off the bottom. */
+@media (max-width: 799px) { .front .sheet { position: relative; } .sheet > .error { position: absolute; z-index: 5; bottom: calc(100% + 0.5rem); left: 1rem; right: 1rem; text-align: center; font-size: 1rem; } }
+@media (min-width: 800px) { [data-h~="squat"] .sheet:has(> .error) > p:not(.error) { display: none; } [data-h~="squat"] .sheet > .error { padding: 0.25rem 0.4rem; font-size: 0.82rem; } }

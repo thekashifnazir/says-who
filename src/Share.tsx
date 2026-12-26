@@ -15,8 +15,8 @@ const cancelled = (e: unknown) => e instanceof DOMException && e.name === "Abort
  */
 export function Share({ card, mine }: { card: CardView; mine: boolean }) {
   const [file, setFile] = useState<File | null>(null), [done, setDone] = useState<"" | "copied" | "saved">(""), [note, setNote] = useState(""), timer = useRef(0);
-  const url = cardUrl(card.code), text = invitation(card, mine);
-  useEffect(() => { let gone = false; void drawCard(card).then((f) => { if (!gone) setFile(f); }).catch(() => {}); return () => { gone = true; clearTimeout(timer.current); }; }, [card.code]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { asked } = card, url = cardUrl(card.code), text = invitation(card, mine);
+  useEffect(() => { let gone = false; void drawCard(card).then((f) => { if (!gone) setFile(f); }).catch(() => {}); return () => { gone = true; clearTimeout(timer.current); }; }, [card.code, asked]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = (what: "copied" | "saved") => { setNote(""); setDone(what); clearTimeout(timer.current); timer.current = window.setTimeout(() => setDone(""), 2500); };
   const send = async () => {
     try { await navigator.share({ files: [file!], text: `${text} ${url}` }); }
@@ -28,6 +28,7 @@ export function Share({ card, mine }: { card: CardView; mine: boolean }) {
     <div className="share">
       {file && (sends(file) ? <button type="button" className="btn" onClick={() => void send()}>Share the card</button> : <button type="button" className="btn" onClick={save}>{done === "saved" ? "Saved ✓" : "Save the card"}</button>)}
       <button type="button" className="btn" onClick={() => void copy()}>{done === "copied" ? "Copied ✓" : "Copy link"}</button>
+      {asked && <p className="onit">On the card: “{asked}”</p>}
       <p className="note" role="status">{note || (done && <span className="sr">{done === "copied" ? "Copied" : "Saved"}</span>)}</p>
     </div>
   );

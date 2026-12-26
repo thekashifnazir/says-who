@@ -8,6 +8,12 @@ SITE_URL=https://enchanted-avocet-117.eu-west-1.convex.site npm run deploy
 ```
 Steps 1 to 3 are for starting again from nothing.
 
+**To go back to a version from before the clock was a component** (any without `convex/components/pausableClock`), hand its rounds back first, then put the old one up straight away:
+```sh
+npx convex run games:handBack --prod
+```
+That books the end of each round in progress the way the old version did, so none's left hanging. If a round starts or its clock moves in between, Convex refuses the old version, because it doesn't know the `timed` field. Nothing's broken: run both again, at a quiet moment if need be. A version that has the component needs none of this.
+
 ## 1. Sign in and make the project
 ```sh
 npx convex login

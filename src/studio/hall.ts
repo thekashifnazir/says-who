@@ -1,6 +1,6 @@
 /** Your hall: the wall, the coats, and the front door with a frosted window in it. */
 import * as T from "three";
-import type { PersonId } from "../../shared/game";
+import type { Who } from "../../shared/game";
 import { view } from "../look";
 import { COLOURS } from "../theme";
 import { standBack, type Plan } from "./layout";
@@ -41,7 +41,7 @@ function plate(w: number, h: number, r: number) {
   return new T.ShapeGeometry(s, 6);
 }
 
-export function hall(p: Plan, behind: T.Texture, person: PersonId) {
+export function hall(p: Plan, behind: T.Texture, person: Who) {
   const PAINT = COLOURS[person].hall, WHITE = PAINT.trim;
   const set = new T.Group(), door = new T.Group(), lights: Lights[] = [], { z, half, h } = p.door, string = (points: [number, number][], sag: number, each: number) => { const f = fairyLights(points.map(([x, y]) => new T.Vector3(x, y, z + 0.42)), sag, 0.12, each, 0.03); set.add(f.group); lights.push(f.lights); };
   const room = 9, wall = toy(PAINT.wall, { rim: 0 }), stripe = toy(PAINT.stripe, { rim: 0 });
