@@ -1,9 +1,10 @@
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { isCast } from "../shared/cast.ts";
 import type { Mood, Speaker } from "../shared/game.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { vTrace } from "./alerts";
 import { filed, LIVE_MODEL, MODEL, pieces, plan, SETTINGS, spoken, toneOf, type Voiced, voiceOf, wanted } from "./lib/speech.ts";
 import { allowed, limits } from "./limits";
 import { mood, voiced as person } from "./schema";
@@ -23,8 +24,8 @@ const TOO_LATE = 4000; // for each of two tries. The phone waits a bit longer th
 const clipFor = async (ctx: QueryCtx, hash: string) => await ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique();
 
 /** Call it when a line's just been said. What's recorded goes out with it. The rest is made while they're reading. */
-export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; person: Speaker | "guest"; /** Whose voice it is, if it's somebody you made up. */ voiceId?: string; line: number; text: string; mood: Mood; whose: string | null }) {
-  const { doorId, line, text, mood, whose } = said, person = said.person === "guest" ? (isCast(said.voiceId) ? said.voiceId : null) : said.person;
+export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; person: Speaker | "guest"; /** Whose voice it is, if it's somebody you made up. */ voiceId?: string; line: number; text: string; mood: Mood; whose: string | null; /** For timing it alongside the rest of the reply. */ trace?: Infer<typeof vTrace> }) {
+  const { doorId, line, text, mood, whose, trace } = said, person = said.person === "guest" ? (isCast(said.voiceId) ? said.voiceId : null) : said.person;
   // A voice we've since dropped. They're mumbled, like anybody else with nothing to say it in.
   if (!person) return void (await ctx.db.patch("doors", doorId, { voice: { line, files: [null], coming: false } }));
   const had = new Map(await Promise.all(wanted(text).map(async (w) => [w, (await clipFor(ctx, await filed(person, w))) ?? undefined] as const)));
@@ -32,7 +33,7 @@ export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; perso
   for (const p of parts) if ("got" in p && !p.got.keep && Date.now() - p.got.used > DAY) await ctx.db.patch("clips", p.got._id, { used: Date.now() });
   const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text, tone: toneOf(person, mood)[at ? 1 : 0] }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY) && Boolean(voiceOf(person));
   await ctx.db.patch("doors", doorId, person === "partner" ? { aside: { line, text, files, coming } } : { voice: { line, files, coming } });
-  if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, missing, whose });
+  if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, missing, whose, trace });
 }
 
 type Try = { model?: string; stability?: number; style?: number; seed?: number };
@@ -61,9 +62,11 @@ async function twice<T>(work: () => Promise<T>): Promise<T> {
  * told straight away, so it can mumble. `whose` is the scrambled number for their connection.
  */
 export const make = internalAction({
-  args: { doorId: v.id("doors"), person, line: v.number(), missing: v.array(v.object({ at: v.number(), text: v.string(), tone: v.string() })), whose: v.union(v.string(), v.null()) },
+  args: { doorId: v.id("doors"), person, line: v.number(), missing: v.array(v.object({ at: v.number(), text: v.string(), tone: v.string() })), whose: v.union(v.string(), v.null()), trace: v.optional(vTrace) },
   returns: v.null(),
-  handler: async (ctx, { doorId, person, line, missing, whose }) => {
+  handler: async (ctx, { doorId, person, line, missing, whose, trace }) => {
+    const from = Date.now();
+    let ready = 0;
     const fine = await allowed(ctx, "Speech", missing.reduce((n, m) => n + m.text.length + m.tone.length + 3, 0), whose);
     if (!fine && (await limits.limit(ctx, "speechCapAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-used-up" });
     await Promise.all(missing.map(async ({ at, text, tone }) => {
@@ -74,7 +77,9 @@ export const make = internalAction({
         if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
       }
       await ctx.runMutation(internal.speech.made, { doorId, person, line, at, hash: await filed(person, text), file });
+      if (file) ready ||= Date.now();
     }));
+    if (trace && ready) await ctx.scheduler.runAfter(0, internal.alerts.spoke, { trace, from, to: ready });
     return null;
   },
 });

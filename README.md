@@ -33,7 +33,7 @@ _Built for Build Break, December 2026_
 |:---:|:---:|:---:|:---:|
 | for a usual reply<br><sub>live site, 15 typed questions</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | games where it came out early<br><sub>says a strict AI reader. <a href="#compared">Compared with what?</a></sub> |
 
-<sub>AIs played all 74 of the games in the middle two, and the 24 in the last one. The reply times were measured separately, from one laptop. Only two real people have played so far, and one of them made it. <a href="#results">Full results</a>.</sub>
+<sub>AIs played all 74 of the games in the middle two, and the 24 in the last one. The reply times were measured separately, from one laptop. <a href="#results">Full results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -308,13 +308,23 @@ By our own code’s count, our side gave away none. That was our code marking it
 
 ### Other checks
 
+**What Revyl’s simulated phones caught:**
+
+| | Before | After | Fix |
+|---|:---:|:---:|---|
+| All in shadow | <img src="docs/phone-test/dark-before.webp" width="170" alt="The doorstep in deep shadow on an iPhone"> | <img src="docs/phone-test/dark-after.webp" width="170" alt="The doorstep properly lit"> | cc653d5 |
+| Names on his face | <img src="docs/phone-test/face-before.webp" width="170" alt="Wrong names printed across his gunged face"> | <img src="docs/phone-test/face-after.webp" width="170" alt="The names in bubbles above his head"> | e550fc1 |
+| Half a text box | <img src="docs/phone-test/box-before.webp" width="170" alt="The box half behind Android’s keyboard bar"> | <img src="docs/phone-test/box-after.webp" width="170" alt="The whole box above the keyboard bar"> | 3538231 |
+| Arrow on a button | <img src="docs/phone-test/copy-before.webp" width="170" alt="A round arrow over the end of Copy link"> | <img src="docs/phone-test/copy-after.webp" width="170" alt="Copy link with the arrow beside it"> | 3538231 |
+
+**What Sentry’s told:** when a partner lets us down, and how long each partner took over an answer. In a test round on 26 December 2026, Supermemory hadn’t answered after 1.5 seconds. The gym regular answered without it, and Sentry took the report. It hasn’t found us a bug yet. [Four answers, timed](docs/reply-times.json).
+
 | Check | What it found |
 |---|---|
 | **Automatic tests** | Run on every push to `main`. One fails if a number on this page doesn’t match the saved games |
-| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | [One script](verify/doorstep.mts) does the tutorial, asks him something, gives up and reads the results, on the live site. On 26 December 2026 it passed on both: [iPhone](docs/phone-test/2026-12-26-iphone.json), [Android](docs/phone-test/2026-12-26-android.json). The Android took a few goes, mostly the script’s fault. One wasn’t: the text box could be [half covered](docs/phone-test/android-box-covered.webp) while you typed. It’s fixed now |
-| **Revyl, by hand** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
+| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | [One script](verify/doorstep.mts) does the tutorial, asks him something, gives up and reads the results, on the live site. On 26 December 2026 it passed on both: [iPhone](docs/phone-test/2026-12-26-iphone.json), [Android](docs/phone-test/2026-12-26-android.json). The Android took a few goes, mostly the script’s fault. It also showed the text box [half covered](docs/phone-test/android-box-covered.webp) and an arrow on top of “Copy link” |
+| **Revyl, by hand** | The results slid over his face, and shadows turned the picture dark on the iPhone |
 | **AI judges** | One good question used to give the whole name away, and nobody noticed the news. Now there are clues first, and a paper to read |
-| **Real people** | Two so far. The maker won a round out loud. An outside player got most of the names and called the voice recognition “great”, but wanted clearer help, a way out and a link to share |
 
 ---
 
@@ -337,7 +347,7 @@ An Anthropic key brings them to life, and an ElevenLabs one gives them their voi
 
 ## <a name="limits"></a>6. 🚧 Known limits
 
-- **Only two real people have played it,** and one of them made it. That’s too few to say if it’s funny.
+- **Only two real people had played it by 26 December 2026,** and one of them made it. That’s too few to say if it’s funny.
 - **Revyl’s phones are simulated.** That isn’t the same as a phone in somebody’s hand.
 - **It’s hard on people who ramble.** Those AI players ended up with a wrong name in 7 of 10 games.
 - **The jokes are written by an AI on the spot,** so now and then one won’t land.

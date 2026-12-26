@@ -525,7 +525,7 @@ it("times each part of a reply for Sentry, with none of the words", async () => 
   await vi.advanceTimersByTimeAsync(1);
   await t.finishInProgressScheduledFunctions();
   const trace = JSON.parse(sent[0]!.split("\n")[2]!) as { spans: { op: string; start_timestamp: number; timestamp: number }[] };
-  expect(trace.spans.map((s) => s.op)).toEqual(["reply.hear", "reply.ask", "reply.keep"]);
+  expect(trace.spans.map((s) => s.op)).toEqual(["reply.save", "reply.ask", "reply.check", "reply.keep"]);
   expect(trace.spans[1]!.timestamp - trace.spans[1]!.start_timestamp).toBeCloseTo(0.9, 1);
   for (const secretish of ["wellingtons", "Marvellous", name, code]) expect(sent.join()).not.toContain(secretish);
 });

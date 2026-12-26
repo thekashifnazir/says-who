@@ -12,7 +12,7 @@ import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
 import { Again, Chats, Else, Pair } from "./icons";
 import { hasForgotten, hasPlayed, playerKey } from "./keys";
-import { cool } from "./listen";
+import { tookToHear, cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
@@ -147,7 +147,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
             <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
               label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${his[0]!.toUpperCase()}${his.slice(1)} name`}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : asking ? "Your partner’s here…" : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
-              onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
+              onSay={here ? name : (words) => chat.run(() => say({ code, key, words, listened: tookToHear() ?? undefined }))}>
               {!here && <><Before lines={game.lines} title="Chat so far" />
                 <button type="button" className={`chip know ${game.heard ? "ready" : ""}`} disabled={naming.busy} onMouseDown={(e) => e.preventDefault()} onClick={gotIt}>I know {his} name!</button></>}
             </TalkBox>

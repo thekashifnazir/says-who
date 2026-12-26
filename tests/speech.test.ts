@@ -257,3 +257,21 @@ it("throws away what nobody's said for a week, and keeps the library", async () 
   expect((await clips(t)).filter((c) => c.keep)).toHaveLength(2);
   expect(await files(t)).toBe((await clips(t)).length);
 });
+
+it("times the voice on the same line as the rest of the reply, and says nothing about what was said", async () => {
+  const t = start(), g = await open(t);
+  await soon(t);
+  sentry = [];
+  brain.mockImplementationOnce(async (_about, ask) => { await ask("s", "u"); return { text: "I've never seen a goose so pleased.", mood: "chatty", suspicion: 0, slipped: false, trick: "" }; });
+  vi.stubEnv("ANTHROPIC_API_KEY", "x");
+  const real = fetch;
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => url.includes("anthropic") ? Response.json({ content: [{ type: "text", text: "Goose" }], stop_reason: "end_turn" }) : real(url, init));
+  await t.withRequestMetadata({ ip: "203.0.113.1" }).action(api.games.say, { code: g.code, key: sam, words: "Seen the goose?", listened: 240 });
+  await soon(t);
+  type Trace = { transaction: string; contexts: { trace: { trace_id: string; span_id: string; parent_span_id?: string } }; spans: { op: string; start_timestamp: number; timestamp: number }[] };
+  const sent = sentry.map((s) => JSON.parse(s.split("\n")[2]!) as Trace), reply = sent.find((s) => s.transaction === "answer at the door")!, voice = sent.find((s) => s.transaction === "voice at the door")!;
+  expect(reply.spans.map((s) => s.op)).toEqual(["reply.hear", "reply.save", "reply.ask", "reply.check", "reply.keep"]);
+  expect(reply.spans[0]!.timestamp - reply.spans[0]!.start_timestamp).toBeCloseTo(0.24, 2);
+  expect(voice.contexts.trace).toMatchObject({ trace_id: reply.contexts.trace.trace_id, parent_span_id: reply.contexts.trace.span_id });
+  expect(sentry.join()).not.toMatch(/goose/i);
+});

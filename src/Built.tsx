@@ -2,10 +2,17 @@ import { Back } from "./Back";
 import { useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
-import after from "../docs/media/results-after.webp";
-import before from "../docs/media/results-before.webp";
+import boxAfter from "../docs/phone-test/box-after.webp";
+import boxBefore from "../docs/phone-test/box-before.webp";
+import copyAfter from "../docs/phone-test/copy-after.webp";
+import copyBefore from "../docs/phone-test/copy-before.webp";
+import darkAfter from "../docs/phone-test/dark-after.webp";
+import darkBefore from "../docs/phone-test/dark-before.webp";
+import faceAfter from "../docs/phone-test/face-after.webp";
+import faceBefore from "../docs/phone-test/face-before.webp";
 import tall from "../docs/media/how-it-works-tall.svg";
 import wide from "../docs/media/how-it-works-wide.svg";
+import times from "../docs/reply-times.json";
 import { result } from "../eval/results/compare.json";
 import { TITLE } from "../shared/title";
 import "./built.css";
@@ -33,6 +40,45 @@ function Rounds() {
   const day = new Date(`${street.day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
   return <p className="bt-live"><b>{street.played}</b> <span>rounds at his door on {day}, tests included. It’s live.</span></p>;
 }
+
+/** What Revyl's simulated phones showed us, and the same place now. `fix` is the commit that put it right. */
+const CAUGHT = [
+  { what: "All in shadow", fix: "cc653d5", before: darkBefore, after: darkAfter, was: "On an iPhone, the doorstep, his coat and his mug in deep shadow.", now: "The same doorstep on an iPhone now, properly lit." },
+  { what: "Names on his face", fix: "e550fc1", before: faceBefore, after: faceAfter, was: "On an iPhone, the wrong names printed right across his gunged face.", now: "The wrong names now, on a board of their own, in a bubble above his head." },
+  { what: "Half a text box", fix: "3538231", before: boxBefore, after: boxAfter, was: "On an Android, the bottom half of the text box hidden behind the keyboard’s bar.", now: "The whole text box now, sitting above the keyboard’s bar." },
+  { what: "Arrow on a button", fix: "3538231", before: copyBefore, after: copyAfter, was: "On an Android, a round arrow covering the end of the Copy link button.", now: "Copy link after the fix, with the arrow beside it." },
+] as const;
+const Caught = () => (
+  <ul className="bt-caught">
+    {CAUGHT.map(({ what, fix, before, after, was, now }) => (
+      <li key={what}>
+        <h4>{what}</h4>
+        <div className="bt-pair">
+          <figure><img src={before} width="420" height="420" loading="lazy" alt={was} /><figcaption>Before</figcaption></figure>
+          <figure><img src={after} width="420" height="420" loading="lazy" alt={now} /><figcaption>After</figcaption></figure>
+        </div>
+        <a href={`https://github.com/thekashifnazir/says-who/commit/${fix}`}>The fix</a>
+      </li>
+    ))}
+  </ul>
+);
+
+/** One real answer on the live site, partner by partner. It's from docs/reply-times.json, which says where the numbers came from. */
+const REPLY = times.replies.at(-1)!, END = REPLY.voice[1]!;
+const STEPS = [["save", "Convex", "saves it"], ["supermemory", "Supermemory", "finds gossip"], ["claude", "Claude", "answers, and we check"], ["show", "Convex", "shows it"], ["voice", "ElevenLabs", "says it"]] as const;
+const secs = (ms: number) => (ms / 1000).toFixed(ms < 100 ? 2 : 1);
+const Timeline = () => (
+  <div className="bt-time">
+    <h4>One real answer, {secs(REPLY.show[1]!)} seconds</h4>
+    <ol>
+      {STEPS.map(([id, who, does]) => {
+        const [from, to] = REPLY[id]! as [number, number];
+        return <li key={id} data-step={id}><span><b>{who}</b> {does}</span><i><u style={{ left: `${(from / END) * 100}%`, width: `${((to - from) / END) * 100}%` }} /></i><em>{secs(to - from)}s</em></li>;
+      })}
+    </ol>
+    <p>On the live site, 26 December 2026. Timed from Convex’s log.</p>
+  </div>
+);
 
 export function Built() {
   useEffect(() => { document.title = `How it’s built · ${TITLE}`; }, []);
@@ -81,7 +127,8 @@ heard:
           <p>It highlights the day’s lighter headlines and photographs the real pages.</p>
         </Tool>
         <Tool name="Sentry" job="Hears faults." look="deep" art={BELL}>
-          <p>The hourly clean-up checks in, so silence is an alarm too.</p>
+          <p>In a test round on 26 December, Supermemory took too long. The gym regular answered anyway, and Sentry was told.</p>
+          <Timeline />
         </Tool>
       </section>
 
@@ -92,17 +139,9 @@ heard:
           <li><b>{result.ours.givenAway}</b> of {result.ours.games} games where a strict AI reader said his name came out early. It was {result.simple.givenAway} when the AI was simply told it and asked to keep quiet</li>
           <li><b>{__CHAT__.sense}</b> of {__CHAT__.of} bits of small talk made sense to a second AI</li>
         </ul>
-        <div className="bt-revyl">
-          <div>
-            <h3>Revyl plays it too</h3>
-            <p>On a simulated iPhone 18 Pro Max and a simulated Pixel 7. It caught the results sliding over his face, and shadows that made the whole picture too dark on an iPhone. Both were fixed that evening.</p>
-          </div>
-          <div className="bt-pair">
-            <figure><img src={before} width="720" height="349" loading="lazy" alt="Before, on a simulated iPhone: the wrong names, Kevin, Barbara and Susan, are printed right across his gunged face." /><figcaption>Before</figcaption></figure>
-            <figure><img src={after} width="720" height="349" loading="lazy" alt="After, on a simulated iPhone: the same names on a board of their own, easy to read." /><figcaption>After</figcaption></figure>
-          </div>
-        </div>
-        <p className="bt-honest">It hasn’t been tested by many real people yet.</p>
+        <h3>What Revyl caught</h3>
+        <p className="bt-on">On a simulated iPhone 18 Pro Max and Pixel 7.</p>
+        <Caught />
         <p>The code is AI-generated under Kashif Nazir’s direction.</p>
       </section>
     </main>
