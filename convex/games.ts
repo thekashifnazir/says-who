@@ -8,7 +8,7 @@ import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECOND
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
-import { nextFront } from "../shared/fronts.ts";
+import { nextFront, sort } from "../shared/fronts.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
 import { callWith } from "../shared/asked.ts";
 import { rings, seedFrom } from "../shared/ringing.ts";
@@ -528,7 +528,7 @@ export const cards = query({
   handler: async (ctx, { key }) => {
     // One of each picture, the newest, so the shelf's a collection.
     const all = await ctx.db.query("cards").withIndex("by_key", (q) => q.eq("key", key)).order("desc").take(LATELY), got = new Set<string>();
-    return all.filter(({ person, front = 0 }) => !got.has(`${person} ${front}`) && got.add(`${person} ${front}`)).map(showCard);
+    return all.filter((c) => !got.has(sort(c)) && got.add(sort(c))).map(showCard);
   },
 });
 
