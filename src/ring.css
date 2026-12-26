@@ -43,13 +43,4 @@
   [data-h~="squat"] .result .ring q { font-size: 0.85rem; } [data-h~="squat"] .result .ring b { font-size: 0.72rem; }
   [data-h~="squat"] .result .mantel.just-one { --card: 6.6rem !important; } [data-h~="squat"] .result .mantel .thing { display: none; }
 }
-/* There's more, and this says so. */
-.more { position: fixed; z-index: 25; left: 50%; bottom: max(0.45rem, env(safe-area-inset-bottom)); translate: -50%; font: inherit; font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 1.4rem; box-shadow: 0 3px 0 var(--ink), 0 0 0.8rem 0.3rem var(--page); cursor: pointer; white-space: nowrap; animation: ring-in 0.4s both; }
-.more svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; animation: down-you-go 1.2s ease-in-out 5; }
-/* Only the arrow, in the corner, so it's never on top of anything you'd press. */
-.more { left: auto; right: 0.7rem; translate: none; width: 44px; padding: 0; justify-content: center; }
-.more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@keyframes down-you-go { 50% { transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .ring, .ring svg, .more, .more svg { animation: none; } }
-/* While the arrow's there, it's instead of the strip's own. */
-@media (max-width: 799px) { body:has(.more) .never button > svg { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .ring, .ring svg { animation: none; } }

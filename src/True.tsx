@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
+import type { GuestSeen, Who } from "../shared/game";
 import { STRIP, stripAt } from "../shared/twos";
 import { playerKey, read, save } from "./keys";
 import { capital, themOf } from "./types";
@@ -17,12 +18,15 @@ const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times
 export const soFar = ({ right, of }: Score) => (right === 0 ? `They’ve fooled you ${times(of)} so far.` : right === of ? (of === 1 ? "That’s one you’ve caught." : `You’ve caught them out every time, and that’s ${of}.`) : `You’ve caught them out ${times(right)} out of ${of}.`);
 const curly = (s: string) => s.replace(/(^|[\s(])'/g, "$1‘").replace(/'/g, "’");
 
+/** He, She or They, whoever made the other one up. */
+export const fibber = ({ person, they }: { person: Who; they?: GuestSeen["they"] }) => capital(themOf({ person, ...(they ? { guest: { title: "", line: "", they } } : {}) }).he);
+
 /** After the card: one real sentence from the paper, one he's made up, and one tap. */
 export function True({ code }: { code: string }) {
   const key = playerKey(), two = useQuery(api.twos.view, { code, key }), choose = useMutation(api.twos.choose);
   const [tapped, setTapped] = useState<0 | 1 | null>(null), [broken, setBroken] = useState(false), box = useRef<HTMLElement>(null);
   if (!two) return null;
-  const { told, lines } = two, He = capital(themOf({ person: two.person, ...(two.they ? { guest: { title: "", line: "", they: two.they } } : {}) }).he), does = He === "They" ? "do" : "does", right = told && told.picked === told.real;
+  const { told, lines } = two, He = fibber(two), does = He === "They" ? "do" : "does", right = told && told.picked === told.real;
   if (told) save("spotted", JSON.stringify(tally(kept(), code, Boolean(right))));
   const pick = (n: 0 | 1) => {
     if (tapped !== null) return;

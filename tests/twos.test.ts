@@ -4,7 +4,7 @@ import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { showWords } from "../convex/lib/outside";
 import { isOnPage, makeTwos, offers, pairUp, saysMore, siteOf, STRIP, stripAt, wrongFact, wrongFib, type Matter } from "../shared/twos";
-import { soFar, tally } from "../src/True";
+import { fibber, soFar, tally } from "../src/True";
 import { jo, sam, start } from "./helpers";
 
 vi.mock("../shared/arrival", async (real) => ({ ...(await real<typeof import("../shared/arrival")>()), draw: () => null }));
@@ -145,4 +145,10 @@ describe("the score on their own device", () => {
   it("says so plainly", () => {
     expect([[3, 5], [2, 2], [1, 1], [0, 1], [1, 4]].map(([right, of]) => soFar({ right: right!, of: of! }))).toEqual(["You’ve caught them out 3 times out of 5.", "You’ve caught them out every time, and that’s 2.", "That’s one you’ve caught.", "They’ve fooled you once so far.", "You’ve caught them out once out of 4."]);
   });
+});
+
+it("says he, she or they for whoever made it up", () => {
+  expect((["neighbour", "gym", "boss"] as const).map((person) => fibber({ person }))).toEqual(["He", "He", "She"]);
+  expect((["he", "she", "they"] as const).map((they) => fibber({ person: "guest", they }))).toEqual(["He", "She", "They"]);
+  expect(fibber({ person: "guest" })).toBe("They");
 });

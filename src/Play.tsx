@@ -16,7 +16,6 @@ import { tookToHear, cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
-import { More } from "./More";
 import { Asked } from "./Asked";
 import { Small, Went } from "./Went";
 import { useMumbling } from "./mumble";
@@ -252,7 +251,6 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
         {person !== "guest" && <Street person={person} but={ending?.called} />}
         {game.paper && <Real story={game.paper} />}
       </Went>
-      <More />
     </section>
   );
 }
