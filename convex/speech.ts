@@ -1,104 +1,97 @@
 import { v } from "convex/values";
-import type { PersonId } from "../shared/game.ts";
+import type { Mood, PersonId } from "../shared/game.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { cover, filed, MODELS, SETTINGS, spoken, VOICES, wanted, type Made } from "./lib/speech.ts";
-import { allowed, connection, limits } from "./limits";
+import { filed, MODEL, plan, SETTINGS, spoken, TONES, VOICES, wanted } from "./lib/speech.ts";
+import { allowed, limits } from "./limits";
 import { person } from "./schema";
 
 /**
  * Their voices. Ready-written lines are recorded ahead (eval/record.ts) and kept for good.
- * Anything Claude's just made up is spoken there and then, and kept for a week in case it's
- * said again. Only a line that's just been said in a real game is ever looked up or made: there's
- * nothing here a phone can ask for. The words are already on the screen, so a late or missing
- * voice holds nothing up, and the phone mumbles it instead.
+ * Whatever Claude's just made up is said there and then, a sentence at a time and all at once,
+ * so he can start on the first while the rest are made, and it's kept for a week in case it's
+ * said again. Often it's half and half: his answer's a recording, and the remark after it's new.
+ * Only a line that's just been said in a real game is ever looked up or made: there's nothing
+ * here a phone can ask for. The words are already on the screen, so a late or missing voice
+ * holds nothing up, and the phone mumbles it instead.
  */
 const DAY = 24 * 60 * 60 * 1000, WEEK = 7 * DAY;
-const TOO_LATE = 5000;
+const TOO_LATE = 6000;
 
-const clipFor = async (ctx: QueryCtx, person: PersonId, made: Made, text: string) => {
-  const hash = await filed(person, made, text);
-  return await ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique();
-};
+const clipFor = async (ctx: QueryCtx, hash: string) => await ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique();
 
-/** The recordings that make up this line, or null if there's one missing. */
-async function recorded(ctx: MutationCtx, person: PersonId, line: string): Promise<Id<"_storage">[] | null> {
-  const bits = new Map(await Promise.all(wanted(line).map(async (w) => [w, (await clipFor(ctx, person, "library", w))?.file] as const)));
-  const all = cover(line, (w) => bits.get(w));
-  if (all) return all;
-  const fresh = await clipFor(ctx, person, "live", line);
-  if (!fresh) return null;
-  if (Date.now() - fresh.used > DAY) await ctx.db.patch("clips", fresh._id, { used: Date.now() });
-  return [fresh.file];
+/** Call it when a line's just been said. What's recorded goes out with it. The rest is made while they're reading. */
+export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; person: PersonId; line: number; text: string; mood: Mood; whose: string | null }) {
+  const { doorId, person, line, text, mood, whose } = said;
+  const had = new Map(await Promise.all(wanted(text).map(async (w) => [w, (await clipFor(ctx, await filed(person, w))) ?? undefined] as const)));
+  const parts = plan(text, (w) => had.get(w)), files = parts.map((p) => ("got" in p ? p.got.file : null));
+  for (const p of parts) if ("got" in p && !p.got.keep && Date.now() - p.got.used > DAY) await ctx.db.patch("clips", p.got._id, { used: Date.now() });
+  const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY);
+  await ctx.db.patch("doors", doorId, { voice: { line, files, coming } });
+  if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, tone: TONES[person][mood], missing, whose });
 }
 
-/** Call it when a line's just been said. True if it's in the library. If not, somebody has to make it. */
-export async function voice(ctx: MutationCtx, doorId: Id<"doors">, person: PersonId, line: number, text: string): Promise<boolean> {
-  const files = await recorded(ctx, person, text), possible = Boolean(env.ELEVENLABS_API_KEY);
-  await ctx.db.patch("doors", doorId, { voice: { line, files: files ?? [], coming: !files && possible } });
-  return Boolean(files) || !possible;
-}
-
-/** For a line that wasn't an answer: the first one, and the last. */
-export async function voiceSoon(ctx: MutationCtx, doorId: Id<"doors">, person: PersonId, line: number, text: string) {
-  if (!(await voice(ctx, doorId, person, line, text))) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, text, whose: await connection(ctx) });
-}
-
-async function elevenlabs(person: PersonId, made: Made, text: string, waitMs: number): Promise<Blob> {
-  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${made === "live" ? "mp3_24000_48" : "mp3_44100_128"}`, {
+async function elevenlabs(person: PersonId, text: string, format: string, waitMs: number): Promise<ArrayBuffer> {
+  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${format}`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
     signal: AbortSignal.timeout(waitMs),
-    body: JSON.stringify({ text: spoken(text), model_id: MODELS[made], voice_settings: SETTINGS }),
+    body: JSON.stringify({ text: spoken(text), model_id: MODEL, voice_settings: SETTINGS }),
   });
   if (!response.ok) throw new Error(`ElevenLabs answered ${response.status}`);
-  return new Blob([await response.arrayBuffer()], { type: "audio/mpeg" });
+  return await response.arrayBuffer();
 }
 
 /**
- * Says it for the first time, if there's any of today's share left. If not, or it goes wrong, the
- * phone's told straight away, so it can mumble. `whose` is the scrambled number for their connection.
+ * Says the new bits, if there's enough of today's share left. If not, or one goes wrong, the phone's
+ * told straight away, so it can mumble. `whose` is the scrambled number for their connection.
  */
 export const make = internalAction({
-  args: { doorId: v.id("doors"), person, line: v.number(), text: v.string(), whose: v.union(v.string(), v.null()) },
+  args: { doorId: v.id("doors"), person, line: v.number(), tone: v.string(), missing: v.array(v.object({ at: v.number(), text: v.string() })), whose: v.union(v.string(), v.null()) },
   returns: v.null(),
-  handler: async (ctx, { doorId, person, line, text, whose }) => {
-    let file: Id<"_storage"> | null = null;
-    try {
-      if (await allowed(ctx, "Speech", text.length, whose)) file = await ctx.storage.store(await elevenlabs(person, "live", text, TOO_LATE));
-    } catch (error) {
-      if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
-    }
-    await ctx.runMutation(internal.speech.made, { doorId, person, line, hash: await filed(person, "live", text), file });
+  handler: async (ctx, { doorId, person, line, tone, missing, whose }) => {
+    const fine = await allowed(ctx, "Speech", missing.reduce((n, m) => n + m.text.length + tone.length + 3, 0), whose);
+    await Promise.all(missing.map(async ({ at, text }) => {
+      let file: Id<"_storage"> | null = null;
+      try {
+        if (fine) file = await ctx.storage.store(new Blob([await elevenlabs(person, `[${tone}] ${text}`, "mp3_24000_48", TOO_LATE)], { type: "audio/mpeg" }));
+      } catch (error) {
+        if ((await limits.limit(ctx, "speechAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "voice-failed", status: Number(/answered (\d{3})/.exec(String(error))?.[1]) || undefined });
+      }
+      await ctx.runMutation(internal.speech.made, { doorId, person, line, at, hash: await filed(person, text), file });
+    }));
     return null;
   },
 });
 
-/** It's ready, or it isn't coming. If they've said something else since, it's kept but not played. */
+/** One bit's ready, or it isn't coming. If they've said something else since, it's kept but not played. */
 export const made = internalMutation({
-  args: { doorId: v.id("doors"), person, line: v.number(), hash: v.string(), file: v.union(v.id("_storage"), v.null()) },
+  args: { doorId: v.id("doors"), person, line: v.number(), at: v.number(), hash: v.string(), file: v.union(v.id("_storage"), v.null()) },
   returns: v.null(),
-  handler: async (ctx, { doorId, person, line, hash, file }) => {
-    const mine = file ? await put(ctx, person, hash, file, false) : null, door = await ctx.db.get("doors", doorId);
-    if (door?.voice?.line === line && door.voice.coming) await ctx.db.patch("doors", doorId, { voice: { line, files: mine ? [mine] : [], coming: false } });
+  handler: async (ctx, { doorId, person, line, at, hash, file }) => {
+    const mine = file ? await put(ctx, person, hash, file, false) : null, voice = (await ctx.db.get("doors", doorId))?.voice;
+    if (voice?.line !== line) return null;
+    const files = voice.files.map((f, i) => (i === at ? mine : f));
+    await ctx.db.patch("doors", doorId, { voice: { line, files, coming: voice.coming && mine !== null && files.includes(null) } });
     return null;
   },
 });
 
-/** Files a recording. If there's one already, that stays and the new one goes. */
+/** Files a recording. One from the library takes over from one made in a game. Otherwise whichever was here first stays. */
 async function put(ctx: MutationCtx, person: PersonId, hash: string, file: Id<"_storage">, keep: boolean): Promise<Id<"_storage">> {
-  const had = await ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique();
-  if (had) { await ctx.storage.delete(file); return had.file; }
+  const had = await clipFor(ctx, hash);
+  if (had && (had.keep || !keep)) { await ctx.storage.delete(file); return had.file; }
+  if (had) { await ctx.storage.delete(had.file); await ctx.db.patch("clips", had._id, { file, keep }); return file; }
   await ctx.db.insert("clips", { hash, person, file, keep, used: Date.now() });
   return file;
 }
 
-/** The addresses a phone needs, and only for a line that's been said. They're long and random, and say nothing about what's in them. */
+/** The addresses a phone needs, in order, with a gap for any still being made, and only for a line that's been said. They're long and random, and say nothing about what's in them. */
 export async function forPhone(ctx: QueryCtx, door: Doc<"doors">) {
   if (!door.voice) return null;
-  const { line, coming, files } = door.voice, clips = await Promise.all(files.map((f) => ctx.storage.getUrl(f)));
-  return { line, coming, clips: clips.every((c) => c !== null) ? clips : [] };
+  const { line, coming, files } = door.voice;
+  return { line, coming, clips: await Promise.all(files.map((f) => (f ? ctx.storage.getUrl(f) : null))) };
 }
 
 /** The hourly clean-up: whatever Claude made up and nobody's said for a week. True if there's more. */
@@ -115,8 +108,8 @@ export const missing = internalQuery({
   args: { hashes: v.array(v.string()) },
   returns: v.array(v.string()),
   handler: async (ctx, { hashes }) => {
-    const had = await Promise.all(hashes.map((hash) => ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique()));
-    return hashes.filter((_, i) => !had[i]);
+    const had = await Promise.all(hashes.map((hash) => clipFor(ctx, hash)));
+    return hashes.filter((_, i) => !had[i]?.keep);
   },
 });
 
@@ -126,7 +119,7 @@ export const record = internalAction({
   returns: v.array(v.union(v.string(), v.object({ error: v.string() }))),
   handler: async (_ctx, { lines }) => {
     const out: (string | { error: string })[] = [], one = async ({ person, text }: (typeof lines)[number]) => { try {
-      const bytes = new Uint8Array(await (await elevenlabs(person, "library", text, 60_000)).arrayBuffer());
+      const bytes = new Uint8Array(await elevenlabs(person, text, "mp3_44100_128", 60_000));
       let s = "";
       for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
       return btoa(s);

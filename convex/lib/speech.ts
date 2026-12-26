@@ -1,20 +1,25 @@
 /** Their voices, and how a line's found in the library. Shared by the server and eval/record.ts, so there's nothing from Convex in here. */
-import type { Ending, PersonId } from "../../shared/game.ts";
+import type { Ending, Mood, PersonId } from "../../shared/game.ts";
 
 /** Change a voice or how it's used, and put VERSION up: old recordings are then left behind, and new ones made. */
 export const VERSION = 1;
 export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "VelGm2IREM6vWElCPWk1", boss: "vitLwiR4Xj0u76RBN4vj" };
 export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5 };
-/** The library's recorded ahead in the better one. The quick one says whatever Claude's just come up with. */
-export const MODELS = { library: "eleven_v4", live: "eleven_flash_v2_5" } as const;
-export type Made = keyof typeof MODELS;
+/** The same for recordings and for lines Claude's just come up with. Their quick model's half a second sooner, but it's a different man: five notes lower, and in a hurry. */
+export const MODEL = "eleven_v4";
+/** How to say a line that's not been recorded, going by their mood. The recordings have their own, in eval/lines.ts. */
+export const TONES: Record<PersonId, Record<Mood, string>> = {
+  neighbour: { warm: "warmly", chatty: "deadpan", proud: "deadpan", puzzled: "puzzled", suspicious: "suspicious", hurt: "hurt", delighted: "delighted" },
+  gym: { warm: "cheerful", chatty: "sincerely", proud: "sincerely", puzzled: "puzzled", suspicious: "worried", hurt: "sadly", delighted: "excited" },
+  boss: { warm: "coolly", chatty: "deadpan", proud: "deadpan", puzzled: "coolly", suspicious: "quietly menacing", hurt: "coldly", delighted: "quietly pleased" },
+};
 
 /** Quotes and dots are typed two ways, and they sound the same. */
 export const spoken = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/\s+/g, " ").trim();
 
 /** What a clip's filed under. It's never sent to a phone: anybody could work it out from a guess at the line. */
-export async function filed(person: PersonId, made: Made, text: string): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSION, person, VOICES[person], MODELS[made], spoken(text)].join("|")));
+export async function filed(person: PersonId, text: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSION, person, VOICES[person], MODEL, spoken(text)].join("|")));
   return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -37,20 +42,24 @@ export function pieces(text: string): string[] {
   return out;
 }
 
-/** Finds recordings that make up the whole line, using the longest it can. Null if there's a gap, because half a line's worse than none. */
-export function cover<T>(line: string, has: (piece: string) => T | undefined): T[] | null {
-  const all = sentences(line), out: T[] = [];
+/** The line in order, as recordings we've got, using the longest we can, and bits that still need saying. */
+export function plan<T>(line: string, has: (piece: string) => T | undefined): ({ got: T } | { text: string })[] {
+  const all = sentences(line), out: ({ got: T } | { text: string })[] = [];
+  let gap: string[] = [];
+  const close = () => { if (gap.length) out.push(...pieces(gap.join(" ")).map((text) => ({ text }))); gap = []; };
   for (let i = 0; i < all.length;) {
-    let found: T | undefined, n = Math.min(LONGEST, all.length - i);
-    for (; n > 0; n--) if ((found = has(all.slice(i, i + n).join(" "))) !== undefined) break;
-    if (found === undefined) return null;
-    out.push(found);
+    let got: T | undefined, n = Math.min(LONGEST, all.length - i);
+    for (; n > 0; n--) if ((got = has(all.slice(i, i + n).join(" "))) !== undefined) break;
+    if (got === undefined) { gap.push(all[i]!); i++; continue; }
+    close();
+    out.push({ got });
     i += n;
   }
+  close();
   return out;
 }
 const LONGEST = 3;
-/** Everything cover() might ask for. */
+/** Everything plan() might ask for. */
 export function wanted(line: string): string[] {
   const all = sentences(line).slice(0, 12);
   return all.flatMap((_, i) => Array.from({ length: Math.min(LONGEST, all.length - i) }, (_, n) => all.slice(i, i + n + 1).join(" ")));

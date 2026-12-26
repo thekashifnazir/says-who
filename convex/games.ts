@@ -18,7 +18,7 @@ import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
 import * as s from "./schema";
-import { forPhone, tidyClips, voice, voiceSoon } from "./speech";
+import { forPhone, tidyClips, voice } from "./speech";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_GOES = 30; // more than anybody can say in 90 seconds, and each one costs money
@@ -61,7 +61,7 @@ async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
   await ctx.db.patch("doors", door._id, { them, lines, name, memories, ...(paper ? { paper } : {}), ...(gossip ? after(door, gossip) : {}) });
   if (gossip) await tellOnce(ctx, gossip.id);
   await move(ctx, door, "door", SECONDS);
-  if (alone) await voiceSoon(ctx, door._id, door.person, 0, text);
+  if (alone) await voice(ctx, { doorId: door._id, person: door.person, line: 0, text, mood: "warm", whose: await connection(ctx) });
 }
 
 /** The next part, with its own clock. The clock's here, not on anybody's phone. */
@@ -80,7 +80,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
   await keep(ctx, door, how, called);
-  if (how !== "caught") await voiceSoon(ctx, door._id, door.person, door.lines.length, lastWords(how, name)); // that one's been said already
+  if (how !== "caught") await voice(ctx, { doorId: door._id, person: door.person, line: door.lines.length, text: lastWords(how, name), mood: ({ right: "delighted", wrong: "hurt", silent: "puzzled" } as const)[how], whose: await connection(ctx) }); // that one's been said already
 }
 
 /** Still in this part, with time left? The clock's own message can arrive a moment late. */
@@ -128,7 +128,7 @@ const vView = v.object({
   endsAt: v.union(v.number(), v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
-  voice: v.union(v.null(), v.object({ line: v.number(), coming: v.boolean(), clips: v.array(v.string()) })),
+  voice: v.union(v.null(), v.object({ line: v.number(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
   paper: v.union(v.null(), v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.string()) })),
 });
 
@@ -191,9 +191,7 @@ export const say = action({
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });
     const { text, mood, suspicion, clue, told, spent, eased, wondering } = said, from = Date.now();
-    const line = await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering });
-    // Nobody's recorded this one, so it's made while they're reading it. They can answer without waiting.
-    if (line !== null) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person: about.person, line, text, whose: await connection(ctx) });
+    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, whose: await connection(ctx) });
     if (asked) {
       await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person: about.person });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
@@ -221,11 +219,11 @@ export const heard = internalMutation({
   },
 });
 
-/** Their answer, if you're both still at the door and it's still the one being waited for. Gives back which line it is if it needs saying out loud. */
+/** Their answer, if you're both still at the door and it's still the one being waited for. */
 export const answered = internalMutation({
-  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), eased: v.optional(v.boolean()), wondering: v.optional(v.boolean()) },
-  returns: v.union(v.number(), v.null()),
-  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering }) => {
+  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), eased: v.optional(v.boolean()), wondering: v.optional(v.boolean()), whose: v.optional(v.union(v.string(), v.null())) },
+  returns: v.null(),
+  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, whose = null }) => {
     const door = await ctx.db.get("doors", doorId);
     if (!door || door.phase !== "door" || door.thinking !== go) return null;
     const now = Math.max(0, Math.min(CAUGHT, suspicion)), lines = [...door.lines, { who: "them" as const, text, mood }];
@@ -243,9 +241,9 @@ export const answered = internalMutation({
       ...(fair ? { clues: [...clues, trimTo(clue, 60)] } : {}),
       ...(now > door.suspicion && yours ? { tells: [...tells, yours] } : {}),
     });
-    const at = lines.length - 1, had = await voice(ctx, doorId, door.person, at, text);
+    await voice(ctx, { doorId, person: door.person, line: lines.length - 1, text, mood, whose });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
-    return had ? null : at;
+    return null;
   },
 });
 

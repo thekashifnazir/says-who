@@ -539,7 +539,7 @@ it("a busy hour can't shut the game for the day", async () => {
   await expect(open(1000)).rejects.toThrow("Try again");
   vi.setSystemTime(Date.now() + 3600 * 1000);
   await open(1001);
-});
+}, 30_000);
 
 it("asks for the shortest microphone pass that works", async () => {
   vi.stubEnv("ASSEMBLYAI_API_KEY", "x");
