@@ -28,6 +28,7 @@ import { useTheirVoice } from "./speak";
 import { useAsking, useBothLastWords, usePause } from "./partner";
 import { coming } from "./studio/coming";
 import { Share } from "./Share";
+import { True } from "./True";
 import { TalkBox } from "./Talk";
 import { LONG } from "./patience";
 import { SendRound } from "./SendRound";
@@ -230,6 +231,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
         {card && !lost && <Share card={card} mine={role === "you"} clip={clip} />}
       </div>
       {game.gap && name && !lost && <Gap them={themOf(game)} name={name} gap={game.gap} go={go} />}
+      {mine && game.mode === "solo" && !lost && <True code={code} />}
       <Signal />{error}
       {name && mine && !lost && <Remember code={code} name={name} />}
       <Went buttons={<>

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { about, findTruth, isQuoted, isSound } from "../shared/truth";
 import { isInStory, namesSomebody, wrongWith, type Page } from "../shared/smalltalk";
-import { FACTS, knownFact } from "../shared/facts";
+import { pairUp, saysMore, wrongFact, wrongFib } from "../shared/twos";
+import { FACTS, knownFact, knownQuiz } from "../shared/facts";
 import { READY_GUESTS } from "../shared/making";
 
 const url = "https://en.wikipedia.org/wiki/Ferret";
@@ -26,6 +27,13 @@ describe("one true thing", () => {
   it("is thrown out if the second look doesn't like it", async () => {
     expect(await findTruth([page], "ferrets", async (s) => (s.startsWith("You find") ? JSON.stringify({ facts: [{ page: 1, quote, line: "A group of ferrets is known as a business." }] }) : '{"good":[]}'))).toBeNull();
   });
+  it("keeps a second one back for the quiz, next to something that isn't true", async () => {
+    const more = "Excited ferrets hop sideways and bump into nearby objects quite happily.", both = { ...page, text: `${page.text}\n\n${more}` }, fib = "Ferrets always queue for dinner in order of how tidy they are.";
+    const facts = [{ page: 1, quote, line: "A group of ferrets is known as a business.", fib }, { page: 1, quote: more, line: "Excited ferrets hop sideways and bump into nearby objects.", fib }];
+    expect(await findTruth([both], "ferrets", says(...facts))).toMatchObject({ text: "A group of ferrets is known as a business.", quiz: { fact: "Excited ferrets hop sideways and bump into nearby objects.", fib, url } });
+    const picky = async (s: string) => (s.startsWith("You check a tiny quiz") ? '{"good":[]}' : await says(...facts)(s));
+    expect(await findTruth([both], "ferrets", picky)).not.toHaveProperty("quiz");
+  });
   it("only trusts the sites we chose", async () => {
     expect([url, "https://www.bbc.co.uk/x", "https://bbc.co.uk.evil.test/x", "http://www.bbc.co.uk/x", "nope"].map(isSound)).toEqual([true, true, false, false, false]);
     expect(await findTruth([{ ...page, url: "https://ferrets.test" }], "ferrets", says({ page: 1, quote, line: "A group of ferrets is known as a business." }))).toBeNull();
@@ -38,7 +46,13 @@ describe("the ones we know already", () => {
     expect(namesSomebody(text)).toBe(false);
     expect(isInStory(text, `${f.page.replaceAll("_", " ")} ${f.quote}`)).toBe(true);
   });
-  it("cover the five who are always in", () => { for (const g of READY_GUESTS) expect(knownFact(g.look.love!), g.title).not.toBeNull(); });
+  it.each(FACTS.filter((f) => f.quiz).map((f) => [f.quiz!.fact, f] as const))("quiz: %s", (fact, f) => {
+    const { quote, fib } = f.quiz!, page = `${f.quote} ${quote} ${fact}`;
+    expect(isInStory(fact, `${f.page.replaceAll("_", " ")} ${quote}`)).toBe(true);
+    expect([wrongFact(fact), wrongFib(fib, page), saysMore(fact, f.text)]).toEqual([null, null, true]);
+    expect(pairUp(fact, { url: knownFact(f.is.split(/[?|(]/)[0]!)?.url ?? "https://en.wikipedia.org", page }, fib)).not.toBeNull();
+  });
+  it("cover the five who are always in", () => { for (const g of READY_GUESTS) expect(knownFact(g.look.love!), g.title).not.toBeNull(); for (const g of READY_GUESTS) expect(knownQuiz(g.look.love!), g.title).not.toBeNull(); });
   it("only match what they're really about", () => {
     expect(knownFact("Old trains")?.text).toContain("railway");
     expect(knownFact("racing pigeons")?.url).toBe("https://en.wikipedia.org/wiki/Homing_pigeon");

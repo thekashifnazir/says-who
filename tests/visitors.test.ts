@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { PATIENCE } from "../convex/guests";
 import { STEPS } from "../shared/guest";
+import { knownQuiz } from "../shared/facts";
 import * as making from "../shared/making";
 import { rows } from "../src/rows";
 import { jo, sam, start } from "./helpers";
@@ -142,6 +143,21 @@ describe("at the door", () => {
     expect(await t.query(internal.guests.about, { id })).toMatchObject({ known: null, looked: true });
     vi.setSystemTime(Date.now() + 31 * 86_400_000); await t.mutation(internal.games.tidy, {});
     expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
+  });
+
+  it("ends with something true about what they love, and something made up, and doesn't say which till you've tapped", async () => {
+    const t = start(), from = await made(t), play = async () => {
+      const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: from });
+      expect(await t.query(api.twos.view, { code, key: sam })).toBeNull();
+      await t.mutation(api.games.leave, { code, key: sam, tell: true });
+      return code;
+    }, code = await play(), quiz = knownQuiz("ferrets")!, two = (await t.query(api.twos.view, { code, key: sam }))!;
+    expect(two).toMatchObject({ person: "guest", they: "she", told: null });
+    expect([...two.lines].sort()).toEqual([quiz.fact, quiz.fib].sort());
+    await t.mutation(api.twos.choose, { code, key: sam, pick: 0 });
+    expect((await t.query(api.twos.view, { code, key: sam }))!.told).toMatchObject({ real: two.lines.indexOf(quiz.fact), url: quiz.url });
+    expect(await t.query(api.twos.view, { code: await play(), key: sam })).toBeNull(); // they've had that one, and there's no paper here
+    expect(JSON.stringify(await see(t, from))).not.toContain(quiz.fib);
   });
 
   it("goes round to a friend once it's been sent, with a different name each time", async () => {

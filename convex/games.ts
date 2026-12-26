@@ -30,6 +30,7 @@ import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
 import * as s from "./schema";
+import { offerPair } from "./twos";
 import { asideFor, forPhone, tidyClips, voice } from "./speech";
 
 /**
@@ -159,6 +160,8 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
   const goodbye = async () => { if (how !== "caught") await voice(ctx, { doorId: door._id, person, voiceId: guest?.voice, line: door.lines.length, text: lastWords(how, name), mood: ({ right: "delighted", wrong: "hurt", silent: "puzzled" } as const)[how], whose: await connection(ctx) }); }; // that one's been said already
+  // One true thing and one made up: a guest's own if they've got one, or today's.
+  await offerPair(ctx, door);
   if (person === "guest") return await goodbye(); // the street and the phone are only for the three who live round here
   await count(ctx, person, how, called);
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten

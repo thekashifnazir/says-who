@@ -6,7 +6,7 @@ import { jo, sam, start } from "./helpers";
 
 // "He never knew it either." Whatever it shows has to be what really happened.
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
-afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 const TRIES = ["What does it say on your parcel?", "What's printed on your mug?", "What does your coach shout at you?", "What shall I save your number under?", "What's on your gym locker?", "How do you sign your Christmas cards?", "What do they call out at the coffee shop?", "What's written in your coat?"];
 const WROTE = "It just has {name} on it, in green pen.";
@@ -61,8 +61,11 @@ it("keeps it on the server till the round's over, and off other people's phones"
 it("saves it from a real round", async () => {
   vi.stubEnv("ANTHROPIC_API_KEY", "x");
   vi.stubGlobal("fetch", async () => Response.json({ content: [{ type: "text", text: good() }], stop_reason: "end_turn" }));
-  let ai = 0;
-  for (let i = 0; i < 6; i++) {
+  // His name and the round's code decide whether it's the AI's line or one of ours that lets it out, about half and half. Left to
+  // chance, six rounds were all ours now and then. So these are the same rounds every time, and enough of them.
+  let seed = 7, ai = 0;
+  vi.spyOn(Math, "random").mockImplementation(() => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; });
+  for (let i = 0; i < 12; i++) {
     const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), door = () => t.run(async (ctx) => (await ctx.db.query("doors").withIndex("by_code", (q) => q.eq("code", code)).unique())!);
     for (const words of TRIES) { if ((await door()).gap || (await door()).phase !== "door") break; await t.action(api.games.say, { code, key: sam, words }); }
     const { gap, name = "", lines, phase } = await door();
@@ -72,5 +75,5 @@ it("saves it from a real round", async () => {
     expect(lines.at(-1)!.text).toContain(WROTE.replace("{name}", name));
     if (phase === "door") expect((await t.query(api.games.view, { code, key: sam }))!.gap).toBeNull();
   }
-  expect(ai).toBeGreaterThan(0);
+  expect(ai).toBeGreaterThan(2);
 });

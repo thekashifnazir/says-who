@@ -1,0 +1,24 @@
+/* One of these is true. After the card, one tap, and it only grows once they've tapped. */
+.true { box-sizing: border-box; width: 100%; max-width: 34rem; padding: 0.5rem 0.6rem; text-align: center; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 1.1rem; }
+.true:focus { outline: none; }
+.true h2 { margin: 0 0 0.35rem; font-size: clamp(0.92rem, 4.1vw, 1.05rem); line-height: 1.2; color: var(--ink); }
+.true .two { display: grid; gap: 0.35rem; }
+.true button, .true .two > div { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 0.3rem 0.6rem; font: inherit; font-size: 0.88rem; font-weight: 600; line-height: 1.25; text-align: left; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0.7rem; }
+.true button { cursor: pointer; }
+.true button:hover, .true button[aria-pressed="true"] { background: #fff3b8; }
+.true button:disabled { opacity: 0.55; cursor: default; }
+.true button:focus-visible, .true a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.true p { margin: 0; color: var(--ink); }
+.true mark { color: inherit; background: #ffe14d; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.true s { text-decoration-thickness: 2px; }
+.true .fib { background: #eee6d8; }
+.true .verdict { font-size: 0.88rem; font-weight: 700; }
+.true .verdict a { display: inline-block; padding: 0.55rem 0.1rem; color: var(--ink); }
+.true .page { position: relative; display: block; margin-top: 0.5rem; aspect-ratio: 680 / 192; overflow: hidden; /* two fifths of the photo: STRIP, in shared/twos.ts */ background: #fff; border: 2px solid var(--ink); border-radius: 0.5rem; }
+.true .page span { position: absolute; left: 0; width: 100%; }
+.true .page img { display: block; width: 100%; height: 100%; }
+.true .page i { position: absolute; background: #ffe14d; mix-blend-mode: multiply; }
+.true .score:empty { display: none; }
+.true .score { font-size: 0.92rem; line-height: 1.3; }
+.true.told .score { margin-top: 0.45rem; }
+@media (min-width: 800px) { .true .two { grid-template-columns: 1fr 1fr; } .true.told .two > div { display: flex; flex-direction: column; justify-content: space-between; } }

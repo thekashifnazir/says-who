@@ -85,12 +85,12 @@ export const forgot = mutation({
 /** What there is to go on. `looked` means there's no need to look: we know it already, or we've tried this month and there's nothing good. */
 export const about = internalQuery({
   args: { id: v.id("guests") },
-  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), known: v.union(s.truth, v.null()), looked: v.boolean() })),
+  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), known: v.union(s.truth, v.null()), quiz: v.optional(s.quiz), looked: v.boolean() })),
   handler: async (ctx, { id }) => {
     const g = await ctx.db.get("guests", id);
     if (g?.state !== "making" || !g.words) return null;
     const ours = knownFact(g.topic), kept = ours || !g.topic ? null : await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", g.topic)).first();
-    return { words: g.words, topic: g.topic, known: ours ?? kept?.fact ?? null, looked: Boolean(ours ?? kept) };
+    return { words: g.words, topic: g.topic, known: ours ?? kept?.fact ?? null, ...(kept?.quiz ? { quiz: kept.quiz } : {}), looked: Boolean(ours ?? kept) };
   },
 });
 
@@ -101,30 +101,31 @@ export const look = internalAction({
   handler: async (ctx, { id }): Promise<null> => {
     const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 700 });
     if (!g?.topic || grim(g.topic)) return null;
-    let fact = g.known;
+    let fact = g.known, quiz = g.quiz;
     if (!g.looked) {
       if (!ask || !canReadNews() || !(await limits.limit(ctx, "dayLook")).ok || !(await limits.limit(ctx, "monthLook")).ok) return null;
-      fact = await findTruth(await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), g.topic, ask);
-      await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...(fact ? { fact } : {}) }); // even if they've knocked by now, it's paid for
+      const found = await findTruth(await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), g.topic, ask);
+      if (found) { const { quiz: q, ...rest } = found; fact = rest; quiz = q; }
+      await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}) }); // even if they've knocked by now, it's paid for
     }
-    if (fact) await ctx.runMutation(internal.guests.looked, { id, fact });
+    if (fact) await ctx.runMutation(internal.guests.looked, { id, fact, ...(quiz ? { quiz } : {}) });
     return null;
   },
 });
 export const remember = internalMutation({
-  args: { topic: v.string(), fact: v.optional(s.truth) },
+  args: { topic: v.string(), fact: v.optional(s.truth), quiz: v.optional(s.quiz) },
   returns: v.null(),
-  handler: async (ctx, { topic, fact }) => {
-    if (!(await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", topic)).first())) await ctx.db.insert("facts", { topic, ...(fact ? { fact } : {}), until: Date.now() + MONTH });
+  handler: async (ctx, { topic, fact, quiz }) => {
+    if (!(await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", topic)).first())) await ctx.db.insert("facts", { topic, ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}), until: Date.now() + MONTH });
     return null;
   },
 });
 export const looked = internalMutation({
-  args: { id: v.id("guests"), fact: s.truth },
+  args: { id: v.id("guests"), fact: s.truth, quiz: v.optional(s.quiz) },
   returns: v.null(),
-  handler: async (ctx, { id, fact }) => {
+  handler: async (ctx, { id, fact, quiz }) => {
     const g = await unfinished(ctx, id);
-    if (g) await ctx.db.patch("guests", id, { fact, steps: ticked(g, "looked") });
+    if (g) await ctx.db.patch("guests", id, { fact, ...(quiz ? { quiz } : {}), steps: ticked(g, "looked") });
     return null;
   },
 });
@@ -159,7 +160,7 @@ export const no = internalMutation({
   args: { id: v.id("guests"), sorry: s.sorry },
   returns: v.null(),
   handler: async (ctx, { id, sorry }) => {
-    if (await unfinished(ctx, id)) await ctx.db.patch("guests", id, { state: "sorry", sorry, words: undefined, guest: undefined, fact: undefined });
+    if (await unfinished(ctx, id)) await ctx.db.patch("guests", id, { state: "sorry", sorry, words: undefined, guest: undefined, fact: undefined, quiz: undefined });
     return null;
   },
 });
@@ -220,7 +221,7 @@ async function toTheDoor(ctx: MutationCtx, id: Id<"guests">) {
   const g = await unfinished(ctx, id);
   if (!g) return;
   const mine = g.guest, guest = mine ?? nearest(g.words ?? ""), fact = mine ? g.fact : factFor(guest); // what we looked up was about somebody else
-  await ctx.db.patch("guests", id, { state: "ready", words: undefined, guest: { ...guest, voice: guest.voice || voiceFor(guest), ...(fact ? { fact } : {}) }, steps: ticked(g, "knocking"), ...(mine ? {} : { standin: true }) });
+  await ctx.db.patch("guests", id, { state: "ready", words: undefined, guest: { ...guest, voice: guest.voice || voiceFor(guest), ...(fact ? { fact } : {}) }, steps: ticked(g, "knocking"), ...(mine ? {} : { standin: true, quiz: undefined, topic: guest.look.love ?? "" }) });
 }
 export const knock = internalMutation({ args: { id: v.id("guests") }, returns: v.null(), handler: async (ctx, { id }) => { await toTheDoor(ctx, id); return null; } });
 
