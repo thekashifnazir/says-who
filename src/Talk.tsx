@@ -4,7 +4,7 @@ import { api } from "../convex/_generated/api";
 import { MAX_WORDS } from "../shared/game";
 import { allowedAlready, NO_MIC, NO_SIGNAL } from "./bits";
 import { keepTyping, mic, playerKey, prefersTyping } from "./keys";
-import { listen, type Listening } from "./listen";
+import { cool, listen, type Listening } from "./listen";
 import { hush } from "./mumble";
 import { sayError } from "./types";
 
@@ -50,7 +50,7 @@ function useEars(said: (words: string) => void, refused: (why: string) => void) 
   };
   const cancel = () => { const t = turn.current; if (!t) return; off(); t.gone.abort(); void t.line?.stop(); };
   const drop = useRef(cancel); drop.current = cancel;
-  useEffect(() => () => drop.current(), []);
+  useEffect(() => () => { drop.current(); cool(); }, []);
   return { ears, text, start, finish, cancel };
 }
 
@@ -77,7 +77,7 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
   const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
   useEffect(() => { mic.refused = false; }, []); // said once is enough
   const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(both);
-  const swap = (to: boolean) => { cancel(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
+  const swap = (to: boolean) => { cancel(); if (to) cool(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
   useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
   const { ears, text, start, finish, cancel } = useEars(
     (words) => { if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },

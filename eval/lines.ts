@@ -1,0 +1,81 @@
+/** Every ready-written thing they can say, cut into the pieces that get recorded. Read from the game's own files, so a new line only has to be written once. */
+import { lastWords, LOST, pieces } from "../convex/lib/speech.ts";
+import { factOf } from "../shared/clues.ts";
+import { FEELS_LEFT_OUT, FISHY } from "../shared/fishing.ts";
+import type { PersonId } from "../shared/game.ts";
+import { greeting, tell, warned, type Fact } from "../shared/gossip.ts";
+import { ORDER, PEOPLE } from "../shared/people.ts";
+import { CLUES, FORMS, PROP, READY } from "../shared/ready.ts";
+import { stopsShort, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
+
+/** `rank`: how soon it's worth recording. Lines without a blank come first, then the ones with a name, or a bit of one, in them. */
+export type Piece = { person: PersonId; text: string; tag: string; blank: boolean; rank: number };
+
+const HOW: Record<PersonId, { plain: string; warm: string; wary: string; proud: string; pleased: string; sorry: string; startled: string }> = {
+  neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
+  gym: { plain: "sincerely", warm: "cheerful", wary: "worried", proud: "proudly", pleased: "excited", sorry: "sadly", startled: "distracted" },
+  boss: { plain: "deadpan", warm: "coolly", wary: "quietly menacing", proud: "drily", pleased: "quietly pleased", sorry: "coldly", startled: "distracted" },
+};
+type Feel = keyof (typeof HOW)["neighbour"];
+/** How each kind of line's said, and how often it comes up. */
+const KINDS: Record<string, [feel: Feel, rank: number]> = {
+  slip: ["plain", 3], say: ["plain", 4], spell: ["plain", 5], any: ["plain", 4], shout: ["proud", 4], clue: ["plain", 3], hint: ["plain", 3], after: ["plain", 1], habit: ["plain", 3], brand: ["proud", 5], rest: ["plain", 4],
+  more: ["wary", 2], ramble: ["plain", 2], guess: ["plain", 2], size: ["plain", 3], cagey: ["wary", 2], tip: ["warm", 1], reason: ["plain", 2], noRhyme: ["plain", 3], rhymeAgain: ["plain", 3], enough: ["wary", 2],
+  worn: ["wary", 2], clumsy: ["wary", 1], wary: ["wary", 1], nudge: ["plain", 0], near: ["warm", 1], same: ["wary", 2], told: ["wary", 2], miss: ["warm", 1], news: ["pleased", 1], spelling: ["plain", 1], chat: ["warm", 1],
+  rude: ["sorry", 2], nonsense: ["plain", 1], right: ["pleased", 2], caught: ["wary", 0], again: ["plain", 4],
+};
+
+const strings = (x: unknown): string[] => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(strings) : []);
+
+/** Every way of filling the blanks, the same way the game does it. Null when this name hasn't got one. */
+function filled(line: string, person: PersonId): string[] {
+  const some = [line].flatMap((l) => (l.includes("{prop}") ? [...new Set(Object.values(PROP))].map((p) => l.replaceAll("{prop}", p)) : [l]))
+    .flatMap((l) => (l.includes("{tip}") ? Object.values(TIPS).map((t) => l.replace("{tip}", t)) : [l]))
+    .flatMap((l) => (l.includes("{n}") ? ["two", "three", "four", "five"].map((n) => l.replace("{n}", n)) : [l]));
+  return some.flatMap((l) => (!/\{\w+\}/.test(l) ? [l] : PEOPLE[person].names.flatMap((name) => {
+    let out = l.replaceAll("{name}", name).replaceAll("{spelt}", [...name.toUpperCase()].join(", "));
+    for (const clue of CLUES) {
+      if (!out.includes(`{${clue}}`)) continue;
+      const fact = factOf(clue, name, person);
+      if (!fact) return [];
+      if (clue === "letter" || clue === "last") out = out.replaceAll(`a {${clue}}`, `${/[AEFHILMNORSX]/.test(fact) ? "an" : "a"} {${clue}}`);
+      out = out.replaceAll(`{${clue}}`, fact);
+    }
+    return [out];
+  })));
+}
+
+/** Gossip that doesn't have a wrong name or a story in it. Those are different every time. */
+const facts = (about: PersonId): Fact[] => [
+  ...(["right", "caught", "silent"] as const).map((kind) => ({ from: about, kind, what: "" })),
+  ...(["label", "phone", "call", "mug", "tag", "form", "email", "nickname", "others", "card", "song", "namesake", "order", "story"] as const).flatMap((what) => (["trick", "keen"] as const).map((kind) => ({ from: about, kind, what }))),
+];
+
+export function library(person: PersonId): Piece[] {
+  const who = PEOPLE[person], all = new Map<string, Piece>();
+  const add = (lines: string[], feel: Feel, rank: number) => {
+    for (const line of lines) for (const whole of filled(line, person)) for (const text of pieces(whole)) {
+      // Only the sentence with the blank in it is different for each name.
+      const blank = /\{(name|spelt|letter|start|count|beats|last|rhyme|vowels)\}/.test(line) && !pieces(line.replace(/\{\w+\}/g, "Zz")).includes(text);
+      const had = all.get(text), now = { person, text, tag: HOW[person][feel], blank, rank };
+      if (!had || had.rank > rank) all.set(text, now);
+    }
+  };
+  add(who.openers, "plain", 0); add([...who.hellos, ...who.leads], "warm", 0); add(who.grudges, "wary", 1);
+  add(LOST, "startled", 1);
+  add(["Here, look.", "You're the second person to ask me that today."], "plain", 1);
+  for (const [kind, lines] of Object.entries(READY[person])) { const [feel, rank] = KINDS[kind] ?? ["plain", 3]; add(strings(lines), feel, rank); }
+  for (const ask of SUGGESTED) for (const clue of ["letter", "count", "last", "rhyme", "vowels"] as const) add(waysToSay(person, ask, clue), "plain", 1);
+  for (const form of FORMS) add(stopsShort(person, form), "startled", 2);
+  add(FISHY[person].flatMap((l) => [l, l.replace(" about my things", "")]), "wary", 1);
+  add(strings(FEELS_LEFT_OUT[person]), "warm", 1);
+  for (const from of ORDER) {
+    if (from === person) continue;
+    for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed)], "wary", f.what ? 2 : 1);
+  }
+  for (const how of ["right", "wrong", "silent"] as const) add([lastWords(how, "{name}")], ({ right: "pleased", wrong: "sorry", silent: "plain" } as const)[how], 0);
+  return [...all.values()].filter((p) => /\p{L}/u.test(p.text)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
+}
+
+/** What ElevenLabs charges for: the words and the delivery. */
+export const letters = (p: Piece) => p.text.length + p.tag.length + 3;

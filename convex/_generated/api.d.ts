@@ -16,11 +16,13 @@ import type * as lib_here from "../lib/here.js";
 import type * as lib_host from "../lib/host.js";
 import type * as lib_outside from "../lib/outside.js";
 import type * as lib_polite from "../lib/polite.js";
+import type * as lib_speech from "../lib/speech.js";
 import type * as lib_street from "../lib/street.js";
 import type * as limits from "../limits.js";
 import type * as memory from "../memory.js";
 import type * as news from "../news.js";
 import type * as presence from "../presence.js";
+import type * as speech from "../speech.js";
 import type * as voice from "../voice.js";
 
 import type {
@@ -38,11 +40,13 @@ declare const fullApi: ApiFromModules<{
   "lib/host": typeof lib_host;
   "lib/outside": typeof lib_outside;
   "lib/polite": typeof lib_polite;
+  "lib/speech": typeof lib_speech;
   "lib/street": typeof lib_street;
   limits: typeof limits;
   memory: typeof memory;
   news: typeof news;
   presence: typeof presence;
+  speech: typeof speech;
   voice: typeof voice;
 }>;
 

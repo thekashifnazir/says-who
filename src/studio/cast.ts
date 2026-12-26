@@ -1,4 +1,5 @@
 /** The three people who come to the door. One body and one way of moving; the clothes, the head and what they're holding are their own. */
+import { mouth } from "../speak";
 import * as T from "three";
 import type { Ending, Mood, PersonId } from "../../shared/game";
 import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";
@@ -323,7 +324,7 @@ export class Person {
     const page = s.reading && !ending && !s.closed;
     if (page) { wear(look, LOOKS.reading); gx = still ? 0.1 : Math.sin(t * 2.6) * 0.3 + 0.1; gy = -0.95; b.hx += 0.16; b.hz -= 0.04; b.z += 0.05; }
     if (s.talking) {
-      talk = still ? 0.6 : babble(t, 1);
+      talk = still ? 0.6 : mouth() ?? babble(t, 1);
       const k = 0.6 + w(3.2) * 0.4; for (const n of HANDS) want[n] += (l.chat[n] - l.rest[n]) * k;
       want.ry += w(6.6) * 0.1 * loud; want.ly += w(5.1) * 0.1 * (loud - 1);
       b.hz += w(3.3) * 0.055 * loud; b.hx += w(6.6) * 0.045 * loud; b.yaw += w(1.6) * 0.07 * loud;

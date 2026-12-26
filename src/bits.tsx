@@ -1,9 +1,8 @@
-import { useAction, useConvexConnectionState } from "convex/react";
+import { useConvexConnectionState } from "convex/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { api } from "../convex/_generated/api";
 import { CAUGHT } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { mic, playerKey, prefersTyping } from "./keys";
+import { mic, prefersTyping } from "./keys";
 import { warm } from "./listen";
 import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
@@ -127,10 +126,9 @@ export const NO_MIC = "No microphone here, so type it instead. It’s just as go
  * so nobody loses seconds to a pop-up. It won't wait for ever.
  */
 export function useWarm() {
-  const hear = useAction(api.voice.hear);
   return async () => {
     if (prefersTyping()) return;
-    const ready = warm((backup) => hear({ key: playerKey(), backup }));
+    const ready = warm();
     if (await allowedAlready()) return;
     await Promise.race([ready, new Promise((r) => setTimeout(r, 12_000))]);
     try { mic.refused = (await navigator.permissions.query({ name: "microphone" as PermissionName })).state === "denied"; } catch { /* we'll find out when they press it */ }

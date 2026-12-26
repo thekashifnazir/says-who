@@ -546,7 +546,7 @@ it("asks for the shortest microphone pass that works", async () => {
   const paid = vi.fn((_url: string, _init: { body: string }) => Promise.resolve(Response.json({ token: "pass" })));
   vi.stubGlobal("fetch", paid);
   await start().action(api.voice.hear, { key: sam });
-  expect(JSON.parse(paid.mock.calls[0]![1].body)).toMatchObject({ product: "streaming", expires_in_seconds: 5, max_session_duration_seconds: 60 });
+  expect(JSON.parse(paid.mock.calls[0]![1].body)).toMatchObject({ product: "streaming", expires_in_seconds: 5, max_session_duration_seconds: 150 });
 });
 
 it("somebody opening your card sees where the name slipped, and nothing you said", async () => {

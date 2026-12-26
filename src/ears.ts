@@ -3,7 +3,7 @@ export type Heard = "started" | "text" | "final" | "refused" | null;
 export type Ear = {
   url: string;
   pack: (sound: ArrayBuffer) => ArrayBuffer | string;
-  /** Somebody's about to talk. Forget the last thing they said. */
+  /** Somebody's about to talk. Forget the last thing they said, and anything still on its way about it. */
   fresh: () => void;
   /** They've let go. The next thing back is "final". */
   finish: () => string;
@@ -28,6 +28,7 @@ type Turn = { type?: string; turn_order?: number; transcript?: string; end_of_tu
 export function assemblyai(token: string): Ear {
   const turns = new Map<number, string>();
   let leaving = false;
+  let late = false; // the end of the last go hasn't come back yet
   const query = new URLSearchParams({
     // Manual: a pause for thought doesn't end anything. Letting go of the button does, straight away.
     sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime-agent", mode: "manual",
@@ -36,7 +37,7 @@ export function assemblyai(token: string): Ear {
   return {
     url: `wss://streaming.eu.assemblyai.com/v3/ws?${query}`,
     pack: (sound) => sound,
-    fresh: () => { turns.clear(); leaving = false; },
+    fresh: () => { turns.clear(); late ||= leaving; leaving = false; },
     finish: () => { leaving = true; return JSON.stringify({ type: "ForceEndpoint" }); },
     bye: JSON.stringify({ type: "Terminate" }),
     hear: (message) => {
@@ -44,8 +45,10 @@ export function assemblyai(token: string): Ear {
       if (m.type === "Begin") return "started";
       if (m.type === "Error") return "refused";
       if (m.type !== "Turn" || typeof m.turn_order !== "number") return null;
+      if (late) { if (m.end_of_turn) late = false; return null; } // everything up to there is the last go's
       if (m.transcript) turns.set(m.turn_order, m.transcript.trim());
-      return m.end_of_turn && leaving ? "final" : m.transcript ? "text" : null;
+      if (m.end_of_turn && leaving) { leaving = false; return "final"; }
+      return m.transcript ? "text" : null;
     },
     text: () => [...turns].sort((x, y) => x[0] - y[0]).map(([, t]) => t).join(" "),
   };
@@ -58,26 +61,29 @@ export function elevenlabs(token: string): Ear {
   let done: string[] = [];
   let now = "";
   let leaving = false;
+  let late = false;
   let sent = 0;
-  const query = new URLSearchParams({ model_id: "scribe_v3_live", audio_format: "pcm_16000", language_code: "en", commit_strategy: "manual", token });
+  const query = new URLSearchParams({ model_id: "scribe_v3_live", audio_format: "pcm_16000", language_code: "en", commit_strategy: "manual", keepalive_interval_ms: "10000", token });
   const chunk = (sound: string, commit: boolean) => JSON.stringify({ message_type: "input_audio_chunk", audio_base_64: sound, commit, sample_rate: 16000 });
   return {
     url: `wss://api.elevenlabs.io/v1/speech-to-text/realtime?${query}`,
     pack: (sound) => { sent++; return chunk(base64(sound), false); },
-    fresh: () => { done = []; now = ""; leaving = false; sent = 0; },
+    fresh: () => { done = []; now = ""; late ||= leaving; leaving = false; sent = 0; },
     finish: () => { leaving = true; return chunk("", true); },
     hear: (message) => {
       const m = message as Scribe;
       switch (m.message_type) {
         case "session_started": return "started";
         case "partial_transcript":
-          if (sent < 7) return null; // it guesses "Yes" before it's heard anything
+          if (late || sent < 7) return null; // it guesses "Yes" before it's heard anything
           now = m.text?.trim() ?? "";
           return "text";
         case "committed_transcript":
+          if (late) { late = false; return null; }
           now = "";
           if (m.text?.trim()) done.push(m.text.trim());
-          return leaving ? "final" : "text";
+          if (leaving) { leaving = false; return "final"; }
+          return "text";
         default:
           return /error|quota|limit|exceeded|unaccepted|overflow/.test(m.message_type ?? "") ? "refused" : null;
       }

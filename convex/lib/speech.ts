@@ -1,0 +1,63 @@
+/** Their voices, and how a line's found in the library. Shared by the server and eval/record.ts, so there's nothing from Convex in here. */
+import type { Ending, PersonId } from "../../shared/game.ts";
+
+/** Change a voice or how it's used, and put VERSION up: old recordings are then left behind, and new ones made. */
+export const VERSION = 1;
+export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "VelGm2IREM6vWElCPWk1", boss: "vitLwiR4Xj0u76RBN4vj" };
+export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5 };
+/** The library's recorded ahead in the better one. The quick one says whatever Claude's just come up with. */
+export const MODELS = { library: "eleven_v4", live: "eleven_flash_v2_5" } as const;
+export type Made = keyof typeof MODELS;
+
+/** Quotes and dots are typed two ways, and they sound the same. */
+export const spoken = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/\s+/g, " ").trim();
+
+/** What a clip's filed under. It's never sent to a phone: anybody could work it out from a guess at the line. */
+export async function filed(person: PersonId, made: Made, text: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSION, person, VOICES[person], MODELS[made], spoken(text)].join("|")));
+  return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * A line's nearly always a few ready-written bits put together: an answer, a remark, a tip. So
+ * it's recorded sentence by sentence, and a few hundred recordings make many thousands of lines.
+ * "It says Ke... sorry, van going past." is two, because he'd stop there anyway.
+ */
+export const sentences = (text: string) => spoken(text).split(/(?<=[.!?]['"]?)\s+(?=['"]?[A-Z0-9])|(?<=\.\.\.)\s+/).filter(Boolean);
+const short = (s: string, before = "") => s.split(/\s+/).length < 3 && !s.endsWith("...") && !before.endsWith("...");
+/** The bits worth recording from one ready-written line. "Mate!" by itself sounds cut off, so it stays with what comes next. */
+export function pieces(text: string): string[] {
+  const out: string[] = [];
+  let held = "";
+  sentences(text).forEach((s, i, all) => {
+    held = held ? `${held} ${s}` : s;
+    if (!short(s, all[i - 1])) { out.push(held); held = ""; }
+  });
+  if (held) { if (out.length) out.push(`${out.pop()} ${held}`); else out.push(held); }
+  return out;
+}
+
+/** Finds recordings that make up the whole line, using the longest it can. Null if there's a gap, because half a line's worse than none. */
+export function cover<T>(line: string, has: (piece: string) => T | undefined): T[] | null {
+  const all = sentences(line), out: T[] = [];
+  for (let i = 0; i < all.length;) {
+    let found: T | undefined, n = Math.min(LONGEST, all.length - i);
+    for (; n > 0; n--) if ((found = has(all.slice(i, i + n).join(" "))) !== undefined) break;
+    if (found === undefined) return null;
+    out.push(found);
+    i += n;
+  }
+  return out;
+}
+const LONGEST = 3;
+/** Everything cover() might ask for. */
+export function wanted(line: string): string[] {
+  const all = sentences(line).slice(0, 12);
+  return all.flatMap((_, i) => Array.from({ length: Math.min(LONGEST, all.length - i) }, (_, n) => all.slice(i, i + n + 1).join(" ")));
+}
+
+/** What they say on the doorstep once it's over. Being rumbled has its own line already. The screen says the same words. */
+export const lastWords = (how: Exclude<Ending, "caught">, name: string) => ({ right: `${name}! That's me!`, wrong: `It's... ${name}.`, silent: `It's ${name}, by the way.` })[how];
+
+/** Said when the AI can't answer. It gives nothing away, and doesn't hold anything against you. */
+export const LOST = ["Sorry, I was miles away. What were you saying?", "Hang on, there's a bus going past. Say that again?", "Sorry, somebody waved at me. Go on."];

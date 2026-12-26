@@ -38,6 +38,8 @@ export default defineSchema({
     slack: v.optional(v.boolean()),
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
+    /** The recordings for the line they've just said. After the last line, it's what they say as it ends. */
+    voice: v.optional(v.object({ line: v.number(), files: v.array(v.id("_storage")), coming: v.boolean() })),
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
@@ -69,6 +71,11 @@ export default defineSchema({
 
   /** What each of them noticed about a player. `sent` means Supermemory has a copy to delete too. See memory.ts. */
   gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
+
+  /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
+  clips: defineTable({ hash: v.string(), person, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
+    .index("by_hash", ["hash"])
+    .index("by_keep_and_used", ["keep", "used"]),
 
   /** What the street's been calling them, a few rows for each person each day. See lib/street.ts for why it's a few. */
   street: defineTable({ day: v.string(), person, part: v.number(), played: v.number(), right: v.number(), names: v.record(v.string(), v.number()) })

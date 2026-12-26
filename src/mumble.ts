@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Mood, PersonId } from "../shared/game";
 import { isMuted, watch } from "./voice";
 
-/** How they talk: a made-up mumble that follows the words without saying any of them. No recordings. */
+/** The speakers, and the mumble: a made-up one that follows the words without saying any of them. It stands in when their real voice (speak.ts) can't come. */
 
 type Start = "stop" | "hum" | "hiss" | "glide";
 export type Beat = { vowel: Vowel; start: Start; loud: number; /** Goes up at the end, like a question. */ rises: boolean; /** Ends a word. */ last: boolean; /** Quiet afterwards, in beats. */ rest: number };
@@ -160,6 +160,9 @@ if (typeof document !== "undefined") {
   watch(level);
 }
 
+/** The sound, if a tap's woken it up and it's switched on. */
+export const speakers = () => (audio?.state === "running" && out && !isMuted() ? { audio, out } : null);
+
 let talking = false;
 let stopNow: (() => void) | null = null;
 const watchers = new Set<() => void>();
@@ -182,6 +185,14 @@ export function mumble(text: string, person: PersonId, mood: Mood): Promise<void
     stopNow = () => { clearTimeout(timer); stopNow = null; quiet(); setTalking(false); done(); };
     setTalking(true);
   });
+}
+
+/** For another way of talking: it takes over the mouth, and says how to stop it. Gives back what to call when it's finished. */
+export function takeOver(stop: () => void): { started: () => void; finished: () => void } {
+  hush();
+  const mine = () => { stopNow = null; stop(); setTalking(false); };
+  stopNow = mine;
+  return { started: () => { if (stopNow === mine) setTalking(true); }, finished: () => { if (stopNow === mine) mine(); } };
 }
 
 /** Quiet, please. */

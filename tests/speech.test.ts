@@ -1,0 +1,205 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import { cover, filed, lastWords, LOST, pieces, sentences, VOICES, wanted } from "../convex/lib/speech";
+import { library } from "../eval/lines";
+import { answer } from "../shared/brain";
+import { NAME_SECONDS, SECONDS, type PersonId } from "../shared/game";
+import { ORDER } from "../shared/people";
+import { jo, sam, start } from "./helpers";
+
+vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn(), opener: () => "Only me! I've brought your ladder back." }));
+const brain = vi.mocked(answer), WEEK = 7 * 24 * 3600 * 1000;
+const says = (text: string, suspicion = 0) => brain.mockResolvedValueOnce({ text, mood: "chatty", suspicion, slipped: false, trick: "" });
+
+let asked: { voice: string; text: string; model: string; key: string }[], broken: number, sentry: string[];
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubEnv("ELEVENLABS_API_KEY", "secret-key");
+  vi.stubEnv("SENTRY_DSN", "https://abc@sentry.test/1");
+  asked = []; broken = 0; sentry = [];
+  brain.mockReset();
+  vi.stubGlobal("fetch", async (url: string, init: { body: string; headers: Record<string, string> }) => {
+    if (url.includes("sentry.test")) { sentry.push(init.body); return new Response(""); }
+    const { text, model_id } = JSON.parse(init.body) as { text: string; model_id: string };
+    asked.push({ voice: /text-to-speech\/(\w+)/.exec(url)![1]!, text, model: model_id, key: init.headers["xi-api-key"]! });
+    return broken ? new Response("", { status: broken }) : new Response(new Blob([`sound of ${text}`]));
+  });
+});
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+type T = ReturnType<typeof start>;
+const soon = async (t: T) => { for (let i = 0; i < 3; i++) { await vi.advanceTimersByTimeAsync(1); await t.finishInProgressScheduledFunctions(); } };
+const clips = (t: T) => t.run((ctx) => ctx.db.query("clips").collect());
+const files = (t: T) => t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);
+async function record(t: T, person: PersonId, ...texts: string[]) {
+  await t.action(internal.speech.add, { clips: await Promise.all(texts.map(async (x) => ({ person, hash: await filed(person, "library", x), sound: btoa(`recorded ${x}`) }))) });
+}
+async function open(t: T, from = "203.0.113.1", key = sam) {
+  const as = t.withRequestMetadata({ ip: from }), { code } = await as.mutation(api.games.start, { key, person: "neighbour" });
+  return {
+    code, view: async (who = key) => (await t.query(api.games.view, { code, key: who }))!,
+    say: (words: string) => as.action(api.games.say, { code, key, words }),
+    introduce: (words: string) => as.mutation(api.games.introduce, { code, key, words }),
+  };
+}
+
+it("a line's put together from its recordings, the longest first, and all of it or none", () => {
+  expect(sentences("It says Ke... sorry, van going past. 'Fragile.' Yes! 3 of them.")).toEqual(["It says Ke...", "sorry, van going past.", "'Fragile.'", "Yes!", "3 of them."]);
+  expect(pieces("Mate! Good doorframe, that. Ha!")).toEqual(["Mate! Good doorframe, that. Ha!"]);
+  expect(pieces("Just put Ke... sorry, hiccups.")).toEqual(["Just put Ke...", "sorry, hiccups."]);
+  const have = new Set(["One two.", "Three four.", "One two. Three four.", "Five six."]), has = (x: string) => (have.has(x) ? x : undefined);
+  expect(cover("One two. Three four. Five six.", has)).toEqual(["One two. Three four.", "Five six."]);
+  expect(cover("One two. Something new.", has)).toBeNull();
+  expect(wanted("One two. Three four.")).toEqual(["One two.", "One two. Three four.", "Three four."]);
+});
+
+it("every ready-written line can be made from the library, whoever's saying it", async () => {
+  for (const person of ORDER) {
+    const all = new Set(library(person).map((p) => p.text)), has = (x: string) => (all.has(x) ? x : undefined);
+    for (const text of [...LOST, lastWords("wrong", "Keith").replace("Keith", { neighbour: "Keith", gym: "Kofi", boss: "Margaret" }[person])]) expect(cover(text, has), text).not.toBeNull();
+    for (const text of all) expect(text).not.toMatch(/[{}]|undefined|null/);
+  }
+});
+
+it("plays recordings that are there, without asking anybody", async () => {
+  const t = start();
+  await record(t, "neighbour", "Only me! I've brought your ladder back.", "It just says Fragile.", "I've had it since Tuesday.");
+  const g = await open(t);
+  expect((await g.view()).voice).toMatchObject({ line: 0, coming: false, clips: [expect.any(String)] });
+  says("It just says Fragile. I've had it since Tuesday.");
+  await g.say("What's on the parcel?");
+  const { voice, lines } = await g.view();
+  expect(voice).toMatchObject({ line: lines.length - 1, coming: false });
+  expect(voice!.clips).toHaveLength(2);
+  expect(asked).toEqual([]);
+});
+
+it("makes a new line there and then, keeps it, and doesn't make it twice", async () => {
+  const t = start(), g = await open(t);
+  expect((await g.view()).voice).toEqual({ line: 0, coming: true, clips: [] }); // the first line's being made
+  await soon(t);
+  expect((await g.view()).voice).toMatchObject({ line: 0, coming: false, clips: [expect.any(String)] });
+  says("I've never seen a goose so pleased.");
+  await g.say("Seen the goose?");
+  expect((await g.view()).voice).toMatchObject({ line: 2, coming: false, clips: [expect.any(String)] });
+  expect(asked.at(-1)).toEqual({ voice: VOICES.neighbour, text: "I've never seen a goose so pleased.", model: "eleven_flash_v2_5", key: "secret-key" });
+  const before = asked.length, again = await open(t, "203.0.113.2", jo);
+  says("I’ve never seen a goose so pleased."); // a curly one's the same
+  await again.say("Seen the goose?");
+  expect((await again.view()).voice!.clips).toHaveLength(1);
+  expect(asked).toHaveLength(before);
+});
+
+it("the words don't wait for the voice", async () => {
+  const t = start(), g = await open(t);
+  let done: (r: Response) => void = () => {};
+  vi.stubGlobal("fetch", (url: string) => (url.includes("elevenlabs") ? new Promise<Response>((yes) => (done = yes)) : Promise.resolve(new Response(""))));
+  says("Brand new words.");
+  const going = g.say("Hello?");
+  await vi.waitFor(async () => expect((await g.view()).lines.at(-1)!.text).toBe("Brand new words."));
+  expect((await g.view()).voice).toEqual({ line: 2, coming: true, clips: [] });
+  await vi.waitFor(() => { done(new Response(new Blob(["x"]))); });
+  await going;
+  expect((await g.view()).voice!.coming).toBe(false);
+});
+
+it("says so straight away if the voice isn't coming, tells us once a day, and never what was said", async () => {
+  const t = start();
+  broken = 500;
+  const g = await open(t);
+  await soon(t);
+  for (const text of ["Marvellous marrow.", "Purple gnome."]) {
+    says(text);
+    await g.say("Hi");
+    expect((await g.view()).voice).toMatchObject({ coming: false, clips: [] });
+  }
+  await soon(t);
+  expect(sentry.filter((s) => s.includes("voice-failed"))).toHaveLength(1);
+  expect(sentry.join()).not.toMatch(/marrow|gnome|ladder|secret-key/i);
+  expect(await clips(t)).toEqual([]);
+  vi.stubEnv("ELEVENLABS_API_KEY", "");
+  expect((await (await open(t)).view()).voice).toEqual({ line: 0, coming: false, clips: [] }); // no key, so mumble at once
+});
+
+it("counts letters: each connection has its share, and recordings are free", async () => {
+  const t = start(), g = await open(t), long = "Goose. ".repeat(140).trim(); // 979 letters
+  for (let i = 0; i < 7; i++) { says(`${long} ${i}`); await g.say("Go on"); }
+  const spent = asked.reduce((n, a) => n + a.text.length, 0);
+  expect(spent).toBeLessThanOrEqual(6000);
+  expect(spent).toBeGreaterThan(4900);
+  expect((await g.view()).voice).toMatchObject({ coming: false, clips: [] });
+  await record(t, "neighbour", "It just says Fragile.");
+  says("It just says Fragile.");
+  await g.say("The parcel?");
+  expect((await g.view()).voice!.clips).toHaveLength(1);
+  const other = await open(t, "203.0.113.9", jo);
+  says("Something else entirely.");
+  await other.say("Hi");
+  expect((await other.view()).voice!.clips).toHaveLength(1);
+});
+
+it("gives out an address only once the line's been said, and it says nothing about it", async () => {
+  const t = start(), g = await open(t);
+  const { _id } = await t.run(async (ctx) => (await ctx.db.query("doors").first())!);
+  await t.run((ctx) => ctx.db.patch("doors", _id, { name: "Keith" }));
+  await record(t, "neighbour", ...["right", "wrong", "silent"].map((how) => lastWords(how as "right", "Keith")), "It says Keith.");
+  await soon(t);
+  const all = async () => await t.run(async (ctx) => await Promise.all((await ctx.db.query("clips").collect()).map(async (c) => ({ hash: c.hash, url: (await ctx.storage.getUrl(c.file))! }))));
+  const secret = async () => (await all()).filter((c) => !gone.includes(c.url)), gone: string[] = (await g.view()).voice!.clips;
+  for (const key of [sam, jo]) for (const c of await secret()) expect(JSON.stringify(await g.view(key))).not.toContain(c.url);
+  says("Not telling.");
+  await g.say("Who are you?");
+  gone.push(...(await g.view()).voice!.clips);
+  for (const c of await secret()) expect(JSON.stringify(await g.view())).not.toContain(c.url);
+  for (const c of await all()) { expect(JSON.stringify(await g.view())).not.toContain(c.hash); expect(c.url).not.toContain(c.hash); expect(c.url).not.toMatch(/keith/i); }
+  await g.introduce("This is Kevin");
+  const last = await g.view();
+  expect(last.voice).toMatchObject({ line: last.lines.length, coming: false });
+  expect(last.voice!.clips.length).toBeGreaterThan(0);
+  expect((await g.view(jo)).voice).toBeNull(); // opened from a card, long after
+});
+
+it("speaks every ending, and leaves being rumbled as it was", async () => {
+  const t = start(), g = await open(t);
+  says("You don't know my name, do you?", 3);
+  await g.say("Who are you?");
+  const over = await g.view();
+  expect(over).toMatchObject({ phase: "over", voice: { line: over.lines.length - 1, coming: false } });
+  const quiet = await open(t, "203.0.113.4", jo);
+  for (const s of [SECONDS, NAME_SECONDS + 1]) { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); }
+  await soon(t);
+  const end = await quiet.view();
+  expect(asked.at(-1)!.text).toBe(`It's ${end.name}, by the way.`);
+  expect(end.voice).toMatchObject({ line: 1, clips: [expect.any(String)] });
+});
+
+it("never says a friend's own words out loud: they'd go to another company", async () => {
+  const t = start(), { code } = await t.mutation(api.games.invite, { key: sam, person: "gym" });
+  await t.mutation(api.games.join, { code, key: jo });
+  await t.mutation(api.games.reply, { code, key: jo, words: "I live at number 12" });
+  await t.mutation(api.games.introduce, { code, key: sam, words: "This is Dave" });
+  await soon(t);
+  expect(asked).toEqual([]);
+  expect((await t.query(api.games.view, { code, key: sam }))!.voice).toBeNull();
+});
+
+it("throws away what nobody's said for a week, and keeps the library", async () => {
+  const t = start();
+  await record(t, "neighbour", "It just says Fragile.");
+  const g = await open(t);
+  await soon(t);
+  for (const text of ["One new thing.", "Another new thing."]) { says(text); await g.say("Hi"); }
+  expect([(await clips(t)).length, await files(t)]).toEqual([4, 4]);
+  vi.setSystemTime(Date.now() + 5 * 24 * 3600 * 1000);
+  const later = await open(t, "203.0.113.5", jo);
+  says("Another new thing.");
+  await later.say("Hi");
+  vi.setSystemTime(Date.now() + WEEK - 3 * 24 * 3600 * 1000);
+  await t.mutation(internal.games.tidy, {});
+  expect((await clips(t)).map((c) => c.keep).sort()).toEqual([false, false, true]); // the ladder and the second one were said again
+  vi.setSystemTime(Date.now() + 2 * WEEK);
+  await t.mutation(internal.games.tidy, {});
+  expect([(await clips(t)).length, await files(t)]).toEqual([1, 1]);
+  await record(t, "neighbour", "It just says Fragile."); // run again
+  expect([(await clips(t)).length, await files(t)]).toEqual([1, 1]);
+});

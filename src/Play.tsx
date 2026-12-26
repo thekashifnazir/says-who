@@ -9,8 +9,9 @@ import { useStart } from "./Home";
 import { fresh, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
-import { hush, mumble, useMumbling } from "./mumble";
+import { useMumbling } from "./mumble";
 import { Notepad, Nudge, Paper, Real, Street, useTip } from "./Notes";
+import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
 
@@ -78,17 +79,6 @@ function Quiet({ go, children }: { go: Go; children: React.ReactNode }) {
 }
 
 const lastOf = (lines: Line[], who: Line["who"]) => lines.findLast((l) => l.who === who);
-
-/** Says each new line once, in their own mumble. */
-export function useTheirVoice({ person, lines }: GameView) {
-  const count = lines.filter((l) => l.who === "them").length, said = useRef(0);
-  useEffect(() => {
-    if (count <= said.current) return;
-    said.current = count;
-    const line = lastOf(lines, "them")!;
-    void mumble(line.text, person, line.mood ?? "warm");
-  }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
-}
 
 /** Names that were said, by game. If one never got through, that isn't them standing there. */
 const named = new Map<string, string>();
@@ -172,7 +162,8 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   const { answer, busy, error } = useStart(go);
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
-  useEffect(() => { cool(); if (live) void mumble(last, person, MOODS[how]); return () => hush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => cool(), []);
+  useLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
   useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useShareableAddress(code, shown);

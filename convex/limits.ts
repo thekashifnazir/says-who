@@ -12,7 +12,7 @@ export const limits = new RateLimiter(components.rateLimiter, {
   homeStart: { kind: "fixed window", rate: 200, period: DAY },
   dayReply: { kind: "fixed window", rate: 1500, period: DAY },
   homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
-  // A microphone pass lasts a minute, so a game takes three or so, and twice that if the backup's needed. See voice.ts for what this doesn't stop.
+  // A microphone pass does a whole round, or two if the backup's needed. See voice.ts for what this doesn't stop.
   dayListen: { kind: "fixed window", rate: 400, period: DAY },
   homeListen: { kind: "fixed window", rate: 100, period: DAY },
   browserListen: { kind: "token bucket", rate: 40, period: HOUR, capacity: 30 }, // five games in a row, even on the backup
@@ -20,15 +20,19 @@ export const limits = new RateLimiter(components.rateLimiter, {
   dayMemory: { kind: "fixed window", rate: 60, period: DAY },
   playerMemory: { kind: "fixed window", rate: 10, period: DAY },
   dayRecall: { kind: "fixed window", rate: 3000, period: DAY },
+  // In letters, for new speech. Recordings already made cost nothing to play again.
+  daySpeech: { kind: "fixed window", rate: 60_000, period: DAY },
+  homeSpeech: { kind: "fixed window", rate: 6000, period: DAY },
+  speechAlert: { kind: "fixed window", rate: 1, period: DAY },
   memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
 });
 
 /** The connection's cap comes first, so a greedy one doesn't touch the shared one. */
-export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen"): Promise<boolean> {
+export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen" | "Speech", count = 1): Promise<boolean> {
   const home = await connection(ctx);
-  if (home && !(await limits.limit(ctx, `home${what}`, { key: home })).ok) return false;
-  if ((await limits.limit(ctx, `day${what}`)).ok) return true;
+  if (home && !(await limits.limit(ctx, `home${what}`, { key: home, count })).ok) return false;
+  if ((await limits.limit(ctx, `day${what}`, { count })).ok) return true;
   if (what === "Reply" && (await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "replies-used-up" });
   return false;
 }

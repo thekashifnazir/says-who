@@ -7,7 +7,7 @@ export const address = query({ args: {}, returns: v.union(v.string(), v.null()),
 
 export const failure = v.union(
   v.literal("reply-failed"), v.literal("replies-used-up"), v.literal("mic-pass-failed"), v.literal("mic-fell-back"),
-  v.literal("news-failed"), v.literal("memory-failed"),
+  v.literal("news-failed"), v.literal("voice-failed"), v.literal("memory-failed"),
 );
 
 const hex = (n: number) => crypto.randomUUID().replaceAll("-", "").slice(0, n);
@@ -29,8 +29,8 @@ async function send(type: "event" | "transaction" | "check_in", make: (id: strin
 }
 
 /** The parts of a reply, in the order they happen. A second go at the AI is another "ask". */
-const PARTS = { hear: "Save what they said", ask: "Claude thinks of an answer", keep: "Check it and show it" } as const;
-export const vPart = v.object({ part: v.union(v.literal("hear"), v.literal("ask"), v.literal("keep")), from: v.number(), to: v.number() });
+const PARTS = { hear: "Save what they said", ask: "Claude thinks of an answer", keep: "Check it and show it", speak: "Say it out loud" } as const;
+export const vPart = v.object({ part: v.union(v.literal("hear"), v.literal("ask"), v.literal("keep"), v.literal("speak")), from: v.number(), to: v.number() });
 
 /** How long each part of an answer took, as a trace, so a slow one shows up. Times only, never what was said. */
 export const timing = internalAction({
