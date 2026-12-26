@@ -37,3 +37,5 @@
 @media (prefers-reduced-motion: reduce) {
   .mantel *, .bigcard[open] { animation: none; transition: none; }
 }
+/* The heading says it already. */
+.result .mantel .spared { display: none; }

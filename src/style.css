@@ -219,7 +219,7 @@ button.idea { cursor: pointer; }
 .link.got { display: grid; align-content: center; line-height: 1.05; }
 .link small { display: block; font-size: 0.72em; font-weight: 600; }
 /* They've let it slip, so this is the thing to press. */
-.link.got.ready { background: var(--main); color: var(--on-main); border-radius: 0.8rem; text-decoration: none; animation: ready 1.4s ease-in-out infinite; }
+.link.got.ready { background: var(--main); color: var(--on-main); border-radius: 0.8rem; text-decoration: none; animation: ready 1.4s ease-in-out 4; }
 .idea.got { background: var(--main); color: var(--on-main); }
 @keyframes ready { 50% { transform: scale(1.06); } }
 .notyet { min-height: 44px; padding-block: 0.3rem; }
