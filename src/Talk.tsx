@@ -70,14 +70,29 @@ type TalkProps = {
   /** What they were halfway through typing when the time ran out. */
   onCut?: (words: string) => void;
   onListening?: (on: boolean) => void;
+  /** The start of a sentence to put in the box, for them to finish. */
+  begin?: { words: string };
+  /** Typing rather than talking. */
+  onTyping?: (on: boolean) => void;
+  /** Something's been typed. */
+  onStir?: () => void;
   children?: ReactNode;
 };
 /** Hold to talk, tap to talk, press Space to talk, or type. */
-export function TalkBox({ onSay, label, placeholder, send, wait, both = false, chose = false, hurry, onCut, onListening, children }: TalkProps) {
+export function TalkBox({ onSay, label, placeholder, send, wait, both = false, chose = false, hurry, onCut, onListening, begin, onTyping, onStir, children }: TalkProps) {
   const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
   useEffect(() => { mic.refused = false; }, []); // said once is enough
   const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(both);
   const swap = (to: boolean) => { cancel(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
+  useEffect(() => { onTyping?.(typing); }, [typing]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Never on top of their own words. It has to happen inside the tap, or a phone won't bring its keyboard up.
+  const begun = useRef(""), only = draft === begun.current;
+  useLayoutEffect(() => {
+    if (!begin || both) return;
+    if (!draft.trim() || only) { begun.current = begin.words; setDraft(begin.words); }
+    const el = box.current; el?.focus();
+    requestAnimationFrame(() => { if (!el) return; el.setSelectionRange(el.value.length, el.value.length); el.scrollLeft = el.scrollWidth; });
+  }, [begin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
   const { ears, text, start, finish, cancel } = useEars(
     (words) => { if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
@@ -89,7 +104,7 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
     part.current = both;
     cancel();
     if (!chose) deaf.current = performance.now() + BEAT;
-    if (draft.trim()) onCut?.(draft.trim());
+    if (draft.trim() && !only) onCut?.(draft.trim());
     setDraft(""); setNote("");
   }, [both]); // eslint-disable-line react-hooks/exhaustive-deps
   const live = ears === "opening" || ears === "on";
@@ -118,7 +133,7 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
 
   const submit = async () => {
     const words = draft.trim(), asked = both;
-    if (!words || wait || performance.now() < deaf.current) return;
+    if (!words || only || wait || performance.now() < deaf.current) return;
     setNote(""); setDraft("");
     if (!(await onSay(words)) && part.current === asked) setDraft((now) => now || words);
   };
@@ -142,8 +157,8 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
       )}
       {!talks || both ? (
         <form className="typebox" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onKeyDown={() => { typed.current = performance.now(); }} onChange={(e) => { if (performance.now() > deaf.current) setDraft(e.target.value); }} />
-          <button className="btn main" disabled={!draft.trim() || Boolean(wait)}>{wait && !both && wait !== NO_SIGNAL ? "Wait…" : send}</button>
+          <input ref={box} value={draft} maxLength={MAX_WORDS} placeholder={placeholder} aria-label={placeholder} autoComplete="off" enterKeyHint="send" onKeyDown={() => { typed.current = performance.now(); }} onChange={(e) => { if (performance.now() > deaf.current) setDraft(e.target.value); onStir?.(); }} />
+          <button className="btn main" disabled={!draft.trim() || only || Boolean(wait)}>{wait && !both && wait !== NO_SIGNAL ? "Wait…" : send}</button>
         </form>
       ) : null}
       <div className="quiet">

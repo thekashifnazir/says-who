@@ -1,44 +1,50 @@
 import { pic } from "./pic";
 import { useQuery } from "convex/react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { api } from "../convex/_generated/api";
 import type { GameView, PersonId } from "../shared/game";
+import { ideas } from "./ideas";
+import { read, save } from "./keys";
 import { WHO } from "./types";
 import "./below.css";
 
 /** The bits of paper round the edges: what you've worked out, today's paper, and what the street's calling them. */
 
-/** What sort of thing to ask, till you've had a go. */
-export function Nudge({ person }: { person: PersonId }) {
-  const [n, setN] = useState(0), { ask } = WHO[person];
-  useEffect(() => { const t = setInterval(() => setN((i) => i + 1), 3500); return () => clearInterval(t); }, []);
-  return <p className="nudge">Say anything. <b key={n}>{ask[n % ask.length]}.</b></p>;
-}
-
-/** What you've worked out so far. Each new clue lands with a pop. `heard` is a name they let slip: you still have to decide it's theirs. `tip` borrows the page for a few seconds. */
-export function Notepad({ clues, heard, big = false, tip }: { clues: string[]; heard?: string | null; big?: boolean; tip?: string }) {
+const FIRST = 6000, LATER = 11000; // milliseconds of nothing before we offer: the first game at a door, and after that
+/**
+ * One idea for what to try, and "Stuck?" for the next one. It's there all through your first game with each of them, except
+ * while you're getting on with it. After that it waits till you're stuck, or in trouble. `busy` changes with every key and word.
+ */
+export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, children }: { game: GameView; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; children?: ReactNode }) {
+  const { code, person, goes } = game, key = `first ${person}`, first = useState(() => { const was = read(key); if (!was) save(key, code); return !was || was === code; })[0];
+  const [on, setOn] = useState(first), [n, setN] = useState(0), begun = useRef(false), all = ideas(game), trouble = all[0]!.way === "calm";
+  useEffect(() => { setN(0); }, [goes, trouble]);
+  // Anything typed or said puts it away, and then the quiet's timed again.
+  useEffect(() => {
+    if (begun.current) setOn(false); else begun.current = true;
+    if (waiting) return;
+    const t = setTimeout(() => setOn(true), first ? FIRST : trouble ? 1500 : LATER);
+    return () => clearTimeout(t);
+  }, [busy, waiting, trouble, first]);
+  const { way, idea, such, start } = all[n % all.length]!, shown = on && !waiting, words = <><b>{idea}</b> <span>{such}</span></>;
+  useEffect(() => { onCalm(shown && way === "calm"); }, [shown, way]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = () => { if (way === "calm" && onPaper()) return; if (typing) onStart(start); };
   return (
-    <div className={`notepad ${big ? "big" : ""}`} role="status" aria-label="Your notes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg>
-      {tip ? <span className="tip">{tip}</span> : clues.length || heard ? <ul>{clues.map((c) => <li key={c}>{c}</li>)}{heard && <li key="heard" className="guess">{heard}?</li>}</ul> : <span className="none">No clues yet</span>}
+    <div className="ideas">
+      <div className="now" aria-live="polite">{!shown ? children : typing || (way === "calm" && game.paper) ? <button key={idea} type="button" className="idea" onClick={tap}>{words}</button> : <p key={idea} className="idea">{words}</p>}</div>
+      <button type="button" className="stuck" onClick={() => { if (shown) setN(n + 1); else setOn(true); }}>Stuck?</button>
     </div>
   );
 }
 
-/** Once a game, the first time an eyebrow goes up. Null the rest of the time. */
-export function useTip({ paper, suspicion, person, wondering = false }: GameView): string | undefined {
-  const [on, setOn] = useState(false), told = useRef(false), due = Boolean(paper) && suspicion > 0;
-  useEffect(() => {
-    if (!due || told.current) return;
-    told.current = true;
-    setOn(true);
-    setTimeout(() => setOn(false), 7000);
-  }, [due]);
-  // And each time they start to wonder why you keep asking.
-  const [odd, setOdd] = useState(false);
-  useEffect(() => { setOdd(wondering); if (!wondering) return; const id = setTimeout(() => setOdd(false), 5000); return () => clearTimeout(id); }, [wondering]);
-  const They = WHO[person].he === "he" ? "He" : "She";
-  return odd ? `${They}’s wondering. Chat about ${paper ? "the paper" : `${WHO[person].his} day`}.` : on ? `Chat about the paper. ${They}’ll calm down.` : undefined;
+/** What you've worked out so far. Each new clue lands with a pop. `heard` is a name they let slip: you still have to decide it's theirs. */
+export function Notepad({ clues, heard, big = false }: { clues: string[]; heard?: string | null; big?: boolean }) {
+  return (
+    <div className={`notepad ${big ? "big" : ""}`} role="status" aria-label="Your notes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg>
+      {clues.length || heard ? <ul>{clues.map((c) => <li key={c}>{c}</li>)}{heard && <li key="heard" className="guess">{heard}?</li>}</ul> : <span className="none">No clues yet</span>}
+    </div>
+  );
 }
 
 type Story = NonNullable<GameView["paper"]>;
@@ -51,11 +57,11 @@ function Picture({ story }: { story: Story }) {
 }
 
 /** Folded up by the door. Tap it to read today's true story. */
-export function Paper({ story, person, wave, onRead }: { story: Story; person: PersonId; wave: boolean; onRead: (open: boolean) => void }) {
+export function Paper({ story, person, wave, onRead, button }: { story: Story; person: PersonId; wave: boolean; onRead: (open: boolean) => void; button?: Ref<HTMLButtonElement> }) {
   const box = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" className={`folded ${wave ? "wave" : ""}`} onClick={() => { box.current?.showModal(); onRead(true); }}>
+      <button ref={button} type="button" className={`folded ${wave ? "wave" : ""}`} onClick={() => { box.current?.showModal(); onRead(true); }}>
         <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M2 5l5-3h23v21H5q-3 0-3-3z" /><path className="fold" d="M7 2v18q0 3-2 3" /><path d="M11 7h15M11 12h6M11 16h6M21 12h5v5h-5z" /></svg><span>Today’s paper</span>
       </button>
       <dialog ref={box} className="paper" aria-label="Today’s paper" onClose={() => onRead(false)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>

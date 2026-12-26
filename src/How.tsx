@@ -20,7 +20,7 @@ function Bit({ pic, alt, you, them, brows, note, wide, children }: { pic: string
   );
 }
 
-const CLEVER = ["What shall I save your number under?", "How do you sign your cards?"];
+const CLEVER = [["Where’s it written?", "What does it say on your mug?"], ["Who shouts it?", "What did your coach shout at you?"], ["Why would he tell you?", "I’m saving your number. What shall I put?"]] as const;
 const CLUMSY = ["What’s your name again?", "Sorry, who are you?"];
 const PEOPLE = [
   ["neighbour", "Your neighbour", "Chatty. Lets things slip.", "Your neighbour, beaming, in a paper crown."],
@@ -44,7 +44,7 @@ export const How = () => (
 
     <h2>Things to try</h2>
     <div className="tries">
-      <section className="clever"><h3>Clever</h3>{CLEVER.map((c) => <q key={c}>{c}</q>)}</section>
+      <section className="clever"><h3>Clever</h3>{CLEVER.map(([way, c]) => <div key={way}><p>{way}</p><q>{c}</q></div>)}</section>
       <section className="clumsy"><h3>Clumsy</h3>{CLUMSY.map((c) => <q key={c}>{c}</q>)}</section>
     </div>
     <p className="hunch"><b>Got a hunch?</b> A fair guess earns a clue too.</p>

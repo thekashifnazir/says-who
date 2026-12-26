@@ -15,10 +15,10 @@ export type Scene = {
 export const CLOSED: Scene = { look: "home", person: "neighbour", open: false, mood: "warm", talking: false, listening: false, suspicion: 0, partner: 0, ending: null, reading: false };
 
 /** How the screens talk about each person. The names they could have stay on the server. */
-export const WHO: Record<PersonId, { title: string; the: string; about: string; he: "he" | "she"; his: "his" | "her"; ask: string[] }> = {
-  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", he: "he", his: "his", ask: ["Ask what’s on his parcel", "Ask what his coach shouts", "Ask what to save his number under"] },
-  gym: { title: "The gym regular", the: "the gym regular", about: "Calls everybody “mate”.", he: "he", his: "his", ask: ["Ask what’s on his shaker", "Ask what his spotter shouts", "Ask what to save his number under"] },
-  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", he: "she", his: "her", ask: ["Ask what’s on her badge", "Ask what’s on her office door", "Ask what to save her number under"] },
+export const WHO: Record<PersonId, { title: string; the: string; about: string; he: "he" | "she"; his: "his" | "her" }> = {
+  neighbour: { title: "Your neighbour", the: "your neighbour", about: "Chatty. Lets things slip.", he: "he", his: "his" },
+  gym: { title: "The gym regular", the: "the gym regular", about: "Calls everybody “mate”.", he: "he", his: "his" },
+  boss: { title: "Your partner’s boss", the: "your partner’s boss", about: "Notices when you’re fishing.", he: "she", his: "her" },
 };
 export const PEOPLE_IDS = ["neighbour", "gym", "boss"] as const satisfies readonly PersonId[];
 export const nextUp = (person: PersonId): PersonId => PEOPLE_IDS[(PEOPLE_IDS.indexOf(person) + 1) % PEOPLE_IDS.length]!;
