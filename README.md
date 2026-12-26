@@ -200,7 +200,7 @@ It’s in [`convex/speech.ts`](convex/speech.ts), [`convex/lib/speech.ts`](conve
 
 <br>
 
-It’s a Convex component we made, [`convex/components/pausableClock`](convex/components/pausableClock/README.md): a countdown that can be held, let go and moved. It’s reusable, and the game runs on it. Nothing’s published to npm, so to use it you copy the folder. It stops while they think and talk. If your partner drops the shopping, the end’s booked again, and the old booking does nothing. That happens once a round at most, never while they’re thinking of an answer, and never near the end. [Its own tests](convex/components/pausableClock/lib.test.ts) and [`tests/arrival.test.ts`](tests/arrival.test.ts) try each way it could go wrong.
+It’s a Convex component we made, and anybody can use it: [`convex-pausable-clock`](https://www.npmjs.com/package/convex-pausable-clock) on npm, a countdown that can be held, let go and moved. The game installs it from there and runs on it. It stops while they think and talk. If your partner drops the shopping, the end’s booked again, and the old booking does nothing. That happens once a round at most, never while they’re thinking of an answer, and never near the end. Its own 17 tests and [`tests/arrival.test.ts`](tests/arrival.test.ts) try each way it could go wrong.
 
 </details>
 

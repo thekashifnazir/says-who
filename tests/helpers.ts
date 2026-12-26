@@ -2,7 +2,7 @@ import presence from "@convex-dev/presence/test";
 import rateLimiter from "@convex-dev/rate-limiter/test";
 import workflow from "@convex-dev/workflow/test";
 import { convexTest } from "convex-test";
-import pausableClock from "../convex/components/pausableClock/testing.setup";
+import pausableClock from "convex-pausable-clock/test";
 import schema from "../convex/schema";
 
 const modules = import.meta.glob("../convex/**/*.ts");

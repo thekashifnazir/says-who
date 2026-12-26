@@ -17,7 +17,7 @@ import { components, internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { newTrace, vTrace, type vPart } from "./alerts";
-import type { Clock } from "./components/pausableClock/time.ts";
+import type { Clock } from "convex-pausable-clock";
 import { presence } from "./lib/here.ts";
 import { comeRound, seen, tidyGuests } from "./guests";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";

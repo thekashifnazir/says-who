@@ -90,5 +90,5 @@ export declare const components: {
   making: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"making">;
   presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
-  pausableClock: import("../components/pausableClock/_generated/component.js").ComponentApi<"pausableClock">;
+  pausableClock: import("convex-pausable-clock/_generated/component.js").ComponentApi<"pausableClock">;
 };

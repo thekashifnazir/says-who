@@ -4,7 +4,7 @@ import staticHosting from "@convex-dev/static-hosting/convex.config";
 import workflow from "@convex-dev/workflow/convex.config";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
-import pausableClock from "./components/pausableClock/convex.config";
+import pausableClock from "convex-pausable-clock/convex.config";
 
 /**
  * What each key's for. They're all optional: without them there are still answers at the door, just
@@ -30,6 +30,6 @@ app.use(workflow); // finds the day's news, step by step, with retries
 app.use(workflow, { name: "making" }); // makes somebody up while you wait, so it has its own queue and never stands behind the news
 app.use(presence); // is your friend still there?
 app.use(rateLimiter); // stops a public link running up a bill
-app.use(pausableClock); // the clock that stops while he's talking. Ours: see its README
+app.use(pausableClock); // the clock that stops while he's talking. Ours, on npm: convex-pausable-clock
 
 export default app;

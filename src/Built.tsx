@@ -98,7 +98,7 @@ export function Built() {
       <section aria-labelledby="bt-tools">
         <h2 id="bt-tools" className="bt-in">What each tool does</h2>
         <Tool name="Convex" job="Runs the whole game." look="coral" art={BADGE}>
-          <p>The clock’s on the server. His name isn’t sent to your phone till he’s said it, or it’s over. The Firecrawl Times is a workflow that picks up where it left off.</p>
+          <p>The clock that stops while he talks is ours, and <a href="https://www.npmjs.com/package/convex-pausable-clock" target="_blank" rel="noreferrer">any Convex app can use it</a>. His name isn’t sent to your phone till he’s said it, or it’s over. The Firecrawl Times is a workflow that picks up where it left off.</p>
           <Rounds />
           <Code why="What one phone is sent. “them” is a friend playing him, and “slip” is the line where he said it.">{`name:
   role === "them" || phase === "over"

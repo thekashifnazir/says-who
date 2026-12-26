@@ -24,6 +24,7 @@
     "@fontsource/bagel-fat-one": "^5.3.1",
     "@sentry/react": "^11.29.0",
     "convex": "^1.52.0",
+    "convex-pausable-clock": "0.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

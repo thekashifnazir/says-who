@@ -8,7 +8,7 @@ SITE_URL=https://enchanted-avocet-117.eu-west-1.convex.site npm run deploy
 ```
 Steps 1 to 3 are for starting again from nothing.
 
-**To go back to a version from before the clock was a component** (any without `convex/components/pausableClock`), hand its rounds back first, then put the old one up straight away:
+**To go back to a version from before the clock was a component** (any without `convex-pausable-clock` or `convex/components/pausableClock`), hand its rounds back first, then put the old one up straight away:
 ```sh
 npx convex run games:handBack --prod
 ```

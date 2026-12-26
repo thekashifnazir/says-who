@@ -56,7 +56,7 @@ Each ends with what's been seen working on the live site.
 
 - **Convex:** runs the whole game, and keeps the name.
   - One query feeds every phone, and leaves the name out unless you're the friend hiding it or it's over (`view` in `convex/games.ts`).
-  - The clock's a component we made, `convex/components/pausableClock/`: a countdown you can hold, let go and move, and old timers do nothing. It's reusable, with its own README and tests, and the game runs on it.
+  - The clock's our own component, published for anybody: https://www.npmjs.com/package/convex-pausable-clock. A countdown you can hold, let go and move. The game runs on it.
   - If the AI takes over 12 seconds a stand-in answers, and the late one's thrown away (`answered`).
   - Presence tells each friend whether the other's still there (`convex/presence.ts`). An HTTP action gives chat apps a preview of the link (`convex/http.ts`).
   - Wrong first names are counted live for the whole street (`convex/lib/street.ts`).
