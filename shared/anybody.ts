@@ -81,7 +81,7 @@ export const ANYBODY: Lines = {
   rest: { rhyme: "Ooh, I'm not doing it all for you! It sounds a bit like '{rhyme}', though.", last: "Ooh, I'm not doing it all for you! It ends with a {last}, though." },
   more: ["You nearly had the lot then! Try me on something else.", "That's as far as that one goes. Have a go at another one.", "I'll stop there, or I'll have nothing left for later."],
   ramble: ["I enjoyed that. I couldn't tell you what it was about.", "You're as bad as me, once I'm on to {love}. What was the question?", "I was with you till about halfway. Do you want to go again?", "That's normally my job, going on like that. Was there a question?"],
-  tip: ["Ask me {tip}.", "You could ask me {tip}.", "Go on, ask me {tip}."],
+  tip: ["Ask me {tip}.", "You could ask me {tip}.", "Try asking me {tip}."],
   reason: "If you need it for something, just say what.",
   noRhyme: "Nothing rhymes with it. I went through a whole dictionary, and I enjoyed it.",
   rhymeAgain: "It still sounds a bit like '{rhyme}'. I checked on the way here.",
@@ -95,7 +95,7 @@ export const ANYBODY: Lines = {
   worn: ["You're the second person to ask me that today. Is there a competition on?", "That's funny, you're the second person to ask me that today. I should charge.", "You're the second one today! The first one wrote it down."],
   clumsy: ["Ha! After all this time. You do make me laugh.", "You know that! I've told you all about {love}, so you must know that.", "That's a funny thing to ask somebody you've known for years.", "Ooh, straight in. I normally get asked about the weather first."],
   wary: ["Hang on. That's twice you've asked me something like that.", "You're being very careful with me. Have I done something?", "You do know who I am, don't you? I'm only asking."],
-  nudge: ["Ha! I'll let you off that one. Ask me what it says on my badge."],
+  nudge: ["Ha! I'll let you off that one, just this once. Ask me {tip}.", "Ooh, straight in! First one's free. You could ask me {tip}.", "I'll pretend I didn't hear that, just this once. Ask me {tip}."],
   near: ["Ooh, you nearly had something there. I felt it go.", "So close! I'd got as far as breathing in.", "Almost! I was about to say something, and then I looked at your hat stand.", "Not quite. That one went just past my ear."],
   same: ["We've done the {prop}. It's still the same, I'm afraid.", "The {prop} again? I'll have to start selling tickets.", "You've asked me that one. I gave it my best the first time.", "You do like that {prop}. I'll leave it to you in a letter.", "That's the same question with a different hat on.", "I've told you all I can about the {prop}. We should let it rest."],
   told: ["You've had that bit! It's not changed since.", "I did tell you that. I can say it slower, if you like.", "That's the one I gave you before. I've only got the one set."],
@@ -121,7 +121,14 @@ export const ANYBODY: Lines = {
 /** Before a true story, or something they remember about you. */
 export const ANY_LEADS = ["Hello! Have you heard about this?", "Evening! I've been saving this for you.", "Ah, you're in! I read something today."];
 export const ANY_GRUDGES = ["I've thought about it since.", "I told everybody at work.", "I'm not upset. I did go quiet for a bit."];
+/** For somebody who's only chatting, and has forgotten what they came to the door for. */
+export const PUSH = ["You've not asked me {tip}, you know.", "People usually ask me {tip} by now."];
 /** After a clue, when Claude's no help. What they love gets in there somehow. */
-export const LOVE_IT = ["It's the same on everything I've got to do with {love}.", "I'd sooner talk about {love}, if I'm honest.", "Then I got on to {love}, and nobody got away.", "I was miles away just then, thinking about {love}."];
+export const LOVE_IT = [
+  "I'd sooner talk about {love}, if I'm honest.", "I was miles away just then, thinking about {love}.", "I once said that in the middle of a talk about {love}. It was my talk.", "It's on my folder about {love} as well, and the spare folder.",
+  "I got a badge for {love} the same week, so it was a big week.", "I was asked to stop bringing up {love} at the post office, so I've changed post office.", "I've had cards printed about {love}, and I've only got four hundred left.", "I told the whole bus about {love}, and they let me off early.",
+  "There's a leaflet about {love} in my pocket. There's always a leaflet.", "I gave a speech about {love} at a wedding. I was only parking the car.", "My library card's full, and it's all {love}.", "I was asked for one fact about {love}. We had to book the room again.",
+  "I've got a shelf for {love}, and the shelf's got a shelf.",
+];
 /** Their name, somewhere in their own world. */
 export const SLIPS_ON: Record<Guest["places"][number]["trick"], string[]> = { label: ["It says {name}.", "It's got {name} on it, in capitals.", "'{name}', and it's underlined."], call: ["'{name}!' Every time.", "They all shout '{name}!'", "'Come on, {name}!'"], sign: ["I just put {name}.", "I sign it {name}, with a line under it."] };

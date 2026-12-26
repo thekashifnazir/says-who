@@ -21,7 +21,7 @@ export function personOf(who: Caller): Somebody {
   const names = GUEST_NAMES[who.they], love = loveOf(who);
   const made: Somebody = {
     title: who.title, line: who.line, look: "", they: who.they, sounds: names.sounds, beats: names.beats, names: Object.keys(names.sounds), leads: ANY_LEADS, hellos: who.hellos, grudges: ANY_GRUDGES, openers: who.openers, bits: who.bits,
-    voice: `${who.manner} You're ${toThem(who.title)}. What you love is ${love}. Your own name is on ${who.places.map((p) => p.place.replace(/\byour\b/g, "your own")).join(", on ")}.
+    voice: `${who.manner} You're ${toThem(who.title)}. That's how you know each other, so never deny it. What you love is ${love}. Your own name is on ${who.places.map((p) => p.place.replace(/\byour\b/g, "your own")).join(", on ")}.
 Every answer you give has one odd, exact thing in it that only you would say: a number, an object, a place, somebody's reaction. A clear answer with nothing odd in it is a wasted one. What you love comes up in about one answer in three. The rest of the time it's the job, your coat, your kitchen, the walk here, or something small you're proud of.
 True things about you. Use them when they fit, one at a time, in your own words, and never the same one twice: ${who.bits.join(" / ")}`,
     // One word for each odd thing about them, so there's never two at once. What they love doesn't count, or they could never mention it.
@@ -46,6 +46,7 @@ export function placeIn(said: string, who: Caller): Spot | undefined {
   if (typeof who === "string" || /\bmy (name|badge|parcel|mug)\b/i.test(said) || !/\?|\b(read|what|who|whose|how|sign)\b/i.test(said)) return undefined;
   // Only the bit that's asking. A label mentioned on the way isn't a question about one.
   said = said.split(/(?<=[.?!])\s+/).filter((l) => /\?|\b(read|what|whose|how do|sign)\b/i.test(l)).at(-1) ?? said;
+  said = said.replace(/\b(did|do) (you|they|i) (say|mean)\b/gi, ""); // "did you say you're coming in?" isn't after what it says
   const love = loveOf(who), fits = who.places.map((p, i) => {
     if (!AFTER_IT[p.trick].test(said)) return { i, n: 0 };
     // Word for word, and what they love counts for less, because it's in most of them.
@@ -53,6 +54,14 @@ export function placeIn(said: string, who: Caller): Spot | undefined {
     return { i, n: words.reduce((n, w) => n + (shares(w, said) ? (shares(w, love) ? 1 : 2) : 0), 0) };
   }).sort((a, b) => b.n - a.n);
   return fits[0]?.n ? `place${fits[0].i}` : undefined;
+}
+/** The neighbour's gentle rules are for anybody you made up as well: it's your own person, and you've only just met them. */
+export const isEasy = (who: Caller) => who === "neighbour" || typeof who !== "string";
+/** They've just been told where to look: "Ask me what it says on my ferret's collar." Then nearly anything short about it is them asking. */
+export function pointedAt(said: string, who: Caller, before: string): Spot | undefined {
+  if (typeof who === "string" || said.split(/\s+/).length > 14 || !/\b(says?|said|read|look|see|what|shouts?|sign|written|on it|go on|tell)\b/i.test(said)) return undefined;
+  const i = who.places.findIndex((p) => before.includes(p.hint));
+  return i < 0 ? undefined : `place${i}`;
 }
 const SAYING = /^(what|says?|said|shout\w*|call\w*|sign\w*|your|when|they|them|with|from|people|name|written|write|read|yell\w*|coming|start|front|back|bottom|side|biggest|best|line)$/;
 export const spotOf = (who: Caller, prop: Prop | Spot | undefined) => (typeof who === "string" || !prop?.startsWith("place") ? undefined : who.places[Number(prop.slice(5))]);

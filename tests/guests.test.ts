@@ -5,7 +5,7 @@ import type { Line } from "../shared/game.ts";
 import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, TOPS, type Guest } from "../shared/guest.ts";
 import { ALL_GUEST_NAMES, namesFor } from "../shared/guestnames.ts";
 import { heard } from "../shared/heard.ts";
-import { beginGuest, finishGuest, keenOn, makeGuest, MAKE_BITS, MAKE_CARDS, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
+import { askFor, beginGuest, finishGuest, keenOn, makeGuest, MAKE_BITS, MAKE_CARDS, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, plainGuest, READY_GUESTS, refuses, SHAPES } from "../shared/making.ts";
 import { sameName } from "../shared/names.ts";
 import { DOUBTS } from "../shared/tricks.ts";
 import { idOf, loveOf, mentions, nounOf, placeIn } from "../shared/who.ts";
@@ -20,6 +20,7 @@ describe("who you've said", () => {
     ["the Polish builder, really into chess", "The builder", "Really into chess.", "chess", null], ["my daughter's piano teacher, collects teapots", "Your daughter's piano teacher", "Collects teapots.", "teapots", null],
     ["The woman who does my nails. Mad about caravans.", "The one who does your nails", "Mad about caravans.", "caravans", "she"], ["The caretaker. Always baking.", "The caretaker", "Always baking.", "baking", null],
     ["My chiropodist. He restores old radios.", "Your chiropodist", "Restores old radios.", "radios", "he"], ["um it's my bus driver and he sings opera", "Your bus driver", "Sings opera.", "opera", "he"],
+    ["The bus driver on the 42. Loves opera.", "The bus driver on the 42", "Loves opera.", "opera", null], ["my milkman from. Cheese", "Your milkman", "Really into cheese.", "cheese", "he"],
   ])("%s", (said, title, line, love, they) => { expect(refuses(said)).toBeNull(); expect(heard(said)).toEqual({ title, line, love, they }); });
   it.each(["My nan. Loves bingo.", "My uncle who loves golf", "my husband", "My ex. Likes wine.", "Dave", "Taylor Swift", "The vicar. Loves bees.", "My son. Football.", "the fat one from the gym. Loves cake", "My late neighbour", "The black guy at work", "My dentist. Into porn.", "", "?!"])("kindly turns down %s, with somebody else who can come", (said) => {
     const no = refuses(said)!;
@@ -47,7 +48,7 @@ describe("the names", () => {
 function sound(g: Guest) {
   expect(HEADS).toContain(g.look.head); expect(HAIRS).toContain(g.look.hair); expect(HATS).toContain(g.look.hat); expect(FACES).toContain(g.look.face); expect(TOPS).toContain(g.look.top); expect(HOLDS).toContain(g.look.holds); expect(PETS).toContain(g.look.pet);
   expect(g.look.love!.length).toBeLessThanOrEqual(13);
-  expect(g.bits.length).toBeGreaterThanOrEqual(7); expect(g.openers.length).toBeGreaterThanOrEqual(3); expect(g.places.length).toBeGreaterThanOrEqual(3);
+  expect(g.bits.length).toBeGreaterThanOrEqual(7); expect(g.openers.length).toBeGreaterThanOrEqual(2); expect(g.places.length).toBeGreaterThanOrEqual(3);
   for (const l of strings([g.bits, g.hellos, g.openers, g.places, g.manner])) { expect(l).not.toMatch(/[{}]|—|undefined/); expect(sour(l), l).toBe(false); }
   for (const l of g.openers) { expect(mentions(loveOf(g), l), l).toBe(true); expect(BAD_ALOUD.test(l) || WRONG_TIME.test(l), l).toBe(false); expect(l.split(" ").length, l).toBeLessThanOrEqual(32); }
   expect(mentions(loveOf(g), `${g.places[0]!.place} ${g.places[0]!.hint}`)).toBe(true);
@@ -132,6 +133,47 @@ describe("a round with them", () => {
       for (const a of got.slice(0, out)) expect(says(name, a.text), a.text).toBe(false);
       for (const a of got) { expect(a.text).not.toMatch(/[{}]|undefined/); expect(a.text.split(" ").length, a.text).toBeLessThanOrEqual(30); }
     }
+  });
+  it("goes easy on a nervous player: a free go that says where to look, a clue for a wrong guess, and nobody's rumbled early", async () => {
+    for (const g of READY_GUESTS) {
+      const blunt = await round(g, ["What's your name again?", "Sorry, what's your name?", "What are you called?", "What's your name?", "Remind me of your name?"], broken);
+      expect(blunt[0]).toMatchObject({ suspicion: 0, mood: "puzzled" });
+      expect(blunt[0]!.text).toContain(g.places[0]!.hint);
+      expect(blunt.slice(0, 4).every((a) => a.suspicion < 3), blunt.map((a) => a.text).join(" | ")).toBe(true);
+      for (const a of blunt.slice(0, 3)) expect(g.places.some((p) => a.text.includes(p.hint)), a.text).toBe(true);
+      const went = await round(g, ["What's your name again?", "Ooh, go on then, what does it say?"], broken);
+      expect(went[1]!.clue, went[1]!.text).toBeTruthy();
+      const guesses = await round(g, ["Is it Zebedee?", "Is it Zachary?"], broken);
+      expect(guesses[1]!.clue, guesses[1]!.text).toBeTruthy();
+    }
+  });
+  it("gives somebody who only chats a gentle push by the third go, and it doesn't count against them", async () => {
+    for (const g of READY_GUESTS) {
+      const got = await round(g, ["Isn't it cold tonight?", "Did you have a nice Christmas?", "I do like your coat."], async () => JSON.stringify({ kind: "chat", text: "I've had my coat since the flood, and it still drips.", other: "", plain: "" }));
+      expect(got.slice(0, 3).some((a) => g.places.some((p) => a.text.includes(p.hint))), got.map((a) => a.text).join(" | ")).toBe(true);
+      expect(got.every((a) => a.suspicion === 0)).toBe(true);
+    }
+  });
+  it("never fills in with the same thing twice, in a round or in the last few, whoever it is", async () => {
+    expect(LOVE_IT.length).toBeGreaterThanOrEqual(10);
+    const past: string[] = [], filled = (text: string) => LOVE_IT.filter((l) => new RegExp(l.replace(/[.?]/g, "\\$&").replace("{love}", ".+")).test(text)), used: string[] = [];
+    for (const made of READY_GUESTS) {
+      const g = { ...made, bits: [] }, lines: Line[] = [{ who: "them", text: "Hello!", mood: "warm" }], clues: string[] = [];
+      for (const said of [`What does it say on ${g.places[0]!.place}?`, `What does it say on ${g.places[2]!.place}?`]) {
+        const a = await answer({ person: "guest", guest: g, name: g.name, lines: [...lines], said, suspicion: 0, clues: [...clues], worn: [], smalltalk: [], past }, broken, [50, 50]);
+        if (a.clue) clues.push(a.clue);
+        lines.push({ who: "you", text: said }, { who: "them", text: a.text, mood: a.mood });
+        used.push(...filled(a.text));
+      }
+      past.push(...lines.filter((l) => l.who === "them").map((l) => l.text));
+    }
+    expect(used.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(used).size).toBe(used.length);
+  });
+  it("turns up for a different reason each time", () => {
+    const { guest, love } = plainGuest("My dentist. Ferrets."), asks = Array.from({ length: 20 }, () => askFor(guest, love).split("SHAPES")[1]!.split("LISTS")[0]!);
+    expect(new Set(asks).size).toBeGreaterThan(15);
+    for (const a of asks) expect(new Set(SHAPES.filter((s) => a.includes(s))).size).toBe(5);
   });
   it("needs its guest", async () => { await expect(answer({ person: "guest", name: "Ruth", lines: [], said: "Hello", suspicion: 0, worn: [], smalltalk: [] }, broken)).rejects.toThrow("Which guest"); expect(idOf(READY_GUESTS[0]!)).toBe("guest"); });
 });

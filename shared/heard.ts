@@ -40,7 +40,7 @@ function nameless(who: string): string {
   const words = who.replace(/\b(called|named|(his|her|their) name('s| is)|by the name of)\b.*$/i, "").replace(TITLED, " ").trim().split(/\s+/);
   return words.map((w, i) => {
     const bare = w.replace(/[^\p{L}'-]/gu, ""), big = /^\p{Lu}/u.test(bare);
-    if (!bare) return "";
+    if (!bare) return /\d/.test(w) ? w : ""; // the bus driver on the 42
     // A capital in the middle is somebody's name, unless it's where they're from: "the man from Greggs".
     const middle = i > 0 && /^\p{Lu}\p{Ll}/u.test(bare) && !/^(from|at|in|the|of|near|on|with|my)$/i.test(words[i - 1]!) && !isJob(bare);
     if (!(isName(bare) && (!WORDS_TOO.test(bare) || (big && (i > 0 || words.length === 1 || /^(from|at|in|who|next)$/i.test(words[1]!)))) || middle)) return w;
@@ -65,7 +65,7 @@ export function heard(words: string): Heard | null {
   if (famous(who)) return null;
   if (!nameless(who) && rest) [who, rest] = cutUp(rest); // "Dave, my dentist, he loves ferrets"
   const they = /\b(she|her|hers|woman|lady|girl|waitress|barmaid|landlady)\b/i.test(said) ? "she" : /\b(he|his|him|man|bloke|guy|fella|chap|lad|postman|milkman|landlord|barman)\b/i.test(said) ? "he" : /\b(they|their|them)\b/i.test(said) ? "they" : null;
-  who = nameless(who.replace(FROM, "")).replace(/[^\p{L}\p{N}' -]/gu, "").replace(/\s+/g, " ").trim().split(" ").slice(0, 8).join(" ").replace(/\s+(and|or|the|a|my|from|at|with|who|is)$/i, "");
+  who = nameless(who.replace(FROM, "")).replace(/[^\p{L}\p{N}' -]/gu, "").replace(/\s+/g, " ").trim().split(" ").slice(0, 8).join(" ").replace(/(\s+(and|or|the|a|an|my|our|from|at|with|who|that|is|on|in|of|by|to|for|near|next|next to|round|down|up))+$/i, "");
   if (!who || /^(my|the|a|an|this|that|some|he|she|they|really|loves?|likes?|into)\b(?! \w)/i.test(who) || /^(he|she|they|really|loves?|likes?|into)\b/i.test(who)) return null;
   const title = /^(my|our) /i.test(who) ? who.replace(/^\w+/, "Your") : new RegExp(`^(some(one|body)|an? (old )?(${PERSON}))\\b`, "i").test(who) ? who.replace(new RegExp(`^(some(one|body)|an? (old )?(${PERSON}))`, "i"), "Somebody")
     : /^(from|at|in|next) /i.test(who) ? `Somebody ${who}` : new RegExp(`^(the|that|this) (${PERSON}) (?=(from|at|in|with|on|next|who)\\b)`, "i").test(who) ? who.replace(/^\w+ \w+/, "The one") : new RegExp(`^(${PERSON}) `, "i").test(who) ? who.replace(/^\w+/, "Somebody") : /^(the|that|this) /i.test(who) ? who.replace(/^\w+/, "The") : /^an? /i.test(who) ? who.replace(/^\w+/, "Your") : /^the\b/i.test(who) ? who : `Your ${/^\p{Lu}{2}/u.test(who) ? who : who[0]!.toLowerCase() + who.slice(1)}`;
