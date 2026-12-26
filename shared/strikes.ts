@@ -1,4 +1,5 @@
-import type { Answer, Asked } from "./brain.ts";
+import { type Answer, type Asked, fitsClues } from "./brain.ts";
+import { factOf, noteOf } from "./clues.ts";
 import { saysFishy } from "./fishing.ts";
 import { CAUGHT } from "./game.ts";
 import { guessed, sameName, says } from "./names.ts";
@@ -25,7 +26,15 @@ export function strikes(asked: Asked, got: Answer, known: (word: string) => bool
   if (got.gap?.by === "you") { const all = got.text.split(/(?<=[.!?])\s+/), at = all.findIndex((l) => says(name, l)); return { ...got, text: all.slice(0, at + 1).join(" "), mood: "delighted", suspicion: Math.min(got.suspicion, was) }; }
   if (got.slipped || lines.some((l) => l.who === "them" && says(name, l.text))) return { ...got, suspicion: Math.min(got.suspicion, was) }; // it's out, so there's nothing left to catch you at
   if (got.eased) return got; // somebody's put in a good word
-  const wrong = wrongName(asked.said, name, known), struck = wrong !== null || (BLUNT.test(asked.said) && !got.clue);
+  const wrong = wrongName(asked.said, name, known);
+  // "Pauline" for Parveen: right start, right length, and by ear it ends with an N too. That's playing it well, so it gets the opening letters, not a strike.
+  const had = (["letter", "start", "count", "last"] as const).filter((c) => asked.clues?.includes(noteOf(c, name, person) ?? "?"));
+  if (wrong && had.length > 1 && had.every((c) => fitsClues(wrong, [c], name) || (c === "last" && fitsClues(wrong.replace(/e$/, ""), [c], name)))) {
+    const start = had.includes("start") ? null : factOf("start", name, person);
+    if (got.clue || !start) return { ...got, free: undefined, suspicion: was, ...(got.clue ? {} : { text: `${wrong}? Good guess, I'll give you that. But it isn't me.` }) };
+    return { ...got, free: undefined, suspicion: was, mood: "proud", text: `${wrong}? Good guess, I'll give you that. But no, it's ${start}...`, clue: noteOf("start", name, person)! };
+  }
+  const struck = wrong !== null || (BLUNT.test(asked.said) && !got.clue);
   const suspicion = struck ? Math.min(CAUGHT, Math.max(was + 1, got.suspicion)) : got.suspicion > was && person !== "gym" && person !== "boss" && saysFishy(person, got.text) ? was : got.suspicion;
   if (!struck) return { ...got, suspicion };
   const lost = typeof person === "string" ? READY[person].caught : ["You don't know my name, do you? And I came all this way."];

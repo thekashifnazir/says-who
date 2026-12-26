@@ -78,6 +78,9 @@ export function ideas({ person, guest, lines, suspicion, wondering = false, clue
   // Real ways in, in a different order every round. The parcel comes first, because it's right there in front of you.
   const opened = lines[0]?.text ?? "", mix = (s: string) => [...(opened + s)].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
   const real = REAL.filter((r) => !yours.some((y) => realFor(y) === r)).map((r): Idea => ({ way: "reason", idea: "", such: "", start: "", ask: r.ask })).sort((a, b) => mix(a.ask!) - mix(b.ask!));
+  // Nothing they've already had the answer to, while there's anything else.
+  const had = (c: string) => clues.some((n) => ({ letter: /^Starts/, last: /^Ends/, count: /^\d+ letters/, rhyme: /^Sounds/ } as Record<string, RegExp>)[c]?.test(n)), stale = new Set(REAL.filter((r) => had(r.clue)).map((r) => r.ask));
+  real.sort((a, b) => Number(stale.has(a.ask!)) - Number(stale.has(b.ask!)));
   const three = [add("written", `Where’s ${his} name written down?`), add("shouted", "Who shouts it?"), add("reason", `Give ${him} a reason to tell you.`)];
   const fresh = three.filter((i) => !used.has(i.way as "written"));
   for (let i = 0; i < Math.max(fresh.length, real.length); i++) out.push(...[yours.length ? real[i] : fresh[i], yours.length ? fresh[i] : real[i]].filter((x): x is Idea => !!x));

@@ -14,3 +14,9 @@ it("notices he's been called the wrong thing, and doesn't dawdle when you're rig
   expect(say("Hi, Clive.", {}).text).toMatch(/Clive/); expect(say("Hi, Clive.", {}).text).not.toMatch(/nearly/);
   expect(say("Is it Keith?", { text: "Yes! Keith. Snow's up to my knees.", slipped: true, gap: { by: "you" } })).toMatchObject({ text: "Yes! Keith.", mood: "delighted" });
 });
+it("a wrong name that fits every clue isn't a strike: it gets the opening letters", () => {
+  const say = (said: string, clues: string[]) => strikes({ person: "boss", name: "Parveen", said, suspicion: 0, clues, lines: [{ who: "them", text: "Good evening.", mood: "warm" }], smalltalk: [], worn: [] } as unknown as Asked, { text: "No.", mood: "suspicious", suspicion: 1, slipped: false, trick: "guess" }, (w) => ["Pauline", "Martin"].includes(w));
+  const had = ["Ends with N", "Starts with P", "7 letters"];
+  expect(say("Pauline,", had)).toMatchObject({ suspicion: 0, clue: "Starts with Par" }); expect(say("Pauline,", had).text).toContain("Par...");
+  expect(say("Martin?", had).suspicion).toBe(1); expect(say("Pauline?", ["Starts with P"]).suspicion).toBe(1); // one clue's only a stab in the dark
+});

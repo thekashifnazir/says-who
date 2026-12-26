@@ -19,3 +19,14 @@ export const REAL: Real[] = [
   { id: "called", words: /\bwho shall i say\b|\bwho should i say\b|\bsay (who )?(called|came|popped)\b/i, clue: "letter", ask: "Who shall I say came round?", says: ["Just say {letter}. They'll know.", "Leave a note. Put a big {letter} on it, that'll do."], slip: "Say it was {name}, about the bins. It's usually about the bins." },
 ];
 export const realFor = (said: string): Real | undefined => (/\?|^\s*(show|let)\b/i.test(said) || said.split(" ").length > 3 ? REAL.find((r) => r.words.test(said)) : undefined);
+
+/** Asked for one thing exactly, they get that thing. A real player asked the boss "how many vowels?" twice, and got the letters and a rhyme. */
+export const exactly = (said: string): Clue | null => (/\bhow many vowels\b/i.test(said) ? "vowels" : /\b(second|2nd|third|next|first (two|three|few)) letters?\b|\bconsonants?\b/i.test(said) ? "start" : null);
+/** They've had the clue that question gets, so it gets the next one they haven't. Nobody should be sent to ask something and come back with nothing. */
+export const NEXT: Clue[] = ["last", "rhyme", "count", "letter", "vowels", "start"];
+export const MORE: Record<Clue, string[]> = {
+  letter: ["Not that I know of. My name starts with a {letter}, if that's any use."], last: ["You'd have to ask somebody else. My name ends with a {last}, I know that much."],
+  count: ["I couldn't tell you. My name's {count} letters, I do know that."], rhyme: ["No idea. My name sounds a bit like '{rhyme}', if that helps."],
+  vowels: ["I've counted, and my name has {vowels} in it.", "There are {vowels} in my name. I've never needed any more."],
+  start: ["It goes {start}... and that's plenty from me.", "I'll give you {start}... and not a letter more."], beats: ["My name's {beats}, if you clap it."],
+};

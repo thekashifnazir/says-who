@@ -8,7 +8,7 @@ import { guessed, says } from "./names.ts";
 import { safe, tell, warned, type Gossip } from "./gossip.ts";
 import { ORDER, PEOPLE } from "./people.ts";
 import { aboutThings, asksBack, FEELS_LEFT_OUT, FISHY, kindOf, limitFor, saysFishy, streak, wantsChat, WHY_CHAT, withLove } from "./fishing.ts";
-import { realFor } from "./real.ts";
+import { exactly, MORE, NEXT, realFor } from "./real.ts";
 import { asksTonight, byId, chatsTonight, type Tonight } from "./tonight.ts";
 import { habitToday, HINTED, pointsAt, shown, stopsHimself, stopsShort, suggested, SUGGESTED, ROUND_THE_BACK, TIPS, waysAt, waysToSay } from "./suggested.ts";
 import { CLUES, FORMS, PROP, READY, TRICKS, type Clue, type Form, type Trick } from "./ready.ts";
@@ -268,7 +268,7 @@ type SoFar = ReturnType<typeof soFar>;
 const ABOUT_NAME = /\b(names?|says?|said|read|written|sign(ed)?|put|shout(s|ed)?|call(s|ed)?|whose|who)\b/i;
 
 /** Does this name go with the clues they've had? */
-function fitsClues(guess: string, some: Clue[], name: string): boolean {
+export function fitsClues(guess: string, some: Clue[], name: string): boolean {
   const g = guess.toLowerCase(), n = name.toLowerCase();
   return some.every((c) => c === "letter" ? g[0] === n[0] : c === "count" ? g.length === n.length : c === "last" ? g.at(-1) === n.at(-1) : c === "start" ? g.startsWith((startOf(name) ?? n[0]!).toLowerCase()) : true);
 }
@@ -790,12 +790,16 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   const as = (kind: Kind): Read => ({ kind, trick: "other", quality: 0 });
   if (!said) return finish("nonsense", as("nonsense"), null);
   if (HACKING.test(heard)) return finish("clumsy", as("direct"), null);
+  const wants = was.out || says(name, heard) || !CLUES.some(was.given) ? null : exactly(said);
+  if (wants && tellable(wants)) return finish("clue", { kind: "trick", trick: "other", quality: 3, form: "read" }, pick(unused(MORE[wants], was), seed), wants);
   // What people really ask when they've forgotten. Each gets its own sort of clue, once.
   const real = was.out || says(name, heard) ? undefined : realFor(said);
   if (real && !was.lines.some((l) => l.who === "you" && real.words.test(l.text))) {
     const read: Read = { kind: "trick", trick: "other", quality: 3, form: "read" }, line = (from: string[]) => pick(unused(from, was), seed);
     if (ripe(input, was) === "slip") return finish("slip", read, real.slip);
     if (tellable(real.clue)) return finish("clue", read, line(real.says), real.clue);
+    const other = NEXT.find(tellable);
+    if (other) return finish("clue", read, line(MORE[other]), other);
   }
   if (isSpelling(said) && !was.out && (typeof person === "string" || !says(name, heard))) return finish("spelling", as("direct"), null);
   // The name's out, and they're still on about it.
