@@ -6,6 +6,7 @@ import type { PersonId } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, playerKey } from "./keys";
+import { useMusic } from "./music";
 import { CLOSED, WHO, type Go } from "./types";
 import { WhoPicker } from "./WhoPicker";
 
@@ -59,6 +60,7 @@ export function Home({ go }: { go: Go }) {
   const beat = useKnocks(), [who, setWho] = useState<PersonId>(() => window.picked ?? "neighbour");
   const { he, pitch } = WHO[who];
   useScene({ ...CLOSED, person: who });
+  useMusic(busy ? null : "door"); // the microphone opens as soon as they say yes
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   // Somebody quick pressed a button before any of this was here.
   useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer") answer(who); else if (early === "friend") setTimeout(() => go("/friend")); }, []); // eslint-disable-line react-hooks/exhaustive-deps

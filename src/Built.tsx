@@ -1,3 +1,4 @@
+import { Back } from "./Back";
 import { useQuery } from "convex/react";
 import { useEffect, type ReactNode } from "react";
 import { api } from "../convex/_generated/api";
@@ -37,8 +38,8 @@ export function Built() {
   useEffect(() => { document.title = `How it’s built · ${TITLE}`; }, []);
   return (
     <main className="built">
+      <Back />
       <div className="bt-in bt-top">
-        <a className="brand" href="/">{TITLE}</a>
         <h1>How it’s built</h1>
         <picture>
           <source media="(min-width: 1000px)" srcSet={wide} width="1200" height="840" />

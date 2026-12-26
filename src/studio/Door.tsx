@@ -88,9 +88,11 @@ export function Door({ person, open, mood, talking, listening, suspicion, partne
   // No 3D? He still knocks. The page hears it just the same, and the picture of the door shakes.
   useEffect(() => {
     if (state !== "flat" || open || calm()) return;
-    let waits: number[] = [];
+    let waits: number[] = [], heard = 0;
     const knock = () => {
+      if (document.hidden || box.current!.getBoundingClientRect().bottom <= 0) return; // nobody's looking at the door
       waits = RAPS.map((ms, i) => window.setTimeout(() => {
+        void import("./sfx").then(({ sfx }) => sfx.knock(heard++ < 9 ? 1 : 0.5)).catch(() => {});
         dispatchEvent(new CustomEvent("knock", { detail: { rap: i + 1 } }));
         for (const p of box.current?.querySelectorAll(".still") ?? []) p.animate([{ transform: "none" }, { transform: "translateX(-5px) scale(1.012)" }, { transform: "translateX(4px) scale(1.012)" }, { transform: "none" }], 170);
       }, ms));

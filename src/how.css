@@ -1,6 +1,5 @@
 /* How it works, as a comic. The pictures are real ones from the doorstep. */
 .comic { max-width: 76rem; margin: 0 auto; padding: 0.6rem 1rem 2.5rem; display: grid; gap: 1.1rem; justify-items: center; }
-.comic > .brand { justify-self: start; }
 .comic h1, .comic h2 { color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; text-align: center; }
 .comic h1 { font-size: clamp(2.6rem, 11vw, 4.2rem); rotate: -2deg; }
 .comic h2 { font-size: clamp(1.9rem, 7.6vw, 2.8rem); margin-top: 1.6rem; }

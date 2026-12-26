@@ -18,6 +18,7 @@ export const STARE = 2.3;
 export const SLAM = 2.45;
 /** How long the page takes to swap its still picture for this one, in seconds. Door.tsx and door.css go by it too. */
 export const FADE = 0.4;
+const LOUD = 9; // raps, so his first three goes
 const PUSH = 0.24; // how long the door takes to get there
 
 /** No graphics chip: the processor would have to draw every dot, at about eight pictures a second. */
@@ -118,8 +119,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const { ending } = cue, caught = ending === "caught", placed = cam.set, gone = caught ? since - SLAM : -1, bang = gone >= 0;
     const closed = !cue.open, shut = closed || bang, s = shut ? p.shut : p.open;
     if (bang && !slammed) { slammed = true; if (!still) sfx.slam(); }
-    // He knocks whenever he gets round to it. Only the first couple of goes make a noise.
-    if (closed && !still && who.move.raps !== raps) { raps = who.move.raps; rap = 1; if (heard++ < 6) sfx.knock(); dispatchEvent(new CustomEvent("knock", { detail: { rap: who.move.rap } })); } // the page joins in
+    // He knocks whenever he gets round to it. You always hear it, but it's softer once you've had the idea.
+    if (closed && !still && who.move.raps !== raps) { raps = who.move.raps; rap = 1; sfx.knock(heard++ < LOUD ? 1 : 0.5); dispatchEvent(new CustomEvent("knock", { detail: { rap: who.move.rap } })); } // the page joins in
     rap = Math.max(0, rap - dt * 8);
     // The door swings back and bounces off the wall.
     if (still) hinge = shut ? 0 : 1;

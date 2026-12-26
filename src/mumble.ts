@@ -163,6 +163,9 @@ if (typeof document !== "undefined") {
 /** The sound, if a tap's woken it up and it's switched on. */
 export const speakers = () => (audio?.state === "running" && out && !isMuted() ? { audio, out } : null);
 
+/** The sound, switched on or not, for the music to look after itself. */
+export const woken = () => (audio?.state === "running" ? audio : null);
+
 let talking = false;
 let stopNow: (() => void) | null = null;
 const watchers = new Set<() => void>();

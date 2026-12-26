@@ -1,6 +1,6 @@
 :root { /* The look's own colours come from theme.ts, written into the page. These stay the same in all of them. */ --ink: #14213d; --paper: #fff; --sky: #83cdff; --brow: #d9402a; --off: #dfe3ee; --on-off: #434c68; --line: 4px solid var(--ink); --display: "Bagel Fat One", "Bagel First", "Arial Rounded MT Bold", system-ui, sans-serif; color-scheme: light; font: 400 17px/1.45 "Bricolage Grotesque Variable", "Bricolage First", system-ui, sans-serif; color: var(--on-page); background: var(--page); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; overflow-wrap: break-word; }
+body { margin: 0; overflow-wrap: break-word; overflow-x: clip; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
 h2 { font-size: 1.5rem; }
@@ -285,6 +285,13 @@ button.idea { cursor: pointer; }
 .dodges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
 .dodges .btn { min-height: 44px; padding: 0.3rem 0.7rem; font-size: 0.95rem; border-width: 3px; box-shadow: 0 3px 0 var(--ink); }
 .words { max-width: 42rem; margin: 0 auto; padding: 0.6rem 1.1rem 2.5rem; display: grid; gap: 1.1rem; justify-items: start; font-size: 1.05rem; line-height: 1.5; }
+/* The way back, for the pages you read. */
+.back { position: sticky; top: 0; z-index: 30; justify-self: stretch; box-sizing: border-box; width: 100vw; margin-inline: calc(50% - 50vw); padding: 0.5rem max(1rem, calc(50vw - 33rem)) 0.6rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; background: var(--page); border-bottom: var(--line); }
+.back .btn { gap: 0.5rem; white-space: nowrap; }
+.back svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.back .brand { font-size: 1.1rem; white-space: nowrap; }
+@media (max-width: 385px) { .back .brand { display: none; } }
+main:has(> .back) { padding-top: 0; }
 .words h1 { color: var(--logo); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; font-size: clamp(2.6rem, 11vw, 4rem); rotate: -2deg; margin-bottom: 0.3rem; }
 .words ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0.8rem; }
 .words li, .words > p:not(:last-child) { width: 100%; background: var(--board); color: var(--on-board); border: var(--line); border-radius: 1.1rem; padding: 0.8rem 1rem 0.9rem; }

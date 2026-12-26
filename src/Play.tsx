@@ -10,6 +10,7 @@ import { fresh, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
+import { useMusic } from "./music";
 import { Ideas, Notepad, Paper, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
@@ -169,6 +170,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[] }; live:
   useEffect(() => cool(), []);
   useLastWords(game, live, last, MOODS[how]);
   useScene({ look: shown ? "result" : "game", person, open: true, mood: MOODS[how], talking, listening: false, suspicion: game.suspicion, partner: 1, ending: how, reading: false });
+  useMusic(shown && !talking && !busy ? "card" : null);
   useEffect(() => { const t = setTimeout(() => setShown(true), ENDING_SECONDS[how] * 1000); return () => clearTimeout(t); }, []);
   useShareableAddress(code, shown);
   useEffect(() => { if (shown) { scrollTo(0, 0); title.current?.focus({ preventScroll: true }); } }, [shown]);
