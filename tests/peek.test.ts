@@ -1,24 +1,20 @@
 import { expect, it } from "vitest";
-import { due, FRESH, showing, type Shown } from "../src/peek";
+import { due } from "../src/peek";
 
-const calm = { since: 9000, quiet: 5000, typed: 1e9, eyebrows: 0, mentioned: false, chatted: false };
+const calm = { since: 9000, quiet: 5000, typed: 1e9, eyebrows: 0, mentioned: false, chatted: false, shy: false };
 it("comes once, after his hello, or straight away if he brings it up", () => {
-  expect(due(FRESH, { ...calm, since: 1500 })).toBeNull();
-  expect(due(FRESH, { ...calm, since: 1500, mentioned: true })).toBe("news");
-  expect(due(FRESH, calm)).toBe("news");
-  expect(due(showing(FRESH, "news", 0), calm)).toBeNull();
+  expect(due(false, { ...calm, since: 1500 })).toBe(false);
+  expect(due(false, { ...calm, since: 1500, mentioned: true })).toBe(true);
+  expect(due(false, calm)).toBe(true);
+  expect(due(true, { ...calm, eyebrows: 2, mentioned: true })).toBe(false); // it lives in the menu now
 });
 it("waits for a gap", () => {
-  expect(due(FRESH, { ...calm, typed: 800 })).toBeNull();
-  expect(due(FRESH, { ...calm, quiet: 200 })).toBeNull();
+  expect(due(false, { ...calm, typed: 800 })).toBe(false);
+  expect(due(false, { ...calm, quiet: 200 })).toBe(false);
 });
-it("comes back for each new eyebrow, twice at most, and never once you've chatted about it", () => {
-  let shown: Shown = showing(FRESH, "news", 0);
-  expect(due(shown, { ...calm, eyebrows: 1, chatted: true })).toBeNull();
-  expect(due(shown, { ...calm, eyebrows: 1 })).toBe("calm");
-  shown = showing(shown, "calm", 1);
-  expect(due(shown, { ...calm, eyebrows: 1 })).toBeNull();
-  expect(due(shown, { ...calm, eyebrows: 2 })).toBe("calm");
-  shown = showing(shown, "calm", 2);
-  expect(due({ ...shown, at: 0 }, { ...calm, eyebrows: 2 })).toBeNull();
+it("leaves somebody new alone till they've said something, unless they need it", () => {
+  expect(due(false, { ...calm, shy: true })).toBe(false);
+  expect(due(false, { ...calm, shy: true, mentioned: true })).toBe(true);
+  expect(due(false, { ...calm, eyebrows: 1 })).toBe(true);
+  expect(due(false, { ...calm, eyebrows: 1, chatted: true })).toBe(false);
 });

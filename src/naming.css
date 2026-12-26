@@ -1,36 +1,39 @@
-/* Your clues, big, right over the box you say the name in. */
-.clue-pad { list-style: none; margin: 0; padding: 0.45rem 0.6rem 0.55rem; width: 100%; display: grid; grid-template-columns: 1fr; gap: 0.35rem 0.6rem; align-items: center; background: #fff6c9; color: #14213d; border: 4px solid #14213d; border-radius: 0.4rem; box-shadow: 0 4px 0 #14213d; font: italic 600 1.02rem/1.1 "Source Serif 4 Variable", Georgia, serif; text-align: center; rotate: -1deg; }
-.clue-pad:is(.n2, .n3, .n4) { grid-template-columns: 1fr 1fr; }
-.clue-pad.n3 li:last-child { grid-column: 1 / -1; }
-.clue-pad b { display: inline-block; font: 400 1.9rem/1.05 var(--display); color: #b3260f; font-style: normal; vertical-align: -0.12em; }
-.clue-pad .long b { font-size: 1.45rem; }
+/* What you've found out: a sticky note right over where you answer, from the first clue to the end. */
+.note { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 0.6rem; max-width: 100%; min-height: 58px; padding: 0.25rem 0.8rem 0.35rem; color: #14213d; background: #fff6c9; border: 4px solid #14213d; border-radius: 0.4rem; box-shadow: 0 4px 0 #14213d; font: italic 600 0.92rem/1.05 "Source Serif 4 Variable", Georgia, serif; text-align: center; rotate: -1deg; }
+.note.can { padding-right: 0.35rem; }
+.note ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: 0.3rem 0.9rem; min-width: 0; }
+.note li, .flying p { display: grid; justify-items: center; }
+.note li:last-child { animation: land 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.note b { font: 400 2.05rem/1.02 var(--display); font-style: normal; color: #b3260f; }
+.note b.long { font-size: 1.35rem; }
+.note small { font-size: inherit; }
+.note.aim { min-height: 46px; padding-block: 0.3rem 0.4rem; font: 700 1.12rem/1.2 "Bricolage Grotesque Variable", system-ui, sans-serif; }
+.note.bare { min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; rotate: none; }
+.note.bare:not(.can) { display: none; }
+.know { flex: none; width: 6.4rem; min-height: 46px; padding: 0.2rem 0.4rem; font: 400 1.02rem/1.05 var(--display); color: var(--ink); background: var(--hot); border: 3px solid var(--ink); border-radius: 0.8rem; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.bare .know { width: auto; padding-inline: 1rem; }
+.know:active { transform: translateY(3px); box-shadow: none; }
+.know:disabled { background: var(--off); color: var(--on-off); }
+/* They've let it slip, so this is the thing to press. */
+.know.ready { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px var(--main); animation: ready 1.4s ease-in-out 4; }
+@keyframes ready { 50% { transform: scale(1.06); } }
+/* A new one, on its way from his bubble to the note. */
+.home { position: relative; display: grid; justify-items: center; max-width: 100%; }
+.home:has(> .bare:not(.can)):not(:has(.flying)) { display: none; }
+.flying { position: absolute; z-index: 40; bottom: calc(100% + 0.7rem); left: 50%; translate: -50%; width: max-content; pointer-events: none; }
+/* It's the only thing to look at while it's there. */
+.controls:has(.flying) > :is(.yours, .tell, .idea, .peek) { visibility: hidden; }
+.controls .flying .note { min-width: 8rem; padding: 0.4rem 1.3rem 0.7rem; font-size: 1.3rem; border-width: 4px; box-shadow: 0 7px 0 #14213d; }
+.controls .flying .note b { font-size: 3.4rem; } .controls .flying .note b.long { font-size: 2.3rem; }
+[data-room="tiny"] .flying { display: none; }
+@media (prefers-reduced-motion: reduce) { .flying { display: none; } .note li:last-child, .know.ready { animation: none; } }
+.bubble mark { color: inherit; background: #ffe14d; border-radius: 0.25em; padding: 0 0.12em; margin: 0 -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: lit 0.5s 2; }
+@keyframes lit { 50% { background: #fff; } }
+@media (max-width: 385px) { .note { font-size: 0.82rem; padding-inline: 0.55rem; gap: 0.4rem; } .note ul { gap: 0.2rem 0.6rem; } .note b { font-size: 1.5rem; } .note b.long { font-size: 1.15rem; } .know { width: 5.6rem; font-size: 0.92rem; } .note.aim { font-size: 1.02rem; } }
+.note:is(.n3, .n4).can ul { gap: 0.2rem 0.6rem; } .note.n4 { font-size: 0.78rem; } .note.n4 b { font-size: 1.35rem; } .note.n4 b.long { font-size: 1rem; }
+/* The keyboard's up, or the phone's on its side: the same note, only smaller. */
+:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .home > .note { min-height: 44px; padding-block: 0.05rem 0.15rem; font-size: 0.78rem; border-width: 3px; box-shadow: 0 3px 0 #14213d; }
+:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .home > .note b { font-size: 1.25rem; }
+:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .controls .know { min-height: 44px; margin: 0.15rem 0; font-size: 0.9rem; box-shadow: none; }
+:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .home > .note.aim { min-height: 34px; font-size: 0.92rem; }
 .this { display: inline-flex; align-items: center; gap: 0.6rem; }
-.counting { font: 400 2.6rem/1 var(--display); color: #ffe04a; animation: counting 0.35s cubic-bezier(0.2, 1.9, 0.4, 1); }
-@keyframes counting { from { transform: scale(1.7); } }
-@media (min-width: 800px) and (min-height: 521px) { .clue-pad:is(.n3, .n4) { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); } .clue-pad.n3 li:last-child { grid-column: auto; } }
-/* A keyboard's up, or the phone's on its side: one or two short lines, but still there. */
-:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .clue-pad { padding: 0.2rem 0.5rem 0.3rem; gap: 0.1rem 0.6rem; font-size: 0.88rem; box-shadow: none; border-width: 3px; }
-:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .clue-pad b { font-size: 1.3rem; }
-:is([data-room="low"], [data-room="tiny"], [data-room="wide"]) .clue-pad .long b { font-size: 1.1rem; }
-[data-room="low"] .controls:has(.clue-pad) .this { padding: 0 0.8rem 0.1rem; font-size: 1.2rem; }
-[data-room="low"] .counting { font-size: 1.6rem; }
-[data-room="tiny"] .controls:has(.clue-pad) .this { display: none; }
-/* No room for his words as well, and they've been said. */
-[data-room="tiny"] .play:has(.clue-pad) .bubble { display: none; }
-[data-room="tiny"] .controls:has(.notyet:not(.past)) .clue-pad { grid-row: 1; grid-column: 2; }
-[data-room="tiny"] .controls:has(.notyet.past) .clue-pad { grid-column: 1 / -1; }
-[data-room="tiny"] .controls:has(.clue-pad) .talkbox { grid-column: 1 / -1; }
-.clue-pad.n4 b { font-size: 1.55rem; }
-.clue-pad.n4 .long b { font-size: 1.3rem; }
-@media (prefers-reduced-motion: reduce) { .counting { animation: none; } }
-/* A short phone. His mouth's just above this, so the words tuck into the top of the pad and the clues close up. */
-@media (max-height: 760px) and (max-width: 799px) {
-  [data-room=""] .controls:has(.clue-pad) .this { font-size: 1.25rem; padding: 0.05rem 0.9rem 0.15rem; margin-bottom: -1.05rem; position: relative; z-index: 1; }
-  [data-room=""] .counting { font-size: 1.9rem; }
-  [data-room=""] .clue-pad { padding: 0.75rem 0.4rem 0.3rem; gap: 0.1rem 0.4rem; font-size: 0.9rem; }
-  [data-room=""] .clue-pad li { white-space: nowrap; }
-  [data-room=""] .clue-pad b { font-size: 1.6rem; }
-  [data-room=""] .clue-pad .long b { font-size: 1.15rem; }
-  [data-room=""] .clue-pad.n4 b { font-size: 1.3rem; }
-  [data-room=""] .clue-pad.n4 .long b { font-size: 1.05rem; }
-}

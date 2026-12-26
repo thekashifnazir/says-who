@@ -1,7 +1,7 @@
 import { useMutation } from "convex/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { LAST, MID_WORD, type GameView } from "../shared/game";
+import { MID_WORD, type GameView } from "../shared/game";
 import { playerKey } from "./keys";
 import "./naming.css";
 
@@ -15,19 +15,40 @@ export function split(clue: string): [small: string, big: string, after: string]
   return count ? ["", count[1]!, count[2]!] : ["", clue, ""];
 }
 
-export function Pad({ clues, heard }: { clues: string[]; heard?: string | null }) {
-  if (!clues.length && !heard) return null;
-  const parts = clues.filter((c) => !clues.some((d) => d !== c && d.startsWith(c))).map(split); // "Starts with Dou" says everything "Starts with D" did
+const HOLDS = 1500; // milliseconds in the middle of the screen, before it drops
+/**
+ * What you've found out, on a sticky note right over where you answer, from the first clue to the end. Each new one comes out of
+ * his bubble, big, stays long enough to read just under his chin, and drops to its place. `aim` keeps the place till there's something to put in it.
+ */
+export function Note({ clues, heard, his = "his", aim, onGot, off = false, ready = false }: { clues: string[]; heard?: string | null; his?: string; aim?: string; /** With this there's an "I know his name!" button on it. */ onGot?: () => void; off?: boolean; /** They've heard the name itself. */ ready?: boolean }) {
+  const all = heard ? [`${heard}?`] : clues.filter((c) => !clues.some((d) => d !== c && d.startsWith(c))); // "Starts with Dou" says everything "Starts with D" did, and the name itself says the lot
+  const [had, setHad] = useState(all), home = useRef<HTMLDivElement>(null), fly = useRef<HTMLDivElement>(null), next = all.find((c) => !had.includes(c)), shown = all.filter((c) => had.includes(c));
+  useEffect(() => {
+    if (!next) return;
+    let on = true;
+    const land = () => { if (on) setHad((h) => [...h, next]); }, el = fly.current, to = home.current;
+    void import("./studio/sfx").then(({ sfx }) => { if (on) sfx.clue(); }).catch(() => {});
+    if (!el || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) { land(); return () => { on = false; }; }
+    const a = el.getBoundingClientRect(), out = document.querySelector(".play .bubble")?.getBoundingClientRect(), up = out ? out.bottom - a.top - a.height / 2 : -60;
+    el.animate([{ transform: `translateY(${up}px) scale(0.2) rotate(-14deg)`, opacity: 0.4 }, { transform: "scale(1.12) rotate(3deg)", opacity: 1, offset: 0.7 }, { transform: "rotate(-2deg)" }], { duration: 380, easing: "ease-out", fill: "both" });
+    const drop = setTimeout(() => {
+      const from = el.getBoundingClientRect(), b = to.getBoundingClientRect();
+      el.animate([{ transform: "rotate(-2deg)" }, { transform: `translate(${b.left + b.width / 2 - from.left - from.width / 2}px, ${b.top + b.height / 2 - from.top - from.height / 2}px) scale(0.55) rotate(-1deg)` }], { duration: 300, easing: "ease-in", fill: "forwards" }).onfinish = land;
+    }, 380 + HOLDS), late = setTimeout(land, 380 + HOLDS + 900); // a page nobody's looking at doesn't animate
+    return () => { on = false; clearTimeout(drop); clearTimeout(late); };
+  }, [next]);
+  const words = (clue: string) => { const [small, big, after] = clue.endsWith("?") ? ["You heard", clue, ""] : split(clue); return <>{small && <small>{small} </small>}<b className={big.length > 7 ? "long" : ""}>{big}</b>{after && <small> {after}</small>}</>; };
   return (
-    <ul className={`clue-pad n${Math.min(4, parts.length + (heard ? 1 : 0))}`} aria-label="Your clues">
-      {parts.map(([small, big, after]) => <li key={small + big + after} className={big.length > 7 ? "long" : ""}>{small && <>{small} </>}<b>{big}</b>{after && <> {after}</>}</li>)}
-      {heard && <li className={heard.length > 7 ? "long" : ""}>You heard <b>{heard}?</b></li>}
-    </ul>
+    <div className="home">
+      <div ref={home} className={`note n${Math.min(4, shown.length)} ${shown.length ? "" : aim ? "aim" : "bare"} ${onGot ? "can" : ""}`}>
+        {shown.length > 0 ? <ul aria-label="Your clues">{shown.map((c) => <li key={c}>{words(c)}</li>)}</ul> : aim && <p>{aim}</p>}
+        {onGot && <button type="button" className={`know pop ${ready ? "ready" : ""}`} disabled={off} onMouseDown={(e) => e.preventDefault()} onClick={onGot}>I know {his} name!</button>}
+      </div>
+      {next && <div className="flying" aria-hidden="true"><div ref={fly} className="note"><p>{words(next)}</p></div></div>}
+      <p className="sr" role="status">{next ? `A clue. ${next}.` : ""}</p>
+    </div>
   );
 }
-
-/** Nothing for most of it. Then everybody's looking at you. */
-export const Counting = ({ left, grace }: { left: number; grace?: boolean }) => (left > LAST ? null : <b className="counting" key={left} aria-hidden="true">{grace ? "Go on…" : left}</b>);
 
 const RECENT = 3000; // milliseconds since the last key
 /**

@@ -4,7 +4,7 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { type GameView } from "../shared/game";
-import { NO_SIGNAL, Path, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
+import { Clock, NO_SIGNAL, Signal, Top, useArrive, useJob, useOffline, useScene, useShareableAddress, useWarm } from "./bits";
 import { useClock } from "./clock";
 import { playerKey } from "./keys";
 import { pic } from "./pic";
@@ -77,7 +77,7 @@ const DODGES = ["You know me!", "Same as ever.", "Is that a new doormat?", "My l
 export function StillThere({ code, me }: { code: string; me: "you" | "them" }) {
   // Two seconds apart, so two missed and they're gone. A closed tab on a phone doesn't get to say goodbye.
   const here = usePresence(api.presence, code, `${me}|${playerKey()}`, 2000)?.some((p) => p.userId !== me && p.online);
-  return <p className={`there ${here ? "on" : here === false ? "gone" : ""}`} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s left"}</p>;
+  return <p className={here === false ? "there gone pop" : "sr"} role="status">{here === undefined ? "" : here ? "Your friend’s here" : "Your friend’s left"}</p>;
 }
 
 /** The friend's side: they are the person at the door, with a secret name and somebody fishing for it. */
@@ -93,9 +93,9 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
   useScene({ look: "game", person, open: true, mood: last?.mood ?? "warm", talking, listening: false, suspicion: 0, partner, ending: null, reading: false });
   return (
     <section className="play hider">
-      <Top go={go} menu={<Menu game={game} go={go} />} />
+      <Top go={go} menu={<Menu game={game} go={go} />}><Clock left={left} stopped={stopped && !here} here={here} whose="their" /></Top>
+      <StillThere code={code} me="them" />
       <div className="tells">
-        <div className="when"><Path left={left} partner={partner} here={here} whose="their" /><StillThere code={code} me="them" /></div>
         <div className="secret"><span>Your secret name</span><strong className={name && name.length > 7 ? "long" : ""}>{name}</strong><span>Don’t let them get it.</span></div>
       </div>
       <div ref={ask} tabIndex={-1} className={`ask ${words.length > 110 ? "long" : ""}`} aria-live="polite"><span>{here && stopped ? "Their partner said" : asked || here ? "They said" : "They’re at the door"}</span><p>{words}</p></div>

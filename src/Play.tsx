@@ -2,15 +2,15 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { PARTNER, type GameView, type Line } from "../shared/game";
-import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
+import { Clock, NO_SIGNAL, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, beaten, secs, took, toSpare } from "./best";
 import { useFilmAsking, useFilmEnding, useFilmFall } from "./clip";
 import { nameTime, useClock } from "./clock";
 import { begun, useHisFace } from "./falls";
-import { Counting, Pad, useStillGoing } from "./Naming";
+import { Note, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
-import { Again, Chats, Else, Pair } from "./icons";
+import { Again, Bulb, Chats, News, Else, Pair } from "./icons";
 import { hasForgotten, hasPlayed, playerKey } from "./keys";
 import { tookToHear, cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
@@ -22,7 +22,8 @@ import { Small, Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
-import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
+import { hinted, Notepad, Paper, Peek, Real, Sheet, Street, useHint } from "./Notes";
+import { GAP, gave, GENTLY, isGreen, TIPS, useArrivals, useTip } from "./arrive";
 import { Remember } from "./Remember";
 import { Ring, type Rang } from "./Ring";
 import { useTheirVoice } from "./speak";
@@ -101,10 +102,10 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const here = game.phase === "introduce", { his, he } = themOf(game);
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
   const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
-  const [calm, setCalm] = useState(false), [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), folded = useRef<HTMLButtonElement>(null), read = useRef(false), [settling, setSettling] = useState(solo && Boolean(game.paper));
+  const [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), corner = useRef<HTMLButtonElement>(null);
   // They pick the paper up when you do, and whenever it's what you're both on about.
-  const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
-  const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
+  const [open, setOpen] = useState<"" | "paper" | "chat">(""), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
+  const reading = !here && Boolean(paper) && (open === "paper" || aboutPaper(latest, paper!.text));
   const bubble = useArrive<HTMLDivElement>(), asking = here && stopped, title = useArrive<HTMLHeadingElement>(here && !asking), pause = usePause(here, listening, stirs);
   const { fell = null } = game, live = useHisFace(game, here && solo && !asking);
   const name = async (words: string, typed = false) => {
@@ -123,60 +124,64 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   useFilmAsking(game, asking); useFilmFall(game);
   useScene({ look: "game", person, ...bodyOf(game.guest), open: true, mood: fell ? (fell === "warm" ? "delighted" : "hurt") : theirs?.mood ?? "warm", talking, listening: listening && !fell, suspicion: fell ? 0 : game.suspicion, partner, ending: null, reading, tonight: game.tonight });
   useRoundMusic(code, person, here || (left <= 20 && game.lines.length > 1));
-  const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
+  const waiting = thinking || listening, heard = game.heard ?? null, notes = clues.length + (heard ? 1 : 0), green = useState(() => solo && isGreen(code))[0];
+  // What you said stays till he's answered it, and a moment longer.
+  const [answered, setAnswered] = useState(false), count = useRef(game.lines.length);
+  useEffect(() => {
+    if (count.current === game.lines.length) return;
+    count.current = game.lines.length; if (game.lines.at(-1)?.who !== "them" || !solo) return;
+    setAnswered(true); const t = setTimeout(() => setAnswered(false), 2500); return () => clearTimeout(t);
+  }, [game.lines.length, solo]);
+  const said = !here && yours && (game.thinking || answered || !solo);
+  // Everything else turns up when it's needed, one at a time, and there's one place for whatever's passing.
+  const [folding, setFolding] = useState(false), openPaper = () => setOpen("paper"), { want, ask, hint } = useHint({ game, busy: stirs, waiting: waiting || here || !solo, typing, green, onStart: (words) => setBegin({ words }), onPaper: openPaper });
+  const known = role === "you" && !here && (solo ? notes > 0 : game.goes > 0), [knows, setKnows] = useState(false), { tip, seen } = useTip({ clues: notes, suspicion: game.suspicion, know: knows, name: here && solo && !asking });
+  const turns = useArrivals([["brows", solo && game.suspicion > 0], ["know", known], ["tip", solo && tip !== null && !said && !waiting && !folding], ["hint", want && !said && !tip && !folding && !here && solo]], green ? GENTLY : GAP);
+  const passing = said ? "said" : folding ? "paper" : turns.has("tip") ? "tip" : turns.has("hint") ? "hint" : "";
+  useEffect(() => { setKnows(turns.has("know")); }); // the tip about it waits till it's there
+  useEffect(() => { if (passing === "tip") seen(); if (passing === "hint") hinted(); }, [passing, tip]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A clue's a moment: his words that gave it away light up, and it comes out of the bubble.
+  const newest = heard ?? clues.at(-1), [lit, setLit] = useState<{ text: string; at: [number, number] } | null>(null), had = useRef(notes);
+  useEffect(() => {
+    if (notes > had.current && theirs && newest) { const at = gave(theirs.text, newest); setLit(at && { text: theirs.text, at }); turns.took(); }
+    had.current = notes;
+  }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const words = themOf(game), plainly = here && !asking && role === "you" && !fell;
   return (
     <section className="play">
-      <Top go={go} menu={<Menu game={game} go={go} />}>{game.paper && !here && <Paper story={game.paper} he={he} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
-      <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} spared={game.spared} he={he} />}</div>
-      {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} />}
-      {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} />}
+      <Top go={go} menu={<Menu game={game} go={go} button={corner} known={role === "you" && !here && !turns.has("know") ? gotIt : undefined} tucked={[
+        ...(solo && !here ? [{ icon: <Bulb />, words: "Give me a hint", onClick: ask }] : []), { icon: <Chats />, words: "Chat so far", onClick: () => setOpen("chat") }, ...(paper && !here ? [{ icon: <News />, words: "The Firecrawl Times", onClick: openPaper }] : []),
+      ]} />}><Clock left={left} stopped={stopped && !here} here={here}>{solo && <Suspicion level={here ? 0 : turns.has("brows") ? game.suspicion : 0} spared={game.spared && !here} he={he} />}</Clock></Top>
+      {open === "paper" && paper && <Paper story={paper} he={he} onClose={() => setOpen("")} />}
+      {open === "chat" && <Sheet className="before" label="Chat so far" onClose={() => setOpen("")}><h2>Chat so far</h2><ol>{game.lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol></Sheet>}
+      {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} lit={lit?.text === theirs?.text ? lit?.at : undefined} />}
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
       <div className="controls">
         <Signal />
         {here ? naming.error : chat.error || naming.error}
-        {here && !asking && <h1 ref={title} tabIndex={-1} className={`this ${fell ?? ""}`} aria-live="assertive">{role !== "you" ? "Time’s up. What’ll they say?" : fell === "cold" ? <><span className="sr">{capital(his)} face has fallen. </span>“…I mean…”</> : fell ? "Yes! That’s it!" : "“This is…”"}<Counting left={left} grace={game.grace} /></h1>}
-        {here && <Pad clues={clues} heard={game.heard} />}
-        {solo && <Peek game={game} away={here} talking={talking} busy={stirs} waiting={thinking || listening} button={folded} onCome={setSettling} />}
-        {!here && (solo
-          ? <Ideas game={game} hold={settling} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm} onGot={gotIt}
-              onPaper={() => { if (read.current || !folded.current) return false; folded.current.click(); return true; }}>{said}</Ideas>
-          : said)}
+        {here && !asking && <h1 ref={title} tabIndex={-1} className={plainly ? "sr" : `this ${fell ?? ""}`} aria-live="assertive">{role !== "you" ? "Time’s up. What’ll they say?" : fell === "cold" ? <><span className="sr">{capital(his)} face has fallen. </span>“…I mean…”</> : fell ? "Yes! That’s it!" : "“This is…”"}</h1>}
+        {passing === "said" && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours!.text}</p></div>}
+        {solo && !here && <Peek game={game} free={() => turns.free() && !passing} talking={talking} busy={stirs} waiting={waiting} green={green} button={corner} onCome={(on) => { setFolding(on); if (on) turns.took(); }} onOpen={openPaper} />}
+        {passing === "tip" && tip && <p className={`tell pop ${tip}`} role="status">{TIPS[tip].replace("{He’s}", capital(words.hes)).replace("{him}", words.him).replace("{his}", his)}</p>}
+        {passing === "hint" && hint}
+        {here && cut && !passing && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
+        {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Find out ${his} name. Don’t ask ${words.him}.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
-          : (
-            <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
-              label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${his[0]!.toUpperCase()}${his.slice(1)} name`}
+          : <TalkBox stage={here ? "name" : "chat"} chose={chose === code} hurry={hurry} send="Say it" nudge={green && !here && game.goes === 0} onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
+              label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${capital(his)} name`}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : asking ? "Your partner’s here…" : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
-              onSay={here ? name : (words) => chat.run(() => say({ code, key, words, listened: tookToHear() ?? undefined }))}>
-              {!here && <><Before lines={game.lines} title="Chat so far" />
-                <button type="button" className={`chip know ${game.heard ? "ready" : ""}`} disabled={naming.busy} onMouseDown={(e) => e.preventDefault()} onClick={gotIt}>I know {his} name!</button></>}
-            </TalkBox>
-          )}
-        {here && role === "you" && game.before && <button type="button" className={`btn notyet ${sorry ? "" : "past"}`} disabled={naming.busy || !sorry} onClick={() => { setChose(""); setCut(""); void naming.run(() => notYet({ code, key })); }}>Not yet, back to chatting</button>}
-        {here && cut && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
+              onSay={here ? name : (words) => chat.run(() => say({ code, key, words, listened: tookToHear() ?? undefined }))} />}
+        {here && role === "you" && game.before && <button type="button" className={`link notyet ${sorry ? "" : "past"}`} disabled={naming.busy || !sorry} onClick={() => { setChose(""); setCut(""); void naming.run(() => notYet({ code, key })); }}>Not yet, back to chatting</button>}
       </div>
     </section>
   );
 }
 
 /** `by` your partner, it's another colour, and it points at them. */
-export const Bubble = ({ text, thinking, box, by }: { by?: "partner"; text: string; thinking: boolean; box?: React.Ref<HTMLDivElement> }) => (
-  <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${thinking ? "thinking" : ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}<p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : text}</p>{thinking && <i aria-label="Thinking"><b /><b /><b /></i>}</div>
+export const Bubble = ({ text, thinking, box, by, lit }: { by?: "partner"; text: string; thinking: boolean; box?: React.Ref<HTMLDivElement>; /** The words that gave something away. */ lit?: [from: number, to: number] }) => (
+  <div ref={box} tabIndex={-1} className={`bubble ${by ?? ""} ${thinking ? "thinking" : ""} ${text.length > 185 ? "epic" : text.length > 130 ? "vast" : text.length > 90 ? "long" : ""}`}>{by && <small>Your partner</small>}<p aria-live="polite">{by ? text.replaceAll("...", "…").replaceAll("'", "’") : lit ? <>{text.slice(0, lit[0])}<mark>{text.slice(...lit)}</mark>{text.slice(lit[1])}</> : text}</p>{thinking && <i aria-label="Thinking"><b /><b /><b /></i>}</div>
 );
-
-/** Going back over what they've said is half the game. */
-function Before({ lines, title }: { lines: Line[]; title: string }) {
-  const box = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button type="button" className="chip chat" onClick={() => box.current?.showModal()}><Chats /><span>{title.replace("so far", "so\u00a0far")}</span></button>
-      <dialog ref={box} className="before" aria-label={title} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
-        <div><h2>{title}</h2><ol>{lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol>
-          <button type="button" className="btn main" onClick={() => box.current?.close()}>Back to the door</button></div>
-      </dialog>
-    </>
-  );
-}
 
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
