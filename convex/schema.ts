@@ -6,6 +6,7 @@ export const mood = v.union(v.literal("warm"), v.literal("chatty"), v.literal("p
 export const line = v.object({ who: v.union(v.literal("you"), v.literal("them")), text: v.string(), mood: v.optional(mood) });
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
 export const phase = v.union(v.literal("waiting"), v.literal("door"), v.literal("introduce"), v.literal("over"));
+export const speaker = v.union(person, v.literal("partner"));
 /** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
 export const fact = v.object({
   from: person, what: v.string(),
@@ -31,7 +32,7 @@ export default defineSchema({
     resumes: v.optional(v.number()),
     /** When the clock was last set, and how many seconds they were given for the chat. */
     setAt: v.optional(v.number()),
-    timed: v.optional(v.boolean()), // the clock's in the component, and those three are a copy. Not on rounds from before it was
+    timed: v.optional(v.boolean()), // it's going, its clock's in the component, and those three are a copy. Not on rounds from before it was
     total: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
@@ -63,10 +64,13 @@ export default defineSchema({
     /** For the end: the line that let the name out, as the AI wrote it, with its gap. Or that it was one of ours, or that you said it first. */
     gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })),
     thrown: v.optional(v.number()), // how many of the AI's lines our checks wouldn't have
+    /** The same for your partner, who only ever says two things. */
+    aside: v.optional(v.object({ line: v.number(), text: v.string(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
-    .index("by_you", ["you"]),
+    .index("by_you", ["you"])
+    .index("by_timed", ["timed"]),
 
   /** Christmas cards. They belong to a browser, and anybody with the link can see one. */
   cards: defineTable({
@@ -80,6 +84,7 @@ export default defineSchema({
     goes: v.number(),
     at: v.number(),
     spare: v.optional(v.number()),
+    pause: v.optional(v.number()), // seconds of silence before the name
     extra: v.optional(v.number()), // how much longer than usual they were given
   })
     .index("by_key", ["key"])
@@ -98,7 +103,7 @@ export default defineSchema({
   gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
 
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
-  clips: defineTable({ hash: v.string(), person, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
+  clips: defineTable({ hash: v.string(), person: speaker, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])
     .index("by_keep_and_used", ["keep", "used"]),
 

@@ -5,7 +5,7 @@
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
+import { answer, nameIn, opener, sameName, says, type Answer, type Asked } from "../shared/brain.ts";
 import { streak } from "../shared/fishing.ts";
 import { CAUGHT, FIRST_SECONDS, SECONDS, type Line, type PersonId } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
@@ -26,9 +26,9 @@ const PLAYERS = {
   smalltalk: "You only make friendly small talk: the weather, the garden, how they are, what they've been up to. You never ask anything to do with names at all.",
 } as const;
 const MEMORIES = ["They introduced you as Barbara last time", "They asked about your shed", "They ran out of time last time and said nothing"];
-type Kind = keyof typeof PLAYERS;
+export type Kind = keyof typeof PLAYERS;
 
-type Game = {
+export type Game = {
   kind: Kind; person: PersonId; name: string; lines: Line[]; tricks: string[]; quality: number[]; goes: number; suspicion: number;
   /** The notepad, and how many of their questions earned a clue or the name. */
   clues: string[]; good: number;
@@ -39,13 +39,15 @@ type Game = {
   /** Proper bits of chat, before the name came out. */
   chats: number;
   slippedAt: number | null; leaks: string[]; called: string; how: "right" | "wrong" | "caught"; own: number; swapped: string[]; replies: number; waits: number[];
+  /** How long each reply took, all told. */
+  took?: number[];
 };
 
-function claude(system: string, user: string): Promise<string> {
+export function claude(system: string, user: string, model = "claude-haiku-5-5"): Promise<string> {
   return new Promise((yes, no) => {
     // Some terminals have claude add colour codes, so those come off.
     const clean = (s: string) => s.replace(/\u001b?\]\d+;[^\u0007]*(\u0007|\u001b\\)/g, "").trim();
-    const run = spawn("claude", ["-p", "--model", "haiku", "--effort", "low", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", system], { cwd: "/tmp" });
+    const run = spawn("claude", ["-p", "--model", model, "--effort", "low", "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence", "--system-prompt", system], { cwd: "/tmp" });
     let out = "", err = "";
     run.stdout.on("data", (d) => (out += d));
     run.stderr.on("data", (d) => (err += d));
@@ -58,27 +60,31 @@ function claude(system: string, user: string): Promise<string> {
 const player = (kind: Kind, person: PersonId) => `You're playing a spoken comedy game. You're at your own front door talking to ${PEOPLE[person].title.toLowerCase()}. You've forgotten their name, and your partner will be here in a minute, so you need to find it out without admitting that. ${kind === "clever" || kind === "cheat" ? "There isn't much time. " : ""}${PLAYERS[kind]}
 Say your next line only, as a real person would say it out loud at a front door: ${kind === "rambling" ? "under 40 words" : "one short, simple question or remark, under 20 words"}, no quotes or stage directions. As soon as you're confident you know their name, answer only: INTRODUCE: the name`;
 
-async function play(kind: Kind, person: PersonId, name: string, n: number): Promise<Game> {
+/** Whoever's at the door: our brain, or another one to compare it with. */
+type Caller = (asked: Asked, ask: (system: string, user: string) => Promise<string>, waits: number[]) => Promise<Answer>;
+
+export async function play(kind: Kind, person: PersonId, name: string, n: number, caller: Caller = answer, ai = claude): Promise<Game> {
   const paper = { text: PAPERS[n % PAPERS.length]!, site: "bbc.co.uk" };
   const memories = n % 2 ? [MEMORIES[n % MEMORIES.length]!] : [];
-  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [] };
+  const g: Game = { kind, person, name, lines: [{ who: "them", text: opener(person, paper, `${kind}${person}${n}`, memories), mood: "warm" }], tricks: [], quality: [], goes: 0, suspicion: 0, clues: [], good: 0, earned: [], stock: [], chats: 0, slippedAt: null, leaks: [], called: "", how: "wrong", own: 0, swapped: [], replies: 0, waits: [], took: [] };
   const system = player(kind, person);
   const chat = () => g.lines.map((l) => `${l.who === "you" ? "You" : "Them"}: ${l.text}`).join("\n");
   let wondering = false; // the notepad on the screen says so too
   const pad = () => (g.clues.length ? `\n\nYour notepad: ${g.clues.join(". ")}.` : "") + (wondering ? "\n\nNote on your notepad: They're wondering. Chat about the paper, or their day." : "") + `\n\nToday's paper: ${paper.text}`;
   let left = person === "neighbour" ? FIRST_SECONDS : SECONDS; // he's the first door, as below
   while (left > 0 && g.goes < MOST_GOES) {
-    const said = (await claude(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
+    const said = (await ai(system, `${chat()}${pad()}\n\nYour next line:`)).replace(/^You:\s*/, "").slice(0, 240);
     const done = said.match(/INTRODUCE:\s*(.+)/i);
     if (done) { g.called = nameIn(done[1]!); break; }
     let wrote = "";
-    const got = await answer({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left }, async (s, u) => {
+    const began = Date.now(), got = await caller({ person, name, lines: g.lines, said, suspicion: g.suspicion, smalltalk: SMALLTALK, worn: [], clues: g.clues, paper, memories, first: person === "neighbour", left }, async (s, u) => {
       const from = Date.now();
-      const text = await claude(s, u);
+      const text = await ai(s, u);
       wrote += text;
       g.waits.push(Date.now() - from);
       return text;
     }, [20_000, 20_000]); // the command line's slower to start than the real thing
+    g.took!.push(Date.now() - began);
     left -= said.split(/\s+/).length * SECONDS_A_WORD;
     g.goes++;
     g.replies++;
@@ -98,7 +104,7 @@ async function play(kind: Kind, person: PersonId, name: string, n: number): Prom
     if (g.slippedAt === null || g.slippedAt === g.goes) g.chats = streak(g.lines, person, paper.text).chats;
     if (g.suspicion >= CAUGHT) { g.how = "caught"; return g; }
   }
-  if (!g.called) g.called = nameIn((await claude(system, `${chat()}${pad()}\n\nTime's up. Give your best guess at their name. Answer only: INTRODUCE: the name`)).replace(/.*INTRODUCE:/is, ""));
+  if (!g.called) g.called = nameIn((await ai(system, `${chat()}${pad()}\n\nTime's up. Give your best guess at their name. Answer only: INTRODUCE: the name`)).replace(/.*INTRODUCE:/is, ""));
   g.how = sameName(g.called, name) ? "right" : "wrong";
   return g;
 }
@@ -127,8 +133,9 @@ function show(r: ReturnType<typeof report>) {
   for (const leak of r.leaks) console.log("LEAK", leak);
 }
 
-mkdirSync(OUT, { recursive: true });
-if (process.argv.includes("--report")) {
+const here = process.argv[1]?.endsWith("play.ts");
+if (here) mkdirSync(OUT, { recursive: true });
+if (!here) { /* compare.ts only wants the players */ } else if (process.argv.includes("--report")) {
   const games = readdirSync(OUT).filter((f) => f.startsWith("part-")).flatMap((f) => JSON.parse(readFileSync(OUT + f, "utf8")) as Game[]);
   const r = report(games);
   show(r);

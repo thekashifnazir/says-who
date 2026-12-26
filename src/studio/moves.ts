@@ -168,7 +168,7 @@ export const WAYS: Record<PersonId, Ways> = {
   boss: { idle: ["turn", "lean", "price", "tap", "tilt"], talk: ["lean", "tilt"], proud: "preen", suspicious: "lean", behind: "turn", gap: [1.4, 1.8], step: [6, 4], pace: 2.4, hop: 0, far: 0.7, loud: 0.45, sway: 0.4 },
 };
 
-type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room; /** You're working out their name. */ naming?: "" | "wait" | "stare" };
+type Now = { closed: boolean; mood: Mood; talking: boolean; listening: boolean; reading: boolean; ending: unknown; partner: number; room: Room; /** You're working out their name. */ naming?: "" | "ask" | "wait" | "stare" };
 /** How far they can go either way without leaving the gap the page leaves for them, and how far out of sight is when the door's shut. */
 export type Room = { left: number; right: number; up: number; lean: number; across: number };
 
@@ -212,6 +212,15 @@ export class Restless {
       return m;
     }
 
+    // "Have you two met?" A look at your partner, and then, ever so slowly, at you. And there they stay for a bit.
+    if (s.naming === "ask") this.asked = 0; else if (s.naming === "wait") this.asked += dt; else this.asked = 9;
+    if (s.naming === "ask" || this.asked < 3.5) {
+      this.turn = s.naming === "ask" ? min(9, this.turn + dt) : 9; this.act = null; this.wait = 0.4; this.from = this.to; this.walked = 9;
+      const away = smooth(this.turn / 0.4) * (1 - smooth((this.turn - 0.9) / 1.3));
+      m.x = -s.room.left; m.hy = away * 0.62; m.yaw = away * 0.15; m.wide = 0.22; m.y = -0.02; look(m, 1, away * 0.95, 0); m.rate = 7;
+      return m;
+    }
+    this.turn = 0;
     // The last ten seconds: they've both stopped what they were doing, and they're both looking at you.
     if (s.naming === "stare") {
       this.stare = min(1, this.stare + dt * 1.4); this.act = null; this.wait = 1; this.from = this.to; this.walked = 9;
@@ -250,5 +259,5 @@ export class Restless {
     m.rate = max(m.rate, on ? 12 : 8);
     return m;
   }
-  private beat = 0; private stare = 0;
+  private beat = 0; private stare = 0; private asked = 9; private turn = 0;
 }

@@ -50,3 +50,18 @@ it("while they're saying the name, 'Not yet' and running out both still work", a
   const quiet = await old((me, t) => t.mutation(api.games.ready, me));
   await quiet.pass(FIRST_SECONDS + 12); expect((await quiet.view()).phase).toBe("over");
 });
+
+it("and the other way: handed back, a round ends by its old job alone, with nothing left in the component", async () => {
+  for (const early of [false, true]) {
+    const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam };
+    const view = async () => (await t.query(api.games.view, me))!, pass = async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); };
+    await pass(20); if (early) await t.mutation(api.games.ready, me);
+    const { endsAt, phase } = await view(), { _id } = await t.run(async (ctx) => (await ctx.db.query("doors").first())!);
+    expect(await t.mutation(internal.games.handBack, {})).toBe(1); expect(await t.mutation(internal.games.handBack, {})).toBe(0);
+    expect(await t.run((ctx) => ctx.runQuery(components.pausableClock.lib.read, { key: _id }))).toBeNull(); expect(await view()).toMatchObject({ endsAt, phase });
+    await pass((endsAt! - Date.now()) / 1000 - 1); expect((await view()).phase).toBe(phase);
+    await pass(1.5); expect((await view()).phase).toBe(early ? "over" : "introduce");
+    await pass(NAME_SECONDS + 12); expect((await view()).phase).toBe("over");
+    expect(await t.mutation(internal.games.handBack, {})).toBe(0); // a round that's over doesn't stand in the way
+  }
+});
