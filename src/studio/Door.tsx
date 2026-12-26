@@ -8,7 +8,7 @@ import type { Cue, Doorstep, Seen } from "./scene";
 import "./door.css";
 
 type Props = {
-  person: Who; /** How they look, when it's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number;
+  person: Who; /** How they look, when it's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; /** Working out what to say. */ thinking?: boolean; suspicion: number;
   /** 0 at the gate to 1 on the step behind them. */
   partner: number;
   ending: Ending | null; /** They've lifted the paper and they're looking at it. */ reading?: boolean; /** What they've turned up with. */ tonight?: string | null; /** False until the page knows who's there. Nothing's shown before that. */ told?: boolean; onNo3D: () => void; children?: ReactNode;
@@ -34,11 +34,11 @@ function Drawn({ who, scene, size: [w, h] }: { who?: Seen; scene: Parameters<typ
 }
 
 /** The front door and whoever's behind it. The words and buttons are ordinary page elements laid over the top; --face-x and --face-y say where the mouth is. */
-export function Door({ person, guest, open, mood, talking, listening, suspicion, partner, ending, reading = false, tonight = null, told = true, onNo3D, children }: Props) {
+export function Door({ person, guest, open, mood, talking, listening, thinking = false, suspicion, partner, ending, reading = false, tonight = null, told = true, onNo3D, children }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), live = useRef<Doorstep | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "flat">("waiting");
   const [size, setSize] = useState<[w: number, h: number] | null>(null); // measured before anything's painted
-  const cue: Cue = { person, guest, open, mood, talking, listening, suspicion, partner, ending, reading, tonight }, latest = useRef(cue);
+  const cue: Cue = { person, guest, open, mood, talking, listening, thinking, suspicion, partner, ending, reading, tonight }, latest = useRef(cue);
   latest.current = cue;
   view.whole = !open; const made = guest?.made ?? 9;
   // Without 3D, being caught is two pictures: their face, then your own front door.
@@ -119,7 +119,7 @@ export function Door({ person, guest, open, mood, talking, listening, suspicion,
     return () => clearTimeout(timer);
   }, [state, ending]);
 
-  useEffect(() => { live.current?.cue(latest.current); }, [person, guest, open, mood, talking, listening, suspicion, partner, ending, reading, tonight, state]);
+  useEffect(() => { live.current?.cue(latest.current); }, [person, guest, open, mood, talking, listening, thinking, suspicion, partner, ending, reading, tonight, state]);
 
   return (
     <div ref={box} className={`doorstep ${state} ${open ? "open" : "shut"} ${ending ?? ""}`}>

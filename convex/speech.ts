@@ -100,9 +100,9 @@ export const unheard = internalQuery({
  * they're on the doorstep, so a no here never needs to hold anybody up.
  */
 export const prepare = internalAction({
-  args: { voiceId: v.string(), text: v.string(), mood: v.optional(mood), whose: v.union(v.string(), v.null()) },
+  args: { voiceId: v.string(), text: v.string(), mood: v.optional(mood), whose: v.union(v.string(), v.null()), doorId: v.optional(v.id("doors")) },
   returns: v.boolean(),
-  handler: async (ctx, { voiceId, text, mood = "warm", whose }): Promise<boolean> => {
+  handler: async (ctx, { voiceId, text, mood = "warm", whose, doorId }): Promise<boolean> => {
     if (!isCast(voiceId) || !env.ELEVENLABS_API_KEY) return false;
     const all = await Promise.all(pieces(text).map(async (text, i) => ({ text: `[${toneOf(voiceId, mood)[i ? 1 : 0]}] ${text}`, hash: await filed(voiceId, text) })));
     const gone = new Set<string>(await ctx.runQuery(internal.speech.unheard, { hashes: all.map((p) => p.hash) })), need = all.filter((p) => gone.has(p.hash));
@@ -111,7 +111,7 @@ export const prepare = internalAction({
     const made = await Promise.all(need.map(async ({ text, hash }) => {
       try {
         const file = await ctx.storage.store(new Blob([await twice(() => elevenlabs(voiceId, text, "mp3_24000_48", 2 * TOO_LATE, { model: LIVE_MODEL }))], { type: "audio/mpeg" }));
-        await ctx.runMutation(internal.speech.keep, { person: voiceId, hash, file, ours: false });
+        await ctx.runMutation(internal.speech.keep, { person: voiceId, hash, file, ours: false, doorId });
         return true;
       } catch { return false; } // the doorstep's second go is the one that tells us
     }));
@@ -205,7 +205,17 @@ export const add = internalAction({
 });
 
 export const keep = internalMutation({
-  args: { person, hash: v.string(), file: v.id("_storage"), /** Not if it was only made for today. */ ours: v.optional(v.boolean()) },
+  args: { person, hash: v.string(), file: v.id("_storage"), /** Not if it was only made for today. */ ours: v.optional(v.boolean()), /** Made early, for this door. If he's already waiting to say it, he needn't wait for the second one. */ doorId: v.optional(v.id("doors")) },
   returns: v.null(),
-  handler: async (ctx, { person, hash, file, ours = true }) => { await put(ctx, person, hash, file, ours); return null; },
+  handler: async (ctx, { person, hash, file, ours = true, doorId }) => {
+    const mine = await put(ctx, person, hash, file, ours), door = doorId && (await ctx.db.get("doors", doorId)), voice = door?.voice, text = voice && door.lines[voice.line]?.text;
+    if (!door || !voice?.coming || !text) return null;
+    const hashes = new Map(await Promise.all(wanted(text).map(async (w) => [w, await filed(person, w)] as const))), had = new Set<string>();
+    for (const h of hashes.values()) if (h !== hash && (await clipFor(ctx, h))) had.add(h);
+    const parts = plan(text, (w) => (had.has(hashes.get(w) ?? "") ? w : undefined)), at = parts.findIndex((p) => "text" in p && hashes.get(p.text) === hash);
+    if (at < 0 || parts.length !== voice.files.length || voice.files[at]) return null;
+    const files = voice.files.map((f, i) => (i === at ? mine : f));
+    await ctx.db.patch("doors", door._id, { voice: { ...voice, files, coming: files.includes(null) } });
+    return null;
+  },
 });

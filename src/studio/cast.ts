@@ -268,6 +268,7 @@ export class Person {
       want.ry += w(6.6) * 0.1 * loud; want.ly += w(5.1) * 0.1 * (loud - 1);
       b.hz += w(3.3) * 0.055 * loud; b.hx += w(6.6) * 0.045 * loud; b.yaw += w(1.6) * 0.07 * loud;
     } else if (s.listening && !ending) { b.hz += 0.2; b.hy += 0.12; b.z += 0.25; b.hx += 0.03; look.open += 0.12; look.brow += 0.35; }
+    else if (s.thinking && !ending) { gx = 0.55; gy = 0.85; b.hz -= 0.14; b.hx -= 0.1; look.brow += 0.3; } // eyes up, working it out
     // Now and then they look past you into the house. More often once they've started to wonder.
     if (live && !ending && !s.closed && !s.talking) {
       const g = this.glance; g.next -= dt;

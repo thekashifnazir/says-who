@@ -15,8 +15,8 @@ import { callWith } from "../shared/asked.ts";
 import { rings, seedFrom } from "../shared/ringing.ts";
 import { byId, pickTonight } from "../shared/tonight.ts";
 import { components, internal } from "./_generated/api";
-import type { Doc } from "./_generated/dataModel";
-import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { action, type ActionCtx, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { newTrace, vTrace, type vPart } from "./alerts";
 import type { Clock } from "convex-pausable-clock";
 import { presence } from "./lib/here.ts";
@@ -263,6 +263,93 @@ export const view = query({
   },
 });
 
+/** What they need to know to answer you. */
+const vAbout = v.object({ doorId: v.id("doors"), go: v.number(), person: s.who, guest: v.optional(s.guest), name: v.string(), lines: v.array(s.line), said: v.string(), suspicion: v.number(), worn: v.array(v.string()), clues: v.array(v.string()), paper: v.union(v.string(), v.null()), memories: v.array(v.string()), gossip: v.array(vHeard), heard: v.number(), slack: v.boolean(), first: v.boolean(), left: v.number(), tonight: v.optional(v.string()), past: v.array(v.string()) });
+type About = Infer<typeof vAbout>;
+type Worked = { said: Answer; asked: boolean; came: boolean; checked: number };
+
+/** Thinks of an answer. It changes nothing, so it can be done early, and thrown away. */
+async function work(ctx: ActionCtx, key: string, heard: About, parts: Infer<typeof vPart>[]): Promise<Worked> {
+  const { doorId: _door, go: _go, person, guest, ...about } = heard, model = quickModel();
+  const recall = async () => { const from = Date.now(), got = await fitting(ctx, key, person, about.said); parts.push({ part: "recall", from, to: Date.now() }); return got; };
+  const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && about.gossip.some((g) => g.sent) ? recall() : null]);
+  // Supermemory's pick comes first. The plain match covers for it, and for anything too new for it to have read.
+  const place = (id: string) => { const at = chosen?.indexOf(id) ?? -1; return at < 0 ? 99 : at; };
+  const gossip = about.gossip.map((g) => ({ ...g, fits: (g.clash && !g.clash.from) || place(g.id) < 99 || plainFit(g, about.said) })).sort((a, b) => Number(!!b.clash && !b.clash.from) - Number(!!a.clash && !a.clash.from) || place(a.id) - place(b.id)); // caught out just now beats everything
+  const input = { ...about, smalltalk, gossip };
+  let checked = 0;
+  let asked = false, came = false;
+  const ask = async (system: string, user: string) => {
+    // Counted here, so it's every real question to the AI and nothing else. Without it, the brain has lines of its own.
+    if (!model || !(await allowed(ctx, "Reply"))) throw new Error("No AI to ask");
+    asked = true;
+    const from = Date.now();
+    if (checked) parts.push({ part: "check", from: checked, to: from }); // it wasn't good enough, so this is another go
+    try {
+      const text = await model(system, user);
+      came = true;
+      return text;
+    } finally { parts.push({ part: "ask", from, to: (checked = Date.now()) }); }
+  };
+  const said: Answer = await answer({ ...input, person, ...(guest ? { guest } : {}) }, ask).catch((error: unknown) => {
+    console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
+    return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
+  });
+  return { said: strikes({ ...input, person: guest ?? person } as Asked, said, known), asked, came, checked };
+}
+
+/** The same words, whatever the full stops and capitals did while they were being tidied up. */
+const gistOf = (words: string) => words.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const AHEADS = 3; // goes at guessing what you're about to say, for each thing you say
+const KEPT = 60_000;
+
+/** Starts on an answer to what you've said so far, while you're still holding the button. If that's what you turn out to have said, it's ready, and so's his voice. */
+export const think = action({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, key, words }): Promise<null> => {
+    const early = await ctx.runMutation(internal.games.guessing, { code, key, words });
+    if (!early) return null;
+    const { id, about } = early, { person, guest } = about;
+    try {
+      const got = await work(ctx, key, about, []);
+      await ctx.runMutation(internal.games.guessed, { id, got: JSON.stringify(got) });
+      const voiceId = person === "guest" ? guest?.voice : person;
+      if (voiceId) await ctx.runAction(internal.speech.prepare, { voiceId, text: got.said.text, mood: got.said.mood, whose: await connection(ctx), doorId: about.doorId });
+    } catch { await ctx.runMutation(internal.games.guessed, { id }); }
+    return null;
+  },
+});
+export const guessing = internalMutation({
+  args: { code: v.string(), key: v.string(), words: v.string() },
+  returns: v.union(v.null(), v.object({ id: v.id("ahead"), about: vAbout })),
+  handler: async (ctx, { code, key, words }) => {
+    const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS), gist = gistOf(said);
+    if (!gist || door.mode !== "solo" || !during(door, "door") || door.thinking !== undefined || door.goes >= MAX_GOES || door.lines.length >= MAX_LINES) return null;
+    const go = door.goes + 1, had = await ctx.db.query("ahead").withIndex("by_door_and_go", (q) => q.eq("doorId", door._id).eq("go", go)).collect();
+    if (had.length >= AHEADS || had.some((h) => h.gist === gist)) return null;
+    const id = await ctx.db.insert("ahead", { doorId: door._id, go, gist });
+    await ctx.scheduler.runAfter(KEPT, internal.games.forgetGuess, { id });
+    return { id, about: await aboutIt(ctx, door, key, said, go, leftOf(door)) };
+  },
+});
+export const guessed = internalMutation({ args: { id: v.id("ahead"), got: v.optional(v.string()) }, returns: v.null(), handler: async (ctx, { id, got }) => { if (await ctx.db.get("ahead", id)) await ctx.db.patch("ahead", id, got ? { got } : { failed: true }); return null; } });
+export const forgetGuess = internalMutation({ args: { id: v.id("ahead") }, returns: v.null(), handler: async (ctx, { id }) => { if (await ctx.db.get("ahead", id)) await ctx.db.delete("ahead", id); return null; } });
+export const guessFor = internalQuery({
+  args: { doorId: v.id("doors"), go: v.number(), gist: v.string() },
+  returns: v.union(v.null(), v.object({ got: v.union(v.string(), v.null()) })),
+  handler: async (ctx, { doorId, go, gist }) => { const g = (await ctx.db.query("ahead").withIndex("by_door_and_go", (q) => q.eq("doorId", doorId).eq("go", go)).collect()).find((x) => x.gist === gist); return g && !g.failed ? { got: g.got ?? null } : null; },
+});
+/** The answer he'd already started on, if you said what he thought you were going to. */
+async function alreadyThought(ctx: ActionCtx, { doorId, go, said }: { doorId: Id<"doors">; go: number; said: string }): Promise<Worked | null> {
+  for (const till = Date.now() + 5000; Date.now() < till; await new Promise((r) => setTimeout(r, 60))) {
+    const g = await ctx.runQuery(internal.games.guessFor, { doorId, go, gist: gistOf(said) });
+    if (!g) return null;
+    if (g.got) return JSON.parse(g.got) as Worked;
+  }
+  return null;
+}
+
 /** You say something. It shows straight away, and the answer follows when they've thought of one. */
 export const say = action({
   args: { code: v.string(), key: v.string(), words: v.string(), /** How long their last words took to turn into text, if they said it out loud. Only for the timings. */ listened: v.optional(v.number()) },
@@ -270,36 +357,13 @@ export const say = action({
   handler: async (ctx, { code, key, words, listened = 0 }): Promise<null> => {
     const began = Date.now(), heard = await ctx.runMutation(internal.games.heard, { code, key, words });
     if (!heard) return null; // too late, or it's a friend who'll answer
-    const { doorId, go, person, guest, ...about } = heard, model = quickModel();
+    const { doorId, go, person } = heard;
     const trace = newTrace(), parts: Infer<typeof vPart>[] = [{ part: "save", from: began, to: Date.now() }];
     if (listened > 0 && listened < 10_000) parts.unshift({ part: "hear", from: began - listened, to: began });
-    const recall = async () => { const from = Date.now(), got = await fitting(ctx, key, person, about.said); parts.push({ part: "recall", from, to: Date.now() }); return got; };
-    const [smalltalk, chosen] = await Promise.all([ctx.runQuery(internal.news.today, {}), about.heard < 2 && about.gossip.some((g) => g.sent) ? recall() : null]);
-    // Supermemory's pick comes first. The plain match covers for it, and for anything too new for it to have read.
-    const place = (id: string) => { const at = chosen?.indexOf(id) ?? -1; return at < 0 ? 99 : at; };
-    const gossip = about.gossip.map((g) => ({ ...g, fits: (g.clash && !g.clash.from) || place(g.id) < 99 || plainFit(g, about.said) })).sort((a, b) => Number(!!b.clash && !b.clash.from) - Number(!!a.clash && !a.clash.from) || place(a.id) - place(b.id)); // caught out just now beats everything
-    const input = { ...about, smalltalk, gossip };
-    let checked = 0;
-    let asked = false, came = false;
-    const ask = async (system: string, user: string) => {
-      // Counted here, so it's every real question to the AI and nothing else. Without it, the brain has lines of its own.
-      if (!model || !(await allowed(ctx, "Reply"))) throw new Error("No AI to ask");
-      asked = true;
-      const from = Date.now();
-      if (checked) parts.push({ part: "check", from: checked, to: from }); // it wasn't good enough, so this is another go
-      try {
-        const text = await model(system, user);
-        came = true;
-        return text;
-      } finally { parts.push({ part: "ask", from, to: (checked = Date.now()) }); }
-    };
-    const said: Answer = await answer({ ...input, person, ...(guest ? { guest } : {}) }, ask).catch((error: unknown) => {
-      console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
-      return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
-    });
-    const { text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown } = strikes({ ...input, person: guest ?? person } as Asked, said, known), from = Date.now();
-    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown, whose: await connection(ctx), ...(asked ? { trace } : {}) });
-    if (asked) {
+    const early = await alreadyThought(ctx, heard), { said, asked, came, checked } = early ?? await work(ctx, key, heard, parts);
+    const { text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown } = said, from = Date.now();
+    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown, whose: await connection(ctx), ...(asked && !early ? { trace } : {}) });
+    if (asked && !early) {
       parts.push({ part: "check", from: checked, to: from });
       await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person, trace });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
@@ -308,10 +372,15 @@ export const say = action({
   },
 });
 
+async function aboutIt(ctx: MutationCtx, door: Doc<"doors">, key: string, said: string, go: number, left: number): Promise<About> {
+  const { person, guest, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
+  return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, door, name, [...lines.filter((l) => l.who === "you").map((l) => l.text), said]), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
+}
+
 /** Saves what you said, and hands over what they need to answer it. Null if there's nothing to answer. */
 export const heard = internalMutation({
   args: { code: v.string(), key: v.string(), words: v.string() },
-  returns: v.union(v.null(), v.object({ doorId: v.id("doors"), go: v.number(), person: s.who, guest: v.optional(s.guest), name: v.string(), lines: v.array(s.line), said: v.string(), suspicion: v.number(), worn: v.array(v.string()), clues: v.array(v.string()), paper: v.union(v.string(), v.null()), memories: v.array(v.string()), gossip: v.array(vHeard), heard: v.number(), slack: v.boolean(), first: v.boolean(), left: v.number(), tonight: v.optional(v.string()), past: v.array(v.string()) })),
+  returns: v.union(v.null(), vAbout),
   handler: async (ctx, { code, key, words }) => {
     const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS);
     if (!said || !during(door, "door")) return null;
@@ -326,8 +395,7 @@ export const heard = internalMutation({
     await change(ctx, door, () => ctx.runMutation(clock.hold, { key: door._id, atMost: (PATIENCE + SPEAKING) / 1000 }));
     // If the AI's slow, or the server restarts, this answers instead. The real one is then too late to count.
     await ctx.scheduler.runAfter(PATIENCE, internal.games.answered, { doorId: door._id, go, text: pick(LOST), mood: "puzzled", suspicion: door.suspicion });
-    const { person, guest, name = "", lines, suspicion, wary = [], clues = [], paper, memories = [], heard = 0, slack = false } = door;
-    return { doorId: door._id, go, person, guest, name, lines, said, suspicion, worn: wary, clues, paper: paper?.text ?? null, memories, gossip: await heardBy(ctx, door, name, [...lines.filter((l) => l.who === "you").map((l) => l.text), said]), heard, slack, first: (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("asc").first())?._id === door._id, left: Math.max(0, Math.round(left / 1000)), ...(door.tonight ? { tonight: door.tonight } : {}), past: door.past ?? [] }; // nobody should lose their first game for not knowing the rules
+    return await aboutIt(ctx, door, key, said, go, left);
   },
 });
 

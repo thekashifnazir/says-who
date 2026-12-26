@@ -12,20 +12,23 @@ import "./round.css";
 
 /** Saying things: out loud, or typed. */
 
+const PAUSE = 700, ENDED = 60; // milliseconds without a new word before it's probably the end, and when it's already got its full stop
 const tidy = (text: string) => text.replace(/^Speaker \w+: /gm, "").replace(/\s+/g, " ").trim().slice(0, MAX_WORDS);
 type Turn = { gone: AbortController; line: Listening | null; heard: string; done: boolean; sending: boolean };
 
 /** The microphone, one turn at a time. It keeps what you say while it's still connecting. */
-function useEars(said: (words: string) => void, refused: (why: string) => void, live?: (words: string) => void) {
+function useEars(said: (words: string) => void, refused: (why: string) => void, live?: (words: string) => void, ahead?: (words: string) => void) {
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hear = useAction(api.voice.hear);
   const [ears, setEars] = useState<"off" | "opening" | "on" | "closing">("off"), [text, setText] = useState("");
-  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused, live });
-  latest.current = { said, refused, live };
+  const turn = useRef<Turn | null>(null), latest = useRef({ said, refused, live, ahead });
+  latest.current = { said, refused, live, ahead };
   const off = () => { turn.current = null; setEars("off"); setText(""); };
   const finish = async () => {
     const t = turn.current;
     if (!t || t.sending) return;
     t.done = true; setEars("closing");
+    clearTimeout(pause.current); if (t.heard) latest.current.ahead?.(tidy(t.heard));
     if (!t.line) return; // still connecting. start() comes back here when it's ready
     t.sending = true;
     const words = tidy((await t.line.stop()) || t.heard);
@@ -38,7 +41,7 @@ function useEars(said: (words: string) => void, refused: (why: string) => void, 
     const t: Turn = (turn.current = { gone: new AbortController(), line: null, heard: "", done: false, sending: false });
     hush(); setText(""); setEars("opening");
     try {
-      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current !== t) return; setText(tidy(w)); latest.current.live?.(tidy(w)); }, () => void finish(), t.gone.signal);
+      const line = await listen((backup) => hear({ key: playerKey(), backup }), (w) => { t.heard = w; if (turn.current !== t) return; setText(tidy(w)); latest.current.live?.(tidy(w)); clearTimeout(pause.current); pause.current = setTimeout(() => { if (turn.current === t && !t.done) latest.current.ahead?.(tidy(w)); }, /[.?!]$/.test(w.trim()) ? ENDED : PAUSE); }, () => void finish(), t.gone.signal);
       if (turn.current !== t) return void line.stop();
       t.line = line;
       if (t.done) return void finish();
@@ -63,6 +66,8 @@ type TalkProps = {
   onSay: (words: string, typed?: boolean) => Promise<boolean>;
   /** The words so far, while they're still holding the button. */
   onLive?: (words: string) => void;
+  /** What they've probably finished saying: they've stopped for a moment, or just let go. He can be thinking about it already. */
+  onAhead?: (words: string) => void;
   /** They've got one more go, so whoever's typing gets their place back. */
   more?: boolean;
   label: string; placeholder: string; send: string;
@@ -81,6 +86,8 @@ type TalkProps = {
   /** What they were halfway through typing when the time ran out. */
   onCut?: (words: string) => void;
   onListening?: (on: boolean) => void;
+  /** They've let go, and the last words are on their way. */
+  onHearing?: (on: boolean) => void;
   /** The start of a sentence to put in the box, for them to finish. */
   begin?: { words: string };
   /** Typing rather than talking. */
@@ -89,7 +96,7 @@ type TalkProps = {
   onStir?: () => void;
 };
 /** Hold to talk, tap to talk, press Space to talk, or type. */
-export function TalkBox({ onSay, onLive, more = false, label, placeholder, send, wait, both = false, stage = "chat", nudge = false, chose = false, hurry, onCut, onListening, begin, onTyping, onStir }: TalkProps) {
+export function TalkBox({ onSay, onLive, onAhead, more = false, label, placeholder, send, wait, both = false, stage = "chat", nudge = false, chose = false, hurry, onCut, onListening, onHearing, begin, onTyping, onStir }: TalkProps) {
   const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
   useEffect(() => { mic.refused = false; }, []); // said once is enough
   const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(stage), typedLast = useRef(false);
@@ -107,7 +114,7 @@ export function TalkBox({ onSay, onLive, more = false, label, placeholder, send,
   const { ears, text, start, finish, cancel } = useEars(
     (words) => { typedLast.current = false; if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
     (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true); setNote(why); } },
-    onLive,
+    onLive, onAhead,
   );
   // Time's up. It's the same box, so whoever's typing keeps their place and their keyboard.
   useLayoutEffect(() => {
@@ -122,6 +129,7 @@ export function TalkBox({ onSay, onLive, more = false, label, placeholder, send,
   const live = ears === "opening" || ears === "on", [tapped, setTapped] = useState(false);
   // They tapped rather than held, so there's nothing to let go of. Once they've gone quiet, it's sent.
   useEffect(() => { if (!tapped || ears !== "on" || !text) return; const t = setTimeout(() => void finish(), QUIET); return () => clearTimeout(t); }, [tapped, ears, text]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hearing = ears === "closing"; useEffect(() => { onHearing?.(hearing); }, [hearing]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onListening?.(live); }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const down = () => {

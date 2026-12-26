@@ -158,6 +158,10 @@ export default defineSchema({
   /** `to` is who's been told, and at which door. */
   gossip: defineTable({ key: v.string(), fact: noticed, sent: v.boolean(), told: v.boolean(), to: v.optional(v.object({ door: v.id("doors"), person: who, title: v.optional(v.string()) })) }).index("by_key", ["key"]),
 
+  /** An answer he's started on before you've let go of the button. It counts for nothing till you've really said those words, and it's gone in a minute. */
+  ahead: defineTable({ doorId: v.id("doors"), go: v.number(), gist: v.string(), /** The answer, once he's got one. Never leaves the server: it can have his name in it. */ got: v.optional(v.string()), failed: v.optional(v.boolean()) })
+    .index("by_door_and_go", ["doorId", "go"]),
+
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
   clips: defineTable({ hash: v.string(), person: voiced, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])

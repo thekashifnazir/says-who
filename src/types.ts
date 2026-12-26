@@ -10,7 +10,7 @@ export type Scene = {
   person: Who;
   /** Only for somebody made up. `made` is how many steps have really happened, while they're on their way. */
   guest?: { look?: GuestSeen["look"]; they?: GuestSeen["they"]; made?: number };
-  open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null;
+  open: boolean; mood: Mood; talking: boolean; listening: boolean; /** Working out what to say. */ thinking?: boolean; suspicion: number; partner: number; ending: Ending | null;
   /** They've got today's paper up in front of them. */
   reading: boolean;
   /** What they've turned up with tonight. */

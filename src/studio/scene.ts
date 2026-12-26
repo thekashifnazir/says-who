@@ -15,7 +15,7 @@ import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, W
 
 /** All a phone's ever told about how a guest looks. Without `made`, or once it's 6, they're finished and they knock. */
 export type Seen = { look?: GuestLook; they?: "he" | "she" | "they"; /** How many of STEPS have landed. */ made?: number };
-export type Cue = { person: Who; /** When that's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
+export type Cue = { person: Who; /** When that's "guest". */ guest?: Seen; open: boolean; mood: Mood; talking: boolean; listening: boolean; /** Working out what to say. */ thinking?: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
@@ -155,7 +155,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     // Behind the glass they're right up against it. When it opens they step back.
     const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
     who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
-    now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.reading = Boolean(cue.reading) && !shut;
+    now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.thinking = Boolean(cue.thinking) && !shut; now.reading = Boolean(cue.reading) && !shut;
     now.naming = coming.naming; now.made = cue.guest?.made ?? 9; now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
     who.update(t, dt, now); peep(closed && !still && hinge < 0.02 ? who.move.peep : 0, who.move.gx, dt);
     if (patches) patches[0].position.set(p.stand + 1.1 + who.place.x, 0.1, Math.min(-2.3, who.place.z - 2.3 + who.group.position.z));

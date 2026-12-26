@@ -13,6 +13,8 @@ import "./below.css";
 
 const AT_ONCE = 900, SOON = 1500, WASTED = 1800, NEW = 4500, LATER = 9000; // milliseconds of nothing before we offer: before the first clue in your first rounds, in trouble, after a go that earned nothing, in your first rounds, and after that
 type HintProps = { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; green: boolean; onStart: (words: string) => void; /** Says it for them. */ onAsk: (words: string) => void };
+/** Hints tapped, by round. */
+const used = new Map<string, number>(), BOSS_HINTS = 2;
 /** A player who'd have liked the hints never knew they were buttons. So there's a button on them. */
 export const Tap = () => <i className="tap" aria-hidden="true">Tap<br />to ask</i>;
 /** One idea for what to try, once they're stuck. The idea's the button: it starts the sentence, opens the paper, or shows the next one. `busy` changes with every key and word. */
@@ -29,8 +31,10 @@ export function useHint({ game, busy, waiting, typing, green, onStart, onAsk }: 
     return () => clearTimeout(t);
   }, [busy, waiting, trouble, wasted, green, goes, clues.length]);
   const { way, idea, such, start, ask: whole } = all[n % all.length]!;
-  const tap = () => { if (whole) onAsk(whole); else if (typing) onStart(start); else setN(n + 1); };
-  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Say:" : wasted && goes > 0 ? `Nice chat, but it won’t get ${themOf(game).his} name. Try:` : "Say it, or tap it:"}</em><b>“{whole}”</b><Tap /></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
+  // The boss only stands for two. After that it's your own wits.
+  const spent = game.person === "boss" && way !== "calm" && (used.get(game.code) ?? 0) >= BOSS_HINTS;
+  const tap = () => { if (way !== "calm") used.set(game.code, (used.get(game.code) ?? 0) + 1); if (whole) onAsk(whole); else if (typing) onStart(start); else setN(n + 1); };
+  return { want: on && !waiting && !game.heard && !spent, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Say:" : wasted && goes > 0 ? `Nice chat, but it won’t get ${themOf(game).his} name. Try:` : game.person === "boss" ? (used.get(game.code) ? "Last hint! Say it, or tap it:" : "First of two hints. Say it, or tap it:") : "Say it, or tap it:"}</em><b>“{whole}”</b><Tap /></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
 }
 
 /** "Starts with K" says nothing new once there's "Starts with Ke". */
