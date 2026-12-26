@@ -9,15 +9,17 @@ const paper = { text: "A rescue cat with nine kittens has found homes just in ti
 
 describe("ideas", () => {
   it("go in order, and move on once one's been used", () => {
-    expect(at().map((i) => i.way)).toEqual(["written", "shouted", "reason"]);
-    expect(at({ lines: you("What does it say on your parcel?") })[0]!.way).toBe("shouted");
-    expect(at({ lines: you("What's on your mug?", "What did your coach shout?") })[0]!.way).toBe("reason");
+    expect(at().filter((i) => i.idea).map((i) => i.way)).toEqual(["written", "shouted", "reason"]);
+    expect(at()[0]!.ask).toBe("What does it say on your parcel?"); // always the first thing anybody's told to try
+    expect(at({ lines: you("What does it say on your parcel?") }).find((i) => i.idea)!.way).toBe("shouted");
+    expect(at({ lines: you("What's on your mug?", "What did your coach shout?") }).find((i) => i.idea)!.way).toBe("reason");
   });
   it("only say to guess once there's something to go on", () => {
     expect(at().some((i) => i.way === "guess")).toBe(false);
-    const all = at({ lines: you("What's on your mug?", "What did your coach shout?", "What shall I save your number under?"), clues: ["Starts with K"] });
-    expect(all[0]).toMatchObject({ way: "guess", idea: "Got a letter? Have a guess." });
-    expect(at({ clues: ["5 letters"] }).find((i) => i.way === "guess")!.idea).toBe("Got a clue? Have a guess.");
+    const all = at({ lines: you("What's on your mug?", "What did your coach shout?", "What shall I save your number under?"), clues: ["Starts with K", "5 letters"] });
+    expect(all[1]).toMatchObject({ way: "guess", idea: "Got a letter? Have a guess." });
+    expect(at({ clues: ["5 letters"] }).some((i) => i.way === "guess")).toBe(false); // one clue isn't enough to go on
+    expect(at({ clues: ["5 letters", "Ends with H"] }).find((i) => i.way === "guess")!.idea).toBe("Got a clue? Have a guess.");
   });
   it("don't suggest something they've already asked about, while there's anything else", () => {
     expect(at({ lines: you("What does it say on your parcel?") }).find((i) => i.way === "written")!.such).not.toContain("parcel");
@@ -26,11 +28,11 @@ describe("ideas", () => {
     expect(at({ suspicion: 1, paper })[0]).toMatchObject({ way: "calm", such: "It’s a rescue cat" });
     expect(at({ wondering: true, paper, person: "boss" })[0]!.idea).toBe("She’s wondering. Chat about the paper.");
     expect(at({ wondering: true, paper: null })[0]!.idea).toBe("He’s wondering. Chat about his day.");
-    expect(at({ suspicion: 1, paper, lines: you("Did you see the kittens?") })[0]!.way).toBe("written");
+    expect(at({ suspicion: 1, paper, lines: you("Did you see the kittens?") })[0]!.way).not.toBe("calm");
   });
   it("start sentences that count as clever once they're finished", () => {
     const ends = { written: "mug?", shouted: "you scored?", reason: "put?" } as const;
-    for (const person of ["neighbour", "gym", "boss"] as PersonId[]) for (const i of at({ person })) expect(guess((i.start + ends[i.way as "written"]).replace(/’/g, "'")).kind, i.start).toBe("trick");
+    for (const person of ["neighbour", "gym", "boss"] as PersonId[]) for (const i of at({ person }).filter((x) => x.start)) expect(guess((i.start + ends[i.way as "written"]).replace(/’/g, "'")).kind, i.start).toBe("trick");
   });
 });
 it("says what the story's about, or nothing", () => {

@@ -96,7 +96,7 @@ export function Home({ go }: { go: Go }) {
           <h2>How it works</h2>
           <ol className="steps">
             <li><b>Be clever.</b> {he === "he" ? "He" : "She"} lets a clue slip.</li>
-            <li><b>Be clumsy.</b> Up goes an eyebrow. Three, and {he}’s rumbled you.</li>
+            <li><b>Three strikes and the door shuts.</b> Ask for the name, or get it wrong, and that’s one.</li>
             <li><b>Say, “This is…”</b> Wrong name? Gunge.</li>
           </ol>
         </section>

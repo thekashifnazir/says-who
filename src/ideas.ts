@@ -1,4 +1,5 @@
 import type { GameView, Who } from "../shared/game";
+import { REAL, realFor } from "../shared/real";
 import { GUESSING, propsIn } from "../shared/tricks";
 import { aboutPaper, themOf } from "./types";
 
@@ -71,12 +72,16 @@ export function ideas({ person, guest, lines, suspicion, wondering = false, clue
   if (heard) out.push({ way: "got", idea: `You’ve got ${his} name!`, such: `Introduce ${him}.`, start: "" });
   // They've only just chatted about it, so give it a moment to work.
   if ((wondering || suspicion > 0) && !(paper && aboutPaper(last, paper.text))) out.push({
-    way: "calm", idea: `${cap(hes)} ${wondering ? "wondering" : "suspicious"}. Chat about ${paper ? "the paper" : `${his} day`}.`,
+    way: "calm", idea: `${wondering ? `${cap(hes)} wondering` : "Lose a strike"}. Chat about ${paper ? "the paper" : `${his} day`}.`,
     such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ", ask: paper ? "What’s in the paper today?" : "How’s your day been?",
   });
+  // Real ways in, in a different order every round. The parcel comes first, because it's right there in front of you.
+  const opened = lines[0]?.text ?? "", mix = (s: string) => [...(opened + s)].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
+  const real = REAL.filter((r) => !yours.some((y) => realFor(y) === r)).map((r): Idea => ({ way: "reason", idea: "", such: "", start: "", ask: r.ask })).sort((a, b) => mix(a.ask!) - mix(b.ask!));
   const three = [add("written", `Where’s ${his} name written down?`), add("shouted", "Who shouts it?"), add("reason", `Give ${him} a reason to tell you.`)];
-  out.push(...three.filter((i) => !used.has(i.way as "written")));
-  if (clues.length && !GUESSING.test(last)) out.push({ way: "guess", idea: `Got a ${clues.some((c) => /^Starts with/.test(c)) ? "letter" : "clue"}? Have a guess.`, such: "A fair one earns another clue", start: "Is it " });
+  const fresh = three.filter((i) => !used.has(i.way as "written"));
+  for (let i = 0; i < Math.max(fresh.length, real.length); i++) out.push(...[yours.length ? real[i] : fresh[i], yours.length ? fresh[i] : real[i]].filter((x): x is Idea => !!x));
+  if (clues.length > 1 && !GUESSING.test(last)) out.splice(out[0]?.way === "calm" || out[0]?.way === "got" ? 2 : 1, 0, { way: "guess", idea: `Got a ${clues.some((c) => /^Starts with/.test(c)) ? "letter" : "clue"}? Have a guess.`, such: "A fair one earns another clue", start: "Is it " });
   out.push(...three.filter((i) => used.has(i.way as "written")));
   return out;
 }

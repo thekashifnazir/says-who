@@ -3,7 +3,8 @@ import { createFunctionHandle } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
-import { answer, type Answer, nameIn, opener, openerFor, sameName, says } from "../shared/brain.ts";
+import { answer, type Answer, type Asked, nameIn, opener, openerFor, sameName, says } from "../shared/brain.ts";
+import { strikes } from "../shared/strikes.ts";
 import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SAVE_SECONDS, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
 import { greeting, isGood, plainFit, safe, type Fact, type Went } from "../shared/gossip.ts";
 import { asksInstead, changedTo, knownNames } from "../shared/names.ts";
@@ -296,7 +297,7 @@ export const say = action({
       console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });
-    const { text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown } = said, from = Date.now();
+    const { text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown } = strikes({ ...input, person: guest ?? person } as Asked, said, known), from = Date.now();
     await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown, whose: await connection(ctx), ...(asked ? { trace } : {}) });
     if (asked) {
       parts.push({ part: "check", from: checked, to: from });
@@ -357,7 +358,20 @@ export const answered = internalMutation({
     });
     await voice(ctx, { doorId, person: door.person, voiceId: door.guest?.voice, line: lines.length - 1, text, mood, whose, trace });
     if (now >= CAUGHT) await finish(ctx, door, "caught");
+    // You've called him by his right name, out loud. That's the game: nobody should have to press a button and say it again.
+    else if (gap?.by === "you" && door.mode === "solo") await ctx.scheduler.runAfter(Math.min(waitFor(text), 2.4) * 1000, internal.games.gotIt, { doorId });
     else await change(ctx, door, () => ctx.runMutation(clock.resume, { key: doorId, at: Date.now() + waitFor(text) * 1000 }));
+    return null;
+  },
+});
+
+/** He's finished being delighted that you knew. Your partner's timing is perfect. */
+export const gotIt = internalMutation({
+  args: { doorId: v.id("doors") },
+  returns: v.null(),
+  handler: async (ctx, { doorId }) => {
+    const door = await ctx.db.get("doors", doorId);
+    if (door && (door.phase === "door" || door.phase === "introduce")) await finish(ctx, door, "right", door.name ?? null);
     return null;
   },
 });

@@ -1,8 +1,10 @@
+import { BLUNT } from "../shared/tricks";
+import { guessed } from "../shared/names";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { PARTNER, type GameView, type Line } from "../shared/game";
-import { Clock, NO_SIGNAL, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
+import { Clock, NO_SIGNAL, Signal, Strikes, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, beaten, secs, took, toSpare } from "./best";
 import { useFilmAsking, useFilmEnding, useFilmFall } from "./clip";
 import { nameTime, useClock } from "./clock";
@@ -146,12 +148,14 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
     if (notes > had.current && theirs && newest) { const at = gave(theirs.text, newest); setLit(at && { text: theirs.text, at }); turns.took(LANDS); }
     had.current = notes; setNoted(notes); // its button waits till it's landed
   }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const slip = useRef("");
+  if (yours && game.lines.at(-1)?.who === "them") slip.current = BLUNT.test(yours.text) ? `You asked ${his} name.` : /\?.*\?|\b(what|how|who|where)\b/i.test(yours.text) && !guessed(yours.text).length ? "Too many questions in a row." : `That’s not ${his} name.`;
   const words = themOf(game), plainly = here && !asking && role === "you" && !fell;
   return (
     <section className="play">
       <Top go={go} menu={<Menu game={game} go={go} button={corner} known={role === "you" && !here && !turns.has("know") ? gotIt : undefined} tucked={[
         ...(solo && !here ? [{ icon: <Bulb />, words: "Give me a hint", onClick: ask }] : []), { icon: <Chats />, words: "Chat so far", onClick: () => setOpen("chat") }, ...(paper && !here ? [{ icon: <News />, words: "The Firecrawl Times", onClick: openPaper }] : []),
-      ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && <Suspicion level={here ? 0 : turns.has("brows") ? game.suspicion : 0} spared={game.spared && !here} he={he} />}</Clock></Top>
+      ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && !here && <Strikes level={game.suspicion} why={slip.current} />}</Clock></Top>
       {open === "paper" && paper && <Paper story={paper} he={he} onClose={() => setOpen("")} />}
       {open === "chat" && <Sheet className="before" label="Chat so far" onClose={() => setOpen("")}><h2>Chat so far</h2><ol>{game.lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol></Sheet>}
       {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} lit={lit?.text === theirs?.text ? lit?.at : undefined} />}
@@ -214,7 +218,7 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
   const { quit } = game, other = quit && quit.by !== role && role !== "watcher";
   const first = ending?.first, saved = how === "right" && Boolean(first);
   const heading = quit ? (other ? (quit.told ? "They gave up!" : "Your friend’s gone home.") : quit.told ? "You gave up." : "That round’s over.") : lost ? "The signal went." : hid ? (how === "right" ? "They got it out of you." : "You kept it quiet!")
-    : saved ? "That was close." : how === "right" ? "Best friends for life." : how === "wrong" ? `It’s not ${ending?.called ?? "that"}.` : how === "caught" ? "Rumbled!" : "You just… stood there.";
+    : saved ? "That was close." : how === "right" ? "Best friends for life." : how === "wrong" ? `It’s not ${ending?.called ?? "that"}.` : how === "caught" ? "Three strikes!" : "You just… stood there.";
   if (!shown) return (
     <section className={`play ended ${how}`}>
       <Top go={go} />

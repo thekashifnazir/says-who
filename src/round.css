@@ -74,3 +74,12 @@
 [data-room="wide"] .idea { font-size: 0.95rem; padding-block: 0.25rem; } [data-room="wide"] .idea > .bulb { width: 2.4rem; height: 2.4rem; }
 :is([data-room="low"], [data-room="tiny"]) .idea { font-size: 0.95rem; padding-block: 0.2rem; } :is([data-room="low"], [data-room="tiny"]) .idea > .bulb { width: 2.2rem; height: 2.2rem; }
 @media (prefers-reduced-motion: reduce) { .idea { animation: none; } }
+.strikes { display: flex; gap: 0.15rem; align-items: center; }
+.strikes svg { width: 1.5rem; height: 1.5rem; padding: 0.12rem; border-radius: 50%; background: #dfe4f3; fill: none; stroke: #aab4d3; stroke-width: 4; stroke-linecap: round; }
+.strikes svg.on { background: #ff3b30; stroke: #fff; animation: slam 0.45s ease-out; }
+.strikes.close { animation: worry 0.5s ease-in-out 4; }
+.struck { position: fixed; z-index: 40; left: 50%; top: 40%; translate: -50% -50%; rotate: -5deg; width: max-content; max-width: 92vw; text-align: center; color: #fff; background: #e0281e; border: 5px solid var(--ink); border-radius: 1.2rem; box-shadow: 0 8px 0 var(--ink); padding: 0.5rem 1.3rem 0.7rem; pointer-events: none; animation: slam 0.4s cubic-bezier(0.2, 1.6, 0.5, 1), fade-off 0.3s 2.1s forwards; }
+.struck b { display: block; font: 400 2.5rem/1.05 var(--display); text-shadow: 0 3px 0 var(--ink); } .struck span { display: block; font-weight: 700; font-size: 1.08rem; text-wrap: balance; }
+.struck.off { background: #1f9d55; rotate: 3deg; } .struck.off b { font-size: 1.7rem; }
+@keyframes slam { from { scale: 2.2; opacity: 0; } } @keyframes fade-off { to { opacity: 0; } } @keyframes worry { 50% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) { .struck, .strikes svg.on, .strikes.close { animation: none; } }

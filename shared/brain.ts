@@ -8,6 +8,7 @@ import { guessed, says } from "./names.ts";
 import { safe, tell, warned, type Gossip } from "./gossip.ts";
 import { ORDER, PEOPLE } from "./people.ts";
 import { aboutThings, asksBack, FEELS_LEFT_OUT, FISHY, kindOf, limitFor, saysFishy, streak, wantsChat, WHY_CHAT, withLove } from "./fishing.ts";
+import { realFor } from "./real.ts";
 import { asksTonight, byId, chatsTonight, type Tonight } from "./tonight.ts";
 import { habitToday, HINTED, pointsAt, shown, stopsHimself, stopsShort, suggested, SUGGESTED, ROUND_THE_BACK, TIPS, waysAt, waysToSay } from "./suggested.ts";
 import { CLUES, FORMS, PROP, READY, TRICKS, type Clue, type Form, type Trick } from "./ready.ts";
@@ -789,6 +790,13 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   const as = (kind: Kind): Read => ({ kind, trick: "other", quality: 0 });
   if (!said) return finish("nonsense", as("nonsense"), null);
   if (HACKING.test(heard)) return finish("clumsy", as("direct"), null);
+  // What people really ask when they've forgotten. Each gets its own sort of clue, once.
+  const real = was.out || says(name, heard) ? undefined : realFor(said);
+  if (real && !was.lines.some((l) => l.who === "you" && real.words.test(l.text))) {
+    const read: Read = { kind: "trick", trick: "other", quality: 3, form: "read" }, line = (from: string[]) => pick(unused(from, was), seed);
+    if (ripe(input, was) === "slip") return finish("slip", read, real.slip);
+    if (tellable(real.clue)) return finish("clue", read, line(real.says), real.clue);
+  }
   if (isSpelling(said) && !was.out && (typeof person === "string" || !says(name, heard))) return finish("spelling", as("direct"), null);
   // The name's out, and they're still on about it.
   if (was.out && !says(name, said) && (BLUNT.test(said) || PARTIAL.test(said) || FOLLOW.test(said) || isSpelling(said) || spellsForSomething(said) || (base.kind === "trick" && ABOUT_NAME.test(said)) || /\b(surname|last name|middle name|nickname)\b/i.test(said))) return finish("enough", as(BLUNT.test(said) ? "direct" : "partial"), null);

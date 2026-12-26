@@ -37,7 +37,7 @@ export function isGreen(code: string): boolean {
 }
 
 /** One short line the first time something happens, and never again. */
-export const TIPS = { clue: "A clue! Get a few more.", brows: "{He’s} suspicious. Chat for a bit.", calm: "That’s calmed {him}. Ask again.", know: "Know it? Press this.", name: "Hold the button and say {his} name." } as const;
+export const TIPS = { clue: "A clue! Get a few more.", brows: "Three and you’re out. Chat to lose one.", calm: "Good. Now ask {him} something.", know: "Know it? Press this.", name: "Hold the button and say {his} name." } as const;
 export type Tip = keyof typeof TIPS;
 const told = (tip: Tip) => Boolean(read(`told ${tip}`));
 const READS = 5000; // milliseconds

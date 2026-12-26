@@ -29,7 +29,7 @@ export function useHint({ game, busy, waiting, typing, green, onStart, onAsk }: 
   }, [busy, waiting, trouble, wasted, green, goes, clues.length]);
   const { way, idea, such, start, ask: whole } = all[n % all.length]!;
   const tap = () => { if (whole) onAsk(whole); else if (typing) onStart(start); else setN(n + 1); };
-  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Change the subject:" : first ? "Say this, or tap it:" : "Try:"}</em><b>“{whole}”</b></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
+  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Say:" : wasted && goes > 0 ? `Nice chat, but it won’t get ${themOf(game).his} name. Try:` : first ? "Say this, or tap it:" : "Try:"}</em><b>“{whole}”</b></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
 }
 /** So "Stuck?" is only said in the first round there's a hint. */
 export const hinted = () => save("told hint", "yes");
