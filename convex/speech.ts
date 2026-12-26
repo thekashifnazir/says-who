@@ -1,11 +1,12 @@
 import { v } from "convex/values";
+import { isCast } from "../shared/cast.ts";
 import type { Mood, Speaker } from "../shared/game.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { env, internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { filed, LIVE_MODEL, MODEL, plan, SETTINGS, spoken, TONES, VOICES, wanted } from "./lib/speech.ts";
+import { filed, LIVE_MODEL, MODEL, pieces, plan, SETTINGS, spoken, toneOf, type Voiced, voiceOf, wanted } from "./lib/speech.ts";
 import { allowed, limits } from "./limits";
-import { speaker as person } from "./schema";
+import { mood, voiced as person } from "./schema";
 
 /**
  * Their voices. Ready-written lines are recorded ahead (eval/record.ts) and kept for good.
@@ -22,19 +23,21 @@ const TOO_LATE = 4000; // for each of two tries. The phone waits a bit longer th
 const clipFor = async (ctx: QueryCtx, hash: string) => await ctx.db.query("clips").withIndex("by_hash", (q) => q.eq("hash", hash)).unique();
 
 /** Call it when a line's just been said. What's recorded goes out with it. The rest is made while they're reading. */
-export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; person: Speaker; line: number; text: string; mood: Mood; whose: string | null }) {
-  const { doorId, person, line, text, mood, whose } = said;
+export async function voice(ctx: MutationCtx, said: { doorId: Id<"doors">; person: Speaker | "guest"; /** Whose voice it is, if it's somebody you made up. */ voiceId?: string; line: number; text: string; mood: Mood; whose: string | null }) {
+  const { doorId, line, text, mood, whose } = said, person = said.person === "guest" ? (isCast(said.voiceId) ? said.voiceId : null) : said.person;
+  // A voice we've since dropped. They're mumbled, like anybody else with nothing to say it in.
+  if (!person) return void (await ctx.db.patch("doors", doorId, { voice: { line, files: [null], coming: false } }));
   const had = new Map(await Promise.all(wanted(text).map(async (w) => [w, (await clipFor(ctx, await filed(person, w))) ?? undefined] as const)));
   const parts = plan(text, (w) => had.get(w)), files = parts.map((p) => ("got" in p ? p.got.file : null));
   for (const p of parts) if ("got" in p && !p.got.keep && Date.now() - p.got.used > DAY) await ctx.db.patch("clips", p.got._id, { used: Date.now() });
-  const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text, tone: TONES[person][mood][at ? 1 : 0] }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY) && Boolean(VOICES[person]);
+  const missing = parts.flatMap((p, at) => ("text" in p ? [{ at, text: p.text, tone: toneOf(person, mood)[at ? 1 : 0] }] : [])), coming = missing.length > 0 && Boolean(env.ELEVENLABS_API_KEY) && Boolean(voiceOf(person));
   await ctx.db.patch("doors", doorId, person === "partner" ? { aside: { line, text, files, coming } } : { voice: { line, files, coming } });
   if (coming) await ctx.scheduler.runAfter(0, internal.speech.make, { doorId, person, line, missing, whose });
 }
 
 type Try = { model?: string; stability?: number; style?: number; seed?: number };
-async function elevenlabs(person: Speaker, text: string, format: string, waitMs: number, { model = MODEL, seed, ...how }: Try = {}): Promise<ArrayBuffer> {
-  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES[person]}?output_format=${format}`, {
+async function elevenlabs(person: Voiced, text: string, format: string, waitMs: number, { model = MODEL, seed, ...how }: Try = {}): Promise<ArrayBuffer> {
+  const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceOf(person)}?output_format=${format}`, {
     method: "POST",
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
     signal: AbortSignal.timeout(waitMs),
@@ -76,6 +79,41 @@ export const make = internalAction({
   },
 });
 
+/** Which of these nobody's got a recording of, made ahead or in a game. */
+export const unheard = internalQuery({
+  args: { hashes: v.array(v.string()) },
+  returns: v.array(v.string()),
+  handler: async (ctx, { hashes }) => {
+    const had = await Promise.all(hashes.map((hash) => clipFor(ctx, hash)));
+    return hashes.filter((_, i) => !had[i]);
+  },
+});
+
+/**
+ * Has somebody's first words ready before they knock, so they talk as the door opens. The first line in a new voice takes ElevenLabs
+ * two seconds or so, and the rest a fifth of one, so this gets that out of the way too. True if it's all there. If not, `voice` has another go once
+ * they're on the doorstep, so a no here never needs to hold anybody up.
+ */
+export const prepare = internalAction({
+  args: { voiceId: v.string(), text: v.string(), mood: v.optional(mood), whose: v.union(v.string(), v.null()) },
+  returns: v.boolean(),
+  handler: async (ctx, { voiceId, text, mood = "warm", whose }): Promise<boolean> => {
+    if (!isCast(voiceId) || !env.ELEVENLABS_API_KEY) return false;
+    const all = await Promise.all(pieces(text).map(async (text, i) => ({ text: `[${toneOf(voiceId, mood)[i ? 1 : 0]}] ${text}`, hash: await filed(voiceId, text) })));
+    const gone = new Set<string>(await ctx.runQuery(internal.speech.unheard, { hashes: all.map((p) => p.hash) })), need = all.filter((p) => gone.has(p.hash));
+    if (!need.length) return true;
+    if (!(await allowed(ctx, "Speech", need.reduce((n, p) => n + p.text.length, 0), whose))) return false;
+    const made = await Promise.all(need.map(async ({ text, hash }) => {
+      try {
+        const file = await ctx.storage.store(new Blob([await twice(() => elevenlabs(voiceId, text, "mp3_24000_48", 2 * TOO_LATE, { model: LIVE_MODEL }))], { type: "audio/mpeg" }));
+        await ctx.runMutation(internal.speech.keep, { person: voiceId, hash, file, ours: false });
+        return true;
+      } catch { return false; } // the doorstep's second go is the one that tells us
+    }));
+    return made.every(Boolean);
+  },
+});
+
 /** One bit's ready, or it isn't coming. If they've said something else since, it's kept but not played. */
 export const made = internalMutation({
   args: { doorId: v.id("doors"), person, line: v.number(), at: v.number(), hash: v.string(), file: v.union(v.id("_storage"), v.null()) },
@@ -90,7 +128,7 @@ export const made = internalMutation({
 });
 
 /** Files a recording. One from the library always takes over. One made in a game only stays if there isn't one already. */
-async function put(ctx: MutationCtx, person: Speaker, hash: string, file: Id<"_storage">, keep: boolean): Promise<Id<"_storage">> {
+async function put(ctx: MutationCtx, person: Voiced, hash: string, file: Id<"_storage">, keep: boolean): Promise<Id<"_storage">> {
   const had = await clipFor(ctx, hash);
   if (had && !keep) { await ctx.storage.delete(file); return had.file; }
   if (had) { await ctx.storage.delete(had.file); await ctx.db.patch("clips", had._id, { file, keep }); return file; }
@@ -162,7 +200,7 @@ export const add = internalAction({
 });
 
 export const keep = internalMutation({
-  args: { person, hash: v.string(), file: v.id("_storage") },
+  args: { person, hash: v.string(), file: v.id("_storage"), /** Not if it was only made for today. */ ours: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { person, hash, file }) => { await put(ctx, person, hash, file, true); return null; },
+  handler: async (ctx, { person, hash, file, ours = true }) => { await put(ctx, person, hash, file, ours); return null; },
 });
