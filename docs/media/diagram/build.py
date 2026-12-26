@@ -104,7 +104,7 @@ STOPS = [
 ]
 UNDER = [
     ("Morning news", "Firecrawl"),
-    ("Backup ears", "ElevenLabs"),
+    ("His voice", "ElevenLabs"),
     ("Fault alarm", "Sentry, never your words"),
 ]
 

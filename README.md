@@ -119,7 +119,7 @@ The attempts to cheat are in [`tests/game.test.ts`](tests/game.test.ts) and [`te
 2. Your line goes up at once. Convex passes the chat to Claude, with the name taken out.
 3. Claude says what sort of question it was, scores a trick from 1 to 3, and writes a reply.
 4. Code works out what you’ve earned. The neighbour gives in to a fair question. The boss wants a good one, and you’ll need more than one go.
-5. The reply’s checked, the name’s filled in if it’s allowed, and they say it in a mumble made in your browser.
+5. The reply’s checked, the name’s filled in if it’s allowed, and they say it out loud, in a voice made with ElevenLabs.
 
 If Claude’s slow or down, there are lines written in advance for every kind of question, so there’s always somebody at the door ([`shared/ready.ts`](shared/ready.ts)).
 
@@ -139,7 +139,7 @@ If Claude’s slow or down, there are lines written in advance for every kind of
 | [Sentry](https://sentry.io) | Tells us when something breaks, and how long replies take. Never what you said | The game carries on | [`convex/alerts.ts`](convex/alerts.ts), [`src/main.tsx`](src/main.tsx) |
 | [Supermemory](https://supermemory.ai) | Optional. The three of them gossip about you. It picks which bit of gossip fits what you’ve just said, by meaning. It’s sent the same short sentences Convex keeps, with nothing you typed in them but a wrong name off our list. On the live site on 25 December 2026, nine searches out of nine answered, in 399 to 479 milliseconds. Notes are meant to be deleted after a week, but none’s a week old, so that hasn’t happened for real yet | A plain word match picks instead | [`convex/memory.ts`](convex/memory.ts) |
 | Claude | Plays the person at the door, and picks the small talk | Lines written in advance | [`shared/brain.ts`](shared/brain.ts), [`shared/smalltalk.ts`](shared/smalltalk.ts) |
-| ElevenLabs | The backup microphone | You type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
+| [ElevenLabs](https://elevenlabs.io) | Gives the three of them their voices, and listens if AssemblyAI can’t | They mumble, and you type | [`convex/speech.ts`](convex/speech.ts), [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
 
 <details>
 <summary><b>How the small talk stays light, and true</b></summary>

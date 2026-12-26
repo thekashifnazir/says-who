@@ -426,7 +426,7 @@ export const WRONG_TIME = /^\W*(good )?(morning|afternoon)\b|\bgood (morning|aft
 /** Not on a doorstep at Christmas. */
 const SOUR = /\b(politic\w*|government|prime minister|election|brexit|parliament|illness|disease|virus|covid|stroke|heart attack|surgery|medication|hospital\w*|pray\w*|vicar|heaven|hell|jesus|nativity|bible|manger|carol service|saints?)\b/i;
 /** "The mum cat" is only in the story. */
-const kinIn = (text: string) => KIN.test(text.replace(/\b(mum|mother|dad|father|baby|parent)s? (cat|dog|bear|hen|duck|swan|seal|otter|goose|sheep|cow|horse|okapi|elephant|penguin|tortoise|seagull|bird|fox|lion|owl)s?\b|\bmother nature\b|\bfather christmas\b/gi, ""));
+const kinIn = (text: string) => KIN.test(text.replace(/\b(mum|mother|dad|father|baby|parent)s? (cat|dog|bear|hen|duck|swan|seal|otter|goose|sheep|cow|horse|okapi|elephant|penguin|tortoise|seagull|bird|fox|lion|owl)s?\b|\b(some(one|body)|every(one|body))['’]s \w+|\bmother nature\b|\bfather christmas\b/gi, ""));
 /** About his family, not "my sister's coming". */
 const asksKin = (text: string) => kinIn(text) && !/\b(my|our) (\w+ )?(mum|mother|nan|gran|dad|father|sister|brother|son|daughter|wife|husband|family|parents|auntie?|uncle)\b/i.test(text);
 const COMMON = /\b(dave|david|steve|bob|john|gary|barry|susan|sue|linda|brian|kevin|ken|paul|peter|mike|michael|tom|jim|jenny|karen|janet|nigel|graham|gerald|geoff|jeff|sarah|dan|sam|tony|terry|phil|ron|roger|doris|sandra|maureen|norman|malcolm|alan|ian|simon|andy|chris|emma|claire|pam|pat|carol|brenda|sheila|raj|priya|ahmed|ali|maria)\b/i;

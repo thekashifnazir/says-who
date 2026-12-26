@@ -4,7 +4,7 @@
 
 **The people at the door** are made up. Claude, an AI, writes what they say as you play. Their openings, their cards and the lines they fall back on were written in advance, with AI too.
 
-**Their voices** are a mumble made in your browser. There are no recordings and nobody's voice is copied.
+**Their voices** were designed with ElevenLabs from a written description. Nobody's voice is copied. If one's late, you hear a mumble made in your browser.
 
 **The doorstep** is drawn live with [three.js](https://threejs.org) (MIT licence). The set, the characters, the cards and the sound effects are made in code. There are no bought or downloaded models.
 

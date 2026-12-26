@@ -58,7 +58,7 @@ heard:
   mode === "solo" && slip ? name : null`}</Code>
         </Tool>
         <Tool name="AssemblyAI" job="Hears you." look="sky" art={MIC}>
-          <p>Words appear as you speak, from European servers. It’s given a hundred first names, so Keith isn’t “teeth”. The backup’s ElevenLabs.</p>
+          <p>Words appear as you speak, from European servers. It’s given a hundred first names, so Keith isn’t “teeth”.</p>
         </Tool>
         <Tool name="Supermemory" job="Picks the gossip." look="yellow" art={WHISPER}>
           <p>A question about a locker sticker brought up parcels, because it matches meaning. On 25 December 2026, all nine searches took under half a second.</p>
@@ -72,6 +72,9 @@ heard:
           <Code why="Every reply’s checked. Too soon, and Claude gets this note and one more go.">{`if (named && !was.out && !wantsName)
   return "It gave your name away.
     Write it again without {name}.";`}</Code>
+        </Tool>
+        <Tool name="ElevenLabs" job="Gives him a voice." look="coral" art={MIC}>
+          <p>His words appear, and he’s usually saying them a quarter of a second later. A finished clip’s kept, so nothing’s made twice. It’s the backup ears too.</p>
         </Tool>
         <Tool name="Firecrawl" job="Brings the paper." look="sky" art={PAPER}>
           <p>It highlights the day’s lighter headlines and photographs the real pages.</p>

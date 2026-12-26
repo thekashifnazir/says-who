@@ -13,6 +13,7 @@ export const Privacy = () => (
     <ul>
       <li><strong>No sign-up.</strong> A random number in your browser remembers which cards are yours.</li>
       <li><strong>Your voice.</strong> AssemblyAI turns it into words on its European servers. If it’s down, ElevenLabs does it instead, and not on European servers. We don’t keep the sound.</li>
+      <li><strong>Their voices.</strong> ElevenLabs reads out what they say to you. We don’t send it what you said.</li>
       <li><strong>Your words.</strong> They go to Claude, an AI, which plays the person at the door. Please don’t tell them anything private.</li>
       <li><strong>Sharing a card?</strong> Anybody with the link sees the card, and the line where the name slipped.</li>
       <li><strong>Playing a friend?</strong> Anybody with that link sees the whole chat.</li>
@@ -30,7 +31,7 @@ export const Privacy = () => (
 export const Credits = () => (
   <Page title="Credits">
     <p>Made by <a href="https://kashifnazir.com">Kashif Nazir</a> for Build Break. The code is AI-generated under his direction.</p>
-    <p>Everybody at the door is made up. Their lines are written by Claude, an AI, and their mumbling is made in your browser.</p>
+    <p>Everybody at the door is made up. Their lines are written by Claude, an AI, and spoken by voices made with ElevenLabs. Nobody real was copied.</p>
     <p>The news photos belong to the sites they came from, and link back to them. If one’s yours and you’d like it taken down, say so through <a href="https://kashifnazir.com">kashifnazir.com</a>.</p>
     <p>Fonts: Bagel Fat One, Bricolage Grotesque and Source Serif 4, all under the SIL Open Font License.</p>
   </Page>

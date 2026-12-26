@@ -123,11 +123,11 @@ it("says so straight away if the voice isn't coming, tells us once a day, and ne
 });
 
 it("counts letters: each connection has its share, and recordings are free", async () => {
-  const t = start(), g = await open(t), long = "Goose. ".repeat(140).trim(); // 979 letters
-  for (let i = 0; i < 7; i++) { says(`${long} ${i}`); await g.say("Go on"); }
+  const t = start(), g = await open(t), long = "Goose. ".repeat(820).trim(); // 5739 letters
+  for (let i = 0; i < 8; i++) { says(`${long} ${i}`); await g.say("Go on"); }
   const spent = asked.reduce((n, a) => n + a.text.length, 0);
-  expect(spent).toBeLessThanOrEqual(6000);
-  expect(spent).toBeGreaterThan(4900);
+  expect(spent).toBeLessThanOrEqual(40_000);
+  expect(spent).toBeGreaterThan(34_000);
   expect((await g.view()).voice).toMatchObject({ coming: false, clips: [] });
   await record(t, "neighbour", "It just says Fragile.");
   says("It just says Fragile.");

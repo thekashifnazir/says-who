@@ -11,7 +11,7 @@
 - **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
-- **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. Speech to text is AssemblyAI, with ElevenLabs as the backup.
+- **AI models:** claude-haiku-5-5 plays the person at the door, and turns the day's news into small talk. Speech to text is AssemblyAI, with ElevenLabs as the backup. ElevenLabs also speaks their lines (`convex/speech.ts`): each finished clip is kept and used again, and if one's late they mumble instead.
 - **Started:** 2026-12-24T00:14:27Z
 - **Last updated:** 2026-12-25T19:10:00Z
 

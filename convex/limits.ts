@@ -21,8 +21,8 @@ export const limits = new RateLimiter(components.rateLimiter, {
   playerMemory: { kind: "fixed window", rate: 10, period: DAY },
   dayRecall: { kind: "fixed window", rate: 3000, period: DAY },
   // In letters, for new speech. Recordings already made cost nothing to play again.
-  daySpeech: { kind: "fixed window", rate: 60_000, period: DAY },
-  homeSpeech: { kind: "fixed window", rate: 6000, period: DAY },
+  daySpeech: { kind: "fixed window", rate: 300_000, period: DAY },
+  homeSpeech: { kind: "fixed window", rate: 40_000, period: DAY },
   speechAlert: { kind: "fixed window", rate: 1, period: DAY },
   memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },

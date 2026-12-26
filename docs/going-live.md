@@ -38,7 +38,7 @@ The site's name is on the Convex dashboard after step 1. `SITE_URL` fills in the
 
 ## 5. Check it's really working
 Nothing here is ticked, because this game hasn't been put online yet.
-- [ ] Answer the door on a phone, out loud, and hear the mumble
+- [ ] Answer the door on a phone, out loud, and hear them answer
 - [ ] Say a name, get a card, and share it
 - [ ] Two real phones: send a friend the link and play it through
 - [ ] Paste a link into a chat: the picture and the words show
