@@ -5,6 +5,7 @@
  *   node eval/record.ts --go --only gym --most 20
  *   node eval/record.ts --go --sample 60       a spread of everything, to listen to first
  *   node eval/record.ts --go --prod            files the finished ones on the live site. Anything already on this Mac isn't paid for again
+ *   node eval/record.ts --go --list new.json   only the lines in that file, rare ones and all
  *   node eval/record.ts --go --here            records them, but only keeps them on this Mac. For when the server hasn't got the new code yet
  *   node eval/record.ts --go --relevel         does the levelling again from the first takes, and files them. Nothing's paid for
  * It leaves out the rarest lines, because a new one's made in half a second: --rank 5 does them all.
@@ -41,8 +42,10 @@ async function server<T>(name: string, args: object): Promise<T> {
 }
 
 const NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const inWords = (n: number) => NUMBERS[n] ?? (n < 100 ? `${TENS[Math.floor(n / 10) - 2]}${n % 10 ? ` ${NUMBERS[n % 10]}` : ""}` : String(n));
 const CAST = new Set(ORDER.flatMap((p) => PEOPLE[p].names.map((n) => n.toLowerCase())));
-const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\b\d+\b/g, (n) => NUMBERS[Number(n)] ?? n).replace(/['’]/g, "").replace(/\bok\b/g, "okay").replace(/\balright\b/g, "all right").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/(\d+) ?cm\b/g, "$1 centimetres").replace(/\bcurb\b/g, "kerb").replace(/\b\d+\b/g, (n) => inWords(Number(n))).replace(/['’]/g, "").replace(/\bok\b/g, "okay").replace(/\balright\b/g, "all right").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 /** Letters, as Whisper writes them down. */
 const LETTERS: Record<string, string> = { b: "be bee", c: "see sea", g: "gee", i: "eye", j: "jay", k: "kay", l: "ell", m: "em", n: "en", o: "oh", p: "pea pee", r: "are", t: "tea tee", u: "you", w: "double", y: "why" };
 /** The share of words that came back. Names and single letters are spelt all sorts of ways, so near enough will do. */
@@ -60,8 +63,16 @@ export function matches(want: string, got: string): number {
   return 1 - row[b.length]! / Math.max(1, a.length);
 }
 
-const score = (want: string, got: string) => +(matches(want, got) + (plain(want).length < 4 ? 0.3 : 0)).toFixed(2); // one word out of three isn't much of a fault
 const PASS = 0.8, RMS = -17;
+/** The letters run together, because "a pound a ticket" and "a pounder ticket" are the same noise. Not for names: one letter's all there is between two of those. */
+function noise(want: string, got: string): number {
+  const a = plain(want).join(""), b = plain(got).join(""), row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) for (let j = 1, last = row[0]!, was = (row[0] = i); j <= b.length; j++) { was = row[j]!; row[j] = Math.min(was + 1, row[j - 1]! + 1, last + (a[i - 1] === b[j - 1] ? 0 : 1)); last = was; }
+  return 1 - row[b.length]! / Math.max(1, a.length);
+}
+const named = (text: string) => plain(text).some((w) => CAST.has(w)) || /\bstarts with\b|\bletters?\b/i.test(text);
+/** One word out of three isn't much of a fault. */
+const score = (want: string, got: string) => Math.max(+(matches(want, got) + (plain(want).length < 4 ? 0.3 : 0)).toFixed(2), !named(want) && noise(want, got) > 0.85 ? PASS : 0);
 
 type Sound = { rms: number; peak: number; seconds: number };
 async function measure(file: string): Promise<Sound> {
@@ -91,6 +102,12 @@ async function hear(list: string[]): Promise<string[]> {
 const people = arg("only", [...ORDER, "partner"].join(",")).split(",") as Speaker[];
 const all = await Promise.all(people.flatMap((p) => library(p)).filter((p) => !p.blank || p.rank <= Number(arg("rank", "2"))).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
 type Job = Piece & { hash: string };
+// Just the lines in a file, whatever their rank: [{ "person": "gym", "text": "..." }]
+const list = arg("list", "");
+if (list) {
+  const want = new Set((JSON.parse(readFileSync(list, "utf8")) as { person: string; text: string }[]).map((l) => `${l.person}|${l.text}`));
+  all.splice(0, all.length, ...(await Promise.all(people.flatMap((p) => library(p)).filter((p) => want.has(`${p.person}|${p.text}`)).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })))));
+}
 const sum = (list: Piece[]) => `${list.length.toLocaleString("en-GB")} clips, ${list.reduce((n, p) => n + letters(p), 0).toLocaleString("en-GB")} letters`;
 for (const p of people) { const mine = all.filter((x) => x.person === p); console.log(`${p}: ${sum(mine.filter((x) => !x.blank))} with no blank. ${sum(mine.filter((x) => x.blank))} with one.`); }
 console.log(`Altogether: ${sum(all)}. Spent so far: ${spent.toLocaleString("en-GB")} of ${CEILING.toLocaleString("en-GB")}.`);
