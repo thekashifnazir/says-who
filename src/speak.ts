@@ -5,11 +5,15 @@ import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 
 /** Their real voice. The words are on the screen already, so if it isn't here soon they mumble that line instead. */
 
-/** What the server's said about a line's recordings. `line` is where it comes in the chat, and one past the end for the last words. */
-export type Voice = { line: number; coming: boolean; clips: string[] } | null;
+/**
+ * What the server's said about a line's recordings, in order, with a gap for any still being made.
+ * `line` is where it comes in the chat, and one past the end for the last words.
+ */
+export type Voice = { line: number; coming: boolean; clips: (string | null)[] } | null;
 export type Talk = GameView & { voice?: Voice };
 
-export const SOON = 1200; // milliseconds from the words to the voice
+export const SOON = 1800; // milliseconds from the words to the voice. It's nearly always quicker
+const NEXT = 1500; // how long he'll pause for his next sentence before he gives up on it
 const GAP = 0.22; // seconds between one sentence and the next
 const LOUD = 0.11; // how loud a clip's made, near enough, whoever recorded it
 
@@ -33,69 +37,83 @@ export function evenOut(sound: Float32Array): number {
   return n ? Math.min(3, LOUD / Math.sqrt(sum / n), 0.95 / peak) : 1;
 }
 
-/** Plays them one after the other. Finishes when they do, or when somebody says hush. */
-async function play(audio: AudioContext, out: AudioNode, list: AudioBuffer[]): Promise<void> {
-  const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) };
-  fade.connect(node).connect(out);
-  let at = audio.currentTime + 0.03;
-  const sources = list.map((buffer) => {
-    const source = new AudioBufferSourceNode(audio, { buffer });
-    source.connect(new GainNode(audio, { gain: evenOut(buffer.getChannelData(0)) })).connect(fade);
-    source.start(at);
-    at += buffer.duration + GAP;
-    return source;
-  });
-  await new Promise<void>((done) => {
-    const { started, finished } = takeOver(() => {
-      clearTimeout(timer);
-      unmeter(mine);
-      fade.gain.setTargetAtTime(0, audio.currentTime, 0.015);
-      setTimeout(() => { for (const s of sources) s.stop(); node.disconnect(); }, 90);
-      done();
-    });
-    const timer = setTimeout(finished, (at - GAP - audio.currentTime) * 1000 + 60);
-    metered(mine);
-    started();
-  });
-}
-
-type Waiting = { line: number; tell: (voice: NonNullable<Voice>) => void };
-let waiting: Waiting | null = null;
-let latest: { code: string; voice: NonNullable<Voice> } | null = null;
-/** The server's news about the voice. It can come with the line, or a moment after. */
+type Good = NonNullable<Voice>;
+let latest: { code: string; voice: Good } | null = null;
+const waiting = new Set<() => void>();
+/** The server's news about the voice. It can come with the line, or a bit at a time after it. */
 export function heard(code: string, voice: Voice | undefined) {
-  if (!voice || voice.coming) return;
+  if (!voice) return;
   latest = { code, voice };
   const on = speakers();
-  if (on) for (const url of voice.clips) void fetched(url, on.audio).catch(() => {}); // a head start
-  if (waiting?.line === voice.line) waiting.tell(voice);
+  if (on) for (const url of voice.clips) if (url) void fetched(url, on.audio).catch(() => {}); // a head start
+  for (const look of [...waiting]) look();
+}
+
+/** One sentence's recording, as soon as it's here. Null if it isn't coming, or not soon enough. "end" if there isn't one. */
+function sentence(code: string, line: number, at: number, audio: AudioContext, ms: number): Promise<AudioBuffer | null | "end"> {
+  return new Promise((done) => {
+    const settle = (x: AudioBuffer | null | "end") => { clearTimeout(timer); waiting.delete(look); done(x); };
+    const timer = setTimeout(() => settle(null), ms);
+    const look = () => {
+      if (latest?.code !== code || latest.voice.line !== line) return;
+      const { clips, coming } = latest.voice, url = clips[at];
+      if (url) { waiting.delete(look); fetched(url, audio).then(settle, () => settle(null)); }
+      else if (at >= clips.length) settle(at ? "end" : null);
+      else if (!coming) settle(null);
+    };
+    waiting.add(look);
+    look();
+  });
 }
 
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
 export async function speak(game: Talk, line: number, text: string, mood: Mood): Promise<void> {
   const { code, person } = game, on = speakers();
   hush();
-  waiting = null;
   if (isListening()) return;
-  const instead = () => { if (!isListening()) return mumble(text, person, mood); };
   // With the sound off there's nothing to fetch, but the mouth still moves.
-  if (!on || game.mode === "friend" || (!game.voice && latest?.code !== code)) return await instead();
-  let stopped = false;
-  const { finished } = takeOver(() => { stopped = true; });
-  const list = await Promise.race([
-    new Promise<null>((no) => setTimeout(() => no(null), SOON)),
-    new Promise<NonNullable<Voice>>((yes) => { if (latest?.code === code && latest.voice.line === line) yes(latest.voice); else waiting = { line, tell: yes }; })
-      .then(async ({ clips }) => (clips.length ? await Promise.all(clips.map((url) => fetched(url, on.audio))) : null)).catch(() => null),
-  ]);
-  if (stopped || isListening()) return finished();
-  waiting = null;
-  await (list ? play(on.audio, on.out, list) : instead());
+  if (!on || game.mode === "friend" || latest?.code !== code) return await mumble(text, person, mood);
+  const { audio, out } = on;
+  let stopped = false, stop = () => {};
+  const { started, finished } = takeOver(() => { stopped = true; stop(); });
+  const first = await sentence(code, line, 0, audio, SOON);
+  if (stopped) return;
+  if (isListening()) return finished();
+  if (!first || first === "end") { finished(); return await mumble(text, person, mood); }
+
+  // Now he's started, he says as much as turns up, and doesn't change voice halfway.
+  const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) };
+  fade.connect(node).connect(out);
+  const sources: AudioBufferSourceNode[] = [];
+  let quit = () => {};
+  const over = new Promise<void>((yes) => { quit = yes; });
+  stop = () => {
+    unmeter(mine);
+    fade.gain.setTargetAtTime(0, audio.currentTime, 0.015);
+    setTimeout(() => { for (const s of sources) s.stop(); node.disconnect(); }, 90);
+    quit();
+  };
+  metered(mine);
+  started();
+  let at = audio.currentTime + 0.03;
+  for (let n = 0, buffer: AudioBuffer | null | "end" = first; buffer && buffer !== "end" && !stopped; ) {
+    const source = new AudioBufferSourceNode(audio, { buffer });
+    source.connect(new GainNode(audio, { gain: evenOut(buffer.getChannelData(0)) })).connect(fade);
+    at = Math.max(at, audio.currentTime + 0.02);
+    source.start(at);
+    sources.push(source);
+    at += buffer.duration + GAP;
+    // Ask for the next one straight away, so it's lined up before this one ends.
+    buffer = await Promise.race([sentence(code, line, ++n, audio, (at - audio.currentTime) * 1000 + NEXT), over.then(() => null)]);
+  }
+  if (!stopped) await Promise.race([over, new Promise((yes) => setTimeout(yes, (at - GAP - audio.currentTime) * 1000 + 60))]);
+  finished();
 }
 
 /** Says each new line once. Give it the whole game each time it changes. */
 export function useTheirVoice(game: Talk) {
   const { code, lines, voice } = game, count = lines.filter((l) => l.who === "them").length, said = useRef(0);
-  useEffect(() => heard(code, voice), [code, voice?.line, voice?.coming]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => heard(code, voice), [code, voice]);
   useEffect(() => {
     if (count <= said.current) return;
     said.current = count;
@@ -107,7 +125,7 @@ export function useTheirVoice(game: Talk) {
 /** The last words, once the game's over. Being rumbled is already a line in the chat. */
 export function useLastWords(game: Talk, live: boolean, text: string, mood: Mood) {
   const { code, lines, voice, ending } = game;
-  useEffect(() => heard(code, voice), [code, voice?.line, voice?.coming]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => heard(code, voice), [code, voice]);
   useEffect(() => {
     if (live) void speak(game, ending?.how === "caught" ? lines.length - 1 : lines.length, text, mood);
     return hush;

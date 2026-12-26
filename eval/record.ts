@@ -68,7 +68,7 @@ async function hear(list: string[]): Promise<string[]> {
 }
 
 const people = arg("only", ORDER.join(",")).split(",") as PersonId[];
-const all = await Promise.all(people.flatMap((p) => library(p)).map(async (p) => ({ ...p, hash: await filed(p.person, "library", p.text) })));
+const all = await Promise.all(people.flatMap((p) => library(p)).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
 type Job = Piece & { hash: string };
 const sum = (list: Piece[]) => `${list.length.toLocaleString("en-GB")} clips, ${list.reduce((n, p) => n + letters(p), 0).toLocaleString("en-GB")} letters`;
 for (const p of people) { const mine = all.filter((x) => x.person === p); console.log(`${p}: ${sum(mine.filter((x) => !x.blank))} with no blank. ${sum(mine.filter((x) => x.blank))} with one.`); }
@@ -92,9 +92,17 @@ console.log(`To do: ${sum(todo)}. ${todo.filter((p) => existsSync(path(p.hash)))
 
 let stop = "", filedNow = 0, bad = 0, trouble = 0;
 process.on("SIGINT", () => { stop = "Stopped."; });
-const CROWD = on("prod") ? 30 : 12;
+const CROWD = on("prod") ? 30 : 24, MOST_AT_ONCE = Number(arg("at-once", "12"));
+let atOnce = 4; // up four at a time while they're happy, and down by half if they say it's too many
 let turn: Promise<unknown> = Promise.resolve();
-/** One lot at a time, and the server does four at once. */
+/** The server does four at once, so a few of these together is how it goes faster. */
+async function recorded(lot: Job[]) {
+  const fours = Array.from({ length: Math.ceil(lot.length / 4) }, (_, i) => lot.slice(i * 4, i * 4 + 4)), out: (string | { error: string })[][] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: atOnce / 4 }, async () => { for (let i = next++; i < fours.length; i = next++) out[i] = await server("speech:record", { lines: fours[i]!.map((p) => ({ person: p.person, text: `[${p.tag}] ${p.text}` })) }); }));
+  return out.flat();
+}
+/** One lot at a time. */
 const queued = <T>(work: () => Promise<T>): Promise<T> => { const mine = turn.then(work); turn = mine.catch(() => {}); return mine; };
 async function crowd(jobs: Job[]) {
   let need = jobs.filter((p) => !existsSync(path(p.hash)));
@@ -103,7 +111,9 @@ async function crowd(jobs: Job[]) {
     if (spent + cost > CEILING) { stop = `That's the ceiling: ${spent.toLocaleString("en-GB")} letters.`; return; }
     if (on("prod")) { stop = "Some aren't on this Mac yet. Record on practice first."; return; }
     spent += cost;
-    const lot = need, got = await queued(() => server<(string | { error: string })[]>("speech:record", { lines: lot.map((p) => ({ person: p.person, text: `[${p.tag}] ${p.text}` })) })).catch((e: unknown) => { spent -= cost; throw e; });
+    const lot = need, got = await queued(() => recorded(lot)).catch((e: unknown) => { spent -= cost; throw e; });
+    const many = got.some((g) => typeof g !== "string" && g.error.includes("429"));
+    atOnce = many ? 4 : Math.min(MOST_AT_ONCE, atOnce + 4);
     const again: Job[] = [], raw = (p: Job) => `${SHELF}/raw/${p.hash}.mp3`, came = need.filter((_, i) => typeof got[i] === "string");
     need.forEach((p, i) => { const sound = got[i]; if (typeof sound === "string") writeFileSync(raw(p), Buffer.from(sound, "base64")); });
     const words = await hear(came.map(raw));
@@ -136,7 +146,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
       if (++trouble > 6) stop = "The server keeps saying no.";
       await new Promise((r) => setTimeout(r, 5000));
     }
-    console.log(`${filedNow} filed, ${bad} wouldn't come right, ${todo.length} to go. ${spent.toLocaleString("en-GB")} letters. ${Math.round((Date.now() - began) / 1000)}s`);
+    console.log(`${filedNow} filed, ${bad} wouldn't come right, ${todo.length} to go. ${spent.toLocaleString("en-GB")} letters. ${atOnce} at once. ${Math.round((Date.now() - began) / 1000)}s`);
   }
 }));
 console.log(stop || "All done.");
