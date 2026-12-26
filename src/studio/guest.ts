@@ -4,7 +4,7 @@
  * numbers that were picked by chance, and nothing in here knows what anybody does for a living.
  */
 import * as T from "three";
-import type { GuestLook } from "../../shared/guest";
+import { kind, type GuestLook } from "../../shared/guest";
 import { CREAM, HAIR, heart, loves, mix, NOSE, other as second, PLAIN, scribble, SKIN, TOP } from "../guestpaint";
 import { cloth, hold, Limb, type Looks, type Now, type Pose, printed, trunk } from "./body";
 import { Face, type Build, type Surf } from "./face";
@@ -226,7 +226,7 @@ function pet(kind: Exclude<GuestLook["pet"], "none">, n: number, pocket: number)
 const CLAY = 0xb9c1f2;
 /** What a guest's made of. Without a look it's somebody in clay: a shape behind the glass that could still be anyone. */
 export function guest(seen?: GuestLook, she = false): Looks {
-  const k = seen ?? PLAIN, limbs = new T.Group(), torso = new T.Group(), head = new T.Group(), front = new T.Group(), n = k.skin * 7 + k.hairColour * 5 + k.topColour * 3 + k.head.length + k.hair.length * 2 + k.holds.length, skin = SKIN[k.skin]!, locks = HAIR[k.hairColour]!, c = TOP[k.topColour]!, two = second(k), love = loves(k);
+  const k = seen ? kind(seen) : PLAIN, limbs = new T.Group(), torso = new T.Group(), head = new T.Group(), front = new T.Group(), n = k.skin * 7 + k.hairColour * 5 + k.topColour * 3 + k.head.length + k.hair.length * 2 + k.holds.length, skin = SKIN[k.skin]!, locks = HAIR[k.hairColour]!, c = TOP[k.topColour]!, two = second(k), love = loves(k);
   // Four builds, all of them ordinary.
   const [bw, bd, bn, bt] = ({ round: [1.05, 0.78, 2.4, -0.08], tall: [0.95, 0.7, 2.7, 0.04], square: [1.03, 0.73, 2.9, 0.1], pear: [1.03, 0.77, 2.45, -0.12] } as const)[k.head], body = trunk(bw, 1.21, bd, bn, bt), hue = ["#f0503c", "#2742a6", "#1f8a83"][n % 3]!;
   put(front, 0, 1.06, 0); const dress = clothes(k.top, c, body.surf, bw, front, torso);

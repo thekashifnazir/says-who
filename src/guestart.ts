@@ -4,7 +4,7 @@
  * they're recognisably the same person. Nothing's fetched, and three.js isn't needed.
  */
 import type { Ending } from "../shared/game";
-import type { GuestLook } from "../shared/guest";
+import { kind, type GuestLook } from "../shared/guest";
 import { CREAM, HAIR, heart, loves, mix, NOSE, other, scribble, SKIN, TOP } from "./guestpaint";
 
 type C = CanvasRenderingContext2D;
@@ -155,8 +155,8 @@ function clothes(c: C, k: GuestLook, colour: number, body: () => void) {
 }
 
 /** Draws them standing with their feet about here and their head 280 above, at a hundred to one of studio/guest.ts. */
-export function drawGuest(c: C, k: GuestLook, { she = false, mood = "warm" as Mood, legs: long = 95 } = {}) {
-  const h = HEADS[k.head], n = k.skin * 7 + k.hairColour * 5 + k.topColour * 3 + k.head.length + k.hair.length * 2 + k.holds.length, skin = SKIN[k.skin]!, locks = HAIR[k.hairColour]!, colour = TOP[k.topColour]!, two = other(k), love = loves(k), hue = ["#f0503c", "#2742a6", "#1f8a83"][n % 3]!;
+export function drawGuest(c: C, look: GuestLook, { she = false, mood = "warm" as Mood, legs: long = 95 } = {}) {
+  const k = kind(look), h = HEADS[k.head], n = k.skin * 7 + k.hairColour * 5 + k.topColour * 3 + k.head.length + k.hair.length * 2 + k.holds.length, skin = SKIN[k.skin]!, locks = HAIR[k.hairColour]!, colour = TOP[k.topColour]!, two = other(k), love = loves(k), hue = ["#f0503c", "#2742a6", "#1f8a83"][n % 3]!;
   const [bw, bn, bt] = ({ round: [105, 2.4, -0.08], tall: [95, 2.7, 0.04], square: [103, 2.9, 0.1], pear: [103, 2.45, -0.12] } as const)[k.head], covered = !["none", "headband", "goggles"].includes(k.hat), cloth = ({ suit: mix(colour, INK, 0.45), whitecoat: 0xfbfcff, waistcoat: 0xfffdf8, apron: 0xe3ecff, overalls: colour === TOP[7] ? SKY : 0xfffdf8 } as Partial<Record<GuestLook["top"], number>>)[k.top] ?? colour;
   const legs = k.top === "overalls" ? colour : k.top === "suit" || k.top === "waistcoat" ? mix(colour, INK, 0.62) : 0x2a3a78, up = 198 + h.H * 0.99, body = () => blob(c, 0, -106, bw, 121, bn, 0, bt), hips = bw * 0.92;
   c.save();
@@ -191,8 +191,8 @@ export function drawGuest(c: C, k: GuestLook, { she = false, mood = "warm" as Mo
 }
 
 /** Their head and shoulders, filling a square canvas `size` across, for a round button. The background's the button's own. */
-export function portrait(c: C, k: GuestLook, size: number, { she = false, mood = "warm" as Mood } = {}) {
+export function portrait(c: C, look: GuestLook, size: number, { she = false, mood = "warm" as Mood } = {}) {
   // From the top of the hat to under the collar, so a chef's still got his hat on.
-  const tall = { none: 128, headband: 128, goggles: 132, cap: 132, beret: 132, hardhat: 140, trilby: 150, crown: 146, bobble: 172, chef: 186 }[k.hat] + (k.hat === "none" && ["bun", "curly", "rollers", "wisps", "quiff"].includes(k.hair) ? 22 : 0), span = Math.max(tall + 118, HEADS[k.head].W * 2.6 + 14), scale = size / span;
+  const k = kind(look), tall = { none: 128, headband: 128, goggles: 132, cap: 132, beret: 132, hardhat: 140, trilby: 150, crown: 146, bobble: 172, chef: 186 }[k.hat] + (k.hat === "none" && ["bun", "curly", "rollers", "wisps", "quiff"].includes(k.hair) ? 22 : 0), span = Math.max(tall + 118, HEADS[k.head].W * 2.6 + 14), scale = size / span;
   c.save(); c.scale(scale, scale); c.translate(span / 2, span - 118 + 198 + HEADS[k.head].H * 0.99); drawGuest(c, k, { she, mood }); c.restore();
 }

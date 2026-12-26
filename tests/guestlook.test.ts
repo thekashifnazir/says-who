@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import * as T from "three";
-import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, TOPS, type GuestLook } from "../shared/guest";
+import { FACES, HAIRS, HATS, HEADS, HOLDS, PETS, kind, TOPS, type GuestLook } from "../shared/guest";
 import { drawGuest, portrait, type Mood } from "../src/guestart";
 import { loves, other, PLAIN, TOP } from "../src/guestpaint";
 import type { Now } from "../src/studio/body";
@@ -23,6 +23,20 @@ test("what they love is short, plain and in capitals, whatever's sent", () => {
   expect(of("a".repeat(80)).length).toBeLessThanOrEqual(13);
 });
 test("their hat never matches their jumper", () => { for (const topColour of [0, 1, 2, 3, 4, 5, 6, 7] as const) for (const hairColour of [0, 1, 2, 3, 4, 5] as const) expect(other({ ...PLAIN, topColour, hairColour })).not.toBe(TOP[topColour]); });
+
+test("nobody can be mistaken for a real faith or people, and only a hat ever changes", () => {
+  let changed = 0, seen = 0;
+  for (const hair of HAIRS) for (const hat of HATS) for (const face of FACES) for (const top of TOPS) for (const head of HEADS) for (const skin of [0, 1, 2, 3, 4, 5] as const) {
+    const look: GuestLook = { ...PLAIN, hair, hat, face, top, head, skin }, now = kind(look), beard = face === "beard" || face === "stubble", why = `${hair} ${hat} ${face}`; seen++;
+    if (now.hat === "trilby") { expect(beard, why).toBe(false); expect(["long", "wisps", "curly"], why).not.toContain(hair); }
+    if (now.hat === "headband") { expect(beard, why).toBe(false); expect(hair, why).not.toBe("long"); }
+    if (now.hat === "beret") expect(["beard", "stubble", "moustache"], why).not.toContain(face);
+    if (beard && ["long", "wisps", "bun"].includes(hair)) expect(hair === "long" ? ["bobble", "chef"] : ["crown", "bobble", "chef"], why).toContain(now.hat);
+    expect({ ...now, hat }, why).toEqual(look); expect(kind(now)).toEqual(now); expect(now.hat, why).toBe(kind({ ...look, skin: 0 }).hat);
+    if (now.hat !== hat) changed++;
+  }
+  expect(changed / seen).toBeLessThan(0.2); // there's still plenty of variety
+});
 
 test("everybody can be drawn, in every mood, with what they love on them", () => {
   for (const look of all) for (const mood of ["warm", "happy", "fishy", "hurt", "awkward"] as Mood[]) {
