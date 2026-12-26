@@ -2,14 +2,15 @@
 import { lastWords, LOST, pieces } from "../convex/lib/speech.ts";
 import { factOf } from "../shared/clues.ts";
 import { FEELS_LEFT_OUT, FISHY, WHY_CHAT } from "../shared/fishing.ts";
-import type { PersonId } from "../shared/game.ts";
+import type { Mood, PersonId, Speaker } from "../shared/game.ts";
 import { greeting, tell, warned, type Fact } from "../shared/gossip.ts";
+import { FIXED, lovely } from "../shared/met.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 import { CLUES, FORMS, PROP, READY } from "../shared/ready.ts";
 import { pointsAt, ROUND_THE_BACK, stopsShort, SUGGESTED, TIPS, waysToSay } from "../shared/suggested.ts";
 
 /** `rank`: how soon it's worth recording. Lines without a blank come first, then the ones with a name, or a bit of one, in them. */
-export type Piece = { person: PersonId; text: string; tag: string; blank: boolean; rank: number };
+export type Piece = { person: Speaker; text: string; tag: string; blank: boolean; rank: number };
 
 const HOW: Record<PersonId, { plain: string; warm: string; wary: string; gossip: string; proud: string; pleased: string; sorry: string; startled: string }> = {
   neighbour: { plain: "deadpan", warm: "warmly", wary: "suspicious", gossip: "confiding", proud: "proudly", pleased: "delighted", sorry: "hurt", startled: "distracted" },
@@ -51,7 +52,18 @@ const facts = (about: PersonId): Fact[] => [
   ...(["label", "phone", "call", "mug", "tag", "form", "email", "nickname", "others", "card", "song", "namesake", "order", "story"] as const).flatMap((what) => (["trick", "keen"] as const).map((kind) => ({ from: about, kind, what }))),
 ];
 
-export function library(person: PersonId): Piece[] {
+/** The commonest first names in Britain, near enough. Your partner gets introduced to these, or to one of ours. Anybody else is said there and then. */
+export const COMMON = "David John Paul Mark James Andrew Michael Peter Robert Richard Stephen Christopher Simon Daniel Matthew Thomas Kevin Steven Ian William Brian Anthony Gary Alan Philip Susan Sarah Karen Elizabeth Emma Julie Jane Patricia Christine Claire Laura Rebecca Linda Nicola Mary".split(" ");
+const PARTNER: Partial<Record<Mood, string>> = { warm: "delighted, warmly", delighted: "delighted", puzzled: "puzzled, brightly" };
+/** Your partner only has a few, so they're recorded whole. It's one breath: "Oh, hello! Have you two met?" */
+function partners(): Piece[] {
+  const names = new Set([...COMMON, ...ORDER.flatMap((p) => PEOPLE[p].names)]), piece = (text: string, mood: Mood): Piece => ({ person: "partner", text, tag: PARTNER[mood] ?? "warmly", blank: false, rank: 0 });
+  const all = [...FIXED.map((l) => piece(l.text, l.mood)), ...[...names].map((n) => piece(lovely(n), "delighted"))];
+  return [...new Map(all.map((p) => [p.text, p])).values()];
+}
+
+export function library(person: Speaker): Piece[] {
+  if (person === "partner") return partners();
   const who = PEOPLE[person], all = new Map<string, Piece>();
   const add = (lines: string[], feel: Feel, rank: number) => {
     for (const line of lines) for (const whole of filled(line, person)) for (const text of pieces(whole)) {
