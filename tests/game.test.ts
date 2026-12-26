@@ -309,9 +309,9 @@ it("one connection can't use up everybody's answers, and still gets a reply", as
     for (let i = 0; i < 30; i++) await from(ip).action(api.games.say, { code, key, words: "Hi" });
     return (await t.query(api.games.view, { code, key }))!.lines.at(-1)!.text;
   };
-  for (let i = 0; i < 10; i++) expect(await talk("203.0.113.1", sam)).toBe("Hello");
+  for (let i = 0; i < 50; i++) expect(await talk("203.0.113.1", sam)).toBe("Hello");
   expect(await talk("203.0.113.1", kim)).toBe("Without the AI"); // a new browser doesn't help
-  expect(paid).toHaveBeenCalledTimes(300);
+  expect(paid).toHaveBeenCalledTimes(1500);
   expect(await talk("203.0.113.2", jo)).toBe("Hello");
 });
 

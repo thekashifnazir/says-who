@@ -17,8 +17,9 @@ export const limits = new RateLimiter(components.rateLimiter, {
   dayMake: { kind: "fixed window", rate: 200, period: DAY },
   dayLook: { kind: "fixed window", rate: 8, period: DAY },
   monthLook: { kind: "fixed window", rate: 98, period: 30 * DAY },
-  dayReply: { kind: "fixed window", rate: 1500, period: DAY },
-  homeReply: { kind: "fixed window", rate: 300, period: DAY }, // about 30 games: enough for an office full of judges
+  dayReply: { kind: "fixed window", rate: 4000, period: DAY },
+  // 300 wasn't enough: a day of our own testing used up the maker's, and two real players that evening got nothing but stand-in lines.
+  homeReply: { kind: "token bucket", rate: 150, period: HOUR, capacity: 1500 }, // it fills back up, so nobody's stuck with stand-ins till tomorrow
   // A microphone pass does a whole round, or two if the backup's needed. See voice.ts for what this doesn't stop.
   dayListen: { kind: "fixed window", rate: 400, period: DAY },
   homeListen: { kind: "fixed window", rate: 100, period: DAY },
@@ -35,13 +36,17 @@ export const limits = new RateLimiter(components.rateLimiter, {
   /** Used once when Supermemory says there are too many, and then it's left alone for a minute. */
   memoryBusy: { kind: "token bucket", rate: 1, period: 60 * 1000, capacity: 1 },
   memoryAlert: { kind: "fixed window", rate: 1, period: DAY },
+  homeAlert: { kind: "fixed window", rate: 1, period: DAY },
   capAlert: { kind: "fixed window", rate: 1, period: DAY },
 });
 
 /** The connection's cap comes first, so a greedy one doesn't touch the shared one. */
 export async function allowed(ctx: MutationCtx | ActionCtx, what: "Start" | "Reply" | "Listen" | "Speech", count = 1, whose?: string | null): Promise<boolean> {
   const home = whose === undefined ? await connection(ctx) : whose;
-  if (home && !(await limits.limit(ctx, `home${what}`, { key: home, count })).ok) return false;
+  if (home && !(await limits.limit(ctx, `home${what}`, { key: home, count })).ok) {
+    if (what === "Reply" && (await limits.limit(ctx, "homeAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "replies-used-up" }); // stand-ins from here on, so we need to know
+    return false;
+  }
   if ((await limits.limit(ctx, `day${what}`, { count })).ok) return true;
   if (what === "Reply" && (await limits.limit(ctx, "capAlert")).ok) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "replies-used-up" });
   return false;
