@@ -13,7 +13,7 @@ import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
 import { useMusic } from "./music";
-import { Ideas, Notepad, Paper, Real, Street } from "./Notes";
+import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
@@ -108,6 +108,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         {here ? naming.error : chat.error || naming.error}
         {here && (clues.length > 0 || game.heard) && <Notepad clues={clues} heard={game.heard} big />}
         {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
+        {solo && <Peek game={game} away={here} talking={talking} busy={stirs} waiting={thinking || listening} button={folded} />}
         {!here && (solo
           ? <Ideas game={game} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm} onGot={gotIt}
               onPaper={() => { if (read.current || !folded.current) return false; folded.current.click(); return true; }}>{said}</Ideas>
