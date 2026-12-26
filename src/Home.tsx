@@ -70,12 +70,12 @@ export function Home({ go }: { go: Go }) {
   const cards = useQuery(api.games.cards, { key: playerKey() });
   const ours = cards?.filter((c) => (c as AnyCard).person !== "guest") ?? [], theirs = cards?.filter((c) => (c as AnyCard).person === "guest") ?? [];
   const beat = useKnocks(), [who, setWho] = useState<PersonId>(() => window.picked ?? "neighbour");
-  const { he, pitch } = WHO[who], [first, setFirst] = useState(isNew), learn = () => go("/learn");
+  const { he, pitch } = WHO[who], [first] = useState(isNew), learn = () => go("/learn");
   useScene({ ...CLOSED, person: who });
   useMusic(busy ? null : "door"); // the microphone opens as soon as they say yes
   useEffect(() => { void loadPlay().catch(() => {}); }, []);
   // Somebody quick pressed a button before any of this was here.
-  useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer") answer(who); else if (early) setTimeout(() => go(`/${early}`)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const early = window.tapped; delete window.tapped; delete window.picked; if (early === "answer" && !first) answer(who); else if (early === "answer") setTimeout(learn); else if (early) setTimeout(() => go(`/${early}`)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <section className="front welcome">
@@ -86,8 +86,9 @@ export function Home({ go }: { go: Go }) {
           <p>{pitch}</p>
           <Signal />{error}
           <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
-          {first ? <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
-          : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={learn}>How to play</button></div>}
+          {/* The first time, the door opens on the practice round by itself. Nobody has to know they need one, and it has a way past it. */}
+          {first ? <div className="go"><button className="btn main huge" onClick={learn}>Answer the door</button></div>
+          : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={learn}>Tutorial</button></div>}
           <div className="modes"><button className="mode own" onClick={() => go("/who")}><span>Make up <br />your own</span><i aria-hidden="true" /></button><button className="mode pal" onClick={() => go("/friend")}><Pair /><span>Play a <br />friend</span></button></div>
         </div>
       </section>
@@ -96,7 +97,7 @@ export function Home({ go }: { go: Go }) {
           <h2>How it works</h2>
           <ol className="steps">
             <li><b>Be clever.</b> {he === "he" ? "He" : "She"} lets a clue slip.</li>
-            <li><b>Three strikes and the door shuts.</b> Ask for the name, or get it wrong, and that’s one.</li>
+            <li><b>Three strikes and the door shuts.</b> Ask {he === "he" ? "his" : "her"} name, or get it wrong, and that’s one.</li>
             <li><b>Say, “This is…”</b> Wrong name? Gunge.</li>
           </ol>
         </section>

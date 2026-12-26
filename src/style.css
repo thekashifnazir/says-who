@@ -107,10 +107,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .next i { width: 2.4rem; height: 2.4rem; }
 .go { display: flex; justify-content: center; align-items: stretch; gap: 0.5rem; width: 100%; max-width: 25rem; }
 .go .btn:last-child { flex: 0 1 5.4rem; padding: 0.2rem 0.3rem; line-height: 1.08; }
-/* Your first time: a way to be shown, and just the names, so there's one thing to press. */
+/* Your first time: just the names, and one thing to press. */
+.sheet.new .go .huge:last-child { flex: 1; padding: 0.75rem 1rem; }
 .sheet.new .whos span { display: none; }
-.sheet.new .huge { font-size: 1.3rem; line-height: 1.02; white-space: normal; text-wrap: balance; }
-.sheet.new .go .btn:last-child { flex: 0 0 6.6rem; font-size: 0.95rem; }
 /* Somebody else at the door: their hall opens out from the face you tapped. */
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: open-out 0.38s ease-out; mix-blend-mode: normal; }
@@ -417,13 +416,6 @@ main:has(> .back) { padding-top: 0; }
 /* On its side with the keyboard up there's one row, so the way back stands where "This is..." does till it's gone. */
 [data-room="tiny"] .controls:has(.notyet:not(.past)) .this, [data-room="tiny"] .notyet.past { display: none; }
 [data-room="tiny"] .notyet { grid-row: 1; grid-column: 1; font-size: 0.8rem; max-width: 9rem; padding: 0.1rem 0.5rem; }
-[data-h~="short"] .sheet.new .huge { font-size: 1.2rem; }
-@media (min-width: 800px) {
-  .sheet.new .go .btn:last-child { flex: none; }
-  [data-h~="squat"] .sheet.new .go { flex-direction: row; align-items: stretch; }
-  [data-h~="squat"] .sheet.new .huge { font-size: 1.02rem; white-space: normal; padding: 0.2rem; width: auto; }
-  [data-h~="squat"] .sheet.new .go .btn:last-child { flex: 0 0 5.4rem; font-size: 0.82rem; padding: 0.2rem; }
-}
 /* One more line on the first visit, so the page takes a little from the hall floor. */
 @media (max-width: 799px) { .on-home:has(.sheet.new) { --sheet: 20rem; } [data-h~="short"] .on-home:has(.sheet.new) { --sheet: 17.4rem; } .sheet.new .whos:not(.small) i { width: 2.5rem; height: 2.5rem; } }
 /* With the keyboard up there's one row to spare, so while the paper's out it has it. Sideways it has the idea's place too. */

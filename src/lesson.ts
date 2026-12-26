@@ -48,7 +48,7 @@ export function tipOf({ step, asked, tried, blunt, nudge }: Lesson): string {
     case "ask": return blunt ? "Too direct! Hold the button and ask about his parcel." : "Hold the button and talk to him.";
     case "clue": return `${asked === "coach" ? "Teeth" : "K, E, I"}… it’s Keith! Press “I know his name!”`;
     case "guess": return tried.length ? `Not him! It ${asked === "coach" ? "sounds like teeth" : "starts with K, E, I"}. Try again.` : "Hold the button and say his name.";
-    case "right": return "New name now. Ask about his things. Your partner’s two minutes away.";
+    case "right": return "New name, two minutes. Three strikes and the door shuts.";
   }
 }
 /** For anybody who gets it first time, because it's the best bit. */

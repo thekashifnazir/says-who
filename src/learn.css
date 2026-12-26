@@ -1,5 +1,6 @@
 /* How to play. It's the real doorstep, with one yellow note saying what to do next, and nothing on it till it's needed. */
-.learn .skip { font: inherit; font-weight: 700; margin-left: auto; margin-right: 0.4rem; min-height: 44px; padding: 0 0.9rem; color: var(--on-panel); background: var(--panel); border: 3px solid var(--ink); border-radius: 1rem; text-decoration: underline; cursor: pointer; }
+.learn .skip { font: inherit; font-weight: 700; margin-left: auto; margin-right: 0.4rem; min-height: 44px; padding: 0 0.9rem; color: var(--on-panel); background: var(--panel); border: 3px solid var(--ink); border-radius: 1rem; white-space: nowrap; cursor: pointer; }
+@media (max-width: 480px) { .learn .top .skip { font-size: 0.92rem; padding: 0 0.7rem; } .learn .top .brand { font-size: 1rem; line-height: 1.05; max-width: 5.6em; } }
 .learn .tip { position: relative; width: 100%; background: var(--main); color: var(--on-main); border: var(--line); border-radius: 1.1rem; padding: 0.65rem 0.9rem 0.75rem; font-size: 1.25rem; font-weight: 700; line-height: 1.22; text-align: center; text-wrap: balance; outline: none; margin-bottom: 0.45rem; animation: land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
 .learn .tip:not(:last-child)::after { content: ""; position: absolute; left: calc(50% - 0.55rem); bottom: -0.7rem; width: 1rem; height: 1rem; background: inherit; border: solid var(--ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
 /* What you're after, big. Then why, and then the button. */

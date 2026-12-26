@@ -32,12 +32,12 @@ export const How = () => (
   <main className="comic">
     <Back />
     <h1>How it works</h1>
-    <a className="btn main" href="/learn">Show me how, in half a minute</a>
+    <a className="btn main" href="/learn">Tutorial, in half a minute</a>
     <ol className="strip">
       <Bit pic="knock" alt="A man in a paper crown squashes his fist and his face against the glass in your front door. Your doormat says OH NO.">You’ve got about two minutes. The clock stops while he’s talking.</Bit>
       <Bit pic="parcel" you="What’s on the parcel?" them="Just my initial, a big K. It saves on ink." note="Starts with K" alt="He’s on the step with your parcel, delighted to be asked.">Be clever. Get a clue.</Bit>
-      <Bit pic="eyebrow" you="No, really. What’s your name?" them="You’ll be asking me where I live next." brows="up" alt="One of his eyebrows goes up, and the smile goes.">Be clumsy. Three eyebrows and you’re rumbled.</Bit>
-      <Bit pic="paper" you="Nine kittens! Did you see?" them="I’d have it on the front page every single day." brows="down" alt="He’s got The Firecrawl Times up in front of him, and he’s forgotten to be suspicious.">Chat about The Firecrawl Times. Down it comes.</Bit>
+      <Bit pic="eyebrow" you="No, really. What’s your name?" them="You’ll be asking me where I live next." brows="up" alt="One of his eyebrows goes up, and the smile goes.">Ask his name, or get it wrong, and that’s a strike. Three and the door shuts.</Bit>
+      <Bit pic="paper" you="Nine kittens! Did you see?" them="I’d have it on the front page every single day." brows="down" alt="He’s got The Firecrawl Times up in front of him, and he’s forgotten to be suspicious.">Chat about The Firecrawl Times to lose one.</Bit>
       <Bit pic="partner" you="This is… Kevin." alt="Your partner’s right behind him now, bobble hat and all, waiting to be introduced.">Time’s up. Introduce them.</Bit>
       <Bit pic="gunge" alt="Green gunge pours down everything. He just stares at you.">It’s not Kevin.</Bit>
       <Bit pic="card" wide alt="A Christmas card with a very disappointed wheelie bin on it. “Six years. SIX. I’ve watered your tomatoes. Love from Kevin, apparently.” Kevin’s crossed out. “It’s Keith.”">You get a Christmas card either way.</Bit>

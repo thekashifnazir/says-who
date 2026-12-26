@@ -2,7 +2,7 @@
  * Runs inside index.html, before anything else has arrived. It hangs the right picture of the door on the front page
  * that's already written there, and remembers anything you press until the game's ready. Built into the page by vite.config.ts.
  */
-import { hasPlayed, isNew } from "./keys";
+import { isNew } from "./keys";
 import { stillAt } from "./studio/layout";
 
 const root = document.documentElement, img = document.querySelector<HTMLImageElement>("#shell .still");
@@ -26,7 +26,6 @@ else {
     if (!b) return;
     const what = b.dataset.tap!;
     if (what === "sound") { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("sound", on ? "on" : "off"); } catch { /* it'll be on */ } return; }
-    if (what === "played") { hasPlayed(); sheet.classList.remove("new"); hang(window.picked ?? "neighbour"); return; }
     window.tapped = what as "answer" | "friend" | "learn" | "who";
     if (what === "answer") { b.textContent = "Coming…"; b.disabled = true; }
   });

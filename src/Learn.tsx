@@ -114,7 +114,7 @@ function Lesson({ go }: { go: Go }) {
   const quiet = Boolean(mess) || won, name = step === "guess";
   return (
     <section className={`play learn at-${step} ${done ? "done" : ""}`}>
-      <Top go={go}>{!done && <button type="button" className="skip" onClick={() => { hasPlayed(); go("/"); }}>Skip</button>}</Top>
+      <Top go={go}>{!done && <button type="button" className="skip" disabled={busy} onClick={() => { hasPlayed(); answer("neighbour"); }}>I’ve played before</button>}</Top>
       {!quiet && eyebrows > 0 && <div className="tells look-here"><Suspicion level={eyebrows} /></div>}
       {theirs && !done ? <Bubble by="partner" text={theirs === "asking" || theirs === "asked" ? MET.met : MET[theirs]} thinking={false} /> : mess === "gunge" ? null : step === "door" ? <His text={words} /> : <Bubble text={words} thinking={false} lit={now.asked && step === "clue" ? lit(words, GIVES[now.asked]) : undefined} />}
       {step === "door" && <There />}
