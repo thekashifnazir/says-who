@@ -1,0 +1,15 @@
+/* The clock's moved, and why. */
+.path { position: relative; }
+.twisted { position: absolute; z-index: 1; inset: -0.1rem -0.3rem -0.1rem 2.4rem; display: grid; align-content: center; padding: 0 0.6rem; border: 3px solid #14213d; border-radius: 0.7rem; color: #14213d; font-size: 0.88rem; font-weight: 700; line-height: 1.12; text-wrap: balance; animation: twisted 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.twisted.good { background: #83cdff; }
+.twisted.bad { background: #ff6f57; }
+.path:has(.twisted) b { animation: jump 0.45s 2; }
+/* Where the clock's squeezed, it borrows the room next door, or all of its own. */
+[data-room="wide"] .tells, .when { position: relative; }
+[data-room="wide"] .path, .when .path { position: static; }
+[data-room="wide"] .twisted { inset: 0.15rem 0.2rem 0.15rem 3.1rem; }
+.when .twisted, [data-room="wide"] .when .twisted { inset: 0.15rem; font-size: 0.8rem; }
+@keyframes twisted { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
+@keyframes jump { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .twisted, .path:has(.twisted) b { animation: none; } }
+[data-room="wide"] .when .twisted { padding: 0 0.3rem; font-size: 0.72rem; line-height: 1.05; }

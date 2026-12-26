@@ -9,6 +9,9 @@ import { ORDER, PEOPLE } from "../shared/people";
 import { dayOf } from "../shared/smalltalk";
 import { jo, sam, start } from "./helpers";
 
+// Nothing holds your partner up in here, so the clock's the clock. That has its own tests, in arrival.test.ts.
+vi.mock("../shared/arrival", async (real) => ({ ...(await real<typeof import("../shared/arrival")>()), draw: () => null }));
+
 // The brain has its own tests. Here it says what it's told to, when it's told to.
 vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn() }));
 

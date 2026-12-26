@@ -7,6 +7,9 @@ import { NAME_SECONDS, SECONDS, type PersonId } from "../shared/game";
 import { ORDER } from "../shared/people";
 import { jo, sam, start } from "./helpers";
 
+// Nothing holds your partner up in here, so the clock's the clock. That has its own tests, in arrival.test.ts.
+vi.mock("../shared/arrival", async (real) => ({ ...(await real<typeof import("../shared/arrival")>()), draw: () => null }));
+
 vi.mock("../shared/brain", async (real) => ({ ...(await real<typeof import("../shared/brain")>()), answer: vi.fn(), opener: () => "Only me! I've brought your ladder back." }));
 const brain = vi.mocked(answer), WEEK = 7 * 24 * 3600 * 1000;
 const says = (text: string, suspicion = 0) => brain.mockResolvedValueOnce({ text, mood: "chatty", suspicion, slipped: false, trick: "" });

@@ -152,7 +152,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     walk.partner = caught ? 1 : cue.partner; walk.rush = caught; walk.ending = ending; walk.since = since; walk.open = !shut; partner.update(t, dt, p, walk);
     if (bang && !still && gone < 1.7 && Math.floor((gone * 10) / Math.PI) > foot) { foot++; sfx.stomp(Math.min(0.8, gone * 0.45)); }
     if (!squeaked && partner.z > -30 && !shut) { squeaked = true; sfx.gate(); }
-    out!.update(still ? 3 : t, partner.z);
+    out!.update(still ? 3 : t, partner.gate);
     const flash = Math.floor(t * 1.6);
     if (still || flash !== flashed) { flashed = flash; lights.forEach(({ mesh, base }, n) => { base.forEach((c, i) => mesh.setColorAt(i, glow.copy(c).multiplyScalar(still || (flash + i + n) % 3 ? 1 : 0.42))); mesh.instanceColor!.needsUpdate = true; }); }
     if (bits.visible) flutter(dt);
