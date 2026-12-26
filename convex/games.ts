@@ -25,6 +25,14 @@ import { forget, storyFor } from "./news";
 import * as s from "./schema";
 import { asideFor, forPhone, tidyClips, voice } from "./speech";
 
+/**
+ * One round at one front door. The name and the clock are kept here, and `view` decides what each phone's sent.
+ *
+ * Your voice turns into words on your phone (AssemblyAI, src/ears.ts, with a pass from voice.ts), and they arrive at `say`.
+ * `say` asks Claude for an answer through shared/brain.ts, which never sends it his name (tests/never-told.test.ts).
+ * Then `answered` checks it's still wanted, and speech.ts has it read out (ElevenLabs).
+ * The gossip's in memory.ts (Supermemory), the paper's in news.ts (Firecrawl), and how long it all took goes to alerts.ts (Sentry).
+ */
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_GOES = 30; // more than anybody can say in one round, and each one costs money
 const MAX_LINES = 80;

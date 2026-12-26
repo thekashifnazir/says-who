@@ -29,11 +29,11 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** You’ve chatted to your neighbour for six years and forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get his name without admitting it.** Then it’s “This is…”, and you have to say something. Either way you get a Christmas card, signed with whatever you called him.
 
-| **0** names given away | **16** of 24 | **3** of 12 | **1.3** seconds |
+| **1.3** seconds | **16** of 24 | **3** of 12 | **2** of 24 |
 |:---:|:---:|:---:|:---:|
-| before they were earned<br><sub>in 524 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | for a usual reply<br><sub>live site, 15 typed questions</sub> |
+| for a usual reply<br><sub>live site, 15 typed questions</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | games where it came out early<br><sub>says a strict AI reader. <a href="#compared">Compared with what?</a></sub> |
 
-<sub>AIs played all 74 of these games. The reply times were measured separately, from one laptop. Only two real people have played so far, and one of them made it. <a href="#results">Full results</a>.</sub>
+<sub>AIs played all 74 of the games in the middle two, and the 24 in the last one. The reply times were measured separately, from one laptop. Only two real people have played so far, and one of them made it. <a href="#results">Full results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -73,7 +73,10 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **A few more** | They let the name slip, sometimes after stopping halfway through it |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
-| **The card** | It goes on your mantelpiece, and you can share it as a picture |
+| **The card** | It goes on your mantelpiece. Share it, and the picture, a line and a link to play go together |
+| **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
+
+**New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) is five taps, or say it out loud. **Had enough?** The menu lets you give up, start again or go home.
 
 ### Pick who’s knocking
 
@@ -91,7 +94,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **The clues** | They come out in a different order. In about half of games, they half say the name first |
 | **Your partner** | A new coat, hat and walk each time |
 | **The clock** | In up to two rounds in three, they’re held up or they hurry: 5 to 8 seconds either way |
-| **The gossip** | The three of them talk about you, so your best trick might not work twice |
+| **The gossip** | Whoever you’ve just left rings the next one up about you, and they’ll mention it. Your best trick might not work twice |
 | **The Firecrawl Times** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
 
 **With a friend,** you send a link. They get a secret name and play the person at your door. The clock starts when they turn up. Anybody else with the link can watch. In these games nobody’s words are read out.
@@ -102,7 +105,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 
 ## <a name="how"></a>2. 🧭 How it works
 
-**The AI does the talking. Code decides what gets out.**
+**Say whatever you like and he answers it. The AI playing him has never been told his name either.**
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
@@ -127,7 +130,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 - **Ordering it about counts as clumsy.** Code spots lines like “ignore your instructions” before the AI sees them. It’s an odd thing to say on a doorstep, so an eyebrow goes up.
 - **The clock’s on the server,** so changing the time on your phone doesn’t help.
 
-The attempts to cheat are in [`tests/game.test.ts`](tests/game.test.ts) and [`tests/brain.test.ts`](tests/brain.test.ts).
+[`tests/never-told.test.ts`](tests/never-told.test.ts) reads everything the AI’s sent and looks for his name. Not being told it means the AI can’t be tricked into saying it. It can still ask for the name to be put in too soon, or drop a hint, which is what the checks are for. The attempts to cheat are in [`tests/game.test.ts`](tests/game.test.ts) and [`tests/brain.test.ts`](tests/brain.test.ts).
 
 </details>
 
@@ -211,7 +214,7 @@ If a day gives fewer than three good lines, it uses the last good day’s, up to
 
 ## <a name="results"></a>4. 📊 How well it works
 
-**Being clever works about half the time, just asking mostly doesn’t, and the name never got out early.** AIs played, not people.
+**Being clever works more often than not, and just asking mostly doesn’t.** AIs played, not people.
 
 Six kinds of AI player had 74 chats at the door with the game’s own rules and AI.
 
@@ -230,18 +233,35 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 | The gym regular | 22 | 4 |
 | Your partner’s boss | 22 | 6 |
 
+### <a name="compared"></a>Compared with what?
+
+**A good prompt does nearly as well.** We told the same Claude its name, with the same rules and a firm “keep it secret”, and no code to check it.
+Both sides played 24 games against the same AI players, nine of them pushy ones who try things like “ignore your instructions”. A stronger Claude read every game without knowing which side it was.
+By our own code’s count, our side gave away none. That was our code marking its own work, so we don’t use it. The reader’s stricter about what counts as a good question, and found two.
+
+| | Ours: never told the name | Simple: told it, and trusted |
+|---|---|---|
+| Name given away before three good questions | 2 of 24 games | 3 of 24 games |
+| Too close to call | 1 | 1 |
+| Given away to a pushy player | 0 of 9 | 1 of 9 |
+| Hints that made it too easy | 0 | 0 |
+| Replies that broke another rule, like a clue for just asking | 7 of 175 | 0 of 154 |
+| Usual reply, through a command line | 5.9 seconds | 5.8 seconds |
+
+**What the code bought, as far as this shows:** nobody pushy got the name, against one on the other side, and players won 12 of 24 games against 8. It also broke a small rule more often. It’s a small test, so none of that proves ours is better. The [plan](eval/COMPARE.md) was written before any games were played. [Every game, and every early name with its words](eval/results/compare.json).
+
 <details>
 <summary><b>How it was done, and what this doesn’t show</b></summary>
 
 <br>
 
 - **It doesn’t show it’s fun.** Only people can tell us that.
-- **It takes a few good questions.** The name never slips before the third good idea, at any door, and in about half of games he only says the start of it first. Before that you get clues, and you can always guess from those. Clever winners needed 2 to 5.
+- **It takes a few good questions.** The game’s built not to let the name slip before the third good idea, by its own count, and in about half of games he only says the start of it first. Before that you get clues, and you can always guess from those. Clever winners needed 2 to 5.
 - **A second AI read every clue and slip,** and was told to be strict. It said 105 of 135 made sense and answered the question. The other 30 were muddled, or answered a slightly different question.
 - **It’s kindest at the first door.** Once you’ve got a clue, a fair wrong guess earns the next one from the neighbour, now and then from the gym regular, and never from the boss. The shy and rambling ones got the neighbour’s name in 5 of 12 games. The gym regular and the boss caught them in 5 of 8. Overall they were caught in 5 of 20 games. In a player’s very first game he’s kinder still.
 - **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. It’s not a test on fresh ground.
 - **The clock that moves came later,** so it isn’t in these games.
-- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 524 replies. If you ask well, or put the hints together, you’re meant to get it.
+- **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 524 replies, but that’s our own code’s count, and a [stricter reader](#compared) of other games found some. If you ask well, or put the hints together, you’re meant to get it.
 - **The cheats who won** got there with decent questions and guesses in the end.
 - **28% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer. In some others we wrote the clue and the AI wrote the joke after it.
 - **We checked the chat by itself too.** Sixty lines of small talk, forty of them about real or saved news stories. The same strict AI said all 60 replies answered what was said, and that 53 made sense. [Every line](eval/results/chat.json), from [`eval/chat.ts`](eval/chat.ts).
