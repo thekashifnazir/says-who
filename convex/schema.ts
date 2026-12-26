@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { CAST_IDS } from "../shared/cast.ts";
 
 export const person = v.union(v.literal("neighbour"), v.literal("gym"), v.literal("boss"));
 export const mood = v.union(v.literal("warm"), v.literal("chatty"), v.literal("proud"), v.literal("puzzled"), v.literal("suspicious"), v.literal("hurt"), v.literal("delighted"));
@@ -7,6 +8,8 @@ export const line = v.object({ who: v.union(v.literal("you"), v.literal("them"))
 export const how = v.union(v.literal("right"), v.literal("wrong"), v.literal("caught"), v.literal("silent"));
 export const phase = v.union(v.literal("waiting"), v.literal("door"), v.literal("introduce"), v.literal("over"));
 export const speaker = v.union(person, v.literal("partner"));
+/** Anybody with a voice, and that's the cast too. */
+export const voiced = v.union(speaker, ...CAST_IDS.map((id) => v.literal(id)));
 /** One thing somebody noticed. `what` is off one of our own lists, or a word from the news. Never what a player typed. */
 export const fact = v.object({
   from: person, what: v.string(),
@@ -109,7 +112,7 @@ export default defineSchema({
   gossip: defineTable({ key: v.string(), fact, sent: v.boolean(), told: v.boolean() }).index("by_key", ["key"]),
 
   /** Recordings of things they say. The hash is of the person, voice and words, and never leaves the server. See speech.ts. */
-  clips: defineTable({ hash: v.string(), person: speaker, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
+  clips: defineTable({ hash: v.string(), person: voiced, file: v.id("_storage"), keep: v.boolean(), used: v.number() })
     .index("by_hash", ["hash"])
     .index("by_keep_and_used", ["keep", "used"]),
 
