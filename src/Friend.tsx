@@ -104,7 +104,7 @@ export function Hider({ game, go }: { game: GameView; go: Go }) {
         {here ? <p className="waiting">They’re about to introduce you. Look hopeful.</p> : <>
           {last && <p className="sr">You said: {last.text}</p>}
           <div className="dodges" role="group" aria-label="Ready-made dodges">{[0, 1, 2].map((i) => DODGES[(from + i) % DODGES.length]!).map((d) => <button key={d} className="btn" disabled={busy} onClick={() => void send(d)}>{d}</button>)}</div>
-          <TalkBox label="Hold or tap to talk" placeholder="Your reply" send="Say it" wait={offline ? NO_SIGNAL : busy ? "One second…" : undefined} onSay={send} />
+          <TalkBox label="Hold to talk" placeholder="Your reply" send="Say it" wait={offline ? NO_SIGNAL : busy ? "One second…" : undefined} onSay={send} />
         </>}
       </div>
     </section>

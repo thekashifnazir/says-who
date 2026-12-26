@@ -14,4 +14,5 @@
 [data-h~="squat"] .menu > div { grid-template-columns: 1fr 1fr; gap: 0.4rem 0.6rem; padding: 0.5rem 0.8rem 0.8rem; }
 [data-h~="squat"] .menu { width: min(34rem, calc(100% - 2rem)); }
 [data-h~="squat"] .menu :is(h2, p, .error, .tucked) { grid-column: 1 / -1; margin: 0; } [data-h~="squat"] .menu :is(h2, p) { font-size: 1.1rem; }
+[data-h~="squat"] .menu .btn.main:has(+ .tucked) { grid-column: 1 / -1; }
 [data-h~="squat"] .menu .btn { min-height: 44px; padding-block: 0.3rem; font-size: 1rem; }

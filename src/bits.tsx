@@ -108,13 +108,17 @@ export function Suspicion({ level, wondering = false, spared = false, he = "he" 
   );
 }
 
+const SAID = 9000; // milliseconds
 /** Just the seconds. Your partner coming up the path is the rest of the clock. A pause sign on it means it's waiting for whoever's talking. */
-export function Clock({ left, stopped = false, here = false, whose = "your", children }: { left: number; stopped?: boolean; /** Your partner's arrived, so it only shows at the very end. */ here?: boolean; whose?: "your" | "their"; children?: ReactNode }) {
+export function Clock({ left, stopped = false, here = false, whose = "your", green = false, children }: { /** They're new, so it says what it's counting. */ green?: boolean; left: number; stopped?: boolean; /** Your partner's arrived, so it only shows at the very end. */ here?: boolean; whose?: "your" | "their"; children?: ReactNode }) {
   const arrived = `${whose === "your" ? "Your" : "Their"} partner’s here`, quiet = here && left > LAST;
+  const [long, setLong] = useState(green);
+  useEffect(() => { const t = setTimeout(() => setLong(false), SAID); return () => clearTimeout(t); }, []);
   const call = here ? (quiet ? `${arrived}. Take your time.` : "Ten seconds.") : left > 0 && left <= 10 ? "Ten seconds." : left > 10 && left <= 30 ? "Thirty seconds." : left > 30 && left <= 60 ? `A minute till ${whose} partner’s here.` : "";
   return (
     <div className={`clock ${left <= (here ? LAST : 15) ? "near" : ""} ${quiet ? "quiet" : ""}`}>
       {!quiet && <b role="timer" aria-live="off" aria-label={`${left} seconds left${stopped ? ", stopped while they talk" : ""}`}>{stopped && <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 2v8M8.500 2v8" /></svg>}{left}</b>}
+      {green && !quiet && <small key={String(long)} className="pop" aria-hidden="true">{long && !here ? `seconds till ${whose} partner’s here` : "secs"}</small>}
       {children}
       <span className="sr" aria-live="polite">{call}</span>
       <Twisted />

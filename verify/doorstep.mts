@@ -95,7 +95,7 @@ try {
     if (session.platform === "ios") await press("Allow");
     else { await press("Allow this time"); await pressIfAsked("Only this time"); }
   }
-  await press("Type instead");
+  await press("The small keyboard button on the right-hand end of the big talk button");
   const question = "What does it say on that parcel?";
   await type(question);
   // An iPhone simulator can lose the first thing that's typed, while its keyboard's still arriving.

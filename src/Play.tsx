@@ -7,7 +7,7 @@ import { against, beaten, secs, took, toSpare } from "./best";
 import { useFilmAsking, useFilmEnding, useFilmFall } from "./clip";
 import { nameTime, useClock } from "./clock";
 import { begun, useHisFace } from "./falls";
-import { Note, useStillGoing } from "./Naming";
+import { LANDS, Note, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
 import { Again, Bulb, Chats, News, Else, Pair } from "./icons";
@@ -129,13 +129,13 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const [answered, setAnswered] = useState(false), count = useRef(game.lines.length);
   useEffect(() => {
     if (count.current === game.lines.length) return;
-    count.current = game.lines.length; if (game.lines.at(-1)?.who !== "them" || !solo) return;
+    count.current = game.lines.length; if (game.lines.at(-1)?.who !== "them") return;
     setAnswered(true); const t = setTimeout(() => setAnswered(false), 2500); return () => clearTimeout(t);
-  }, [game.lines.length, solo]);
-  const said = !here && yours && (game.thinking || answered || !solo);
+  }, [game.lines.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const said = !here && yours && (game.lines.at(-1)?.who === "you" || answered);
   // Everything else turns up when it's needed, one at a time, and there's one place for whatever's passing.
   const [folding, setFolding] = useState(false), openPaper = () => setOpen("paper"), { want, ask, hint } = useHint({ game, busy: stirs, waiting: waiting || here || !solo, typing, green, onStart: (words) => setBegin({ words }), onPaper: openPaper });
-  const known = role === "you" && !here && (solo ? notes > 0 : game.goes > 0), [knows, setKnows] = useState(false), { tip, seen } = useTip({ clues: notes, suspicion: game.suspicion, know: knows, name: here && solo && !asking });
+  const [noted, setNoted] = useState(notes), known = role === "you" && !here && (solo ? notes > 0 && noted > 0 : game.goes > 0), [knows, setKnows] = useState(false), { tip, seen } = useTip({ clues: notes, suspicion: game.suspicion, know: knows, name: here && solo && !asking });
   const turns = useArrivals([["brows", solo && game.suspicion > 0], ["know", known], ["tip", solo && tip !== null && !said && !waiting && !folding], ["hint", want && !said && !tip && !folding && !here && solo]], green ? GENTLY : GAP);
   const passing = said ? "said" : folding ? "paper" : turns.has("tip") ? "tip" : turns.has("hint") ? "hint" : "";
   useEffect(() => { setKnows(turns.has("know")); }); // the tip about it waits till it's there
@@ -143,15 +143,15 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   // A clue's a moment: his words that gave it away light up, and it comes out of the bubble.
   const newest = heard ?? clues.at(-1), [lit, setLit] = useState<{ text: string; at: [number, number] } | null>(null), had = useRef(notes);
   useEffect(() => {
-    if (notes > had.current && theirs && newest) { const at = gave(theirs.text, newest); setLit(at && { text: theirs.text, at }); turns.took(); }
-    had.current = notes;
+    if (notes > had.current && theirs && newest) { const at = gave(theirs.text, newest); setLit(at && { text: theirs.text, at }); turns.took(LANDS); }
+    had.current = notes; setNoted(notes); // its button waits till it's landed
   }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
   const words = themOf(game), plainly = here && !asking && role === "you" && !fell;
   return (
     <section className="play">
       <Top go={go} menu={<Menu game={game} go={go} button={corner} known={role === "you" && !here && !turns.has("know") ? gotIt : undefined} tucked={[
         ...(solo && !here ? [{ icon: <Bulb />, words: "Give me a hint", onClick: ask }] : []), { icon: <Chats />, words: "Chat so far", onClick: () => setOpen("chat") }, ...(paper && !here ? [{ icon: <News />, words: "The Firecrawl Times", onClick: openPaper }] : []),
-      ]} />}><Clock left={left} stopped={stopped && !here} here={here}>{solo && <Suspicion level={here ? 0 : turns.has("brows") ? game.suspicion : 0} spared={game.spared && !here} he={he} />}</Clock></Top>
+      ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && <Suspicion level={here ? 0 : turns.has("brows") ? game.suspicion : 0} spared={game.spared && !here} he={he} />}</Clock></Top>
       {open === "paper" && paper && <Paper story={paper} he={he} onClose={() => setOpen("")} />}
       {open === "chat" && <Sheet className="before" label="Chat so far" onClose={() => setOpen("")}><h2>Chat so far</h2><ol>{game.lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol></Sheet>}
       {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={thinking} lit={lit?.text === theirs?.text ? lit?.at : undefined} />}
@@ -162,14 +162,14 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         {here ? naming.error : chat.error || naming.error}
         {here && !asking && <h1 ref={title} tabIndex={-1} className={plainly ? "sr" : `this ${fell ?? ""}`} aria-live="assertive">{role !== "you" ? "Time’s up. What’ll they say?" : fell === "cold" ? <><span className="sr">{capital(his)} face has fallen. </span>“…I mean…”</> : fell ? "Yes! That’s it!" : "“This is…”"}</h1>}
         {passing === "said" && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours!.text}</p></div>}
-        {solo && !here && <Peek game={game} free={() => turns.free() && !passing} talking={talking} busy={stirs} waiting={waiting} green={green} button={corner} onCome={(on) => { setFolding(on); if (on) turns.took(); }} onOpen={openPaper} />}
+        {solo && !here && <Peek game={game} free={() => turns.free() && !passing && known === turns.has("know")} talking={talking} busy={stirs} waiting={waiting} green={green} button={corner} onCome={(on) => { setFolding(on); if (on) turns.took(); }} onOpen={openPaper} />}
         {passing === "tip" && tip && <p className={`tell pop ${tip}`} role="status">{TIPS[tip].replace("{He’s}", capital(words.hes)).replace("{him}", words.him).replace("{his}", his)}</p>}
         {passing === "hint" && hint}
         {here && cut && !passing && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
         {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Find out ${his} name. Don’t ask ${words.him}.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : <TalkBox stage={here ? "name" : "chat"} chose={chose === code} hurry={hurry} send="Say it" nudge={green && !here && game.goes === 0} onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
-              label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${capital(his)} name`}
+              label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${capital(his)} name`}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : asking ? "Your partner’s here…" : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words, listened: tookToHear() ?? undefined }))} />}
         {here && role === "you" && game.before && <button type="button" className={`link notyet ${sorry ? "" : "past"}`} disabled={naming.busy || !sorry} onClick={() => { setChose(""); setCut(""); void naming.run(() => notYet({ code, key })); }}>Not yet, back to chatting</button>}

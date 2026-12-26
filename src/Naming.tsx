@@ -15,7 +15,9 @@ export function split(clue: string): [small: string, big: string, after: string]
   return count ? ["", count[1]!, count[2]!] : ["", clue, ""];
 }
 
-const HOLDS = 1500; // milliseconds in the middle of the screen, before it drops
+const HOLDS = 1500; // milliseconds under his chin, before it drops
+/** From his bubble to its place, in milliseconds. */
+export const LANDS = 380 + HOLDS + 300;
 /**
  * What you've found out, on a sticky note right over where you answer, from the first clue to the end. Each new one comes out of
  * his bubble, big, stays long enough to read just under his chin, and drops to its place. `aim` keeps the place till there's something to put in it.

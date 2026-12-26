@@ -17,6 +17,8 @@
 .clock.quiet:not(:has(.worry, .twisted)) { visibility: hidden; }
 .clock b { display: inline-flex; align-items: center; gap: 0.25rem; font: 400 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .clock b svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: #2742a6; stroke-width: 2.6; stroke-linecap: round; }
+.clock small { max-width: 7.4rem; margin-left: -0.2rem; font-size: 0.82rem; font-weight: 700; line-height: 1.08; text-align: left; }
+.clock:has(.worry, .twisted) small { display: none; }
 .clock.near b { color: #c02c14; }
 .clock .worry { width: auto; max-width: 8.4rem; padding-left: 0.55rem; border-left: 3px solid #c9d1ea; text-align: left; font-size: 0.8rem; }
 .clock .worry span { justify-content: flex-start; margin: 0; }
