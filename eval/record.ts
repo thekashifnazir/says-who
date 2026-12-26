@@ -13,7 +13,7 @@ import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { filed } from "../convex/lib/speech.ts";
 import type { PersonId } from "../shared/game.ts";
-import { ORDER } from "../shared/people.ts";
+import { ORDER, PEOPLE } from "../shared/people.ts";
 import { sameName } from "../shared/names.ts";
 import { letters, library, type Piece } from "./lines.ts";
 
@@ -36,19 +36,22 @@ async function server<T>(name: string, args: object): Promise<T> {
   return JSON.parse(stdout.trim() || "null") as T;
 }
 
-const NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve".split(" ");
+const NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+const CAST = new Set(ORDER.flatMap((p) => PEOPLE[p].names.map((n) => n.toLowerCase())));
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\b\d+\b/g, (n) => NUMBERS[Number(n)] ?? n).replace(/['’]/g, "").replace(/\bok\b/g, "okay").replace(/\balright\b/g, "all right").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 /** The share of words that came back. Names and single letters are spelt all sorts of ways, so near enough will do. */
 export function matches(want: string, got: string): number {
   const a = plain(want), b = plain(got), row = Array.from({ length: b.length + 1 }, (_, j) => j);
   if (a.join("") === b.join("")) return 1;
-  const same = (x: string, y: string) => x === y || (x.length > 2 && sameName(y, x)) || (x.length === 1 && y[0] === x);
+  const same = (x: string, y: string) => x === y || (x.length > 2 && sameName(y, x)) || (x.length === 1 && y[0] === x) || (CAST.has(x) && y[0] === x[0] && Math.abs(x.length - y.length) < 3); // "Sariah" is only how Whisper spells Soraya
   for (let i = 1; i <= a.length; i++) {
     let last = row[0]!; row[0] = i;
     for (let j = 1; j <= b.length; j++) { const was = row[j]!; row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, last + (same(a[i - 1]!, b[j - 1]!) ? 0 : 1)); last = was; }
   }
   return 1 - row[b.length]! / Math.max(1, a.length);
 }
+
+const fine = (want: string, got: string) => matches(want, got) >= (plain(want).length < 4 ? 0.5 : 0.75);
 
 /** Trims the ends, levels it and makes it small: 6 KB a second, because the free plan has 1 GB of files and 1 GB of downloads a month. */
 async function level(raw: string, done: string) {
@@ -77,6 +80,8 @@ for (let i = 0; i < all.length; i += 500) gone.push(...(await server<string[]>("
 const wanted = new Set(gone), given = new Map<string, number>();
 for (const l of ledger) if (!l.ok) given.set(l.hash, (given.get(l.hash) ?? 0) + 1);
 const path = (hash: string) => `${SHELF}/${hash}.mp3`;
+// Turned down before, but fine by today's rules. The last go's still here, so there's nothing to pay.
+for (const l of new Map(ledger.map((n) => [n.hash, n])).values()) if (!existsSync(path(l.hash)) && existsSync(`${SHELF}/raw/${l.hash}.mp3`) && fine(l.text, l.heard)) await level(`${SHELF}/raw/${l.hash}.mp3`, path(l.hash));
 /** No blank first, then the most used, taking turns between the three of them. */
 const todo: Job[] = all.filter((p) => wanted.has(p.hash) && (existsSync(path(p.hash)) || (given.get(p.hash) ?? 0) < GOES)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);
 // A taste of everything: so many from each of them, spread from the most used to the least.
@@ -105,7 +110,7 @@ async function crowd(jobs: Job[]) {
     await Promise.all(need.map(async (p, i) => {
       const sound = got[i]!;
       if (typeof sound !== "string") { spent -= letters(p); if (/40[123]/.test(sound.error)) stop = sound.error; if (/429|5\d\d/.test(sound.error)) await new Promise((r) => setTimeout(r, 4000)); again.push(p); return; }
-      const heard = words[came.indexOf(p)] ?? "", ok = matches(p.text, heard) >= (plain(p.text).length < 4 ? 0.5 : 0.75);
+      const heard = words[came.indexOf(p)] ?? "", ok = fine(p.text, heard);
       appendFileSync(LEDGER, `${JSON.stringify({ hash: p.hash, person: p.person, text: p.text, letters: letters(p), ok, heard, go } satisfies Note)}\n`);
       if (ok) await level(raw(p), path(p.hash)); else again.push(p);
     }));
