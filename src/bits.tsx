@@ -1,5 +1,5 @@
 import { useConvexConnectionState } from "convex/react";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CAUGHT } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { mic, prefersTyping } from "./keys";
@@ -14,7 +14,7 @@ export const SetScene = SceneContext.Provider;
 /** Each screen says what the doorstep behind it should be doing. */
 export function useScene(scene: Scene) {
   const set = useContext(SceneContext), now = JSON.stringify(scene);
-  useEffect(() => set(JSON.parse(now) as Scene), [set, now]);
+  useLayoutEffect(() => set(JSON.parse(now) as Scene), [set, now]); // before it's painted, or the page jumps
 }
 
 /** Moves the reading place to whatever's just turned up, if what you pressed has gone. */

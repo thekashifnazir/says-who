@@ -195,6 +195,19 @@ export function takeOver(stop: () => void): { started: () => void; finished: () 
   return { started: () => { if (stopNow === mine) setTalking(true); }, finished: () => { if (stopNow === mine) mine(); } };
 }
 
+type Meter = { node: AnalyserNode; data: Float32Array<ArrayBuffer> };
+let meter: Meter | null = null;
+export const metered = (now: Meter) => { meter = now; };
+export const unmeter = (old: Meter) => { if (meter === old) meter = null; };
+/** How wide their mouth should be, from 0 to 1, from what's coming out of the speakers. Null if it's only a mumble. */
+export function mouth(): number | null {
+  if (!meter) return null;
+  meter.node.getFloatTimeDomainData(meter.data);
+  let sum = 0;
+  for (const x of meter.data) sum += x * x;
+  return Math.min(1, Math.sqrt(sum / meter.data.length) * 5.5);
+}
+
 /** Quiet, please. */
 export const hush = () => stopNow?.();
 

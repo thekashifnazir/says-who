@@ -11,6 +11,7 @@ function go(path: string) {
   scrollTo(0, 0);
 }
 const nothing = () => {};
+const CODE = /^\/(?:d|open\/door|api\/d)\/([a-z]{8})\/?$/i;
 const PlayGame = lazy(async () => ({ default: (await loadPlay()).PlayGame }));
 const PickFriend = lazy(async () => ({ default: (await import("./Friend")).PickFriend }));
 const How = lazy(async () => ({ default: (await import("./Pages")).How }));
@@ -21,7 +22,9 @@ const Built = lazy(async () => ({ default: (await import("./Built")).Built }));
 export function App() {
   const [path, setPath] = useState(location.pathname);
   const [scene, setScene] = useState<Scene>(CLOSED);
-  const change = useCallback((next: Scene) => setScene((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next)), []);
+  // Come straight to a game and we don't know what's on the doorstep yet, so the picture waits to be told.
+  const [told, setTold] = useState(() => !CODE.test(location.pathname));
+  const change = useCallback((next: Scene) => { if (!next.guess) setTold(true); setScene((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next)); }, []);
   useEffect(() => {
     const on = () => setPath(location.pathname);
     addEventListener("popstate", on);
@@ -29,13 +32,13 @@ export function App() {
   }, []);
   const Page = { "/how": How, "/privacy": Privacy, "/credits": Credits, "/built": Built }[path.replace(/\/$/, "")];
   if (Page) return <Suspense><Page /></Suspense>;
-  const code = /^\/(?:d|open\/door|api\/d)\/([a-z]{8})\/?$/i.exec(path)?.[1]?.toUpperCase();
-  const { look, ...door } = scene;
+  const code = CODE.exec(path)?.[1]?.toUpperCase();
+  const { look, guess: _, ...door } = scene;
   // One doorstep behind every screen, so the door you knock on is the door that opens.
   return (
     <SetScene value={change}>
       <main className={`house on-${look}`}>
-        {look !== "none" && <div className="stage"><Door {...door} onNo3D={nothing}>{null}</Door></div>}
+        {look !== "none" && <div className="stage"><Door {...door} told={told} onNo3D={nothing}>{null}</Door></div>}
         <Suspense>{code ? <PlayGame key={code} code={code} go={go} /> : /^\/friend\/?$/.test(path) ? <PickFriend go={go} /> : /^\/(index\.html)?$/.test(path) ? <Home go={go} /> : <NoSuchDoor go={go} />}</Suspense>
       </main>
     </SetScene>

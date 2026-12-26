@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { GameView, Mood } from "../shared/game";
 import { isListening } from "./listen";
-import { hush, mumble, speakers, takeOver } from "./mumble";
+import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 
 /** Their real voice. The words are on the screen already, so if it isn't here soon they mumble that line instead. */
 
@@ -33,16 +33,6 @@ export function evenOut(sound: Float32Array): number {
   return n ? Math.min(3, LOUD / Math.sqrt(sum / n), 0.95 / peak) : 1;
 }
 
-let meter: { node: AnalyserNode; data: Float32Array<ArrayBuffer> } | null = null;
-/** How wide their mouth should be, from 0 to 1, from what's coming out of the speakers. Null if it's only a mumble. */
-export function mouth(): number | null {
-  if (!meter) return null;
-  meter.node.getFloatTimeDomainData(meter.data);
-  let sum = 0;
-  for (const x of meter.data) sum += x * x;
-  return Math.min(1, Math.sqrt(sum / meter.data.length) * 5.5);
-}
-
 /** Plays them one after the other. Finishes when they do, or when somebody says hush. */
 async function play(audio: AudioContext, out: AudioNode, list: AudioBuffer[]): Promise<void> {
   const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) };
@@ -58,13 +48,13 @@ async function play(audio: AudioContext, out: AudioNode, list: AudioBuffer[]): P
   await new Promise<void>((done) => {
     const { started, finished } = takeOver(() => {
       clearTimeout(timer);
-      if (meter === mine) meter = null;
+      unmeter(mine);
       fade.gain.setTargetAtTime(0, audio.currentTime, 0.015);
       setTimeout(() => { for (const s of sources) s.stop(); node.disconnect(); }, 90);
       done();
     });
     const timer = setTimeout(finished, (at - GAP - audio.currentTime) * 1000 + 60);
-    meter = mine;
+    metered(mine);
     started();
   });
 }

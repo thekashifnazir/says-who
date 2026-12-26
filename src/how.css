@@ -30,6 +30,8 @@
 .bit-card img { width: min(66%, 17rem); rotate: -3deg; border-radius: 3px; box-shadow: 5px 6px 0 var(--ink); }
 .tries { width: 100%; max-width: 56rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 .tries section { display: flex; flex-direction: column; gap: 0.95rem; border: var(--line); border-radius: 1.2rem; padding: 0.8rem 0.7rem 1.2rem; background: var(--board); color: var(--on-board); }
+.tries p { font: 400 1.15rem/1.15 var(--display); margin-bottom: 0.4rem; }
+.tries q { display: block; }
 .tries h3 { text-align: center; }
 .clever h3 { color: #9be84f; }
 .clumsy h3 { color: var(--hot); }

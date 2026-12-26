@@ -5,6 +5,7 @@
  * the site open a few new ones a minute. Nothing's sent down it while the button's up: they don't need
  * it, and it's your microphone. It's closed when the round's over, if you'd rather type, or if you leave the page.
  */
+import { pic } from "./pic";
 import { assemblyai, elevenlabs, type Ear, type Heard } from "./ears";
 import { hush } from "./mumble";
 
@@ -40,7 +41,7 @@ async function openMic(): Promise<Mic> {
   const live = (on: boolean) => { for (const t of tracks) t.enabled = on; };
   live(false);
   try {
-    await audio.audioWorklet.addModule("/mic-worklet.js");
+    await audio.audioWorklet.addModule(pic("/mic-worklet.js"));
     const chunks = new AudioWorkletNode(audio, "mic"), silent = new GainNode(audio, { gain: 0 });
     audio.createMediaStreamSource(stream).connect(chunks).connect(silent).connect(audio.destination);
     await within(4000, audio.resume(), "The microphone wouldn't start.");

@@ -1,5 +1,5 @@
 /** The three people who come to the door. One body and one way of moving; the clothes, the head and what they're holding are their own. */
-import { mouth } from "../speak";
+import { mouth } from "../mumble";
 import * as T from "three";
 import type { Ending, Mood, PersonId } from "../../shared/game";
 import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";

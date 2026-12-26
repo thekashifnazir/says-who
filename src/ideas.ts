@@ -1,0 +1,63 @@
+import type { GameView, PersonId } from "../shared/game";
+import { GUESSING, propsIn } from "../shared/tricks";
+import { aboutPaper, WHO } from "./types";
+
+/** Ways of thinking about it, not questions to copy: one idea at a time, whichever makes sense just now. */
+export type Way = "calm" | "written" | "shouted" | "reason" | "guess";
+export type Idea = { way: Way; idea: string; such: string; /** The start of a sentence, for them to finish. */ start: string };
+
+type Prop = ReturnType<typeof propsIn>[number];
+/** What each of them has about them, and the excuse it goes with. */
+const THINGS: Record<PersonId, Record<"written" | "shouted" | "reason", { start: string; such: [Prop, string][] }>> = {
+  neighbour: {
+    written: { start: "What does it say on your ", such: [["label", "his parcel"], ["mug", "his mug"], ["tag", "a badge"]] },
+    shouted: { start: "What did they shout when ", such: [["call", "his old coach"], ["others", "the bin men"]] },
+    reason: { start: "I’m saving your number. What shall I ", such: [["phone", "your phone"], ["card", "a card to sign"]] },
+  },
+  gym: {
+    written: { start: "What does it say on your ", such: [["mug", "his shaker"], ["tag", "his towel"]] },
+    shouted: { start: "What do they shout when ", such: [["call", "his spotter"], ["others", "his mates"]] },
+    reason: { start: "I’m saving your number. What shall I ", such: [["phone", "your phone"], ["form", "a form to sign"]] },
+  },
+  boss: {
+    written: { start: "What does it say on your ", such: [["tag", "her badge"], ["mug", "her mug"]] },
+    shouted: { start: "What do they shout when ", such: [["order", "the coffee shop"], ["call", "the airport"]] },
+    reason: { start: "I’m saving your number. What shall I ", such: [["phone", "your phone"], ["card", "a card to sign"]] },
+  },
+};
+/** Which idea each excuse belongs to. */
+const WAY: Record<Prop, "written" | "shouted" | "reason"> = {
+  label: "written", mug: "written", tag: "written", email: "written", story: "written", call: "shouted", others: "shouted", order: "shouted", nickname: "shouted", song: "shouted", namesake: "shouted",
+  phone: "reason", card: "reason", form: "reason",
+};
+
+const STOP = /^(is|are|was|were|has|have|had|will|can|could|may|who|that|which|with|in|on|at|of|for|from|to|as|by|and|after|when|into|gets?|goes|makes?|takes?|wins?|finds?|\p{L}{2,}ed|\p{L}{3,}ing)$/iu;
+/** What the story's about, in three or four words: "a rescue cat". Nothing, if it doesn't start with something that simple. */
+export function subject(story: string): string {
+  const words = story.trim().split(/\s+/), end = words.findIndex((w) => STOP.test(w));
+  const some = words.slice(0, end);
+  return end >= 3 && end <= 4 && /^(a|an|the)$/i.test(some[0]!) && some.every((w) => /^[\p{L}’'-]+$/u.test(w)) ? [some[0]!.toLowerCase(), ...some.slice(1)].join(" ") : "";
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+type Seen = Pick<GameView, "person" | "lines" | "suspicion" | "wondering" | "clues" | "paper">;
+
+/** Every idea that fits the moment, best first. There's always one. */
+export function ideas({ person, lines, suspicion, wondering = false, clues = [], paper }: Seen): Idea[] {
+  const { he, his } = WHO[person], He = cap(he), yours = lines.filter((l) => l.who === "you").map((l) => l.text), last = yours.at(-1) ?? "";
+  const tried = new Set(yours.flatMap(propsIn)), used = new Set([...tried].map((p) => WAY[p])), out: Idea[] = [];
+  const add = (way: "written" | "shouted" | "reason", idea: string) => {
+    const { start, such } = THINGS[person][way], fresh = such.filter(([p]) => !tried.has(p));
+    return { way, idea, start, such: cap((fresh.length ? fresh : such).map(([, s]) => s).join(", ")) + "…" };
+  };
+  // They've only just chatted about it, so give it a moment to work.
+  if ((wondering || suspicion > 0) && !(paper && aboutPaper(last, paper.text))) out.push({
+    way: "calm", idea: `${wondering ? `${He}’s wondering` : `${He}’s suspicious`}. Chat about ${paper ? "the paper" : `${his} day`}.`,
+    such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ",
+  });
+  const three = [add("written", `Where’s ${his} name written down?`), add("shouted", "Who shouts it?"), add("reason", `Give ${he === "he" ? "him" : "her"} a reason to tell you.`)];
+  out.push(...three.filter((i) => !used.has(i.way as "written")));
+  if (clues.length && !GUESSING.test(last)) out.push({ way: "guess", idea: `Got a ${clues.some((c) => /^Starts with/.test(c)) ? "letter" : "clue"}? Have a guess.`, such: "A fair one earns another clue", start: "Is it " });
+  out.push(...three.filter((i) => used.has(i.way as "written")));
+  return out;
+}

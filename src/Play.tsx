@@ -10,7 +10,7 @@ import { fresh, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { useMumbling } from "./mumble";
-import { Notepad, Nudge, Paper, Real, Street, useTip } from "./Notes";
+import { Ideas, Notepad, Paper, Real, Street } from "./Notes";
 import { useLastWords, useTheirVoice } from "./speak";
 import { TalkBox } from "./Talk";
 import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
@@ -65,7 +65,7 @@ export function PlayGame({ code, go }: { code: string; go: Go }) {
   const game = useQuery(api.games.view, { code, key: playerKey() }), live = useRef(false);
   useRoomAboveKeyboard();
   if (game && game.phase !== "over") live.current = true;
-  if (game === undefined) return <Quiet go={go}><p aria-busy="true">Knock knock…</p></Quiet>;
+  if (game === undefined) return <Quiet go={go} guess><p aria-busy="true">Knock knock…</p></Quiet>;
   if (!game) return <Quiet go={go}><h1>Nobody’s home.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Quiet>;
   if (game.phase === "waiting") return <SendLink game={game} go={go} />;
   if (game.phase === "over") return <Over game={game} live={live.current} go={go} />;
@@ -73,8 +73,8 @@ export function PlayGame({ code, go }: { code: string; go: Go }) {
   return <Doorstep game={game} go={go} />;
 }
 
-function Quiet({ go, children }: { go: Go; children: React.ReactNode }) {
-  useScene(CLOSED);
+function Quiet({ go, guess, children }: { go: Go; guess?: true; children: React.ReactNode }) {
+  useScene(guess ? { ...CLOSED, guess } : CLOSED);
   return <section className="front"><Top go={go} /><div className="pitch">{children}</div></section>;
 }
 
@@ -90,7 +90,8 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
   const left = useLeft(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", partner = here ? 1 : 1 - left / SECONDS, { his } = WHO[person];
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
-  const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], tip = useTip(game);
+  const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
+  const [calm, setCalm] = useState(false), [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), folded = useRef<HTMLButtonElement>(null), read = useRef(false);
   // They pick the paper up when you do, and whenever it's what you're both on about.
   const [open, setOpen] = useState(false), { paper } = game, latest = yours ? `${yours.text} ${thinking ? "" : theirs?.text ?? ""}` : "";
   const reading = !here && Boolean(paper) && (open || aboutPaper(latest, paper!.text));
@@ -103,11 +104,12 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
   };
   useTheirVoice(game);
   useScene({ look: "game", person, open: true, mood: theirs?.mood ?? "warm", talking, listening, suspicion: game.suspicion, partner, ending: null, reading });
+  const said = yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>;
   return (
     <section className="play">
-      <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={Boolean(tip)} onRead={setOpen} />}</Top>
+      <Top go={go}>{game.paper && !here && <Paper story={game.paper} person={person} wave={calm} onRead={(on) => { setOpen(on); read.current = true; }} button={folded} />}</Top>
       <div className={`tells ${here ? "" : "noted"}`}><Path left={left} partner={partner} here={here} />{game.mode === "solo" && <Suspicion level={game.suspicion} wondering={game.wondering} />}</div>
-      {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} tip={tip} />}
+      {!here && game.mode === "solo" && <Notepad clues={clues} heard={game.heard} />}
       <Bubble box={bubble} text={theirs?.text ?? "…"} thinking={thinking} />
       <div className="gap" />
       {game.mode === "friend" && role === "you" && <StillThere code={code} me="you" />}
@@ -116,11 +118,13 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null }; go
         {here ? naming.error : chat.error || naming.error}
         {here && (clues.length > 0 || game.heard) && <Notepad clues={clues} heard={game.heard} big />}
         {here && <h1 ref={title} tabIndex={-1} className="this">{role === "you" ? "“This is…”" : "Time’s up. What’ll they say?"}</h1>}
-        {!here && yours && <div className="yours"><p><span>{role === "you" ? "You" : "They"} said</span> {yours.text}</p></div>}
-        {!here && !yours && role === "you" && game.mode === "solo" && <Nudge person={person} />}
+        {!here && (solo
+          ? <Ideas game={game} waiting={thinking || listening} busy={stirs} typing={typing} onStart={(words) => setBegin({ words })} onCalm={setCalm}
+              onPaper={() => { if (read.current || !folded.current) return false; folded.current.click(); return true; }}>{said}</Ideas>
+          : said)}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : (
-            <TalkBox both={here} chose={chose === code} hurry={here ? left : undefined} send="Say it" onListening={setListening} onCut={setCut}
+            <TalkBox both={here} chose={chose === code} hurry={here ? left : undefined} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
               label={here ? `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>

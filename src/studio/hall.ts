@@ -1,7 +1,7 @@
 /** Your hall: the wall, the coats, and the front door with a frosted window in it. */
 import * as T from "three";
 import { look, view } from "../look";
-import type { Plan } from "./layout";
+import { standBack, type Plan } from "./layout";
 import { daylight } from "./paint";
 import { fairyLights, halo, type Lights } from "./street";
 import { ball, box, ease, flat, INK, part, print, put, SKY, squircle, toy, words, YELLOW } from "./toys";
@@ -110,7 +110,7 @@ export function hall(p: Plan, behind: T.Texture) {
   leaf.add(chain);
   leaf.position.x = half; door.add(leaf); set.add(put(door, -half, 0, z));
   // How far back to stand, and how high the floor comes, to get the door in between the name of the game and the button.
-  const full = p.tall && half < 1.38, fit = p.tall ? (full ? 0.7 : 0.665) : 0.83, ground = p.tall ? (full ? 1.5 : 0.62) : 0.56;
+  const { fit, ground } = standBack(p);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // then nothing's drawn twice, so it has to be right first time
   let was = performance.now(), rapping = false, hit = 0, back = 1, first = true;
   // Snow and dust, shaken off the top of the frame.
@@ -122,6 +122,8 @@ export function hall(p: Plan, behind: T.Texture) {
   let painted = false; over.frustumCulled = false; over.onBeforeRender = (_, scene) => { if (!painted) { painted = true; daylight(scene); } };
   return {
     set, lights, glass: frost, frame: set.getObjectByName("photo"),
+    /** Be where you should be next time, without gliding there. */
+    snap() { first = true; },
     /** Where the letterbox is just now, for whoever's peering through it, and how big everything's drawn. */
     slot(at: T.Vector3) { const k = set.scale.x; at.set(0, bottom - 0.52, z + 0.262).multiplyScalar(k).add(set.position); return k; },
     /**

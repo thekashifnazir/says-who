@@ -1,7 +1,12 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { build, defineConfig, type Plugin } from "vite";
 import { TITLE } from "./shared/title.ts";
+import { FRONTS } from "./src/studio/layout.ts";
 import { css, LOOKS, pick } from "./src/theme.ts";
+
+const here = import.meta.dirname;
 
 const look = pick(process.env.VITE_LOOK);
 
@@ -10,8 +15,8 @@ function site(): Plugin {
   const url = process.env.SITE_URL?.replace(/\/$/, "");
   return {
     name: "site-address",
-    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replaceAll("%PANEL%", LOOKS[look].page.panel).replace("<!--COLOURS-->", `<style>${css(look)}</style>`).replace("<!--SITE-->", url
-      ? `<link rel="canonical" href="${url}/" /><meta property="og:url" content="${url}/" /><meta property="og:image" content="${url}/door.jpg" /><meta property="og:image:alt" content="A front door. Somebody’s knocking, and you’ve forgotten his name." />`
+    transformIndexHtml: (html) => html.replaceAll("%TITLE%", TITLE).replaceAll("%PICS%", stamp).replaceAll("%PANEL%", LOOKS[look].page.panel).replace("<!--COLOURS-->", `<style>${css(look)}</style>`).replace("<!--SITE-->", url
+      ? `<link rel="canonical" href="${url}/" /><meta property="og:url" content="${url}/" /><meta property="og:image" content="${url}/door.jpg?v=${stamp}" /><meta property="og:image:alt" content="A front door. Somebody’s knocking, and you’ve forgotten his name." />`
       : ""),
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nDisallow: /d/\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ""}` });
@@ -20,18 +25,32 @@ function site(): Plugin {
   };
 }
 
-/** The two fonts the front page is set in, asked for straight away. The styles go after the door that's drawn in the page, so it shows without waiting for them. */
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : f.name.startsWith(".") ? [] : [`${dir}/${f.name}`])).sort();
+/** Changes whenever anything in public/ does. See src/pic.ts. */
+const stamp = files(`${here}/public`).reduce((h, f) => h.update(f.slice(here.length)).update(readFileSync(f)), createHash("sha256")).digest("hex").slice(0, 8);
+const define = { __PICS__: JSON.stringify(stamp) };
+
+/**
+ * Everything the front page needs to look right travels inside index.html: the styles, the few letters it's set in, a tiny
+ * blurred picture of the door for each shape of screen, and first.ts. So the first thing anybody sees is the page itself.
+ */
 function firstPaint(): Plugin {
-  let styles = "";
+  const inline = (file: string, type: string) => `url(data:${type};base64,${readFileSync(`${here}/${file}`).toString("base64")})`;
+  const face = (name: string, file: string, weight: number) => `@font-face{font-family:"${name}";font-weight:${weight};src:${inline(`src/fonts/${file}.woff2`, "font/woff2")} format("woff2")}`;
   return {
     name: "first-paint",
     enforce: "post",
-    transformIndexHtml: { order: "post", handler: (html, { bundle }) => html.replace("<!--FONTS-->", Object.keys(bundle ?? {})
-      .filter((f) => /(bagel-fat-one-latin-400|bricolage-grotesque-latin-wght)-normal.*\.woff2$/.test(f))
-      .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${f}" />`).join(""))
-      .replace(/\s*<link rel="stylesheet"[^>]*>/, (link) => { styles = link.trim(); return ""; })
-      .replace("<noscript>", () => `${styles}<noscript>`) },
+    transformIndexHtml: { order: "post", handler: async (html, { bundle }) => {
+      const made = await build({ configFile: false, logLevel: "silent", define, build: { write: false, lib: { entry: `${here}/src/first.ts`, formats: ["iife"], name: "first" } } });
+      const script = [made].flat().flatMap((m) => ("output" in m ? m.output : [])).find((o) => o.type === "chunk")!.code;
+      const tiny = FRONTS.map((n) => `--front-${n}:${inline(`src/fronts/${n}.webp`, "image/webp")}`).join(";");
+      html = html.replace("<!--FIRST-->", () => `<style>${face("Bagel First", "bagel-first", 400)}${face("Bricolage First", "bricolage-first", 700)}:root{${tiny}}</style>`).replace("<!--SCRIPT-->", () => `<script>${script.trim()}</script>`);
+      return html.replace(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/, (link, file: string) => {
+        const css = bundle?.[file];
+        return css?.type === "asset" ? `<style>${String(css.source).trim()}</style>` : link;
+      });
+    } },
   };
 }
 
-export default defineConfig({ plugins: [react(), site(), firstPaint()] });
+export default defineConfig({ define, plugins: [react(), site(), firstPaint()] });
