@@ -567,6 +567,8 @@ function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, form: 
   if (outcome === "clue" && form === "others" && /\bI (only |just )?(get|say|shout|call|yell|manage)\b/i.test(raw)) return "They're the ones shouting, not you.";
   if (LOSS.test(text)) return "Nothing about anybody being gone, lost, ill or dead. Keep it cheerful.";
   if ((text.replace(/\b(mum|mother) (?=(cat|dog|bear|hen|duck|swan|seal|otter|okapi)\b)/gi, "").match(NOT_ALLOWED) ?? []).some((w) => !new RegExp(`\\b${w}\\b`, "i").test(said))) return "No relatives, illness, death or religion.";
+  // An owl called Hector is one more name to get wrong.
+  if (typeof person !== "string" && [...raw.matchAll(/(?<!\p{L})(\p{Lu}\p{Ll}{2,}) (the|has|hasn't|will|won't|would|is|isn't|says?|said|thinks?|likes?|does|and I)\b/gu)].some((m) => !ORDINARY_START.test(m[1]!))) return "Use no names, not even an animal's.";
   if (jokesIn(person, raw).filter((j) => !jokesIn(person, said).includes(j)).length > 1) return "That's two odd things at once. Keep one."; // two jokes at once is a muddle
   if (/\bmade my (week|day|morning)\b/i.test(text) || repeatsPhrase(text, was.lines)) return "You've used that phrase already. Put it another way.";
   if (/,\s*\{name\}\s*[.?!]/.test(raw.replace(/'[^']*'/g, ""))) return "That sounds as if you're calling the player {name}. Never call them by any name.";
@@ -581,6 +583,7 @@ function wrongWith(raw: string, outcome: Outcome, clue: Clue | undefined, form: 
   return null;
 }
 
+const ORDINARY_START = /^(The|This|That|These|Those|There|They|She|What|Who|Where|When|How|Why|It|He|You|One|Two|Three|Four|Five|Six|Some|Somebody|Someone|Nobody|Everybody|Everyone|Anybody|Nothing|Everything|Something|Mine|Yours|Christmas|December|Boxing|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|New|Only|Just|Even|Now|Then|Well|Yes|And|But|So|Each|Every|Both|All|Most|Tonight|\w+s|\w+ing)$/;
 const tidy = (text: string) => text.replace(/’/g, "'").replace(/\s*[—–]\s*/g, ", ").replace(/[*_#]/g, "").replace(/\s+/g, " ").trim().replace(/^"(.*)"$/, "$1");
 
 function late<T>(work: Promise<T>, ms: number): Promise<T> {

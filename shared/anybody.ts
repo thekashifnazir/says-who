@@ -122,6 +122,6 @@ export const ANYBODY: Lines = {
 export const ANY_LEADS = ["Hello! Have you heard about this?", "Evening! I've been saving this for you.", "Ah, you're in! I read something today."];
 export const ANY_GRUDGES = ["I've thought about it since.", "I told everybody at work.", "I'm not upset. I did go quiet for a bit."];
 /** After a clue, when Claude's no help. What they love gets in there somehow. */
-export const LOVE_IT = ["There's a sticker about {love} next to it.", "I've got the same on everything to do with {love}.", "I was thinking about {love} at the time.", "The rest's all about {love}.", "Then it's straight on to {love}."];
+export const LOVE_IT = ["It's the same on everything I've got to do with {love}.", "I'd sooner talk about {love}, if I'm honest.", "Then I got on to {love}, and nobody got away.", "I was miles away just then, thinking about {love}."];
 /** Their name, somewhere in their own world. */
 export const SLIPS_ON: Record<Guest["places"][number]["trick"], string[]> = { label: ["It says {name}.", "It's got {name} on it, in capitals.", "'{name}', and it's underlined."], call: ["'{name}!' Every time.", "They all shout '{name}!'", "'Come on, {name}!'"], sign: ["I just put {name}.", "I sign it {name}, with a line under it."] };
