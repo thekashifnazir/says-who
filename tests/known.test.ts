@@ -4,6 +4,7 @@ import { clashes, noteFor, onFile, safe, tell, type Fact } from "../shared/gossi
 import { isKnown, isPrivate, slipsFrom, slipsIn } from "../shared/known";
 import type { Who } from "../shared/game";
 import { grim } from "../shared/smalltalk";
+import { knows } from "../src/Knows";
 
 const kept = (said: string) => slipsIn(said).map((s) => `${s.kind} ${s.what}`);
 
@@ -70,4 +71,15 @@ it("the thirty situations are thirty, and every answer's a note that's there", (
   expect(SITUATIONS).toHaveLength(30);
   for (const { street, want } of SITUATIONS) if (want) expect(STREETS[street].filter((x) => x.what === want), want).toHaveLength(1);
   for (const [, facts] of Object.entries(STREETS)) expect(new Set(facts.map(noteFor)).size).toBe(facts.length);
+});
+
+it("says how much they know, and only when it's something", () => {
+  expect([0, 1, 3].map(knows)).toEqual(["What the street knows about you", "The street knows one thing about you", "The street knows 3 things about you"]);
+});
+
+it("never says the same thing twice on one page", () => {
+  const said = new Set<string>(), lines = Array.from({ length: 24 }, (_, i) => onFile(f((["neighbour", "gym", "boss", "guest"] as const)[i % 4]!, "trip", "Leeds", "Your dentist"), 1, said)), ends = lines.map((l) => l.split(". ").slice(1).join(". ")).filter(Boolean);
+  expect(new Set(ends).size).toBe(ends.length);
+  expect(ends.length).toBeGreaterThan(6);
+  expect(lines.at(-1)).toBe("You've been off to Leeds."); // when they've nothing left to add, they don't
 });

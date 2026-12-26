@@ -13,3 +13,4 @@
 .your-words ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
 .your-words li { overflow-wrap: anywhere; }
 .your-words li:first-child { font-size: 1.15em; font-weight: 700; }
+.knows { display: inline-flex; align-items: center; text-align: center; }

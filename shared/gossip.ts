@@ -144,7 +144,11 @@ function whichIsIt(person: Caller, fact: Fact<Who>, clash: NonNullable<Gossip<Wh
 }
 
 /** One line for the street's file on you, as whoever noticed it would put it. */
-export const onFile = (fact: Fact<Who>, seed: number) => `${capital(clause(fact))}. ${pick(ENDS[fact.from], seed)}`;
+export function onFile(fact: Fact<Who>, seed: number, /** What they've already added, further up. Nobody says the same thing twice on one page. */ said = new Set<string>()): string {
+  const left = ENDS[fact.from].filter((e) => !said.has(e)), end = left.length ? pick(left, seed) : "";
+  if (end) said.add(end);
+  return `${capital(clause(fact))}.${end && ` ${end}`}`;
+}
 
 /** Instead of an answer, when you try a trick they've been warned about. */
 export const warned = (person: Caller, fact: Fact<Who>, seed: number) => {

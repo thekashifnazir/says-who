@@ -17,7 +17,7 @@ export function Street() {
   const clear = () => { setState("asking"); forget({ key }).then(() => setState("gone"), () => setState("stuck")); };
   const notes = file?.notes ?? [];
   return (
-    <main className="words street">
+    <main className="words known">
       <Back />
       <h1>What the street knows about you</h1>
       {!file ? <p className="st-plain" role="status">Listening at the hedge…</p> : notes.length === 0 ? (
@@ -28,15 +28,20 @@ export function Street() {
           {file.muddle && <p className="st-muddle"><strong>Your story keeps changing.</strong> So was the name for {file.muddle.map(withA).join(", or ")}?</p>}
           <ul>
             {notes.map(({ id, at, from, title, says, to }) => (
-              <li key={id} data-from={from}>
-                <strong>{nameOf(from, title).title}</strong>
-                <q>{says}</q>
-                <small>{dayOf(at)}. {to ? `${capital(nameOf(to.person, to.title).the)} has heard.` : "Nobody else has heard yet."}</small>
+              <li key={id} data-who={from}>
+                <i aria-hidden="true">{from === "guest" ? "?" : ""}</i>
+                <div>
+                  <strong>{nameOf(from, title).title}</strong>
+                  <q>{says.replace(/'/g, "’")}</q>
+                  <small>{dayOf(at)}{to && `. ${capital(nameOf(to.person, to.title).the)} has heard`}</small>
+                </div>
               </li>
             ))}
           </ul>
-          <button className="btn main st-forget" onClick={clear} disabled={state === "asking"}>{state === "asking" ? "Forgetting…" : "Make them forget"}</button>
-          <p className="st-plain">{state === "stuck" ? "That didn’t go through, so they still know. Try again." : "Deletes all of this, here and at Supermemory. Your cards and chats stay till their week’s up."}</p>
+          <div className="st-end">
+            <button type="button" className="btn st-forget" onClick={clear} disabled={state === "asking"}>{state === "asking" ? "Forgetting…" : "Make them forget"}</button>
+            <p role={state === "stuck" ? "alert" : undefined}>{state === "stuck" ? "That didn’t go through, so they still know. Try again." : "Deletes all of this, here and at Supermemory. Your cards and chats stay till their week’s up."}</p>
+          </div>
         </>
       )}
     </main>

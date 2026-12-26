@@ -8,6 +8,7 @@ import type { PersonId, Who } from "../shared/game";
 import { TITLE } from "../shared/title";
 import { Signal, Sound, Top, useArrive, useJob, useScene, useWarm } from "./bits";
 import { fresh, hasPlayed, isNew, playerKey } from "./keys";
+import { Pair } from "./icons";
 import { useMusic } from "./music";
 import { inTime, TooSlow } from "./patience";
 import { CLOSED, WHO, type Go } from "./types";
@@ -85,7 +86,7 @@ export function Home({ go }: { go: Go }) {
           <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
           {first ? <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
           : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={learn}>How to play</button></div>}
-          <div className="or"><button className="forgot" onClick={() => go("/who")}><i aria-hidden="true">?</i><span><b>Make up your own</b> Your dentist. Loves ferrets.</span></button><button className="forgot" onClick={() => go("/friend")}>Play a friend</button></div>
+          <div className="modes"><button className="mode own" onClick={() => go("/who")}><span>Make up <br />your own</span><i aria-hidden="true" /></button><button className="mode pal" onClick={() => go("/friend")}><Pair /><span>Play a <br />friend</span></button></div>
         </div>
       </section>
       <div className="below">
@@ -111,7 +112,7 @@ export function Home({ go }: { go: Go }) {
             <Suspense><Mantelpiece cards={theirs} /></Suspense>
           </section>
         )}
-        <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
+        <footer><a href="/how">How it works</a><a href="/built">How it’s built</a><a href="/street">What the street knows</a><a href="/privacy">Privacy</a><a href="/credits">Credits</a></footer>
       </div>
     </>
   );

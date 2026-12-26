@@ -11,7 +11,7 @@
 .forget .typebox input { min-height: 48px; font-size: 1rem; }
 .forget .quiet { display: none; }
 .like { width: 100%; max-width: 25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
-.like .chip { min-height: 48px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0.2rem; font-size: 0.8rem; background: none; color: inherit; border: 3px dashed var(--label); box-shadow: none; }
+.like .chip { min-height: 48px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 0.2rem; font-size: 0.8rem; background: var(--other); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .like .chip span { width: auto; }
 .like .chip:disabled { opacity: 0.6; }
 .five { width: 100%; max-width: 25rem; }
