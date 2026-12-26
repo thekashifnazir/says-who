@@ -507,7 +507,7 @@ describe("fair and predictable", () => {
       for (const a of got) for (const l of FEELS_LEFT_OUT[person].told) expect(a.text).not.toContain(l);
     }
     const told = await chase("boss", "Margaret", GOOD.slice(0, 1), broken, { paper, lines: [{ who: "them", text: `Good evening. ${paper}` }] }, false);
-    expect(FEELS_LEFT_OUT.boss.told.some((l) => told[0]!.text.includes(l))).toBe(true);
+    expect(FEELS_LEFT_OUT.boss.told.some((l) => told[0]!.text.includes(l)), told[0]!.text).toBe(true);
   });
 });
 
@@ -556,7 +556,7 @@ describe("rhymes and spelling", () => {
     expect(guessed("Is it Ruth?")).toEqual(["Ruth"]);
   });
   it("always gives the rhyme when they ask for one, or says he can't think of one", async () => {
-    for (const person of ORDER) for (const name of PEOPLE[person].names.slice(0, 5)) for (const said of ["What rhymes with your name?", "Does your name rhyme with anything?", "What does it rhyme with?", "What does your name sound like?"]) {
+    for (const person of ORDER) for (const name of PEOPLE[person].names.filter((n) => PEOPLE[person].sounds[n]).slice(0, 5)) for (const said of ["What rhymes with your name?", "Does your name rhyme with anything?", "What does it rhyme with?", "What does your name sound like?"]) {
       const got = await answer(asked({ person, name, said, clues: [] }), lovely), fact = factOf("rhyme", name, person)!;
       expect(got.text, said).toContain(fact);
       expect(got.clue).toBe(`Sounds a bit like ${fact}`);

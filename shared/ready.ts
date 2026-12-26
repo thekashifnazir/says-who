@@ -55,6 +55,8 @@ export type Lines = {
   noRhyme: string; rhymeAgain: string;
   /** A clever question with a relative in it. The answer's only ever about himself. */
   kinClue: Record<"letter" | "count" | "last" | "rhyme" | "vowels", string>;
+  /** After a clue for a fair wrong guess. */
+  closers: string[];
   /** For when the AI's no use: any question at all, anything they've said, and anybody's family. */
   ask: string[]; nod: string[]; kin: string[];
   /** The name's out, and they're still asking about it. */
@@ -218,6 +220,7 @@ export const READY: Record<PersonId, Lines> = {
     noRhyme: "I can't think of a thing that rhymes with it. I've tried, in the bath.",
     rhymeAgain: "It still sounds a bit like '{rhyme}'. I've not found a better one.",
     kinClue: {"letter": "Anything meant for me just gets a big {letter}. It's worked so far.", "count": "I only answer to my full name, all {count} letters. I like the exercise.", "last": "I only ever hear the end of my name. It ends with a {last}.", "rhyme": "I listen out for my name. It sounds a bit like '{rhyme}'.", "vowels": "I just listen for my name. It's got {vowels} in it, and I wait for them all."},
+    closers: ["That one's free.", "I'll give you that for nothing.", "Don't say I never help."],
     enough: ["You've got my name! Go on, introduce us, I've done my hair.", "That's my name, and you've got it. Is that your partner? Introduce us!", "You know my name now. Go on, call them over!", "You've got it! I've been waiting six years for this. Introduce us!", "Never mind my name, here comes your partner. Off you go!", "You've got all of it. I'll stand up straight, you do the talking.", "Go on, then. Introduce us!", "I've got a good feeling about this introduction."],
     kinCall: {"letter": "Same as anybody. A big {letter}, down the garden, and I come running.", "count": "Same as anybody. My full name, all {count} letters, till I come in."},
     nearly: ["You've nearly got it, you know. Go on, say it!", "You've got most of it there. Have a go, I won't bite.", "Ooh, you're so close. Just say it, and then introduce us!", "You've got plenty to go on now. Go on, what do you think it is?"],
@@ -407,6 +410,7 @@ export const READY: Record<PersonId, Lines> = {
     noRhyme: "Nothing rhymes with it. I tried a whole treadmill's worth.",
     rhymeAgain: "Still sounds a bit like '{rhyme}'. That's the only one I've got.",
     kinClue: {"letter": "Anything for me just gets a big {letter}. Saves time.", "count": "I only turn round for my full name, all {count} letters.", "last": "I only catch the end of my name. It ends with a {last}.", "rhyme": "I listen out for my name. It sounds a bit like '{rhyme}'.", "vowels": "I listen for my name. It's got {vowels} in it."},
+    closers: ["That one's on me.", "I'll spot you that.", "That's a freebie. Well done for trying."],
     enough: ["You've got my name! Is that your partner? Go on, introduce us!", "You've got it. Go for it. I'll do my best handshake.", "That's my name, and it's yours to use. Introduce us!", "You know my name now. I'll stand here and look friendly.", "You've got it! One big lift, now. Introduce us!", "Go on, then. Introduce us!", "No more warming up. Your partner's coming. Off you go!"],
     kinCall: {"letter": "Just a big {letter}, up the stairs. I come down two at a time.", "count": "My full name, all {count} letters. I come running, mostly for the chicken."},
     nearly: ["You've got most of it already. Go on, one big push!", "So close! Just say it. I believe in you.", "You've got enough there. Have a go, I'll cheer.", "That's plenty to lift it with. Go on, what do you reckon?"],
@@ -574,6 +578,7 @@ export const READY: Record<PersonId, Lines> = {
     noRhyme: "Nothing rhymes with it. I looked into it thoroughly.",
     rhymeAgain: "It continues to sound a bit like '{rhyme}'.",
     kinClue: {"letter": "Anything meant for me is marked with a {letter}. I insist on it.", "count": "I respond to my full name only. It has {count} letters.", "last": "I respond to my name, once it's finished. It ends with a {last}.", "rhyme": "I respond to my name. It sounds a little like '{rhyme}'.", "vowels": "I respond to my name. It has {vowels}, all pronounced."},
+    closers: ["Consider it a courtesy.", "I shan't go any further.", "I'm being generous, so do make a note."],
     enough: ["You have my name. Your partner's on the path. Do introduce us.", "You've got it. I'm ready to be introduced whenever you are.", "My name's been covered. Next item, introductions.", "You have everything you need. Do go ahead and introduce me.", "You've got my name. I've straightened my coat. Proceed.", "I've a good feeling about this introduction.", "That's settled, then. I believe I hear your partner. Introduce us."],
     kinCall: {"letter": "A single {letter}, once. I come the first time of asking.", "count": "My full name, all {count} letters. I'm always punctual."},
     nearly: ["You have ample evidence. Do say it.", "You've very nearly got it. I'd commit, if I were you.", "That's sufficient to work with. Go on, say it.", "You're one good guess away. I'm waiting, politely."],

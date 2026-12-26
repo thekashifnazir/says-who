@@ -41,6 +41,10 @@ export default defineSchema({
     busy: v.optional(v.number()), // when they were last heard talking or typing, near the end of saying the name
     grace: v.optional(v.boolean()), // and they've had their extra seconds for it
     twist: v.optional(twist),
+    /** What they're up to, from shared/tonight.ts. */
+    tonight: v.optional(v.string()),
+    /** What they said to this player in their last three rounds, so it isn't said again. Gone as the round ends. */
+    past: v.optional(v.array(v.string())),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES
     goes: v.number(),

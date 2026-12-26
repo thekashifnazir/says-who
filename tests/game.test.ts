@@ -7,6 +7,7 @@ import { answer } from "../shared/brain";
 import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, NAME_SECONDS, PARTNER, waitFor, type Mood } from "../shared/game";
 import { ORDER, PEOPLE } from "../shared/people";
 import { dayOf } from "../shared/smalltalk";
+import { byId } from "../shared/tonight";
 import { jo, sam, start, till } from "./helpers";
 
 // Nothing holds your partner up in here, so the clock's the clock. That has its own tests, in arrival.test.ts.
@@ -53,7 +54,7 @@ it("opens the door with them talking and the clock running", async () => {
   const now = await view();
   expect(now).toMatchObject({ mode: "solo", role: "you", phase: "door", suspicion: 0, goes: 0, thinking: false, ending: null, joined: false, total: FIRST_SECONDS, endsAt: inAbout(FIRST_SECONDS + waitFor(now.lines[0]!.text)) });
   expect(now.lines).toHaveLength(1);
-  expect(PEOPLE.neighbour.openers).toContain(now.lines[0]!.text);
+  expect(byId(now.tonight)?.opens).toContain(now.lines[0]!.text);
   expect(PEOPLE.neighbour.names).toContain(await secret(t, code));
 });
 
@@ -588,4 +589,32 @@ it("a card never says anything rude, though you can see what you said", async ()
   }
   for (const fine of ["Kevin", "Siobhán", "Shital", "Harshit", "Dick", "Mary Jane", "Zebedee", null]) expect(politely(fine)).toBe(fine === "Dick" ? "something else" : fine);
   for (const not of ["Shit", "dick head", "F4ce", "www.site", "One two three", "Arsehole", "Fück", "X"]) expect(politely(not), not).toBe("something else");
+});
+
+it("every round with the same person is a different night, and never opens the same way or ends on the same card twice running", async () => {
+  const t = start(), rounds: { tonight: string | null; first: string; card: string }[] = [];
+  for (let i = 0; i < 9; i++) {
+    const g = await solo(t, "gym"), now = await g.view();
+    expect(byId(now.tonight)?.person).toBe("gym");
+    expect(rounds.slice(-3).map((r) => r.tonight)).not.toContain(now.tonight);
+    expect(rounds.map((r) => r.first)).not.toContain(now.lines[0]!.text);
+    expect(JSON.stringify(now)).not.toContain("past");
+    await g.say("How's the training?");
+    await pass(t, 20);
+    const past = brain.mock.lastCall![0].past!;
+    expect(past).toHaveLength(Math.min(3, i) * 2); // the opening and one answer, from each of the last three
+    for (const r of rounds.slice(-3)) expect(past).toContain(r.first);
+    await g.ready();
+    await g.introduce("This is Barnaby");
+    const card = (await t.run(async (ctx) => (await ctx.db.query("cards").order("desc").first())!)).message;
+    if (rounds.length) expect(card).not.toBe(rounds.at(-1)!.card);
+    rounds.push({ tonight: now.tonight ?? null, first: now.lines[0]!.text, card });
+    expect(await t.run(async (ctx) => (await ctx.db.query("doors").order("desc").first())!.past)).toBeFalsy(); // the copy's gone with the round
+  }
+});
+
+it("a friend at the door isn't given anything to be up to", async () => {
+  const f = await friends();
+  await f.join();
+  expect((await f.view()).tonight).toBeNull();
 });
