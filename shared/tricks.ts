@@ -26,14 +26,14 @@ export const aboutOthers = (said: string) => /\b(does|do|did|is|was) (your|they|
 export const asksRhyme = (said: string) => /\brhym\w*\b/i.test(said) || (/\bwhat\b.{0,25}\bsounds? like\b/i.test(said) && !mainProp(said));
 /** Words that get to a name with no help: "what do they call you", "who shall I say", "is that one yours on the list". */
 const TO_A_NAME = new RegExp([
-  String.raw`\bnames?\b|\bnamed\b|\bnamesake|\bnicknames?\b|\binitials?\b|\bautographs?\b|\bsignatures?\b|\bspel(l|t|led|ling)\b|\brhym|\bsyllables?\b|\bautocorrect\w*\b[^.?!]{0,10}\byou\b|\bintroduc|\baddressed\b|\bwhose\b|\blabel(led|s)?\b`,
+  String.raw`\bnames?\b|\bnamed\b|\bnamesake|\bnicknames?\b|\binitials?\b|\bautographs?\b|\bsignatures?\b|\bspel(l|t|led|ling)\b|\brhym|\bsyllables?\b|\bautocorrect\w*\b[^.?!]{0,10}\byou\b|\bintroduc|\baddress(ed|ing)?\b(?! book)|\bwhose\b|\blabel(led|s)?\b`,
   String.raw`\b(call|calls|called|calling|shouts?|shouting|shouted|yell(s|ed|ing)?|chant(s|ed|ing)?|bellow(s|ed|ing)?|scream(s|ed|ing)?|announce[sd]?|cheer(s|ed|ing)?|sing|sings|sang|bark(s|ed)?|greets?|address)\b[^.?!]{0,30}\b(you|yourself|out|when|if)\b|\bwhat\b[^.?!]{0,30}\b(call|calls|shouts?|shout|yells?|chants?|bellows?|screams?|barks?|announces?)\b`,
   String.raw`\bwho\b[^.?!]{0,20}\b(shall|should|do|did|can|could|would|am|will) (i|we|they)\b|\bwho('?s| is| are| was)? (this|that|it|here|you|at the door|there)\b|\bwho to (thank|ask|say)\b|\bwho you are\b|\bwho (would|do) you\b`,
   String.raw`\bsign(ed|ing|s)?\b(?! of\b)(?=[^.?!]*\b(you|your|here|this|it|for|off|the|in)\b)`,
   String.raw`\b(put|save|write|store|list|add|jot|book|enter) you\b|\b(put|write|written|print(ed)?|engraved?|stitch(ed)?|sewn|embroider(ed)?|carved?|say|says|said|read|reads)\b[^.?!]{0,30}\b(on|in|under|as|out|for|down)\b[^.?!]{0,20}\b(it|that|this|you|your|there|yours)\b|\bwhat (does|did|do|would|will|should|shall|has) (it|that|this|they|i|we)\b[^.?!]{0,12}\b(say|put|write|read)\b|\b(which|where)('?s| is| one's)? (is )?yours\b|\bknown as\b|\bknow you as\b|\brefer to you\b|\bintroduction\b|\byour (e-?mail|handle|username|login)\b|\bsays?\b[^.?!]{0,20}\bwhen you\b|\banswer the phone\b|\bhow do you answer\b`,
 ].join("|"), "i");
 /** With one of his things, it only takes "what's on" or "read". */
-const OFF_A_THING = /\b(says?|said|saying|read|reads|written|write|writes|put|save|saved|sign|signs|signed|fill|filled|on (it|the|that|your|this)|who|what name|come up|comes up|under)\b/i;
+const OFF_A_THING = /\b(says?|said|saying|read|reads|written|write|writes|put|save|saved|address|sign|signs|signed|fill|filled|on (it|the|that|your|this)|who|what name|come up|comes up|under)\b/i;
 /** Do the words alone say an honest answer has his name in it? If they don't, the AI has to show where it would go. */
 export function hasRoute(said: string): boolean {
   if (ORDINARY.test(said) && !/\bnames?\b|\bcall(s|ed)? you\b/i.test(said)) return false;

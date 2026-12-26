@@ -6,11 +6,13 @@
 .mantel .lights { position: absolute; inset: 0 0 auto; width: 100%; height: 64px; }
 .mantel .thing { flex: none; height: 6.4rem; margin-bottom: -2px; }
 .mantel ul { display: flex; align-items: flex-end; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
-.mantel li { flex: none; width: var(--card); scroll-snap-align: center; transform-origin: 50% 100%; margin-bottom: -3px; }
+.mantel li { position: relative; flex: none; width: var(--card); scroll-snap-align: center; transform-origin: 50% 100%; margin-bottom: -3px; }
 /* The back half of the card, folded out behind it, so it stands up. */
 .mantel li button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: translate 0.15s ease-out; }
 .mantel li button::before { content: ""; position: absolute; inset: 0.5rem -0.75rem 0 auto; width: 2.4rem; background: var(--who); border: 3px solid var(--ink); border-radius: 2px; transform: skewY(-9deg); transform-origin: 0 100%; }
 .mantel li canvas { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: 3px; }
+/* Pinned on afterwards, so it isn't in the picture you share. */
+.mantel .spared { position: absolute; left: 50%; bottom: -0.75rem; translate: -50%; rotate: 1.5deg; white-space: nowrap; background: #ffe04a; color: var(--ink); border: 3px solid var(--ink); border-radius: 0.5rem; padding: 0.1rem 0.5rem; font-size: 0.78rem; font-weight: 700; line-height: 1.25; pointer-events: none; }
 .mantel li button:hover { translate: 0 -0.5rem; }
 .mantel li button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 .mantel .shelf { height: 2.4rem; background: linear-gradient(#fff 0 1.3rem, var(--ink) 1.3rem calc(1.3rem + 4px), #d7e2fa calc(1.3rem + 4px)); border-top: var(--line); }

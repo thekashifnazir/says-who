@@ -37,12 +37,15 @@ export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, o
   );
 }
 
+/** "Starts with K" says nothing new once there's "Starts with Ke". */
+export const neat = (clues: string[]) => clues.filter((c) => !/^Starts with/.test(c) || !clues.some((d) => d !== c && d.startsWith(c)));
+
 /** What you've worked out so far. Each new clue lands with a pop. `heard` is a name they let slip: you still have to decide it's theirs. */
 export function Notepad({ clues, heard, big = false }: { clues: string[]; heard?: string | null; big?: boolean }) {
   return (
     <div className={`notepad ${big ? "big" : ""}`} role="status" aria-label="Your notes">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg>
-      {clues.length || heard ? <ul>{clues.map((c) => <li key={c}>{c}</li>)}{heard && <li key="heard" className="guess">{heard}?</li>}</ul> : <span className="none">No clues yet</span>}
+      {clues.length || heard ? <ul>{neat(clues).map((c) => <li key={c}>{c}</li>)}{heard && <li key="heard" className="guess">{heard}?</li>}</ul> : <span className="none">No clues yet</span>}
     </div>
   );
 }
@@ -134,7 +137,7 @@ export function Street({ person, but, small = false, children }: { person: Perso
         ) : <p className="hush">{but ? "Nothing else. Yet." : `Nothing yet. ${He}’s hopeful.`}</p>}
         <img src={pic(`/street/${person}-${glum ? "unimpressed" : "hopeful"}.webp`)} alt={glum ? `${title}, one eyebrow up, not impressed by any of them.` : `${title}, smiling, still hoping somebody knows.`} width="300" height="380" loading="lazy" />
       </div>
-      {street.played > 0 && <p className="tally">{street.right * 4 >= street.played ? `${street.right} out of ${street.played} got it right` : street.played === 1 ? "One person’s had a go" : `${street.played} people have had a go`}</p>}
+      {street.played > 0 && <p className="tally">{street.right * 4 >= street.played ? `${street.right} right out of ${street.played === 1 ? "one go" : `${street.played} goes`}` : street.played === 1 ? "One go so far" : `${street.played} goes so far`}</p>}
     </section>
   );
 }

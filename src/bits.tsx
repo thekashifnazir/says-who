@@ -79,7 +79,7 @@ export const Top = ({ go, children }: { go: Go; children?: ReactNode }) => (
   <header className="top"><a className="brand" href="/" onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/"); }}>{TITLE}</a>{children}<Sound /></header>
 );
 
-const WORRY = ["Suspects nothing", "One eyebrow up", "Both eyebrows up", "You’re rumbled"];
+const WORRY = ["Suspects nothing", "One eyebrow up", "One more and you’re rumbled", "You’re rumbled"];
 /** Three marks, and the same thing in words. */
 export function Suspicion({ level, wondering = false }: { level: number; wondering?: boolean }) {
   const was = useRef(level), [fell, setFell] = useState<number | null>(null); // the eyebrow that's just come down
@@ -92,7 +92,7 @@ export function Suspicion({ level, wondering = false }: { level: number; wonderi
     return () => clearTimeout(t);
   }, [level]);
   return (
-    <p className="worry" aria-live="polite">
+    <p className={`worry ${level === CAUGHT - 1 && fell === null ? "close" : ""}`} aria-live="polite">
       <span aria-hidden="true">{Array.from({ length: CAUGHT }, (_, i) => <svg key={i} viewBox="0 0 24 14" className={i < level ? "up" : i === fell ? "down" : ""}><path d="M3 11Q12 -1 21 8" /></svg>)}</span>
       {fell !== null ? <em>Calming down</em> : wondering && level < 2 ? "Wondering why you ask" : WORRY[Math.min(level, CAUGHT)]}
     </p>
