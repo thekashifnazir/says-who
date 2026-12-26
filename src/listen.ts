@@ -19,7 +19,7 @@ type Line = { socket: WebSocket; ear: Ear; born: number; onHeard: (what: Heard) 
 
 const TAIL = 180; // the last word's still in the air when they let go
 const GIVE_UP = 1500; // waiting for the last words
-const OLD = 120_000; // a line lasts two and a half minutes, so don't start a turn on one that might run out
+const OLD = 300_000; // a line lasts five and a half minutes, so don't start a turn on one that might run out
 const IDLE = 25_000; // nobody's talked for a while, so let go of the microphone. The line stays
 
 let mic: Promise<Mic> | null = null;

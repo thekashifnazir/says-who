@@ -177,10 +177,10 @@ describe("one line for the whole round", () => {
     expect(await r.say()).toBe("go 1, 6 bits");
     expect(Pretend.all).toHaveLength(2);
     const now = Date.now();
-    vi.spyOn(Date, "now").mockReturnValue(now + 110_000);
+    vi.spyOn(Date, "now").mockReturnValue(now + 290_000);
     await r.say();
     expect(Pretend.all).toHaveLength(2);
-    vi.spyOn(Date, "now").mockReturnValue(now + 125_000);
+    vi.spyOn(Date, "now").mockReturnValue(now + 305_000);
     await r.say();
     expect(Pretend.all).toHaveLength(3);
     expect(r.open()).toHaveLength(1);

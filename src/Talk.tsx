@@ -58,6 +58,7 @@ function useEars(said: (words: string) => void, refused: (why: string) => void) 
 
 const BEAT = 900; // milliseconds after the time runs out when keys don't count, because they were meant for the last question
 const HOLD = 350; // milliseconds. Any quicker and it was a tap
+const QUIET = 2500; // milliseconds without a new word, after a tap, and it's sent for them
 type TalkProps = {
   onSay: (words: string) => Promise<boolean>;
   label: string; placeholder: string; send: string;
@@ -109,19 +110,21 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
     if (draft.trim() && !only) onCut?.(draft.trim());
     setDraft(""); setNote("");
   }, [both]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = ears === "opening" || ears === "on";
+  const live = ears === "opening" || ears === "on", [tapped, setTapped] = useState(false);
+  // They tapped rather than held, so there's nothing to let go of. Once they've gone quiet, it's sent.
+  useEffect(() => { if (!tapped || ears !== "on" || !text) return; const t = setTimeout(() => void finish(), QUIET); return () => clearTimeout(t); }, [tapped, ears, text]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onListening?.(live); }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const down = () => {
     if (wait || ears === "closing") return;
-    setNote("");
+    setNote(""); setTapped(false);
     if (live) { pressed.current = 0; void finish(); return; }
     pressed.current = performance.now();
     const mine = pressed.current;
     void allowedAlready().then((ok) => { if (!ok && pressed.current === mine) pressed.current = 0; }); // the question gets in the way of holding, so treat it as a tap
     void start();
   };
-  const up = () => { if (pressed.current && performance.now() - pressed.current > HOLD) void finish(); pressed.current = 0; };
+  const up = () => { if (pressed.current && performance.now() - pressed.current > HOLD) void finish(); else if (live) setTapped(true); pressed.current = 0; };
   const keys = useRef({ down, up }); keys.current = { down, up };
   const talks = both || !typing;
   useEffect(() => {
@@ -151,9 +154,9 @@ export function TalkBox({ onSay, label, placeholder, send, wait, both = false, c
           <button type="button" className={`btn talk ${live ? "live" : ""}`} aria-disabled={Boolean(wait) || ears === "closing"}
             onPointerDown={(e) => { if (e.button) return; touched.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* it's already let go */ } down(); }}
             onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
-            onClick={() => { if (touched.current) { touched.current = false; return; } down(); pressed.current = 0; }}>
+            onClick={() => { if (touched.current) { touched.current = false; return; } down(); pressed.current = 0; if (!live) setTapped(true); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500" /><path d="M5 11a7 7 0 0014 0M12 18v4" /></svg>
-            {wait ?? (ears === "closing" ? "Got it…" : live ? "Let go, or tap, to send" : label)}
+            {wait ?? (ears === "closing" ? "Got it…" : live ? tapped ? "Tap to send" : "Let go to send" : label)}
           </button>
         </>
       )}

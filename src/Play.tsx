@@ -120,7 +120,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : (
             <TalkBox both={here} chose={chose === code} hurry={hurry} send="Say it" onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)}
-              label={here ? `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
+              label={here ? `Hold and say ${his} name` : "Hold or tap to talk"} placeholder={!here ? "Say something" : his === "his" ? "His name" : "Her name"}
               wait={here ? (naming.busy ? (offline ? NO_SIGNAL : "Here goes…") : undefined) : offline ? NO_SIGNAL : thinking ? "Listen…" : undefined}
               onSay={here ? name : (words) => chat.run(() => say({ code, key, words }))}>
               {!here && <><Before lines={game.lines} title="Chat so far" />

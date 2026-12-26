@@ -7,12 +7,12 @@ import { allowed, limits } from "./limits";
 /**
  * What the caps in limits.ts do and don't stop. They count passes, not talking. An AssemblyAI pass
  * works for a few seconds and isn't single-use, so in that time a script could open several lines
- * with one, and each can last three minutes or so. ElevenLabs' work once.
+ * with one, and each can last five minutes or so. ElevenLabs' work once.
  * So a cap keeps a bad day small, but it isn't a hard limit on the bill: that's the prepaid
  * balance at each service, with automatic top-up left off.
  */
 const PASS_SECONDS = 5; // from asking for it to opening the line, on a slow phone
-const LISTEN_SECONDS = 150; // a whole round on one line, because AssemblyAI only lets the site open a few new ones a minute. The screen starts no turn after 120, and a turn's 25 at most
+const LISTEN_SECONDS = 330; // a whole round on one line, his answers included, because AssemblyAI only lets the site open a few new ones a minute. The screen starts no turn after 300, and a turn's 25 at most
 
 /** AssemblyAI's own short pass. The real key never leaves the server. */
 async function assemblyaiPass(key: string): Promise<Response> {
