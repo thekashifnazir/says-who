@@ -15,7 +15,8 @@ export const Privacy = () => (
       <li><strong>Your voice.</strong> AssemblyAI turns it into words on its European servers. If it’s down, ElevenLabs does it instead, and not on European servers. We don’t keep the sound.</li>
       <li><strong>Their voices.</strong> ElevenLabs reads out what they say to you. We don’t send it what you said.</li>
       <li><strong>Your words.</strong> They go to Claude, an AI, which plays the person at the door. Please don’t tell them anything private.</li>
-      <li><strong>Sharing a card?</strong> Anybody with the link sees the card, and the line where the name slipped.</li>
+      <li><strong>Your best question.</strong> At the end, plain code picks out the funniest things you asked and shows them to you. We leave out anything that looks rude, sad or private, but have a look before you share. It’s not a second copy: it goes when the chat does.</li>
+      <li><strong>Sharing a card?</strong> The picture you send has your question on it, if there’s one on your card. The link doesn’t. Anybody with the link sees the card without it, and the line where the name slipped.</li>
       <li><strong>Playing a friend?</strong> Anybody with that link sees the whole chat.</li>
       <li><strong>They gossip about you.</strong> We keep a few short notes on how each game went, in our words, and so does Supermemory. It has them under a scrambled ID, and from your second game what you say is sent to it to find the note that fits.</li>
       <li><strong>Got the name wrong?</strong> If you said an ordinary first name, it’s counted on the street’s board, and nobody can see it was you.</li>

@@ -8,7 +8,8 @@ import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
 import { QUIT_CARDS } from "../shared/quitting.ts";
-import { callFor, rings, seedFrom } from "../shared/ringing.ts";
+import { callWith } from "../shared/asked.ts";
+import { rings, seedFrom } from "../shared/ringing.ts";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
@@ -19,6 +20,7 @@ import { quickModel } from "./lib/outside.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
 import { aloud, politely } from "./lib/polite.ts";
+import { quotes } from "./lib/quote.ts";
 import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
@@ -177,7 +179,8 @@ const vView = v.object({
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
   clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
   quit: v.union(v.null(), v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
-  /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string() })),
+  /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string(), /** Something you really said. */ quote: v.union(v.string(), v.null()) })),
+  /** Your own funniest questions, word for word. Only once it's over, only for you, and never kept anywhere else. */ quotes: v.union(v.null(), v.object({ card: v.union(v.string(), v.null()), asked: v.array(v.string()) })),
   /** How the AI never knew the name. Only once it's over, and only for you. */ gap: v.union(v.null(), v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you"), v.null()), line: v.union(v.string(), v.null()), thrown: v.number() })),
   aside: v.union(v.null(), v.object({ line: v.number(), text: v.string(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
   voice: v.union(v.null(), v.object({ line: v.number(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
@@ -188,7 +191,7 @@ const vView = v.object({
 export const view = query({
   args: { code: v.string(), key: v.string() },
   returns: v.union(vView, v.null()),
-  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null; heard: string | null; before: number | null; rang: { to: PersonId; says: string } | null; quit: { by: "you" | "them"; told: boolean } | null; gap: { by: "ai" | "us" | "you" | null; line: string | null; thrown: number } | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
+  handler: async (ctx, { code, key }): Promise<(Required<GameView> & { paper: { url: string } | null; heard: string | null; before: number | null; rang: { to: PersonId; says: string; quote: string | null } | null; quotes: ReturnType<typeof quotes> | null; quit: { by: "you" | "them"; told: boolean } | null; gap: { by: "ai" | "us" | "you" | null; line: string | null; thrown: number } | null; voice: Awaited<ReturnType<typeof forPhone>> }) | null> => {
     const door = await doorByCode(ctx, code);
     if (!door) return null;
     const { mode, phase, person, suspicion, goes, name = "" } = door, role = roleOf(door, key), mine = role === "you";
@@ -196,6 +199,7 @@ export const view = query({
     const slip = door.lines.find((l) => l.who === "them" && says(name, l.text));
     const lines = role === "watcher" && mode === "solo" && phase === "over" ? (slip ? [slip] : []) : door.lines;
     const photo = door.paper?.picture ? await ctx.storage.getUrl(door.paper.picture) : null;
+    const best = mine && phase === "over" ? quotes(door.lines, name) : null;
     return {
       code: door.code, mode, role, phase, person, suspicion, lines, goes,
       endsAt: door.endsAt ?? null, resumes: door.resumes ?? null, setAt: door.setAt ?? null, total: door.total ?? SECONDS, grace: Boolean(door.grace), before: phase === "introduce" ? (door.before ?? null) : null, twist: door.twist ?? null,
@@ -208,7 +212,8 @@ export const view = query({
       wondering: !door.ending && Boolean(door.wondering),
       tells: door.ending && mine ? (door.tells ?? []) : [],
       quit: door.quit ?? null,
-      rang: mine && door.rang ? { to: door.rang.to, says: callFor(door.rang.fact, seedFrom(door.code)) } : null,
+      rang: mine && door.rang ? { to: door.rang.to, ...callWith(door.rang.fact, seedFrom(door.code), best?.asked.slice(1) ?? []) } : null, // the best one's on the card
+      quotes: best,
       gap: mine && mode === "solo" && phase === "over" && !(door.quit && !door.quit.told) ? { by: door.gap?.by ?? null, line: door.gap?.line ?? null, thrown: door.thrown ?? 0 } : null,
       aside: await asideFor(ctx, door),
       voice: role === "watcher" && door.ending ? null : await forPhone(ctx, door),

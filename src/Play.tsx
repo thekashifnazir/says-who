@@ -15,6 +15,7 @@ import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
 import { More } from "./More";
+import { Asked } from "./Asked";
 import { Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
@@ -167,10 +168,10 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
-function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang; gap?: Blank; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
+function Over({ game, live, go }: { game: GameView & { quotes?: { card: string | null; asked: string[] } | null; tells?: string[]; rang?: Rang; gap?: Blank; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
   const { code, person, role, name, ending } = game, how = ending?.how ?? "silent";
-  const card = useQuery(api.games.card, { code });
+  const sent = useQuery(api.games.card, { code }), asked = game.quotes?.card, card = useMemo(() => (sent && asked ? { ...sent, asked } : sent), [sent, asked]); // your own words are only on your own copy
   const { answer, busy, error } = useStart(go), spare = card?.spare, extra = card?.extra ?? 0, // a longer game's no fair, so the extra doesn't count
      record = useMemo(() => (role === "you" && spare && spare > extra ? against(person, code, spare - extra) : ""), [role, person, code, spare, extra]);
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
@@ -224,6 +225,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
           <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
         </dl>
         {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}
+        {game.quotes && <Asked person={person} asked={game.quotes.asked} shown={how === "caught" && tell ? [tell.text, ...(tell.more ?? [])] : []} />}
         {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
         <Street person={person} but={ending?.called} />
         {game.paper && <Real story={game.paper} />}

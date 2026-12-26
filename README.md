@@ -74,6 +74,7 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 30 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
 | **The card** | It goes on your mantelpiece. Share it, and the picture, a line and a link to play go together |
+| **Your own words** | Your clumsiest question comes back on the card, exactly as you said it. If none’s funny enough, nothing does |
 | **“He never knew it either”** | At the end you see the gap the AI left for the name, if it wrote that line |
 
 **New to it?** [Show me how](https://enchanted-avocet-117.eu-west-1.convex.site/learn) is five taps, or say it out loud. **Had enough?** The menu lets you give up, start again or go home.
@@ -146,6 +147,19 @@ There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.conve
 5. The reply’s checked, the name’s filled in if it’s allowed, and it goes on the screen. Then they say it.
 
 If Claude’s slow or down, there are lines written in advance for every kind of question, so there’s always somebody at the door ([`shared/ready.ts`](shared/ready.ts)).
+
+</details>
+
+<details>
+<summary><b>How your own words come back</b></summary>
+
+<br>
+
+- **Plain code picks it, not an AI.** It looks for near misses, daft excuses, wild guesses and lost threads, in that round only. It can trim the ends of what you said, and never changes a word.
+- **If in doubt, it’s left out.** Numbers, addresses, surnames, anything rude or sad, and his real name all rule out everything said in that go. No filter’s perfect, so your question’s written next to the share button too.
+- **Only you’re sent it.** It’s on your picture of the card. It’s not in the link, the link’s preview or the gossip, and it isn’t saved a second time.
+
+It’s in [`convex/lib/quote.ts`](convex/lib/quote.ts), and [`tests/quote.test.ts`](tests/quote.test.ts) has the rounds it was tried on.
 
 </details>
 
