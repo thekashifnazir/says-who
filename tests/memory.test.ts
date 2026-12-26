@@ -173,8 +173,11 @@ it("a warning gets a remark, not a refusal, and a good word lets one eyebrow off
   expect(await b.door()).toMatchObject({ slack: true });
   await b.say("What's your name again?");
   expect(await b.door()).toMatchObject({ suspicion: 0, slack: false });
+  const spared = async (key = sam) => (await t.query(api.games.view, { code: b.code, key }))!.spared; // the meter says so, once, on your phone only
+  expect([await spared(), await spared(jo)]).toEqual([true, false]);
   await b.say("No, really, what's your name?");
   expect((await b.door()).suspicion).toBe(1);
+  expect(await spared()).toBe(false);
 });
 
 it("never keeps a name that isn't an ordinary one, or anything about somebody who wandered off", async () => {

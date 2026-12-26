@@ -62,6 +62,7 @@ export default defineSchema({
     resumes: v.optional(v.number()),
     /** When the clock was last set, and how many seconds they were given for the chat. */
     setAt: v.optional(v.number()),
+    timed: v.optional(v.boolean()), // it's going, its clock's in the component, and those three are a copy. Not on rounds from before it was
     total: v.optional(v.number()),
     /** They said they'd got it before the time was up. This is when it would have been, in case they change their mind. */
     before: v.optional(v.number()),
@@ -70,6 +71,10 @@ export default defineSchema({
     busy: v.optional(v.number()), // when they were last heard talking or typing, near the end of saying the name
     grace: v.optional(v.boolean()), // and they've had their extra seconds for it
     twist: v.optional(twist),
+    /** What they're up to, from shared/tonight.ts. */
+    tonight: v.optional(v.string()),
+    /** What they said to this player in their last three rounds, so it isn't said again. Gone as the round ends. */
+    past: v.optional(v.array(v.string())),
     suspicion: v.number(),
     lines: v.array(line), // never more than MAX_LINES
     goes: v.number(),
@@ -82,6 +87,7 @@ export default defineSchema({
     heard: v.optional(v.number()),
     wary: v.optional(v.array(v.string())),
     slack: v.optional(v.boolean()),
+    free: v.optional(v.number()), // the last go they let go, so the meter can say so
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     /** They've rung the next one up about you, and what they said. Gone once it's been brought up. */
     rang: v.optional(v.object({ to: person, fact, gossip: v.id("gossip"), told: v.optional(v.boolean()) })),
@@ -98,7 +104,8 @@ export default defineSchema({
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])
-    .index("by_you", ["you"]),
+    .index("by_you", ["you"])
+    .index("by_timed", ["timed"]),
 
   /** Christmas cards. They belong to a browser, and anybody with the link can see one. */
   cards: defineTable({
@@ -115,6 +122,7 @@ export default defineSchema({
     spare: v.optional(v.number()),
     pause: v.optional(v.number()), // seconds of silence before the name
     extra: v.optional(v.number()), // how much longer than usual they were given
+    front: v.optional(v.number()), // which picture, from shared/fronts.ts. Older cards all have the first
   })
     .index("by_key", ["key"])
     .index("by_code", ["code"]),

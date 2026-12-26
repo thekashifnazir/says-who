@@ -10,7 +10,7 @@ const KNUCKLE = new T.CapsuleGeometry(0.075, 0.5, 3, 6);
 const HAND = ball(1, 20);
 export class Limb {
   hand = new T.Group();
-  private a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
+  /** Shoulder to elbow. */ readonly a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
   private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3(); private elbow = new T.Vector3();
   private long: number;
   constructor(parent: T.Object3D, o: { sleeve: number; skin: number; cuff: number; thick: number; fist: number }, private from: T.Vector3) {
@@ -77,6 +77,7 @@ export type Looks = {
   /** What they do with their hands when they're making a point, and when they've remembered whose parcel it is. */
   chat: Pose; clutch: Pose; headY: number;
   /** Gets flattened on the glass. */ nose: T.Object3D;
+  /** The one thing that can be left at home, if they've brought something better. */ spare?: T.Object3D;
   /** Their trousers, and how wide. */ legs?: readonly [color: number, wide: number]; /** The front of their face, for what lands on it. */ surf?: Surf; /** Both arms, and what's in them. */ limbs?: T.Group;
   /** What a guest's like to have round. moves.ts goes by it. */ manner?: Manner;
   extra?: (t: number, dt: number, s: Now, m: Move) => void;

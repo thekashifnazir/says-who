@@ -7,7 +7,7 @@
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
-- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow
+- **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow, and our own pausableClock
 - **Partner stack:** convex, assemblyai, firecrawl, supermemory, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, internal functions, scheduled functions, HTTP actions, crons, realtime queries, file storage, workflows, registered components
 - **Auth:** none. A random key in the browser says which games and cards are yours
@@ -56,7 +56,7 @@ Each ends with what's been seen working on the live site.
 
 - **Convex:** runs the whole game, and keeps the name.
   - One query feeds every phone, and leaves the name out unless you're the friend hiding it or it's over (`view` in `convex/games.ts`).
-  - The clock is a scheduled function. If your partner's held up or hurries, a new one's booked and the old one finds it's out of date (`twist` and `timeUp`, `tests/arrival.test.ts`).
+  - The clock's a component we made, `convex/components/pausableClock/`: a countdown you can hold, let go and move, and old timers do nothing. It's reusable, and the game runs on it (`setClock` and `change`). It has its own README and tests. Nothing's published to npm.
   - If the AI takes over 12 seconds a stand-in answers, and the late one's thrown away (`answered`).
   - Presence tells each friend whether the other's still there (`convex/presence.ts`). An HTTP action gives chat apps a preview of the link (`convex/http.ts`).
   - Wrong first names are counted live for the whole street (`convex/lib/street.ts`).
@@ -98,7 +98,7 @@ Two more tools that aren't in the partner list:
 The entry began as a different game. Its code and results are in the git history, up to 221707f.
 
 ### 2026-12-24 to 25 - 6bf78e7 to 221707f
-Started as "Says Who?", which settled arguments with a line from a real web page. Became a party game, then a dare between friends. Learned: let an AI offer the answer, and code decide whether to believe it. The green gunge stayed.
+Started as "Says Who?", which settled arguments with a real web page. Learned: let an AI offer the answer, and code decide whether to believe it.
 
 ### 2026-12-25 - 208f6ec to f929c79
 Rebuilt as this game, because it fits in a sentence.

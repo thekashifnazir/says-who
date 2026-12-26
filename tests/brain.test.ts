@@ -277,6 +277,19 @@ describe("question after question", () => {
       expect(hints, person).toBe(games);
     }
   });
+  it("says when one's really been let go, and never when it's cost an eyebrow or was only chat", async () => {
+    const ask = "What's your name?";
+    const first = await answer(asked({ said: ask }), broken);
+    expect(first).toMatchObject({ free: true, suspicion: 0 });
+    const second = await answer(asked({ said: "Sorry, what's your name again?", lines: [{ who: "you", text: ask }, { who: "them", text: first.text, mood: first.mood }] }), broken);
+    expect(second.suspicion).toBe(1);
+    expect(second.free).toBeUndefined();
+    for (const person of ["gym", "boss"] as const) { // theirs aren't free, unless somebody's put in a good word
+      const paid = await answer(asked({ person, said: ask }), broken), let1 = await answer(asked({ person, said: ask, slack: true }), broken);
+      expect([paid.suspicion, paid.free, let1.suspicion, let1.free]).toEqual([1, undefined, 0, true]);
+    }
+    expect((await answer(asked({ said: "Lovely evening, isn't it?" }), broken)).free).toBeUndefined();
+  });
   it("lets it go if somebody's put in a good word", async () => {
     const got = await go("gym", things.slice(0, 3), { slack: true });
     expect(got[2]).toMatchObject({ suspicion: 0, eased: true });
@@ -507,7 +520,7 @@ describe("fair and predictable", () => {
       for (const a of got) for (const l of FEELS_LEFT_OUT[person].told) expect(a.text).not.toContain(l);
     }
     const told = await chase("boss", "Margaret", GOOD.slice(0, 1), broken, { paper, lines: [{ who: "them", text: `Good evening. ${paper}` }] }, false);
-    expect(FEELS_LEFT_OUT.boss.told.some((l) => told[0]!.text.includes(l))).toBe(true);
+    expect(FEELS_LEFT_OUT.boss.told.some((l) => told[0]!.text.includes(l)), told[0]!.text).toBe(true);
   });
 });
 
@@ -556,7 +569,7 @@ describe("rhymes and spelling", () => {
     expect(guessed("Is it Ruth?")).toEqual(["Ruth"]);
   });
   it("always gives the rhyme when they ask for one, or says he can't think of one", async () => {
-    for (const person of ORDER) for (const name of PEOPLE[person].names.slice(0, 5)) for (const said of ["What rhymes with your name?", "Does your name rhyme with anything?", "What does it rhyme with?", "What does your name sound like?"]) {
+    for (const person of ORDER) for (const name of PEOPLE[person].names.filter((n) => PEOPLE[person].sounds[n]).slice(0, 5)) for (const said of ["What rhymes with your name?", "Does your name rhyme with anything?", "What does it rhyme with?", "What does your name sound like?"]) {
       const got = await answer(asked({ person, name, said, clues: [] }), lovely), fact = factOf("rhyme", name, person)!;
       expect(got.text, said).toContain(fact);
       expect(got.clue).toBe(`Sounds a bit like ${fact}`);
