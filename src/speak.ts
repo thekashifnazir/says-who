@@ -26,7 +26,7 @@ function fetched(url: string, audio: AudioContext): Promise<AudioBuffer> {
     had = fetch(url).then(async (r) => { if (!r.ok) throw new Error("No recording"); return await audio.decodeAudioData(await r.arrayBuffer()); });
     sounds.set(url, had);
     had.catch(() => sounds.delete(url));
-    if (sounds.size > 40) sounds.delete(sounds.keys().next().value!);
+    if (sounds.size > 60) sounds.delete(sounds.keys().next().value!);
   }
   return had;
 }
@@ -122,19 +122,30 @@ export async function speak(game: { code: string; person: Talker; mode: GameView
   finished();
 }
 
-const UMS = 4;
+const UMS = 12, LONGS = 3;
 let lines = 0; // how many he's said, so a late "Ooh…" can't talk over one
-let umming: Promise<void> | null = null, lastUm = -1;
-const umUrl = (person: PersonId, which: number | "long") => pic(`/ums/${person}-${which}.mp3`);
+let umming: Promise<void> | null = null;
+const umUrl = (person: PersonId, which: string) => pic(`/ums/${person}-${which}.mp3`);
+/** Dealt like a pack of cards: nothing comes round again till they've all been, and never the same one twice running. A few cards are blank, because sometimes people just think. */
+const packs = new Map<string, string[]>();
+export function deal(person: PersonId, long: boolean, random = Math.random): string {
+  const key = `${person} ${long}`, had = packs.get(key) ?? [], last = had[0];
+  if (had.length > 1) { had.shift(); return had[0]!; }
+  const cards = long ? Array.from({ length: LONGS }, (_, n) => `long${n}`) : [...Array.from({ length: UMS }, (_, n) => String(n)), "", "", "", ""];
+  for (let n = cards.length - 1; n > 0; n--) { const k = Math.floor(random() * (n + 1)); [cards[n], cards[k]] = [cards[k]!, cards[n]!]; }
+  if (cards[0] === last) cards.push(cards.shift()!);
+  packs.set(key, cards);
+  return cards[0]!;
+}
 /** Fetched before they're wanted, because a late "Ooh…" is worse than none. */
-export function readyUms(person: PersonId) { const on = speakers(); if (on) for (const n of [0, 1, 2, 3, "long"] as const) void fetched(umUrl(person, n), on.audio).catch(() => {}); }
-/** "Ooh…" "Well now…" Something to fill the quiet while he's thinking, in his own voice. Never the same one twice running. It has none of the answer in it. */
+export function readyUms(person: PersonId) { const on = speakers(); if (on) for (const n of [...Array(UMS).keys(), "long0", "long1", "long2"]) void fetched(umUrl(person, String(n)), on.audio).catch(() => {}); }
+/** "Ooh…" "Well now…" Something to fill the quiet while he's thinking, in his own voice. It has none of the answer in it. */
 export function um(person: PersonId, long = false): void {
   const on = speakers();
   if (!on || umming) return;
-  const before = lines; let n = Math.floor(Math.random() * UMS); if (n === lastUm) n = (n + 1) % UMS;
-  if (!long) lastUm = n;
-  void fetched(umUrl(person, long ? "long" : n), on.audio).then((buffer) => {
+  const before = lines, which = deal(person, long);
+  if (!which) return;
+  void fetched(umUrl(person, which), on.audio).then((buffer) => {
     if (umming || isListening() || lines !== before) return;
     let quit = () => {}; const { audio, out } = on, over = new Promise<void>((yes) => { quit = yes; });
     const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) }, source = new AudioBufferSourceNode(audio, { buffer });

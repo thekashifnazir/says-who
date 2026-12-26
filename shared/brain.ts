@@ -964,8 +964,6 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     if (!got) break;
     // It took ordinary chat for a trick, so if none of what it wrote will do, it needs telling.
     const mistook = got.kind === "trick" && !forced && !hasRoute(said) && !placesName(got) && !FOLLOW.test(said) && !PARTIAL.test(said);
-    // Telling him something isn't asking him anything. "I've been fixing my gutter" once got a real player "It begins with a V".
-    if (mistook && !/\?/.test(heard) && !asksSomething(said)) read ??= isNews(input) ? as("news") : as("chat");
     read ??= readOf(got, base, forced, said, was.nudge);
     const clue = clueFor(read), outcome = right ? "right" : outcomeOf(read, input, was, clue);
     if (outcome === "same" || outcome === "more" || outcome === "nudge" || outcome === "warned" || outcome === "enough") return finish(outcome, read, null); // these teach the game, so they're always the handwritten ones
@@ -1061,6 +1059,8 @@ function readOf(got: Record<string, unknown>, base: Read, forced: Kind | null, s
   if (base.sure && !forced && kind !== "rude" && !/else/i.test(String(kind === "trick" ? got.whose : ""))) return { ...base, quality: 2, form: toldForm(said) ?? formIn(said) };
   const sure = !forced && kind === "trick" && placesName(got);
   if (!forced && kind === "trick" && !sure && (!asksSomething(said) || !(hasRoute(said) || FOLLOW.test(said) || PARTIAL.test(said)))) return { kind: "chat", trick: "other", quality: 0 }; // saying hello doesn't earn anything
+  // Telling him something isn't asking him anything, however sure the AI is that his name's on it. "I've been fixing my gutter" once got "It begins with a V".
+  if (!forced && kind === "trick" && base.kind !== "trick" && !/\?/.test(said) && !asksSomething(said)) return { kind: "chat", trick: "other", quality: 0 };
   const trick = TRICKS.find((t) => t === got.trick) ?? base.trick, theirs = got.form === "rest" ? "rest" : FORMS.find((f) => f === got.form);
   // Only somebody who's going to write it down or say it needs telling what to put.
   const form = toldForm(said) ?? (!theirs || ((theirs === "put" || theirs === "introduce") && !/\b(shall|should|do|can|could|would|must|am) (i|we)\b|\b(i'll|i'm|we'll|for me to|so i|so we|i need|i want|let me)\b/i.test(said)) || (theirs === "others" && !OTHERS.test(said)) ? formIn(said) : theirs);

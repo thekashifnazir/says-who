@@ -84,7 +84,7 @@ export type Looks = {
 };
 /** A fusser, a bouncer or a starer: the three sorts there are. */
 export type Manner = { kind: "bustle" | "bounce" | "calm"; /** There's an animal under their right arm. */ busy: boolean; /** They've got a mug in their right hand. */ sips: boolean };
-export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; /** Working out what to say. */ thinking?: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "ask" | "wait" | "stare";
+export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; /** Working out what to say. */ thinking?: boolean; /** Which time this is, so they don't look the same way twice. */ ponder?: number; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "ask" | "wait" | "stare";
   reading: boolean; room: Room; /** How many steps of making them have landed. Under 6 and they're not here yet. */ made: number; /** Seconds since they stopped wondering about you. */ relief: number; /** You've been caught: seconds since the door slammed. Less than nothing before it does. */ gone: number };
 
 /** Holding something: it sits in the hand and can be tipped. */

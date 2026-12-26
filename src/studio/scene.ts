@@ -155,7 +155,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     // Behind the glass they're right up against it. When it opens they step back.
     const toGlass = closed || (!still && opened < 0.15) ? p.door.z - 1.55 : 0;
     who.group.position.set(p.stand, 0, still || !placed ? toGlass : ease(who.group.position.z, toGlass, 5, dt));
-    now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; now.thinking = Boolean(cue.thinking) && !shut; now.reading = Boolean(cue.reading) && !shut;
+    now.mood = cue.mood; now.suspicion = cue.suspicion; now.partner = cue.partner; now.ending = ending; now.talking = cue.talking && !shut; now.listening = cue.listening && !shut; if (cue.thinking && !now.thinking) now.ponder = (now.ponder ?? 0) + 1; now.thinking = Boolean(cue.thinking) && !shut; now.reading = Boolean(cue.reading) && !shut;
     now.naming = coming.naming; now.made = cue.guest?.made ?? 9; now.since = since; now.closed = closed; now.relief = relief; now.gone = bang ? gone : -1; now.pointer[0] = px; now.pointer[1] = py; now.room = room;
     who.update(t, dt, now); peep(closed && !still && hinge < 0.02 ? who.move.peep : 0, who.move.gx, dt);
     if (patches) patches[0].position.set(p.stand + 1.1 + who.place.x, 0.1, Math.min(-2.3, who.place.z - 2.3 + who.group.position.z));

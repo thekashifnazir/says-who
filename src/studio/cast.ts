@@ -185,6 +185,8 @@ function newspaper() {
   return g;
 }
 /** Where it lives when nobody's reading it: under an arm, or sticking out of a pocket. */
+/** Where they look while they're working it out: across, up and how far their head tips. A different one each time. */
+const PONDERS: [number, number, number][] = [[0.55, 0.85, -0.14], [-0.6, 0.8, 0.14], [0.05, 0.95, 0.03], [-0.75, 0.15, 0.1], [0.4, -0.7, -0.08], [0.8, 0.3, -0.16]];
 const TUCK: Record<Who, { at: [number, number, number]; turn: [number, number, number]; size: number }> = {
   neighbour: { at: [0.72, 0.72, 0.5], turn: [-0.1, 0.45, -0.2], size: 0.66 },
   gym: { at: [0.9, 1.28, 0.36], turn: [0.1, 0.5, -1.15], size: 0.72 },
@@ -268,7 +270,7 @@ export class Person {
       want.ry += w(6.6) * 0.1 * loud; want.ly += w(5.1) * 0.1 * (loud - 1);
       b.hz += w(3.3) * 0.055 * loud; b.hx += w(6.6) * 0.045 * loud; b.yaw += w(1.6) * 0.07 * loud;
     } else if (s.listening && !ending) { b.hz += 0.2; b.hy += 0.12; b.z += 0.25; b.hx += 0.03; look.open += 0.12; look.brow += 0.35; }
-    else if (s.thinking && !ending) { gx = 0.55; gy = 0.85; b.hz -= 0.14; b.hx -= 0.1; look.brow += 0.3; } // eyes up, working it out
+    else if (s.thinking && !ending) { const [x, y, tilt] = PONDERS[(s.ponder ?? 0) % PONDERS.length]!; gx = x; gy = y; b.hz += tilt; b.hx -= y * 0.12; look.brow += 0.3; } // eyes up, working it out
     // Now and then they look past you into the house. More often once they've started to wonder.
     if (live && !ending && !s.closed && !s.talking) {
       const g = this.glance; g.next -= dt;

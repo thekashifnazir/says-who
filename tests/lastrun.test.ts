@@ -25,6 +25,6 @@ it("the first clue's never only how long it is", async () => {
   }
 });
 it("telling him something's only chat, even if the AI thinks it's a trick", async () => {
-  const tricked = async () => JSON.stringify({ kind: "trick", trick: "other", quality: 3, form: "read", text: "Ooh, gutters. Mine's been dripping since October.", plain: "Ooh, gutters. I know that feeling." });
+  const tricked = async () => JSON.stringify({ kind: "trick", trick: "other", quality: 3, form: "read", mine: "yes", whose: "his", where: "my name is painted on the gutter, {name}", text: "Ooh, gutters. Mine's been dripping since October.", plain: "Ooh, gutters. I know that feeling." });
   for (const said of ["I've been trying to fix my gutter all week.", "I burnt the sprouts again.", "It's lovely out tonight."]) { const a = await answer({ person: "neighbour", name: "Vikram", said, suspicion: 0, clues: ["Ends with M"], lines: [{ who: "them", text: "Evening!", mood: "warm" }], smalltalk: [], worn: [], paper: null } as unknown as Asked, tricked as never); expect(a.clue, `${said} ${a.text}`).toBeUndefined(); expect(a.text).toMatch(/gutter/i); }
 });
