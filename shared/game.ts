@@ -66,6 +66,8 @@ export type GameView = {
   clues?: string[];
   /** They've noticed you only ever ask about their things. A proper chat puts it right. */
   wondering?: boolean;
+  /** They could have raised an eyebrow at your last one, and let it go. */
+  spared?: boolean;
   /** What you said each time their eyebrow went up. Only once it's over, for playing back. */
   tells?: string[];
   /** A true story from today's news. Chatting about it brings an eyebrow back down. */

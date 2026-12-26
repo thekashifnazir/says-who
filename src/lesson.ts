@@ -28,7 +28,7 @@ const PARCEL: Said = { say: "What’s on that parcel?", to: "clue" }, COACH: Sai
 
 export const STEPS: Record<Step, Scene> = {
   hello: { line: "hello", tip: "You’ve forgotten his name. Don’t ask him for it. Ask what it’s written on.", taps: [PARCEL, { say: "What’s your name?", to: "blunt" }], clues: [], partner: 0.12 },
-  blunt: { line: "blunt", tip: "Asking straight out makes him suspicious. Three of these and you’re rumbled.", taps: [PARCEL], clues: [], partner: 0.2 },
+  blunt: { line: "blunt", tip: "Asking straight out makes him suspicious. He might let one go, but three eyebrows and you’re rumbled.", taps: [PARCEL], clues: [], partner: 0.2 },
   clue: { line: "parcel", tip: "A clue! You need two or three. So, who shouts his name?", taps: [COACH], clues: [K], partner: 0.36 },
   blunter: { line: "blunt", tip: "Too blunt! Ask about somebody who shouts his name.", taps: [COACH], clues: [K], partner: 0.42 },
   second: { line: "coach", tip: "Another clue! But that’s too many questions in a row. Chat for a second.", taps: [{ say: "What’s in the paper today?", to: "calm" }], clues: [K, TEETH], partner: 0.52 },

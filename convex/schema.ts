@@ -51,6 +51,7 @@ export default defineSchema({
     heard: v.optional(v.number()),
     wary: v.optional(v.array(v.string())),
     slack: v.optional(v.boolean()),
+    free: v.optional(v.number()), // the last go they let go, so the meter can say so
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
     /** They've rung the next one up about you, and what they said. Gone once it's been brought up. */
     rang: v.optional(v.object({ to: person, fact, gossip: v.id("gossip"), told: v.optional(v.boolean()) })),

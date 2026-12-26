@@ -157,7 +157,7 @@ const vView = v.object({
   code: v.string(), mode: s.mode, role: v.union(v.literal("you"), v.literal("them"), v.literal("watcher")), phase: s.phase, person: s.person,
   endsAt: v.union(v.number(), v.null()), resumes: v.union(v.number(), v.null()), setAt: v.union(v.number(), v.null()), total: v.number(), grace: v.boolean(), /** When the chat would have ended, if they've gone early. */ before: v.union(v.number(), v.null()), twist: v.union(s.twist, v.null()), suspicion: v.number(), lines: v.array(s.line), thinking: v.boolean(), goes: v.number(),
   name: v.union(v.string(), v.null()), /** Their name, once they've let it out themselves. For the notepad. */ heard: v.union(v.string(), v.null()), ending: v.union(v.null(), v.object({ how: s.how, called: v.union(v.string(), v.null()) })), joined: v.boolean(),
-  clues: v.array(v.string()), wondering: v.boolean(), tells: v.array(v.string()),
+  clues: v.array(v.string()), wondering: v.boolean(), /** They let your last one go. */ spared: v.boolean(), tells: v.array(v.string()),
   quit: v.union(v.null(), v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
   /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string() })),
   /** How the AI never knew the name. Only once it's over, and only for you. */ gap: v.union(v.null(), v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you"), v.null()), line: v.union(v.string(), v.null()), thrown: v.number() })),
@@ -187,6 +187,7 @@ export const view = query({
       joined: door.them !== undefined,
       clues: role === "them" ? [] : (door.clues ?? []),
       wondering: !door.ending && Boolean(door.wondering),
+      spared: mine && phase === "door" && door.thinking === undefined && door.free === goes,
       tells: door.ending && mine ? (door.tells ?? []) : [],
       quit: door.quit ?? null,
       rang: mine && door.rang ? { to: door.rang.to, says: callFor(door.rang.fact, seedFrom(door.code)) } : null,
@@ -226,8 +227,8 @@ export const say = action({
       console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });
-    const { text, mood, suspicion, clue, told, spent, eased, wondering, gap, thrown } = said, from = Date.now();
-    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, gap, thrown, whose: await connection(ctx) });
+    const { text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown } = said, from = Date.now();
+    await ctx.runMutation(internal.games.answered, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown, whose: await connection(ctx) });
     if (asked) {
       await ctx.scheduler.runAfter(0, internal.alerts.timing, { parts: [...parts, { part: "keep", from, to: Date.now() }], ok: came, person: about.person });
       if (!came) await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "reply-failed" });
@@ -261,9 +262,9 @@ export const heard = internalMutation({
 
 /** Their answer, if you're both still at the door and it's still the one being waited for. */
 export const answered = internalMutation({
-  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })), thrown: v.optional(v.number()), eased: v.optional(v.boolean()), wondering: v.optional(v.boolean()), whose: v.optional(v.union(v.string(), v.null())) },
+  args: { doorId: v.id("doors"), go: v.number(), text: v.string(), mood: s.mood, suspicion: v.number(), clue: v.optional(v.string()), told: v.optional(v.string()), spent: v.optional(v.string()), free: v.optional(v.boolean()), gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })), thrown: v.optional(v.number()), eased: v.optional(v.boolean()), wondering: v.optional(v.boolean()), whose: v.optional(v.union(v.string(), v.null())) },
   returns: v.null(),
-  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, gap, thrown = 0, whose = null }) => {
+  handler: async (ctx, { doorId, go, text, mood, suspicion, clue, told, spent, eased, wondering, free, gap, thrown = 0, whose = null }) => {
     const door = await ctx.db.get("doors", doorId);
     if (!door || door.phase !== "door" || door.thinking !== go) return null;
     const now = Math.max(0, Math.min(CAUGHT, suspicion)), lines = [...door.lines, { who: "them" as const, text, mood }];
@@ -279,6 +280,7 @@ export const answered = internalMutation({
       ...(thrown ? { thrown: (door.thrown ?? 0) + thrown } : {}),
       wary,
       ...(eased ? { slack: false } : {}),
+      ...(free ? { free: go } : {}),
       ...(gossip ? after({ ...door, wary }, gossip.fact, spent) : {}),
       ...(fair ? { clues: [...clues, trimTo(clue, 60)] } : {}),
       ...(now > door.suspicion && yours ? { tells: [...tells, yours] } : {}),

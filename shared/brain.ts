@@ -44,6 +44,7 @@ export type Asked = {
  * `wondering` is true from when they've asked too many in a row until they have a proper chat. It's on every answer, so store the latest.
  */
 export type Answer = { text: string; mood: Mood; suspicion: number; slipped: boolean; trick: string; clue?: string; told?: string; spent?: string; eased?: boolean; wondering?: boolean;
+  /** That could have cost an eyebrow, and they let it go: the free first one, or a good word used up. */ free?: boolean;
   /** How the name got out: the AI's own line with its gap still in it, one of ours, or they said it first. */ gap?: { by: "ai" | "us" | "you"; line?: string };
   /** How many of the AI's lines our checks threw out on the way here. */ thrown?: number };
 
@@ -676,6 +677,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       ...(told ? { told } : {}),
       ...(end === "clue" && read.kind === "trick" && read.sure && isWorn(read, input) ? { spent: mainProp(said) ?? read.trick } : end === "worn" ? { spent: mainProp(said) ?? read.trick } : end === "warned" ? { spent: gossip!.what } : {}),
       ...(eased || letOff ? { eased: true } : {}),
+      ...(eased || letOff || end === "nudge" || (end === "spelling" && next === suspicion) ? { free: true } : {}),
       ...(row >= limit && known && !was.out && end !== "slip" && end !== "right" && end !== "caught" ? { wondering: true } : {}),
     };
   };
