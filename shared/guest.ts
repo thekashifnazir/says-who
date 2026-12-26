@@ -20,6 +20,18 @@ export type GuestLook = {
   love?: string;
 };
 
+/**
+ * Some hats with some hair and a beard could be taken for a faith or a people, and nobody's look here is a joke about either. Those
+ * get a bobble hat instead. It's the same whatever their skin, and it only ever changes the hat. Call it on every look that's made.
+ */
+export function kind(look: GuestLook): GuestLook {
+  const { hair, hat, face } = look, bearded = face === "beard" || face === "stubble", loose = hair === "long" || hair === "wisps";
+  const mistaken = (hat === "trilby" && (bearded || loose || hair === "curly")) // locks at the sides under a brim, beard or not
+    || (hat === "headband" && (bearded || hair === "long")) || (hat === "beret" && (bearded || face === "moustache"))
+    || (bearded && (loose || hair === "bun") && hat !== "bobble" && hat !== "chef" && !(hat === "crown" && hair !== "long")); // and that's no hat as well
+  return mistaken ? { ...look, hat: "bobble" } : look;
+}
+
 export type Guest = {
   /** "Your dentist". Ours, tidied from what they said: a role, never anybody's real name. */
   title: string;

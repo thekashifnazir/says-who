@@ -1,17 +1,17 @@
 /** What they say about you behind your back. Facts and lines are all ours: nothing a player typed is ever repeated. */
-import type { Ending, Line, PersonId } from "./game.ts";
+import type { Ending, Line, PersonId, Who } from "./game.ts";
 import { says } from "./names.ts";
-import { PEOPLE } from "./people.ts";
 import type { Trick } from "./ready.ts";
 import { mainProp, shares } from "./tricks.ts";
+import { idOf, personOf, type Caller } from "./who.ts";
 
 type Prop = Exclude<Trick, "other">;
-/** One thing somebody noticed about you. `what` is the wrong name, the kind of excuse, the story or the thing they own. */
-export type Fact = { from: PersonId; kind: "called" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
-export type Gossip = Fact & { id: string; /** It's about the very thing they've just said. */ fits?: boolean };
+/** One thing somebody noticed about you. It's one of the three, unless it says Who. `what` is the wrong name, the kind of excuse, the story or the thing they own. */
+export type Fact<W extends Who = PersonId> = { from: W; /** Who that was, if it's somebody made up. */ guest?: { title: string; they: "he" | "she" | "they" }; kind: "called" | "right" | "caught" | "silent" | "trick" | "keen" | "story" | "about"; what: string };
+export type Gossip<W extends Who = PersonId> = Fact<W> & { id: string; /** It's about the very thing they've just said. */ fits?: boolean };
 
 /** Good gossip buys a little goodwill. */
-export const isGood = (f: Fact) => f.kind === "right" || f.kind === "story";
+export const isGood = (f: Fact<Who>) => f.kind === "right" || f.kind === "story";
 
 /** How it's written down, with enough in it to be found by its meaning. Then what you're supposed to be so keen on. */
 const PROPS: Record<Prop, [asked: string, keen: string]> = {
@@ -21,11 +21,13 @@ const PROPS: Record<Prop, [asked: string, keen: string]> = {
   card: ["how to sign a greetings card", "greetings cards"], song: ["how the birthday song goes", "birthday songs"], namesake: ["who they were named after", "famous people"],
   order: ["what goes on a coffee or taxi order", "coffee orders"], story: ["what a book about them would be called", "life stories"],
 };
-const PLAIN: Record<PersonId, string> = { neighbour: "the neighbour", gym: "the gym regular", boss: "the boss" };
+const PLAIN: Record<Who, string> = { neighbour: "the neighbour", gym: "the gym regular", boss: "the boss", guest: "somebody they half know" };
+/** "Your dentist", in a note. */
+const inNote = ({ from, guest }: Fact<Who>) => (guest ? guest.title.replace(/^(Your|The) /, "the ").replace(/^Somebody/, "somebody").replace(/\byour\b/g, "their") : PLAIN[from]);
 
 /** Things from their life that you brought up, in our word for each. */
-export function cameUp(person: PersonId, yours: string[]): string[] {
-  const { themes, bits } = PEOPLE[person];
+export function cameUp(person: Caller, yours: string[]): string[] {
+  const { themes, bits } = personOf(person);
   return themes.filter((t) => yours.some((l) => new RegExp(`\\b(?:${t})`, "i").test(l)))
     .flatMap((t) => bits.map((b) => new RegExp(`\\b(?:${t})\\w*`, "i").exec(b)?.[0].toLowerCase()).find(Boolean) ?? []);
 }
@@ -37,25 +39,28 @@ function topic(story: string, yours: string[]): string | null {
 }
 
 /** The two or three things worth repeating from one game, best first. `called` has to be off the list of ordinary names. */
-export function factsOf(game: { person: PersonId; lines: Line[]; story: string | null; how: Ending; called: string | null }): Fact[] {
-  const { person: from, how, called } = game, yours = game.lines.filter((l) => l.who === "you").map((l) => l.text), out: Fact[] = [];
+type Played<C extends Caller> = { person: C; lines: Line[]; story: string | null; how: Ending; called: string | null };
+export function factsOf(game: Played<PersonId>): Fact[];
+export function factsOf(game: Played<Caller>): Fact<Who>[];
+export function factsOf(game: Played<Caller>): Fact<Who>[] {
+  const { person, how, called } = game, from = idOf(person), who = typeof person === "string" ? { from } : { from, guest: { title: person.title, they: person.they } }, yours = game.lines.filter((l) => l.who === "you").map((l) => l.text), out: Fact<Who>[] = [];
   if (how === "silent" && !yours.length) return []; // they wandered off
-  if (how !== "wrong") out.push({ from, kind: how, what: "" });
-  else if (called) out.push({ from, kind: "called", what: called });
+  if (how !== "wrong") out.push({ ...who, kind: how, what: "" });
+  else if (called) out.push({ ...who, kind: "called", what: called });
   const tried = yours.map(mainProp).filter((p) => p !== undefined);
   const often = (p: Prop) => tried.filter((t) => t === p).length;
   const most = [...new Set(tried)].sort((a, b) => often(b) - often(a))[0];
-  if (most) out.push({ from, kind: often(most) > 1 ? "keen" : "trick", what: most });
+  if (most) out.push({ ...who, kind: often(most) > 1 ? "keen" : "trick", what: most });
   const story = how !== "caught" && game.story ? topic(game.story, yours) : null;
-  if (story) out.push({ from, kind: "story", what: story });
-  const about = cameUp(from, yours)[0];
-  if (about) out.push({ from, kind: "about", what: about });
+  if (story) out.push({ ...who, kind: "story", what: story });
+  const about = cameUp(person, yours)[0];
+  if (about) out.push({ ...who, kind: "about", what: about });
   return out.slice(0, 3);
 }
 
 /** The note that's kept, one plain sentence: "They asked the neighbour what was written on a parcel label." */
-export function noteFor({ from, kind, what }: Fact): string {
-  const who = PLAIN[from];
+export function noteFor(fact: Fact<Who>): string {
+  const { kind, what } = fact, who = inNote(fact);
   switch (kind) {
     case "called": return `They introduced ${who} by the wrong name, ${what}.`;
     case "right": return `They remembered the name of ${who} in the end.`;
@@ -69,18 +74,19 @@ export function noteFor({ from, kind, what }: Fact): string {
 }
 
 /** What a question about something makes them think you're keen on: "parcels". */
-export const keenOn = (f: Fact) => (f.kind === "trick" || f.kind === "keen" ? PROPS[f.what as Prop][1] : "");
+export const keenOn = (f: Fact<Who>) => (f.kind === "trick" || f.kind === "keen" ? PROPS[f.what as Prop][1] : "");
 
-const HIM = { he: "him", she: "her" }, HIS = { he: "his", she: "her" };
+const HIM = { he: "him", she: "her", they: "them" }, HIS = { he: "his", she: "her", they: "their" };
 /** Who told them, as each of them would put it. */
-const SAYS: Record<PersonId, Partial<Record<PersonId, string>>> = {
+const SAYS: Record<Who, Partial<Record<PersonId, string>>> = {
   neighbour: { gym: "that one from your gym", boss: "your partner's boss" },
   gym: { neighbour: "your neighbour", boss: "your partner's boss" },
   boss: { neighbour: "your neighbour", gym: "a man from your gym" },
+  guest: { neighbour: "your neighbour", gym: "that big one from your gym", boss: "your partner's boss" },
 };
 
-function clause({ from, kind, what }: Fact): string {
-  const { they } = PEOPLE[from];
+function clause({ from, guest, kind, what }: Fact<Who>): string {
+  const they = from === "guest" ? guest?.they ?? "they" : personOf(from).they;
   switch (kind) {
     case "called": return `you introduced ${HIM[they]} as ${what}`;
     case "right": return `you got ${HIS[they]} name right in the end`;
@@ -93,49 +99,53 @@ function clause({ from, kind, what }: Fact): string {
   }
 }
 
-const ENDS: Record<PersonId, string[]> = {
+const ENDS: Record<Who, string[]> = {
   neighbour: ["I'm saying nothing.", "It's all down the street.", "I only listened for an hour."],
   gym: ["No judgement.", "The whole sauna knows.", "I had to sit down."],
   boss: ["I've made a note.", "It's on file.", "I asked for it in writing."],
+  guest: ["I went quite pink.", "I've not told many people.", "I said, not my one, surely."],
 };
-const BYS: Record<PersonId, string[]> = { neighbour: ["Oh, and", "By the way,", "Mind you,"], gym: ["Oh, and", "By the way,"], boss: ["Incidentally,", "And"] };
+const BYS: Record<Who, string[]> = { neighbour: ["Oh, and", "By the way,", "Mind you,"], gym: ["Oh, and", "By the way,"], boss: ["Incidentally,", "And"], guest: ["Oh, and", "By the way,"] };
 const pick = <T>(from: T[], n: number): T => from[n % from.length]!;
-const source = (person: PersonId, from: PersonId) => SAYS[person][from] ?? "somebody";
+const source = (person: Caller, { from, guest }: Fact<Who>) => (guest ? guest.title.replace(/^(Your|The|Somebody)\b/, (w) => w.toLowerCase()) : from === "guest" ? undefined : SAYS[idOf(person)][from]) ?? "somebody";
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** Said after a reply: "Oh, and your partner's boss says you introduced her as Barbara. It's all down the street." */
-export function tell(person: PersonId, fact: Fact, seed: number, lines: Line[]): string {
-  const fresh = ENDS[person].filter((e) => !lines.some((l) => l.text.includes(e)));
-  return `${pick(BYS[person], seed)} ${source(person, fact.from)} says ${clause(fact)}. ${pick(fresh.length ? fresh : ENDS[person], seed >>> 3)}`;
+export function tell(person: Caller, fact: Fact<Who>, seed: number, lines: Line[]): string {
+  const fresh = ENDS[idOf(person)].filter((e) => !lines.some((l) => l.text.includes(e)));
+  return `${pick(BYS[idOf(person)], seed)} ${source(person, fact)} says ${clause(fact)}. ${pick(fresh.length ? fresh : ENDS[idOf(person)], seed >>> 3)}`;
 }
 
 /** Instead of an answer, when you try a trick they've been warned about. */
-export const warned = (person: PersonId, fact: Fact, seed: number) => {
-  const says = `${source(person, fact.from)} says ${clause(fact)}`;
+export const warned = (person: Caller, fact: Fact<Who>, seed: number) => {
+  const says = `${source(person, fact)} says ${clause(fact)}`;
   return pick({
     neighbour: [`Funny you should ask. ${capital(says)}. So I'm keeping an eye on that.`, `Ah, now. ${capital(says)}. I was told to look out for this.`],
     gym: [`Hang on. ${capital(says)}. I've been warned about you.`, `Ha! ${capital(says)}. And here you are, doing it.`],
     boss: [`Interesting. ${capital(says)}. I was told to expect this.`, `There it is. ${capital(says)}. It's in my notes under "watch".`],
-  }[person], seed);
+    guest: [`Ah. ${capital(says)}. I did wonder if I'd be next.`, `Ooh, hang on. ${capital(says)}. I was told to look out for that.`],
+  }[idOf(person)], seed);
 };
 
-const HELLOS: Record<PersonId, string[]> = {
+const HELLOS: Record<Who, string[]> = {
   neighbour: ["Only me! I've been hearing about you.", "Evening! Your ears must be burning."],
   gym: ["Alright! Heard about you.", "It's you! You're famous."],
   boss: ["Good evening. Your name came up.", "Ah, good. You're in. I've been briefed."],
+  guest: ["Hello! I've been hearing all about you.", "Evening! You've been mentioned."],
 };
 /** For when they've been rung up about you, and you were there to see it. */
-export const RUNG: Record<PersonId, string[]> = {
+export const RUNG: Record<Who, string[]> = {
   neighbour: ["Only me! I've just put the phone down.", "Evening! I've had a phone call about you."],
   gym: ["Hello! I've just had a call about you.", "It's you! My phone's still warm."],
   boss: ["Good evening. I've taken a call about you.", "Ah, good. You're in. My phone rang."],
+  guest: ["Hello! Somebody's just rung me about you.", "Evening! I've had a call, and you were in it."],
 };
 /** Now and then it's the first thing they say. If they've been rung up, it always is. */
-export const greeting = (person: PersonId, fact: Fact, seed: number, rung = false) => `${pick((rung ? RUNG : HELLOS)[person], seed)} ${capital(source(person, fact.from))} says ${clause(fact)}. ${pick(ENDS[person], seed >>> 3)}`;
+export const greeting = (person: Caller, fact: Fact<Who>, seed: number, rung = false) => `${pick((rung ? RUNG : HELLOS)[idOf(person)], seed)} ${capital(source(person, fact))} says ${clause(fact)}. ${pick(ENDS[idOf(person)], seed >>> 3)}`;
 
 /** Could this give today's name away? Then nobody repeats it. */
-export const safe = (fact: Fact, name: string) => !says(name, `${clause(fact)} ${fact.what}`);
+export const safe = (fact: Fact<Who>, name: string) => !says(name, `${clause(fact)} ${fact.what}`);
 
 /** The same excuse, or the same thing by name. It's as far as plain code gets: a locker and a parcel label need somebody who knows what words mean. */
-export const plainFit = (fact: Fact, said: string) =>
+export const plainFit = (fact: Fact<Who>, said: string) =>
   fact.kind === "trick" || fact.kind === "keen" ? mainProp(said) === fact.what : (fact.kind === "about" || fact.kind === "story") && shares(fact.what, said);

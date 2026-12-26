@@ -3,7 +3,7 @@ import { createFunctionHandle } from "convex/server";
 import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
 import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
-import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
+import { answer, type Answer, nameIn, opener, openerFor, sameName, says } from "../shared/brain.ts";
 import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId, type Who } from "../shared/game.ts";
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
@@ -22,7 +22,6 @@ import { presence } from "./lib/here.ts";
 import { comeRound, seen, tidyGuests } from "./guests";
 import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
-import { answerAs, openerFor } from "./lib/who.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
 import { aloud, politely } from "./lib/polite.ts";
@@ -284,7 +283,7 @@ export const say = action({
         return text;
       } finally { parts.push({ part: "ask", from, to: Date.now() }); }
     };
-    const said: Answer = await (person === "guest" ? answerAs({ ...input, person, guest: guest! }, ask) : answer({ ...input, person }, ask)).catch((error: unknown) => {
+    const said: Answer = await answer({ ...input, person, ...(guest ? { guest } : {}) }, ask).catch((error: unknown) => {
       console.warn("The brain fell over:", error instanceof Error ? error.name : "unknown"); // never what was said
       return { text: pick(LOST), mood: "puzzled" as const, suspicion: about.suspicion, slipped: false, trick: "" };
     });

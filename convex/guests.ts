@@ -2,6 +2,7 @@ import { cleanup, vResultValidator, vWorkflowId, WorkflowManager, type WorkflowI
 import { ConvexError, v, type Infer } from "convex/values";
 import { MAX_WORDS, type GuestSeen } from "../shared/game.ts";
 import type { Guest, GuestStep } from "../shared/guest.ts";
+import { openerFor } from "../shared/brain.ts";
 import { knownFact } from "../shared/facts.ts";
 import { keenOn, makeGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { grim } from "../shared/smalltalk.ts";
@@ -12,7 +13,6 @@ import { internalAction, internalMutation, internalQuery, mutation, query, type 
 import { checkKey, trimTo } from "./lib/host.ts";
 import { canReadNews, modelFromSettings, searchAbout } from "./lib/outside.ts";
 import { voiceFor } from "../shared/cast.ts";
-import { openerFor } from "./lib/who.ts";
 import { connection, limits } from "./limits";
 import * as s from "./schema";
 

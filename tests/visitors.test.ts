@@ -9,7 +9,8 @@ import { jo, sam, start } from "./helpers";
 vi.mock("../shared/making", async (real) => { const all = await real<typeof making>(); return { ...all, makeGuest: vi.fn(all.makeGuest) }; });
 const make = vi.mocked(making.makeGuest), FERRETS = "My dentist. Really into ferrets.";
 type T = ReturnType<typeof start>;
-const later = (t: T) => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(200), 3000);
+/** Slowly, or on a busy machine the thirty seconds are up before the real work is done. */
+const later = (t: T) => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(20), 9000);
 const forgot = async (t: T, words = FERRETS, key = sam) => { const got = await t.mutation(api.guests.forgot, { key, words }); if (!("code" in got) || !got.code) throw new Error(got.sorry?.say); return got.code; };
 const see = (t: T, code: string, key = sam) => t.query(api.guests.coming, { code, key });
 /** A good one, whatever the AI's up to. */
