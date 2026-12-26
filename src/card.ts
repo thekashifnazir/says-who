@@ -1,5 +1,6 @@
 import { TITLE } from "../shared/title";
 import type { CardView } from "../shared/game";
+import { pauseNote } from "../shared/met";
 import { FRONTS, INK } from "./cardart";
 
 export const WIDE = 1080, TALL = 1350;
@@ -8,15 +9,15 @@ const RED = "#c22d17", BLUE = "#2742a6";
 /** Where the writing goes: below the picture, above the name of the game. */
 export const ROOM = { left: 84, right: 996, top: 742, bottom: 1240 };
 
-export type Word = { text: string; x: number; y: number; wide: number; size: number; part: "message" | "signature" | "note"; crossed: boolean };
+export type Word = { text: string; x: number; y: number; wide: number; size: number; part: "message" | "signature" | "note" | "pause"; crossed: boolean };
 /** How wide some words are, in pixels, at a size and thickness. */
 export type Measure = (text: string, size: number, thick: number) => number;
-export const THICK = { message: 500, signature: 700, note: 700 } as const;
+export const THICK = { message: 500, signature: 700, note: 700, pause: 500 } as const;
 
 const curly = (s: string) => s.replace(/(^|[\s(])'/g, "$1‘").replace(/'/g, "’").replace(/(^|[\s(])"/g, "$1“").replace(/"/g, "”");
 
 /** The message comes with its own "Love from Keith" on the end. That part's written bigger. */
-export function parts(card: Pick<CardView, "message" | "name" | "called" | "how">): { message: string; signature: string; note: string } {
+export function parts(card: Pick<CardView, "message" | "name" | "called" | "how" | "pause">): { message: string; signature: string; note: string; pause: string } {
   const text = curly(card.message.replace(/\s+/g, " ").trim());
   const signed = /(?:^|[.!?)…]\s+)((?:love|regards|yours)\b[^.!?]*\bfrom\s.*)$/i.exec(text);
   const message = signed ? text.slice(0, text.length - signed[1]!.length).trim() : text;
@@ -25,6 +26,7 @@ export function parts(card: Pick<CardView, "message" | "name" | "called" | "how"
     message,
     signature: signed?.[1] ?? (wrong ? `Love from ${card.called}, apparently` : `Love from ${card.name}`),
     note: wrong ? `It’s ${card.name}.` : "",
+    pause: pauseNote(card.pause),
   };
 }
 
@@ -40,8 +42,8 @@ function tokens(text: string, crossOut: string): Token[] {
 const sticks = (t: Token) => /^[,.!?;:)…]/.test(t.text);
 
 /** Works out where every word goes, as big as it can be. Everything stays inside ROOM. */
-export function layout(card: Pick<CardView, "message" | "name" | "called" | "how">, measure: Measure): Word[] {
-  const { message, signature, note } = parts(card);
+export function layout(card: Pick<CardView, "message" | "name" | "called" | "how" | "pause">, measure: Measure): Word[] {
+  const { message, signature, note, pause } = parts(card);
   const crossed = note ? curly(card.called!).replace(/\s+/g, " ").trim() : "";
   const across = ROOM.right - ROOM.left, down = ROOM.bottom - ROOM.top;
   const block = (list: Token[], part: Word["part"], size: number, leading: number, top: number) => {
@@ -76,7 +78,8 @@ export function layout(card: Pick<CardView, "message" | "name" | "called" | "how
     const b = block(tokens(signature, crossed).map(cut).slice(0, trim < 99 ? 14 : 99), "signature", sign, 1.06, a.tall + (a.tall ? 34 * scale : 0));
     const under = a.tall + (a.tall ? 34 * scale : 0) + b.tall + 14 * scale;
     const n = block(note ? [{ text: note, crossed: false }] : [], "note", 66 * scale, 1, under);
-    return { words: [...a.words, ...b.words, ...n.words], tall: n.tall ? under + n.tall : under - 14 * scale, wide: Math.max(a.wide, b.wide, n.wide) };
+    const down = n.tall ? under + n.tall + 6 * scale : under, p = block(pause ? [{ text: pause, crossed: false }] : [], "pause", 46 * scale, 1, down);
+    return { words: [...a.words, ...b.words, ...n.words, ...p.words], tall: p.tall ? down + p.tall : n.tall ? under + n.tall : under - 14 * scale, wide: Math.max(a.wide, b.wide, n.wide, p.wide) };
   };
   let best = all(1.24, 99);
   for (let scale = 1.24; scale >= 0.5; scale -= 0.04) { best = all(scale, 99); if (best.tall <= down && best.wide <= across) break; }

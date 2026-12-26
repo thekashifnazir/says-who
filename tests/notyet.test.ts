@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
-import { NAME_SECONDS } from "../shared/game";
+import { NAME_SECONDS, PARTNER } from "../shared/game";
 import { asksInstead } from "../shared/names";
 import { jo, sam, start, till } from "./helpers";
 
@@ -9,16 +9,16 @@ beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
 async function game() {
-  const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam };
+  const t = start(), { code } = await t.mutation(api.games.start, { key: sam, person: "neighbour" }), me = { code, key: sam }, said = () => t.mutation(api.games.finished, { ...me, line: PARTNER });
   return {
-    view: async () => (await t.query(api.games.view, me))!, ready: () => t.mutation(api.games.ready, me), notYet: (key = sam) => t.mutation(api.games.notYet, { code, key }),
+    view: async () => (await t.query(api.games.view, me))!, ready: async () => { await t.mutation(api.games.ready, me); await said(); }, said, notYet: (key = sam) => t.mutation(api.games.notYet, { code, key }),
     introduce: (words: string) => t.mutation(api.games.introduce, { ...me, words }),
     pass: async (s: number) => { await vi.advanceTimersByTimeAsync(s * 1000); await t.finishInProgressScheduledFunctions(); },
   };
 }
 
 it("goes back to the chat with exactly the time there'd have been anyway, however often", async () => {
-  const { view, ready, notYet, pass } = await game();
+  const { view, ready, notYet, pass, said } = await game();
   await pass(9); // he's said hello, so the clock's going
   const { endsAt } = await view();
   for (const wait of [10, 7]) {
@@ -34,9 +34,10 @@ it("goes back to the chat with exactly the time there'd have been anyway, howeve
   await pass(NAME_SECONDS + 5); // the "this is" clocks they left behind don't end it
   expect(await view()).toMatchObject({ phase: "door", endsAt });
   await pass(till(await view()) + 1); // and the chat's own clock still works, once
+  await said();
   const last = await view();
   expect(last).toMatchObject({ phase: "introduce", before: null });
-  expect(last.endsAt! - endsAt!).toBe(NAME_SECONDS * 1000);
+  expect(last.endsAt! - Date.now()).toBe(NAME_SECONDS * 1000);
   await pass(NAME_SECONDS + 1);
   expect(await view()).toMatchObject({ phase: "over", ending: { how: "silent" } });
 });
@@ -60,7 +61,7 @@ it("says how many seconds you had to spare, if you went early and got it right",
     const from = till((await t.query(api.games.view, me))!);
     await t.mutation(api.games.ready, me);
     await t.mutation(api.games.notYet, me); // it's the last time you said it that counts
-    if (early) { await pass(29); await t.mutation(api.games.ready, me); await pass(6); } else await pass(till((await t.query(api.games.view, me))!) + 1);
+    if (early) { await pass(29); await t.mutation(api.games.ready, me); await pass(9); } else await pass(till((await t.query(api.games.view, me))!) + 1);
     await t.mutation(api.games.introduce, { ...me, words: how === "right" ? name : "Zebedee" });
     const { spare } = (await t.query(api.games.card, { code }))!;
     return { spare, from };

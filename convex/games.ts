@@ -1,8 +1,9 @@
 import { TITLE } from "../shared/title.ts";
 import { ConvexError, v, type Infer } from "convex/values";
 import { alike, draw, TWIST_CLEAR, TWIST_TO, TWISTS } from "../shared/arrival.ts";
+import { afterwards, asking, feels, PAUSE_FROM } from "../shared/met.ts";
 import { answer, type Answer, nameIn, opener, sameName, says } from "../shared/brain.ts";
-import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
+import { CAUGHT, FIRST_SECONDS, FRIEND_SECONDS, MAX_WORDS, MID_WORD, NAME_SECONDS, PARTNER, SECONDS, waitFor, type CardView, type Ending, type GameView, type PersonId } from "../shared/game.ts";
 import { greeting, isGood, plainFit, safe, type Fact } from "../shared/gossip.ts";
 import { asksInstead } from "../shared/names.ts";
 import { PEOPLE } from "../shared/people.ts";
@@ -17,12 +18,12 @@ import { checkKey, doorByCode, roleOf, trimTo } from "./lib/host.ts";
 import { quickModel } from "./lib/outside.ts";
 import { called as nowCalled, count } from "./lib/street.ts";
 import { lastWords, LOST } from "./lib/speech.ts";
-import { politely } from "./lib/polite.ts";
+import { aloud, politely } from "./lib/polite.ts";
 import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
 import * as s from "./schema";
-import { forPhone, tidyClips, voice } from "./speech";
+import { asideFor, forPhone, tidyClips, voice } from "./speech";
 
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels, so no accidental words
 export const MAX_GOES = 30; // more than anybody can say in one round, and each one costs money
@@ -96,16 +97,25 @@ async function setClock(ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "i
 /** The next part, with its own clock. The clock's here, not on anybody's phone. */
 const move = (ctx: MutationCtx, door: Doc<"doors">, phase: "door" | "introduce", seconds: number, wait = 0) => setClock(ctx, door, phase, seconds * 1000, wait * 1000, { phase, thinking: undefined, busy: undefined, grace: undefined });
 
+/** They're here, and they ask. The clock for the name starts once they've said it. */
+async function arrive(ctx: MutationCtx, door: Doc<"doors">, seconds: number) {
+  const text = asking(door.code);
+  await move(ctx, door, "introduce", seconds, waitFor(text));
+  await voice(ctx, { doorId: door._id, person: "partner", line: 0, text, mood: "warm", whose: await connection(ctx) });
+}
+
 /** Whole seconds they've got to spare, if there are any. */
 const spareOf = (door: Doc<"doors">) => { const left = Math.floor(leftOf(door) / 1000); return left > 0 ? left : undefined; };
 
 /** However it went, there's a card. */
-async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, gaveUp = false) {
+async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null = null, { gaveUp = false, pause }: { gaveUp?: boolean; pause?: number } = {}) {
   const name = door.name ?? "", { cards } = PEOPLE[door.person];
   const spare = how !== "right" ? undefined : door.phase === "door" ? spareOf(door) : door.spare; // only if they went before the clock did
   const shown = politely(called), message = pick(gaveUp ? QUIT_CARDS[door.person] : cards[how]).replaceAll("{name}", () => name).replaceAll("{called}", () => shown ?? name);
-  await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called } });
-  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how, called }, aside: undefined });
+  await ctx.db.insert("cards", { key: door.you, code: door.code, person: door.person, name, called: shown, how, message, goes: door.goes, at: Date.now(), spare, pause, extra: spare && door.total && door.total > SECONDS ? door.total - SECONDS : undefined });
+  // Whatever you called him, your partner believes you. If you gave up, they never got here. What's said between friends is never sent to be spoken.
+  if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
   await count(ctx, door.person, how, called);
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten
@@ -161,6 +171,7 @@ const vView = v.object({
   quit: v.union(v.null(), v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
   /** Who they rang about you afterwards, and what they said. Only yours to see. */ rang: v.union(v.null(), v.object({ to: s.person, says: v.string() })),
   /** How the AI never knew the name. Only once it's over, and only for you. */ gap: v.union(v.null(), v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you"), v.null()), line: v.union(v.string(), v.null()), thrown: v.number() })),
+  aside: v.union(v.null(), v.object({ line: v.number(), text: v.string(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
   voice: v.union(v.null(), v.object({ line: v.number(), coming: v.boolean(), clips: v.array(v.union(v.string(), v.null())) })),
   paper: v.union(v.null(), v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.string()) })),
 });
@@ -191,6 +202,7 @@ export const view = query({
       quit: door.quit ?? null,
       rang: mine && door.rang ? { to: door.rang.to, says: callFor(door.rang.fact, seedFrom(door.code)) } : null,
       gap: mine && mode === "solo" && phase === "over" && !(door.quit && !door.quit.told) ? { by: door.gap?.by ?? null, line: door.gap?.line ?? null, thrown: door.thrown ?? 0 } : null,
+      aside: await asideFor(ctx, door),
       voice: role === "watcher" && door.ending ? null : await forPhone(ctx, door),
       paper: door.paper ? { text: door.paper.text, site: door.paper.site, url: door.paper.url, ...(photo ? { picture: photo } : {}) } : null,
     };
@@ -296,8 +308,11 @@ export const finished = mutation({
   returns: v.null(),
   handler: async (ctx, { code, key, line }) => {
     const door = await mine(ctx, code, key, "you");
-    if (door.phase !== "door" || door.thinking !== undefined || line !== door.lines.length - 1 || (door.resumes ?? 0) <= Date.now()) return null;
-    await setClock(ctx, door, "door", leftOf(door));
+    const early = (door.resumes ?? 0) - Date.now(), theirs = door.phase === "introduce";
+    if (early <= 0 || door.thinking !== undefined || (theirs ? line !== PARTNER : door.phase !== "door" || line !== door.lines.length - 1)) return null;
+    // The chat you could go back to has been waiting for the same thing.
+    if (theirs) await setClock(ctx, door, "introduce", leftOf(door), 0, door.before ? { before: Math.round(door.before - early) } : {});
+    else await setClock(ctx, door, "door", leftOf(door));
     return null;
   },
 });
@@ -322,41 +337,41 @@ export const ready = mutation({
   handler: async (ctx, { code, key }) => {
     const door = await mine(ctx, code, key, "you");
     if (!during(door, "door")) return null;
-    // If they were still talking, you've cut them off, so your time starts now.
-    const before = Date.now() + leftOf(door);
-    await ctx.db.patch("doors", door._id, { before, spare: spareOf(door) });
-    if (before !== door.endsAt) await ctx.scheduler.runAt(before, internal.games.timeUp, { doorId: door._id, phase: "door", endsAt: before });
-    await move(ctx, door, "introduce", Math.max(NAME_SECONDS, leftOf(door) / 1000)); // being quick never costs you time to think
+    // If they were still talking, you've cut them off, so your time starts now, once your partner's asked.
+    const left = leftOf(door);
+    await ctx.db.patch("doors", door._id, { before: Math.round(Date.now() + waitFor(asking(door.code)) * 1000 + left), spare: spareOf(door) });
+    await arrive(ctx, door, Math.max(NAME_SECONDS, left / 1000)); // being quick never costs you time to think
     return null;
   },
 });
 
 /**
  * "Not yet!" Back to chatting, with the clock where it would have been anyway, so there's never any time to be gained.
- * That clock's own message is still on its way. It's ignored while they're introducing, and counts again after this.
  */
 export const notYet = mutation({
   args: { code: v.string(), key: v.string() },
   returns: v.null(),
   handler: async (ctx, { code, key }) => {
-    const door = await mine(ctx, code, key, "you"), { before } = door;
-    if (!during(door, "introduce") || !before || before <= Date.now()) return null;
-    await ctx.db.patch("doors", door._id, { phase: "door", endsAt: before, resumes: undefined, setAt: Date.now(), before: undefined, spare: undefined });
+    const door = await mine(ctx, code, key, "you"), before = (door.before ?? 0) - Math.max(0, (door.resumes ?? 0) - Date.now()); // cut your partner off, and the rest of the question isn't yours
+    if (!during(door, "introduce") || before <= Date.now()) return null;
+    await setClock(ctx, door, "door", before - Date.now(), 0, { phase: "door", before: undefined, spare: undefined, aside: undefined, busy: undefined, grace: undefined });
     return null;
   },
 });
 
 /** "This is..." One go, and it's over. */
 export const introduce = mutation({
-  args: { code: v.string(), key: v.string(), words: v.string() },
+  args: { code: v.string(), key: v.string(), words: v.string(), /** Seconds between your partner's question and the first sound out of you. Only a joke for the card. */ pause: v.optional(v.number()) },
   returns: v.null(),
-  handler: async (ctx, { code, key, words }) => {
+  handler: async (ctx, { code, key, words, pause = 0 }) => {
     const door = await mine(ctx, code, key, "you");
     if (!during(door, "door", "introduce")) return null;
     if (asksInstead(words)) throw new ConvexError("Just the name!");
+    // It can't have been longer than they've had, whatever the phone says.
+    const stood = door.phase === "introduce" && pause >= PAUSE_FROM && pause <= (Date.now() - (door.setAt ?? 0)) / 1000 + 1 ? Math.floor(pause) : undefined;
     const called = trimTo(nameIn(trimTo(words, MAX_WORDS)), 30);
     if (!called) throw new ConvexError("Nobody caught that. Say the name again.");
-    await finish(ctx, door, sameName(called, door.name ?? "") ? "right" : "wrong", called);
+    await finish(ctx, door, sameName(called, door.name ?? "") ? "right" : "wrong", called, { pause: stood });
     return null;
   },
 });
@@ -377,8 +392,8 @@ export const leave = mutation({
     if (door.phase !== "door" && door.phase !== "introduce") return null;
     const told = tell && by === "you";
     await ctx.db.patch("doors", door._id, { quit: { by, told } });
-    if (told) await finish(ctx, door, "silent", null, true);
-    else await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how: "silent", called: null } });
+    if (told) await finish(ctx, door, "silent", null, { gaveUp: true });
+    else await ctx.db.patch("doors", door._id, { phase: "over", endsAt: undefined, resumes: undefined, thinking: undefined, ending: { how: "silent", called: null }, aside: undefined });
     return null;
   },
 });
@@ -401,7 +416,7 @@ export const timeUp = internalMutation({
   handler: async (ctx, { doorId, phase, endsAt }) => {
     const door = await ctx.db.get("doors", doorId);
     if (door?.phase !== phase || (endsAt !== undefined && door.endsAt !== endsAt)) return null;
-    if (phase === "door") await move(ctx, door, "introduce", NAME_SECONDS);
+    if (phase === "door") await arrive(ctx, door, NAME_SECONDS);
     // Never in the middle of a word. The phone says they're still going, but it's decided here, and it's only the once.
     else if (!door.grace && Date.now() - (door.busy ?? 0) <= MID) await setClock(ctx, door, "introduce", MID_WORD * 1000, 0, { grace: true });
     else await finish(ctx, door, "silent");
@@ -426,8 +441,8 @@ export const twist = internalMutation({
   },
 });
 
-const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), extra: v.optional(v.number()) });
-const showCard = ({ code, person, name, called, how, message, goes, at, spare, extra }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(extra ? { extra } : {}) });
+const vCard = v.object({ code: v.string(), person: s.person, name: v.string(), called: v.union(v.string(), v.null()), how: s.how, message: v.string(), goes: v.number(), at: v.number(), spare: v.optional(v.number()), pause: v.optional(v.number()), extra: v.optional(v.number()) });
+const showCard = ({ code, person, name, called, how, message, goes, at, spare, pause, extra }: Doc<"cards">): CardView => ({ code, person, name, called, how, message, goes, at, ...(spare ? { spare } : {}), ...(pause ? { pause } : {}), ...(extra ? { extra } : {}) });
 
 export const cards = query({
   args: { key: v.string() },

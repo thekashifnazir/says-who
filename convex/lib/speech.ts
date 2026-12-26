@@ -1,9 +1,10 @@
 /** Their voices, and how a line's found in the library. Shared by the server and eval/record.ts, so there's nothing from Convex in here. */
-import type { Ending, Mood, PersonId } from "../../shared/game.ts";
+import type { Ending, Mood, Speaker } from "../../shared/game.ts";
 
 /** Change how somebody sounds, and put their number up: their old recordings are left behind, and new ones made. Nobody else's change. */
-export const VERSIONS: Record<PersonId, number> = { neighbour: 1, gym: 2, boss: 2 };
-export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "fKLD2a1JhilAQ5jaDdZR", boss: "ge0XVwjxLeOBR6lRcoV6" };
+export const VERSIONS: Record<Speaker, number> = { neighbour: 1, gym: 2, boss: 2, partner: 1 };
+/** Your partner's was designed to be nobody in particular: light, warm and gently Welsh. */
+export const VOICES: Record<Speaker, string> = { partner: "h6FVp9OrHb9k5y1C2V2z", neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "fKLD2a1JhilAQ5jaDdZR", boss: "ge0XVwjxLeOBR6lRcoV6" };
 /** Tried from 0.3 to 0.5 by 0.3 to 0.7, and it made no odds. It's the delivery in square brackets that does the acting. */
 export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5, use_speaker_boost: true };
 /** ElevenLabs' most expressive one, for the recordings. */
@@ -11,7 +12,7 @@ export const MODEL = "eleven_v4";
 /** The same one made for speed, for lines Claude's just come up with. In a third of the time it's the same voice: within a note, and the same pace. */
 export const LIVE_MODEL = "eleven_v4_turbo";
 /** How to say a line that's not been recorded, going by their mood: how it starts, then how it goes on. The recordings have their own, in eval/lines.ts. */
-export const TONES: Record<PersonId, Record<Mood, [start: string, then: string]>> = {
+export const TONES: Record<Speaker, Record<Mood, [start: string, then: string]>> = {
   neighbour: {
     warm: ["warmly", "deadpan"], chatty: ["cheerful, chatty", "deadpan"], proud: ["proudly", "deadpan"], puzzled: ["puzzled", "amused"],
     suspicious: ["suspicious", "confiding"], hurt: ["hurt", "quietly dignified"], delighted: ["delighted", "warmly"],
@@ -19,6 +20,10 @@ export const TONES: Record<PersonId, Record<Mood, [start: string, then: string]>
   gym: {
     warm: ["cheerful", "sincerely, cheeky"], chatty: ["excited", "matter of fact, cheeky"], proud: ["proud of himself", "sincerely, cheeky"], puzzled: ["puzzled", "half laughing"],
     suspicious: ["suspicious", "half laughing"], hurt: ["hurt", "sincerely"], delighted: ["overjoyed", "excited"],
+  },
+  partner: {
+    warm: ["delighted, warmly", "warmly"], chatty: ["cheerful, chatty", "warmly"], proud: ["proudly", "cheerful"], puzzled: ["puzzled, brightly", "brightly"],
+    suspicious: ["puzzled", "brightly"], hurt: ["a little hurt", "brightly"], delighted: ["delighted", "warmly"],
   },
   boss: {
     warm: ["brisk, pleased with herself", "dry, amused"], chatty: ["dry, amused", "deadpan"], proud: ["proudly", "dry, amused"], puzzled: ["puzzled, unimpressed", "dry, amused"],
@@ -30,7 +35,7 @@ export const TONES: Record<PersonId, Record<Mood, [start: string, then: string]>
 export const spoken = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/\s+/g, " ").trim();
 
 /** What a clip's filed under. It's never sent to a phone: anybody could work it out from a guess at the line. */
-export async function filed(person: PersonId, text: string): Promise<string> {
+export async function filed(person: Speaker, text: string): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSIONS[person], person, VOICES[person], MODEL, spoken(text)].join("|")));
   return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
 }

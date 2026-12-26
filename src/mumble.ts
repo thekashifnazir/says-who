@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { Mood, PersonId } from "../shared/game";
+import type { Mood, Speaker } from "../shared/game";
 import { isMuted, watch } from "./voice";
 
 /** The speakers, and the mumble: a made-up one that follows the words without saying any of them. It stands in when their real voice (speak.ts) can't come. */
@@ -38,7 +38,8 @@ export function beats(text: string): Beat[] {
 
 /** pitch: in Hz. range: how far it wanders, in semitones. pace: seconds a beat. gap: the part of each beat that's silent. bounce: each beat jumps up then drops. */
 type Voice = { pitch: number; range: number; pace: number; gap: number; bounce: number; size: number; wobble: number };
-const VOICES: Record<PersonId, Voice> = {
+const VOICES: Record<Speaker, Voice> = {
+  partner: { pitch: 212, range: 4.2, pace: 0.165, gap: 0.14, bounce: 1.4, size: 1.04, wobble: 0.2 },
   neighbour: { pitch: 148, range: 3.6, pace: 0.19, gap: 0.12, bounce: 0.8, size: 1, wobble: 0.25 },
   gym: { pitch: 96, range: 2.6, pace: 0.18, gap: 0.34, bounce: 2.6, size: 0.88, wobble: 0.1 },
   boss: { pitch: 188, range: 1.6, pace: 0.2, gap: 0.04, bounce: -0.7, size: 1.12, wobble: 0.15 },
@@ -58,7 +59,7 @@ export type Note = { at: number; length: number; from: number; to: number; vowel
 const LONGEST = 7; // seconds. There's a clock running, so a long story gets told faster.
 
 /** The whole line as notes, worked out before a sound is made. The same words always come out the same. */
-export function score(text: string, person: PersonId, mood: Mood): { notes: Note[]; seconds: number } {
+export function score(text: string, person: Speaker, mood: Mood): { notes: Note[]; seconds: number } {
   const v = VOICES[person], f = FEELINGS[mood], list = beats(text);
   let seed = 7;
   for (const c of text) seed = (seed * 31 + c.codePointAt(0)!) >>> 0;
@@ -85,7 +86,7 @@ export function score(text: string, person: PersonId, mood: Mood): { notes: Note
 }
 
 /** Plays the notes into anything that takes sound, so it can be checked without speakers. */
-export function perform(audio: BaseAudioContext, out: AudioNode, person: PersonId, notes: Note[], begin: number): () => void {
+export function perform(audio: BaseAudioContext, out: AudioNode, person: Speaker, notes: Note[], begin: number): () => void {
   const v = VOICES[person], end = begin + (notes.at(-1) ? notes.at(-1)!.at + notes.at(-1)!.length : 0) + 0.12;
   // A soft buzz, like lips on a trombone. Each step up is quieter than the last.
   const steps = new Float32Array(26).map((_, n) => (n ? 1 / n ** 1.25 : 0));
@@ -180,14 +181,17 @@ export const woken = () => (audio?.state === "running" ? audio : null);
 let talking = false;
 let stopNow: (() => void) | null = null;
 const watchers = new Set<() => void>();
-const setTalking = (now: boolean) => { if (talking !== now) { talking = now; for (const w of watchers) w(); } };
+/** Whose turn it is. Your partner's talking doesn't move his mouth. */
+let who: Speaker = "neighbour";
+const setTalking = (now: boolean, by: Speaker = who) => { if (talking !== now || who !== by) { talking = now; who = by; for (const w of watchers) w(); } };
+export const partnerTalks = () => talking && who === "partner";
 
 /** For anything that has to get out of their way. */
 export const isTalking = () => talking;
 export const whenTalking = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 
 /** Says it, near enough. Finishes when they do. With the sound off the mouth still moves. */
-export function mumble(text: string, person: PersonId, mood: Mood): Promise<void> {
+export function mumble(text: string, person: Speaker, mood: Mood): Promise<void> {
   hush();
   const { notes, seconds } = score(text, person, mood);
   if (!notes.length) return Promise.resolve();
@@ -201,16 +205,16 @@ export function mumble(text: string, person: PersonId, mood: Mood): Promise<void
     }
     const timer = setTimeout(() => stopNow?.(), seconds * 1000);
     stopNow = () => { clearTimeout(timer); stopNow = null; quiet(); setTalking(false); done(); };
-    setTalking(true);
+    setTalking(true, person);
   });
 }
 
 /** For another way of talking: it takes over the mouth, and says how to stop it. Gives back what to call when it's finished. */
-export function takeOver(stop: () => void): { started: () => void; finished: () => void } {
+export function takeOver(stop: () => void, person: Speaker = "neighbour"): { started: () => void; finished: () => void } {
   hush();
   const mine = () => { stopNow = null; stop(); setTalking(false); };
   stopNow = mine;
-  return { started: () => { if (stopNow === mine) setTalking(true); }, finished: () => { if (stopNow === mine) mine(); } };
+  return { started: () => { if (stopNow === mine) setTalking(true, person); }, finished: () => { if (stopNow === mine) mine(); } };
 }
 
 type Meter = { node: AnalyserNode; data: Float32Array<ArrayBuffer> };
@@ -219,7 +223,7 @@ export const metered = (now: Meter) => { meter = now; };
 export const unmeter = (old: Meter) => { if (meter === old) meter = null; };
 /** How wide their mouth should be, from 0 to 1, from what's coming out of the speakers. Null if it's only a mumble. */
 export function mouth(): number | null {
-  if (!meter) return null;
+  if (!meter || who === "partner") return null;
   meter.node.getFloatTimeDomainData(meter.data);
   let sum = 0;
   for (const x of meter.data) sum += x * x;
@@ -230,4 +234,4 @@ export function mouth(): number | null {
 export const hush = () => stopNow?.();
 
 /** True while they're talking, so the mouth knows when to move. */
-export const useMumbling = () => useSyncExternalStore((w) => { watchers.add(w); return () => { watchers.delete(w); }; }, () => talking, () => false);
+export const useMumbling = () => useSyncExternalStore((w) => { watchers.add(w); return () => { watchers.delete(w); }; }, () => talking && who !== "partner", () => false);
