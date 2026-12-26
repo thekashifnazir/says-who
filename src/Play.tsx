@@ -13,6 +13,7 @@ import { hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
 import { Menu } from "./Menu";
+import { Gap, type Blank } from "./Gap";
 import { More } from "./More";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
@@ -161,7 +162,7 @@ function Before({ lines, title }: { lines: Line[]; title: string }) {
 /** Long enough for the doorstep to finish its ending. Gunge lands late, and their face has to come out of it. */
 const ENDING_SECONDS = { right: 3.9, wrong: 4.6, caught: 3.8, silent: 3.8 } as const;
 const MOODS = { right: "delighted", wrong: "hurt", caught: "suspicious", silent: "puzzled" } as const;
-function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
+function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: Rang; gap?: Blank; quit?: { by: "you" | "them"; told: boolean } | null }; live: boolean; go: Go }) {
   const [shown, setShown] = useState(!live); // from a link it's long over, so there's nothing to wait for
   const { code, person, role, name, ending } = game, how = ending?.how ?? "silent";
   const card = useQuery(api.games.card, { code });
@@ -205,6 +206,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
         {game.rang && !lost && <Ring from={person} rang={game.rang} good={how === "right"} />}
         {card && !lost && <Share card={card} mine={role === "you"} />}
       </div>
+      {game.gap && name && !lost && <Gap person={person} name={name} gap={game.gap} go={go} />}
       <Signal />{error}
       <dl className="names">
         {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{ending?.called || lost || "Nothing"}</dd></div>}

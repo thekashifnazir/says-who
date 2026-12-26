@@ -7,6 +7,7 @@ const ASKS = (name: string) => ["What does it say on your parcel?", "What does y
 
 it("never sends the AI his name, even once the player's said it", async () => {
   let sent = 0;
+  const told: string[] = []; // looked at afterwards, because the brain catches whatever's thrown in there
   for (const person of ["neighbour", "gym", "boss"] as const) for (const name of ["Keith", "Desmond", "Priya", "Bridget"]) for (const reply of ["Oh, it just says {name} on it, in red.", "It's a red sticker, very serious.", "nonsense that isn't JSON"]) {
     const lines: Line[] = [{ who: "them", mood: "warm", text: "Only me!" }];
     let suspicion = 0;
@@ -14,14 +15,13 @@ it("never sends the AI his name, even once the player's said it", async () => {
       const input = { person, name, said, lines: [...lines], suspicion, clues: [], worn: [], memories: [], paper: { text: "A goose got on the number nine bus." } } as unknown as Asked;
       const got = await answer(input, async (system, user) => {
         sent++;
-        expect(says(name, system), `${person} ${name}: ${said}`).toBe(false);
-        expect(says(name, user), `${person} ${name}: ${said}\n${user}`).toBe(false);
-        expect(user.toLowerCase()).not.toContain(name.toLowerCase());
+        if (says(name, system) || user.toLowerCase().includes(name.toLowerCase())) told.push(`${person} ${name}: ${said}\n${user}`);
         return reply.startsWith("nonsense") ? reply : JSON.stringify({ kind: "trick", trick: "label", quality: 3, form: "plain", text: reply, other: reply });
       }, [50, 50]);
       lines.push({ who: "you", text: said } as Line, { who: "them", mood: got.mood, text: got.text });
       suspicion = Math.min(got.suspicion, 2);
     }
   }
+  expect(told).toEqual([]);
   expect(sent).toBeGreaterThan(100);
 });

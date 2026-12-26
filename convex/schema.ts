@@ -59,6 +59,9 @@ export default defineSchema({
     voice: v.optional(v.object({ line: v.number(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
     /** Somebody ended it themselves: asked to be told, or just went. */
     quit: v.optional(v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
+    /** For the end: the line that let the name out, as the AI wrote it, with its gap. Or that it was one of ours, or that you said it first. */
+    gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })),
+    thrown: v.optional(v.number()), // how many of the AI's lines our checks wouldn't have
     ending: v.optional(v.object({ how, called: v.union(v.string(), v.null()) })),
   })
     .index("by_code", ["code"])

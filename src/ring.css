@@ -16,8 +16,7 @@
   .result:has(.ring):has(.spare) .post { --card-room: calc(var(--vh, 100svh) * 0.82 - 26rem); }
   .result:has(.ring) .post .mantel.just-one { --card: clamp(7.6rem, calc(var(--card-room) * 0.8), 13.5rem); }
   .result:has(.ring) .onward .huge { flex: 1 1 0; min-width: 0; padding: 0.35rem 0.5rem; font-size: 1.08rem; line-height: 1.08; }
-  .result:has(.ring) .onward > .btn:not(.huge) { flex: 0 0 5.4rem; padding: 0.3rem; font-size: 0.92rem; line-height: 1.1; }
-  .ring { order: 3; }
+
   .ring { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.5rem; padding: 0.3rem 0.5rem 0.4rem; }
   .ring p { display: contents; }
   .ring b { grid-area: 1 / 1 / auto / -1; font-size: 0.78rem; text-align: center; }

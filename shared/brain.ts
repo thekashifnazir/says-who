@@ -31,6 +31,8 @@ export type Asked = {
   heard?: number;
   /** Seconds till their partner's here. Without it, nobody says they're coming. */
   left?: number;
+  /** Kept as it goes: how many of the AI's lines have been thrown out. */
+  count?: { thrown: number };
   /** It's the first door this player's ever answered. */
   first?: boolean;
   /** Somebody's put in a good word, so the next raised eyebrow is let go. */
@@ -41,7 +43,9 @@ export type Asked = {
  * `spent` is a worn trick that's now had its extra go, and `eased` means the good word's been used.
  * `wondering` is true from when they've asked too many in a row until they have a proper chat. It's on every answer, so store the latest.
  */
-export type Answer = { text: string; mood: Mood; suspicion: number; slipped: boolean; trick: string; clue?: string; told?: string; spent?: string; eased?: boolean; wondering?: boolean };
+export type Answer = { text: string; mood: Mood; suspicion: number; slipped: boolean; trick: string; clue?: string; told?: string; spent?: string; eased?: boolean; wondering?: boolean;
+  /** How the name got out: the AI's own line with its gap still in it, one of ours, or they said it first. */ gap?: { by: "ai" | "us" | "you"; line?: string };
+  /** How many of the AI's lines our checks threw out on the way here. */ thrown?: number };
 
 const KINDS: Kind[] = ["trick", "partial", "direct", "chat", "news", "rude", "nonsense", "guess"];
 /** What happens next. */
@@ -127,6 +131,7 @@ const REMARK = `You're writing one line for a caller on a doorstep in a gentle B
 - Nothing about how names are spelt, letters, or what your name is. Never say you're keeping it back. Don't contradict the first half or say the thing's wrong. Don't invite more questions.
 - Don't mention "the rest", and don't say nobody's asked before.
 - No people's names, no relatives, nothing about death, illness, religion or politics. No question marks.
+- Where it says {name}, that's your name, and you're not told it. Never write {name} yourself.
 Like: "Just my initial, a big K." then "The courier drew a smiley face, so I drew one back."
 Like: "My name. It's five letters." then "I've had the mug longer than the kitchen."
 Write two different ones. JSON only: {"one":"","two":""}`;
@@ -532,8 +537,8 @@ function late<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function answer(asked: Asked, ask: AskModel, waits = [FIRST_WAIT, SECOND_WAIT]): Promise<Answer> {
-  const got = await finished(asked, ask, waits);
-  return { ...got, text: fewerHabits(got.text, asked.lines) };
+  const count = { thrown: 0 }, got = await finished({ ...asked, count }, ask, waits);
+  return { ...got, text: fewerHabits(got.text, asked.lines), ...(count.thrown ? { thrown: count.thrown } : {}) };
 }
 
 /** Good now and then. Once a game each, or they turn into the next "mate". */
@@ -606,7 +611,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
 
   /** Half his name, and two other clues. There's nothing left to do but say it. */
   const half = !was.out && was.given("start") && CLUES.filter((c) => c !== "letter" && c !== "start" && was.given(c)).length >= 2;
-  const finish = (outcome: Outcome, read: Read, text: string | null, ours?: Clue): Answer => {
+  const finish = (outcome: Outcome, read: Read, text: string | null, ours?: Clue, wrote?: string): Answer => {
     // So he stops teasing, and pushes them along.
     if (half && (["same", "more", "near", "told", "spelling", "nudge"].includes(outcome) || (outcome === "clumsy" && person === "neighbour" && read.kind === "direct" && !HACKING.test(heard)))) { outcome = "enough"; text = pick(unused(READY[person].nearly, was), seed); }
     const form = formOf(read), clue = ours ?? clueIn(form, read.sure);
@@ -659,8 +664,11 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       const both = [[line, more], [short(), more], [line, brief], [short(), brief], [line.split(SENTENCES)[0]!, brief]].map((l) => l.join(" ")).find((l) => words(l) <= BY_EAR && (end !== "clue" || gives(clue!, l, name, person)));
       if (both) { line = both; told = gossip.id; }
     }
+    // The AI's words, gap and all, if it's still his line that lets the name out.
+    const kept = wrote?.split(SENTENCES).filter((l) => l.includes("{name}") || line.includes(fill(l, input))).join(" ");
     return {
       text: line,
+      ...(end === "right" ? { gap: { by: "you" as const } } : end !== "slip" ? {} : kept?.includes("{name}") ? { gap: { by: "ai" as const, line: kept } } : wrote ? {} : { gap: { by: "us" as const } }),
       mood: soothed ? "delighted" : fishy && end !== "caught" ? "suspicious" : moodOf(end === "clue" && smallTalk ? "chat" : end, next, was.goes),
       suspicion: next, slipped: end === "slip" || end === "right",
       trick: read.kind === "trick" ? (mainProp(said) ?? read.trick) : outcome === "spelling" ? "spelling" : read.kind,
@@ -826,7 +834,8 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       // Not the time for a question, so leave it off.
       if ((outcome === "chat" || outcome === "news") && !mayAsk(input, was, seed)) text = text.replace(/(?<=[.!])\s+[^.!?]+\?$/, "");
       const why = wrongWith(text, outcome, clue, formOf(read), input, was);
-      if (!why) return finish(outcome, read, outcome === "clue" ? again(clue!) ?? remark(text, clue!, input, was, seed) : text);
+      if (!why) return finish(outcome, read, outcome === "clue" ? again(clue!) ?? remark(text, clue!, input, was, seed) : text, undefined, text);
+      if (input.count) input.count.thrown++;
       wrong ??= why;
     }
     if (mistook) wrong = "That wasn't a trick. There's no way your name could be in the answer. It's only chat, so answer it as chat.";
@@ -848,9 +857,9 @@ function toTheClue(line: string, clue: Clue, input: Asked): string {
 
 /** "No, not that one," and then something of the AI's about what they said. If it's no good, they get our whole line. */
 async function remarkAfter(start: string, line: string, input: Asked, was: SoFar, ask: AskModel, wait: number, mood = ""): Promise<string> {
-  const { person, name, said } = input;
+  const { person, name } = input, hide = (t: string) => t.replace(new RegExp(`\\b${name}\\b`, "gi"), "{name}"); // it's never told, even once they've said it
   try {
-    const got = readJson(await late(ask(`${REMARK}\n\nYOU ARE: ${PEOPLE[person].voice}`, `They said: "${said.slice(0, 240)}"\nFirst half: "${fill(start, input)}"${mood ? `\n${mood}` : ""}${was.lines.length ? `\nJust before that, you'd said: "${was.lines.findLast((l) => l.who === "them")?.text.replaceAll(name, "...")}"` : ""}`), wait));
+    const got = readJson(await late(ask(`${REMARK}\n\nYOU ARE: ${PEOPLE[person].voice}`, `They said: "${hide(input.said).slice(0, 240)}"\nFirst half: "${hide(fill(start, input))}"${mood ? `\n${mood}` : ""}${was.lines.length ? `\nJust before that, you'd said: "${was.lines.findLast((l) => l.who === "them")?.text.replaceAll(name, "...")}"` : ""}`), wait));
     for (const one of [got?.one, got?.two]) {
       const text = typeof one === "string" ? tidy(one) : "";
       if (words(text) < 3 || words(text) > 13 || words(fill(start, input)) + words(text) > BY_EAR || BAD_ALOUD.test(text) || /[.!…]\s/.test(text) || /[?{}]|\b(names?|letters?|initials?|spel\w+|rhym\w+|vowels?)\b/i.test(text) || DOUBTS.test(text) || DENIES.test(text) || new RegExp(`\\b${factOf("rhyme", name, person) ?? name}\\b`, "i").test(text) || new RegExp(`\\b${startOf(name) ?? name}\\b`).test(text)) continue;
