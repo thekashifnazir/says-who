@@ -104,7 +104,6 @@ heard:
         </div>
         <p className="bt-honest">It hasn’t been tested by many real people yet.</p>
         <p>The code is AI-generated under Kashif Nazir’s direction.</p>
-        <p><a className="btn main huge" href="/">Back to the door</a></p>
       </section>
     </main>
   );

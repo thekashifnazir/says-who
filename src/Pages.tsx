@@ -3,7 +3,7 @@ import { Back } from "./Back";
 
 /** The detail, for anyone who wants it. The front page only links here. */
 const Page = ({ title, children }: { title: string; children: ReactNode }) => (
-  <main className="words"><Back /><h1>{title}</h1>{children}<p><a className="btn main" href="/">Back to the door</a></p></main>
+  <main className="words"><Back /><h1>{title}</h1>{children}</main>
 );
 
 export { How } from "./How";

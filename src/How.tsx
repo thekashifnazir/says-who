@@ -54,7 +54,6 @@ export const How = () => (
     <p className="hunch"><b>Word gets round.</b> They gossip about you, so your best trick might not work twice.</p>
 
     <section className="pal"><h2>Got a friend handy?</h2><p>They hide the name. You get it out of them.</p><a className="btn" href="/friend">Play a friend</a></section>
-    <a className="btn main huge" href="/">Back to the door</a>
     <a className="tobuilt" href="/built">How it’s built</a>
   </main>
 );
