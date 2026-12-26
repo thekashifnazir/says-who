@@ -166,7 +166,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
         {passing === "tip" && tip && <p className={`tell pop ${tip}`} role="status">{TIPS[tip].replace("{He’s}", capital(words.hes)).replace("{him}", words.him).replace("{his}", his)}</p>}
         {passing === "hint" && hint}
         {here && cut && !passing && <p className="yours cut"><span>You didn’t get to say</span> {cut}…</p>}
-        {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Ask ${words.him} anything, except ${his} name.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
+        {role === "you" && <Note clues={clues} heard={heard} his={his} aim={green && !here ? `Find out ${his} name, without asking directly.` : undefined} onGot={turns.has("know") ? gotIt : undefined} off={naming.busy} ready={Boolean(heard)} />}
         {role === "watcher" ? <p className="yours">You’re watching. Don’t shout it out.</p>
           : <TalkBox stage={here ? "name" : "chat"} chose={chose === code} hurry={hurry} send="Say it" nudge={green && !here && game.goes === 0} onListening={setListening} onCut={setCut} begin={begin} onTyping={setTyping} onStir={() => stir((n) => n + 1)} onLive={live} more={fell === "cold"}
               label={here ? fell === "cold" ? "Quick! Hold and save it" : `Hold and say ${his} name` : "Hold to talk"} placeholder={!here ? "Say something" : fell === "cold" ? "I mean…" : `${capital(his)} name`}
