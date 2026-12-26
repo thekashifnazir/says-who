@@ -80,12 +80,12 @@ export async function searchNews(query: string, site: string, limit: number): Pr
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
 }
 
-/** Pages about one thing, from sites we trust, with their words. Two credits, and one more for each page. Somebody's waiting, so it gives up early. */
+/** Pages about one thing, from sites we trust, with their words. Two credits, and one more for each page. Nobody waits for it, but it's no use once they've gone home. */
 export async function searchAbout(query: string, sites: string[], limit: number): Promise<Page[]> {
   const data = (await firecrawl("search", {
     query, limit, safe: true, location: "United Kingdom", includeDomains: sites,
     scrapeOptions: { formats: ["markdown"], onlyMainContent: true, maxAge: 30 * 24 * HOUR },
-  }, 12_000)) as { web?: unknown } | undefined;
+  }, 25_000)) as { web?: unknown } | undefined;
   return (Array.isArray(data?.web) ? data.web : []).flatMap((item) => asPage(item));
 }
 

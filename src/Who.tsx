@@ -63,15 +63,15 @@ const Instead = ({ sorry, busy, onYes, onNo }: { sorry: Sorry; busy: boolean; on
   return <div className="instead"><p ref={words} tabIndex={-1} role="alert">{sorry.say}</p><div className="go"><button type="button" className="btn main huge" disabled={busy} onClick={onYes}>{busy ? "One second…" : "Go on, then"}</button><button type="button" className="btn" disabled={busy} onClick={onNo}>Somebody else</button></div></div>;
 };
 
-const BEAT = 700; // milliseconds. The last few land together, and it's no show if you can't see them
+const BEAT = 700, QUICK = 200; // milliseconds between them, and once they're really at the door. Long enough to see, and no longer
 /** The steps, no faster than anybody can read them. Never ahead of what's really happened. */
-function usePaced<T>(steps: T[], live: boolean): T[] {
+function usePaced<T>(steps: T[], live: boolean, ready: boolean): T[] {
   const [n, setN] = useState(live ? 1 : steps.length), at = useRef(0);
   useEffect(() => {
     if (n >= steps.length) return;
-    const t = setTimeout(() => { at.current = performance.now(); setN(n + 1); }, Math.max(0, BEAT - (performance.now() - at.current)));
+    const t = setTimeout(() => { at.current = performance.now(); setN(n + 1); }, Math.max(0, (ready ? QUICK : BEAT) - (performance.now() - at.current)));
     return () => clearTimeout(t);
-  }, [n, steps.length]);
+  }, [n, steps.length, ready]);
   return steps.slice(0, n);
 }
 
@@ -99,7 +99,7 @@ function NotThem({ sorry, go }: { sorry: Sorry; go: Go }) {
 
 /** The front door, with somebody taking shape behind the glass. When they're done, they knock, and it's up to you. */
 function AtTheDoor({ them, live, go, onReported }: { them: Them; live: boolean; go: Go; onReported: () => void }) {
-  const { code, guest, mine, standin } = them, steps = usePaced(them.steps, live), here = them.state === "ready" && steps.length === them.steps.length, words = themOf({ person: "guest", guest });
+  const { code, guest, mine, standin } = them, steps = usePaced(them.steps, live, them.state === "ready"), here = them.state === "ready" && steps.length === them.steps.length, words = themOf({ person: "guest", guest });
   const { answer, busy, error } = useStart(go), beat = useKnocks(), report = useMutation(api.guests.report), job = useJob(), dressed = here || steps.some((s) => s.step === "dressed" || s.step === "knocking");
   const title = useArrive<HTMLHeadingElement>(here);
   useScene({ ...CLOSED, person: "guest", guest: { ...(dressed ? bodyOf(guest).guest : {}), ...(here ? {} : { made: Math.min(steps.length, STEPS.length - 1) }) } });

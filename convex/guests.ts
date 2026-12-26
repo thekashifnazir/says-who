@@ -4,9 +4,11 @@ import { MAX_WORDS, type GuestSeen } from "../shared/game.ts";
 import type { Guest, GuestStep } from "../shared/guest.ts";
 import { openerFor } from "../shared/brain.ts";
 import { knownFact } from "../shared/facts.ts";
-import { beginGuest, keenOn, finishGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
+import { readJson, type AskModel } from "../shared/ai.ts";
+import { beginGuest, keenOn, finishGuest, MAKE_HELLO, MAKE_WHO, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { grim } from "../shared/smalltalk.ts";
-import { findTruth, SOUND } from "../shared/truth.ts";
+import type { Two } from "../shared/twos.ts";
+import { findTruth, SOUND, type Truth } from "../shared/truth.ts";
 import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
@@ -14,14 +16,16 @@ import { checkKey, trimTo } from "./lib/host.ts";
 import { canReadNews, modelFromSettings, searchAbout } from "./lib/outside.ts";
 import { voiceFor } from "../shared/cast.ts";
 import { connection, limits } from "./limits";
+import { storyFor } from "./news";
 import * as s from "./schema";
 
 /**
  * "Who have you forgotten?" You say who, and there's a knock.
  *
- * A Convex workflow does it: Firecrawl looks something up while Claude writes them, then they get dressed, get a voice and knock.
- * Each step's written down when it's really happened, and that's what the screen shows. Nothing's waited for past PATIENCE:
- * a late step's left out, and if there's nobody by then, the nearest of our own five goes instead, and says so.
+ * A Convex workflow does it. Claude writes them in two halves, and they knock as soon as the first is in: a voice is picked there and then,
+ * and their first words are recorded while you're reaching for the door. Meanwhile Firecrawl looks something up, and if it's not back by
+ * the knock it turns up in the paper during the chat. Each step's written down when it's really happened, and that's what the screen
+ * shows. If there's nobody by PATIENCE, the nearest of our own five goes instead, and says so.
  *
  * Only what they love is ever sent to Firecrawl, and nobody's told what they're called.
  */
@@ -33,18 +37,19 @@ const GONE = "They’ve gone. Who else have you forgotten?";
 const making = new WorkflowManager(components.making, { workpoolOptions: { maxParallelism: 20, retryActionsByDefault: true, defaultRetryBehavior: { maxAttempts: 2, initialBackoffMs: 300, base: 2 } } });
 
 export const make = making.define({ args: { id: v.id("guests"), /** Their connection, scrambled. A step can't tell who's asking. */ whose: v.union(v.string(), v.null()) }, returns: v.null() }).handler(async (step, { id, whose }): Promise<null> => {
-  // They go at the same time, and neither can spoil the other. A fact's a bonus, so it gets one go.
-  await Promise.all([
-    step.runAction(internal.guests.look, { id }, { retry: false }).catch(() => null),
-    step.runAction(internal.guests.write, { id }).catch(() => null),
-  ]);
-  await step.runMutation(internal.guests.dress, { id });
-  const hello = await step.runMutation(internal.guests.speak, { id });
-  // Their first words are ready before they knock. If they can't be, it's tried again on the doorstep.
-  if (hello) await step.runAction(internal.speech.prepare, { ...hello, whose }, { retry: false }).catch(() => false);
-  await step.runMutation(internal.guests.knock, { id });
-  // They know enough to be getting on with. The rest of them's written while you're finding your slippers.
-  await step.runAction(internal.guests.fill, { id }, { retry: false }).catch(() => null);
+  // Two jobs at once, and neither waits for the other. Claude writes them, and they knock the moment there's enough to say hello.
+  const who = (async () => {
+    await step.runAction(internal.guests.write, { id, whose }).catch(() => null);
+    await step.runMutation(internal.guests.knock, { id }); // only does anything if nobody was written
+    // The rest of them's written while you're finding your slippers.
+    await step.runAction(internal.guests.fill, { id }, { retry: false }).catch(() => null);
+  })();
+  // Firecrawl looks up what they love, unless we know. It's a bonus, so it gets one go, and if it's late it turns up during the chat.
+  const fact = (async () => {
+    await step.runAction(internal.guests.look, { id }, { retry: false }).catch(() => null);
+    await step.runMutation(internal.guests.stopLooking, { id });
+  })();
+  await Promise.all([who, fact]);
   return null;
 });
 
@@ -75,22 +80,34 @@ export const forgot = mutation({
     if ((home && !(await limits.limit(ctx, "homeMake", { key: home })).ok) || !(await limits.limit(ctx, "dayMake")).ok) throw new ConvexError("Everybody’s been forgotten today. More tomorrow, or have one of these.");
     let code: string;
     do code = Array.from({ length: 8 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(""); while (await byCode(ctx, code));
-    const now = Date.now(), id = await ctx.db.insert("guests", { code, key, words, topic: keenOn(words), state: "making", steps: [{ step: "heard", at: now }], began: now, until: now + WEEK });
+    const now = Date.now(), topic = keenOn(words), had = await alreadyKnow(ctx, topic);
+    const id = await ctx.db.insert("guests", {
+      code, key, words, topic, state: "making", began: now, until: now + WEEK, looking: Boolean(topic) && !had,
+      steps: [{ step: "heard", at: now }, ...(had?.fact ? [{ step: "looked" as const, at: now }] : [])], ...(had?.fact ? { fact: had.fact } : {}), ...(had?.quiz ? { quiz: had.quiz } : {}),
+    });
     await ctx.db.patch("guests", id, { work: await making.start(ctx, internal.guests.make, { id, whose: home }, { onComplete: internal.guests.finished, context: { id } }) });
     await ctx.scheduler.runAfter(PATIENCE, internal.guests.late, { id });
     return { code };
   },
 });
 
-/** What there is to go on. `looked` means there's no need to look: we know it already, or we've tried this month and there's nothing good. */
+/** One hobby, one look-up, however it's typed. */
+const filed = (topic: string) => topic.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/(?<=\p{L}{3})s$/u, "");
+/** Ours, or somebody else's who loves the same thing. With no fact in it, we've looked this month and there was nothing good. Null means nobody's looked. */
+async function alreadyKnow(ctx: QueryCtx, topic: string): Promise<{ fact?: Truth; quiz?: Two } | null> {
+  const fact = knownFact(topic);
+  if (fact) return { fact };
+  const kept = topic ? await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", filed(topic))).first() : null;
+  return kept && { ...(kept.fact ? { fact: kept.fact } : {}), ...(kept.quiz ? { quiz: kept.quiz } : {}) };
+}
+
+/** What there is to go on. */
 export const about = internalQuery({
   args: { id: v.id("guests") },
-  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), known: v.union(s.truth, v.null()), quiz: v.optional(s.quiz), looked: v.boolean() })),
+  returns: v.union(v.null(), v.object({ words: v.string(), topic: v.string(), looking: v.boolean() })),
   handler: async (ctx, { id }) => {
     const g = await ctx.db.get("guests", id);
-    if (g?.state !== "making" || !g.words) return null;
-    const ours = knownFact(g.topic), kept = ours || !g.topic ? null : await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", g.topic)).first();
-    return { words: g.words, topic: g.topic, known: ours ?? kept?.fact ?? null, ...(kept?.quiz ? { quiz: kept.quiz } : {}), looked: Boolean(ours ?? kept) };
+    return g ? { words: g.words ?? "", topic: g.topic, looking: Boolean(g.looking) } : null;
   },
 });
 
@@ -99,16 +116,14 @@ export const look = internalAction({
   args: { id: v.id("guests") },
   returns: v.null(),
   handler: async (ctx, { id }): Promise<null> => {
-    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 700 });
-    if (!g?.topic || grim(g.topic)) return null;
-    let fact = g.known, quiz = g.quiz;
-    if (!g.looked) {
-      if (!ask || !canReadNews() || !(await limits.limit(ctx, "dayLook")).ok || !(await limits.limit(ctx, "monthLook")).ok) return null;
-      const found = await findTruth(await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), g.topic, ask);
-      if (found) { const { quiz: q, ...rest } = found; fact = rest; quiz = q; }
-      await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}) }); // even if they've knocked by now, it's paid for
-    }
-    if (fact) await ctx.runMutation(internal.guests.looked, { id, fact, ...(quiz ? { quiz } : {}) });
+    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 1200 }), from = Date.now();
+    if (!g?.looking || !ask || !canReadNews() || grim(g.topic)) return null;
+    if (!(await limits.limit(ctx, "dayLook")).ok || !(await limits.limit(ctx, "monthLook")).ok) { console.info("No look-ups left"); return null; }
+    const pages = await searchAbout(`${g.topic} fun facts world record festival`, SOUND, 2), read = Date.now(), found = await findTruth(pages, g.topic, ask);
+    console.info(`Firecrawl took ${read - from}ms for ${pages.length} pages, and Claude took ${Date.now() - read}ms and ${found ? "found something" : "found nothing good"}`); // never what it was about
+    const { quiz, ...fact } = found ?? { quiz: undefined };
+    await ctx.runMutation(internal.guests.remember, { topic: g.topic, ...("text" in fact ? { fact } : {}), ...(quiz ? { quiz } : {}) });
+    if ("text" in fact) await ctx.runMutation(internal.guests.looked, { id, fact, ...(quiz ? { quiz } : {}) });
     return null;
   },
 });
@@ -116,43 +131,80 @@ export const remember = internalMutation({
   args: { topic: v.string(), fact: v.optional(s.truth), quiz: v.optional(s.quiz) },
   returns: v.null(),
   handler: async (ctx, { topic, fact, quiz }) => {
-    if (!(await ctx.db.query("facts").withIndex("by_topic", (q) => q.eq("topic", topic)).first())) await ctx.db.insert("facts", { topic, ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}), until: Date.now() + MONTH });
+    if (!(await alreadyKnow(ctx, topic))) await ctx.db.insert("facts", { topic: filed(topic), ...(fact ? { fact } : {}), ...(quiz ? { quiz } : {}), until: Date.now() + MONTH });
     return null;
   },
 });
+/** Rounds they're in right now, on their maker's phone or a friend's who's just been sent them. */
+const talking = async (ctx: MutationCtx, g: Doc<"guests">) => (await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(3)).filter((d) => d.from === g.code && d.guest && d.phase !== "over");
+/** Before the knock it's on the screen. After it, it's in the paper they've just been handed, so what's on the page and what's in their head are the same. */
 export const looked = internalMutation({
   args: { id: v.id("guests"), fact: s.truth, quiz: v.optional(s.quiz) },
   returns: v.null(),
   handler: async (ctx, { id, fact, quiz }) => {
-    const g = await unfinished(ctx, id);
-    if (g) await ctx.db.patch("guests", id, { fact, ...(quiz ? { quiz } : {}), steps: ticked(g, "looked") });
+    const g = await ctx.db.get("guests", id);
+    if (!g || g.standin || g.state === "sorry") return null; // it's about somebody else
+    await ctx.db.patch("guests", id, { fact, looking: false, ...(quiz ? { quiz } : {}), ...(g.state === "making" ? { steps: ticked(g, "looked") } : {}), ...(g.guest ? { guest: { ...g.guest, fact } } : {}) });
+    for (const d of await talking(ctx, g)) if (!d.paper) await ctx.db.patch("doors", d._id, { guest: { ...d.guest!, fact }, paper: fact });
+    return null;
+  },
+});
+/** Nothing's coming, so anybody already on the step gets today's paper. */
+export const stopLooking = internalMutation({
+  args: { id: v.id("guests") },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    const g = await ctx.db.get("guests", id);
+    if (!g?.looking) return null;
+    await ctx.db.patch("guests", id, { looking: false });
+    for (const d of await talking(ctx, g)) { const paper = d.paper ? null : await storyFor(ctx); if (paper) await ctx.db.patch("doors", d._id, { paper }); }
     return null;
   },
 });
 
 /** Claude writes them. It can say no as well, and then it's the same kind words. */
 export const write = internalAction({
-  args: { id: v.id("guests") },
+  args: { id: v.id("guests"), whose: v.union(v.string(), v.null()) },
   returns: v.null(),
-  handler: async (ctx, { id }): Promise<null> => {
-    const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 6000, wait: 20_000 });
-    if (!g) return null;
+  handler: async (ctx, { id, whose }): Promise<null> => {
+    const g = await ctx.runQuery(internal.guests.about, { id }), model = modelFromSettings({ quick: true, room: 6000, wait: 20_000 }), from = Date.now();
+    if (!g?.words) return null;
+    // It's two questions at once: who they are, and what they say. Each is ticked off as it comes back.
+    const ticks: Promise<unknown>[] = [], ask: AskModel = async (system, user) => {
+      if (!model) throw new Error("No AI to ask");
+      const said = await model(system, user), step = system === MAKE_WHO ? "dressed" : system === MAKE_HELLO ? "written" : null;
+      if (step && readJson(said) && !/"no"\s*:\s*"[^"]/.test(said)) ticks.push(ctx.runMutation(internal.guests.tick, { id, step }).catch(() => null));
+      return said;
+    };
     try {
-      const guest = await beginGuest(g.words, ask ?? (() => Promise.reject(new Error("No AI to ask"))));
-      await ctx.runMutation(internal.guests.written, { id, guest });
+      const guest = await beginGuest(g.words, ask);
+      await ctx.runMutation(internal.guests.arrive, { id, guest, whose });
+      console.info(`Wrote somebody in ${Date.now() - from}ms`);
     } catch (error) {
       if (!(error instanceof NotThem)) throw error; // another go, if there's time
       await ctx.runMutation(internal.guests.no, { id, sorry: { say: error.say, instead: error.instead } });
-    }
+    } finally { await Promise.all(ticks); }
     return null;
   },
 });
-export const written = internalMutation({
-  args: { id: v.id("guests"), guest: s.guest },
+export const tick = internalMutation({
+  args: { id: v.id("guests"), step: s.guestStep },
   returns: v.null(),
-  handler: async (ctx, { id, guest }) => {
+  handler: async (ctx, { id, step }) => { const g = await unfinished(ctx, id); if (g) await ctx.db.patch("guests", id, { steps: ticked(g, step) }); return null; },
+});
+/** They're here. The voice, the save and the knock are all one go, because each trip back to the workflow costs over a second. Their first words are recorded while you're getting to the door. */
+export const arrive = internalMutation({
+  args: { id: v.id("guests"), guest: s.guest, whose: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { id, guest, whose }) => {
     const g = await unfinished(ctx, id);
-    if (g) await ctx.db.patch("guests", id, { guest, steps: ticked(g, "written") });
+    if (!g) return null;
+    const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(3), voice = voiceFor(guest, Math.random, lately.flatMap((d) => d.guest?.voice ?? []));
+    let steps = g.steps;
+    for (const step of ["written", "dressed", "voiced"] as const) steps = ticked({ ...g, steps }, step);
+    await ctx.db.patch("guests", id, { guest: { ...guest, voice }, steps });
+    await toTheDoor(ctx, id);
+    await ctx.scheduler.runAfter(0, internal.speech.prepare, { voiceId: voice, text: openerFor(guest, g.code), whose });
     return null;
   },
 });
@@ -186,33 +238,8 @@ export const filled = internalMutation({
     if (!g?.guest) return null;
     await ctx.db.patch("guests", id, { guest: { ...g.guest, bits, cards } });
     // And whoever's already on the doorstep.
-    const doors = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(3);
-    for (const d of doors) if (d.from === g.code && d.guest && d.phase !== "over") await ctx.db.patch("doors", d._id, { guest: { ...d.guest, bits, cards } });
+    for (const d of await talking(ctx, g)) await ctx.db.patch("doors", d._id, { guest: { ...d.guest!, bits, cards } });
     return null;
-  },
-});
-
-/** From here on the screen can see what they look like. */
-export const dress = internalMutation({
-  args: { id: v.id("guests") },
-  returns: v.null(),
-  handler: async (ctx, { id }) => {
-    const g = await unfinished(ctx, id);
-    if (g?.guest) await ctx.db.patch("guests", id, { guest: { ...g.guest, ...(g.fact ? { fact: g.fact } : {}) }, steps: ticked(g, "dressed") });
-    return null;
-  },
-});
-/** Picks a voice, and says what they'll say first. */
-export const speak = internalMutation({
-  args: { id: v.id("guests") },
-  returns: v.union(v.null(), v.object({ voiceId: v.string(), text: v.string() })),
-  handler: async (ctx, { id }) => {
-    const g = await unfinished(ctx, id);
-    if (!g?.guest) return null;
-    const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(3);
-    const voice = voiceFor(g.guest, Math.random, lately.flatMap((d) => d.guest?.voice ?? []));
-    await ctx.db.patch("guests", id, { guest: { ...g.guest, voice }, steps: ticked(g, "voiced") });
-    return { voiceId: voice, text: openerFor(g.guest, g.code) };
   },
 });
 
@@ -221,7 +248,7 @@ async function toTheDoor(ctx: MutationCtx, id: Id<"guests">) {
   const g = await unfinished(ctx, id);
   if (!g) return;
   const mine = g.guest, guest = mine ?? nearest(g.words ?? ""), fact = mine ? g.fact : factFor(guest); // what we looked up was about somebody else
-  await ctx.db.patch("guests", id, { state: "ready", words: undefined, guest: { ...guest, voice: guest.voice || voiceFor(guest), ...(fact ? { fact } : {}) }, steps: ticked(g, "knocking"), ...(mine ? {} : { standin: true, quiz: undefined, topic: guest.look.love ?? "" }) });
+  await ctx.db.patch("guests", id, { state: "ready", words: undefined, guest: { ...guest, voice: guest.voice || voiceFor(guest), ...(fact ? { fact } : {}) }, steps: ticked(g, "knocking"), ...(mine ? {} : { standin: true, looking: false, quiz: undefined, topic: guest.look.love ?? "" }) });
 }
 export const knock = internalMutation({ args: { id: v.id("guests") }, returns: v.null(), handler: async (ctx, { id }) => { await toTheDoor(ctx, id); return null; } });
 
@@ -253,7 +280,7 @@ export const sweep = internalMutation({ args: { workflowId: vWorkflowId }, retur
 
 const vComing = v.object({
   code: v.string(), mine: v.boolean(), state: v.union(v.literal("making"), v.literal("ready"), v.literal("sorry")), topic: v.string(), steps: v.array(v.object({ step: s.guestStep, at: v.number() })),
-  guest: v.union(s.guestSeen, v.null()), fact: v.union(s.truth, v.null()), sorry: v.union(s.sorry, v.null()), standin: v.boolean(),
+  guest: v.union(s.guestSeen, v.null()), fact: v.union(s.truth, v.null()), sorry: v.union(s.sorry, v.null()), standin: v.boolean(), /** Firecrawl's still on it. */ looking: v.boolean(),
 });
 /** Somebody on their way, or at the door. Only whoever made them can see it, till they send them round. */
 export const coming = query({
@@ -261,11 +288,11 @@ export const coming = query({
   returns: v.union(vComing, v.null()),
   handler: async (ctx, { code, key }): Promise<Infer<typeof vComing> | null> => {
     const own = ours(code);
-    if (own) return { code, mine: false, state: "ready", topic: "", steps: [], guest: seen(own), fact: null, sorry: null, standin: false };
+    if (own) return { code, mine: false, state: "ready", topic: "", steps: [], guest: seen(own), fact: null, sorry: null, standin: false, looking: false };
     const g = await byCode(ctx, code), mine = g?.key === key;
     if (!g || (!mine && (!g.shared || g.hidden || g.state !== "ready"))) return null;
     const dressed = g.state === "ready" || g.steps.some((t) => t.step === "dressed");
-    return { code: g.code, mine, state: g.state, topic: mine ? g.topic : "", steps: mine ? g.steps : [], guest: dressed && g.guest ? seen(g.guest) : null, fact: mine ? (g.fact ?? null) : null, sorry: g.sorry ?? null, standin: mine && Boolean(g.standin) };
+    return { code: g.code, mine, state: g.state, topic: mine ? g.topic : "", steps: mine ? g.steps : [], guest: dressed && g.guest ? seen(g.guest) : null, fact: mine ? (g.fact ?? null) : null, sorry: g.sorry ?? null, standin: mine && Boolean(g.standin), looking: mine && Boolean(g.looking) };
   },
 });
 
@@ -273,12 +300,12 @@ export const coming = query({
 export const ready = query({ args: {}, returns: v.array(v.object({ code: v.string(), guest: s.guestSeen })), handler: async () => READY_GUESTS.map((g, i) => ({ code: String(i + 1), guest: seen(g) })) });
 
 /** For games.ts: somebody to put behind a door, with a name this player hasn't had lately. */
-export async function comeRound(ctx: MutationCtx, code: string, key: string): Promise<{ guest: Guest; from: string }> {
+export async function comeRound(ctx: MutationCtx, code: string, key: string): Promise<{ guest: Guest; from: string; waiting: boolean }> {
   const own = ours(code), g = own ? null : await byCode(ctx, code), them = own ?? g?.guest;
   if (!them || (g && (g.state !== "ready" || (g.key !== key && (!g.shared || g.hidden))))) throw new ConvexError(GONE);
   const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("desc").take(8);
   const fact = own ? factFor(own) : undefined;
-  return { guest: { ...them, ...(fact ? { fact } : {}), voice: them.voice || voiceFor(them), name: nameFor(them, lately.flatMap((d) => d.name ?? [])) }, from: g?.code ?? code };
+  return { guest: { ...them, ...(fact ? { fact } : {}), voice: them.voice || voiceFor(them), name: nameFor(them, lately.flatMap((d) => d.name ?? [])) }, from: g?.code ?? code, waiting: g?.key === key && Boolean(g?.looking) };
 }
 
 /** Sends them round to a friend. They're kept for a month, and it's a new name every time. */

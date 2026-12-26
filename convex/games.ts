@@ -54,14 +54,14 @@ const GONE = "That link has run out.";
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
 /** A new door, shut, with nobody at it yet. */
-async function build(ctx: MutationCtx, key: string, person: Who, mode: "solo" | "friend", them: Pick<Doc<"doors">, "guest" | "from"> = {}): Promise<Doc<"doors">> {
+async function build(ctx: MutationCtx, key: string, person: Who, mode: "solo" | "friend", { guest, from }: Pick<Doc<"doors">, "guest" | "from"> = {}): Promise<Doc<"doors">> {
   checkKey(key);
   if (!(await allowed(ctx, "Start"))) throw new ConvexError("That's a lot of front doors for one day. Try again tomorrow.");
   // The code decides what your partner's wearing, so it's one that looks nothing like last time.
   const last = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", key)).order("desc").first();
   let code: string, tries = 0;
   do code = Array.from({ length: 8 }, () => pick([...LETTERS])).join(""); while ((last && alike(code, last.code) && tries++ < 50) || (await doorByCode(ctx, code)));
-  const id = await ctx.db.insert("doors", { code, mode, person, ...them, you: key, phase: "waiting", suspicion: 0, lines: [], goes: 0 });
+  const id = await ctx.db.insert("doors", { code, mode, person, ...(guest ? { guest, from } : {}), you: key, phase: "waiting", suspicion: 0, lines: [], goes: 0 });
   return (await ctx.db.get("doors", id))!;
 }
 
@@ -72,12 +72,12 @@ function after(door: Doc<"doors">, fact: Fact, spent?: string): Partial<Doc<"doo
 }
 
 /** Picks a name this player hasn't had lately, and starts the clock. */
-async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string) {
+async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string, /** Something about what they love is still being looked up, and it'll bring its own paper. */ waiting = false) {
   const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(8);
   // On your own, they've got something to say for themselves, and it might be about today's paper.
   const alone = door.mode === "solo", last = lately.find((d) => d._id !== door._id && d.paper)?.paper;
   // Somebody made up has their own true thing to talk about, if there was time to find one.
-  const { person, guest } = door, paper = guest?.fact ?? (alone ? await storyFor(ctx, last?.text) : null);
+  const { person, guest } = door, paper = guest?.fact ?? (alone && !waiting ? await storyFor(ctx, last?.text) : null);
   // Somebody rang them about you, and you saw it happen, so it's the first thing they say.
   const caller = alone ? lately.find((d) => d.rang?.to === person && !d.rang.told) : undefined, rang = caller?.rang;
   const used = lately.map((d) => d.name), names = (guest || person === "guest" ? [guest?.name ?? ""] : PEOPLE[person].names).filter((n) => !rang || safe(rang.fact, n)), fresh = names.filter((n) => !used.includes(n)), name = pick(fresh.length ? fresh : names);
@@ -186,8 +186,9 @@ export const start = mutation({
   returns: v.object({ code: v.string() }),
   handler: async (ctx, { key, person, guest }) => {
     if (person === "guest") checkKey(key);
-    const door = await build(ctx, key, person, "solo", person === "guest" ? await comeRound(ctx, guest ?? "", key) : {});
-    await open(ctx, door);
+    const them = person === "guest" ? await comeRound(ctx, guest ?? "", key) : undefined;
+    const door = await build(ctx, key, person, "solo", them);
+    await open(ctx, door, undefined, them?.waiting);
     return { code: door.code };
   },
 });

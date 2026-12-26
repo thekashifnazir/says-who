@@ -167,6 +167,7 @@ export default defineSchema({
     guest: v.optional(guest),
     fact: v.optional(truth),
     quiz: v.optional(quiz),
+    looking: v.optional(v.boolean()), // Firecrawl's still on it, so whoever answers the door gets the paper when it comes
     sorry: v.optional(sorry),
     standin: v.optional(v.boolean()), // they didn't come out in time, so it's one of ours
     work: v.optional(v.string()),

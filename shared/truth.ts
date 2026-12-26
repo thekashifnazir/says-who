@@ -21,12 +21,15 @@ export function about(page: Page, topic: string): string {
 /** Word for word, and long enough to mean something. */
 export const isQuoted = (quote: string, page: string) => flat(quote).split(" ").length >= 5 && ` ${flat(page)} `.includes(` ${flat(quote)} `);
 
+/** The quote and the rest of its paragraph, because "they" on its own doesn't say who. */
+const around = (quote: string, page: string) => `${quote} ${page.split("\n").find((p) => isQuoted(quote, p)) ?? ""}`;
+
 const FIND = `You find one true, cheerful, surprising thing about somebody's hobby for a family comedy game. You're given the hobby and parts of some real pages, numbered.
 
-Give up to three, best first. Each has:
+Give five if you can, best first, and all different. Each has:
 - "page": the page's number
 - "quote": the sentence it comes from, copied word for word
-- "line": the same thing, said out loud by somebody who loves it: one sentence of 8 to 14 words in plain spoken British English. "A group of ferrets is called a business." It says only what the quote says, in the quote's own words where they matter. No names of people, nothing about when, and no quote marks, colons, brackets or dashes.
+- "line": the same thing, said out loud by somebody who loves it: one sentence of 8 to 14 words in plain spoken British English. "A group of ferrets is called a business." Keep to the quote's own words, and change as few as you can: if it says "break open shellfish", so do you. Add nothing. If the quote says "they", say who. No names of people, nothing about when, and no quote marks, colons, brackets or dashes.
 - "fib": something made up about the same thing, for a quiz. Silly and impossible, so nobody could take it for real, but in the same calm tone and about as long: "Ferrets always queue for dinner in order of how tidy they are." One kind sentence, with no names, numbers or capital letters after the first.
 
 Pick what would make a stranger smile and say "really?". Leave out anything sad, cruel, rude, medical, religious or political. If there's nothing good, give none.
@@ -38,12 +41,12 @@ export async function findTruth(pages: Page[], topic: string, ask: AskModel): Pr
   const read = pages.filter((p) => isSound(p.url)).map((p) => ({ ...p, text: about(p, topic) })).filter((p) => p.text);
   if (!read.length) return null;
   const offered = readJson(await ask(FIND, `HOBBY: ${topic}\n\n${read.map((p, i) => `<page number="${i + 1}">\n${p.title}\n${p.text}\n</page>`).join("\n")}`))?.facts;
-  const kept = (Array.isArray(offered) ? offered : []).slice(0, 3).flatMap((item) => {
+  const kept = (Array.isArray(offered) ? offered : []).slice(0, 6).flatMap((item) => {
     const { page: n, quote, line: raw, fib } = (item ?? {}) as { page?: unknown; quote?: unknown; line?: unknown; fib?: unknown };
     const page = typeof n === "number" ? read[n - 1] : undefined;
     if (!page || typeof quote !== "string" || typeof raw !== "string") return [];
     const line = raw.replace(/[‘’]/g, "'").trim();
-    return isQuoted(quote, page.text) && !grim(quote) && !wrongWith(line) && isInStory(line, `${topic} ${quote}`) ? [{ line, fib: typeof fib === "string" ? fib : "", story: { url: page.url, title: page.title, text: quote, age: 0, weather: false } }] : [];
+    return isQuoted(quote, page.text) && !grim(quote) && !wrongWith(line) && isInStory(line, `${topic} ${page.title} ${around(quote, page.text)}`) ? [{ line, fib: typeof fib === "string" ? fib : "", story: { url: page.url, title: page.title, text: quote, age: 0, weather: false } }] : [];
   });
   const pairs = kept.flatMap(({ line, fib, story }) => { const page = `${line} ${story.text}`, two = pairUp(line, { url: story.url, page }, fib); return two ? [{ ...two, page }] : []; });
   // Fresh eyes, the same as the paper gets, and both at once because somebody's waiting. The quiz is only a bonus.

@@ -27,6 +27,10 @@ describe("one true thing", () => {
   it("is thrown out if the second look doesn't like it", async () => {
     expect(await findTruth([page], "ferrets", async (s) => (s.startsWith("You find") ? JSON.stringify({ facts: [{ page: 1, quote, line: "A group of ferrets is known as a business." }] }) : '{"good":[]}'))).toBeNull();
   });
+  it("can say who \"they\" are, from the rest of the paragraph", async () => {
+    const both = { ...page, title: "Otter", text: "Sea otters live along the coast and float on their backs. They use stones to break open shellfish on their bellies." };
+    expect(await findTruth([both], "otters", says({ page: 1, quote: "They use stones to break open shellfish on their bellies.", line: "Sea otters use stones to break open shellfish on their bellies." }))).toMatchObject({ text: "Sea otters use stones to break open shellfish on their bellies." });
+  });
   it("keeps a second one back for the quiz, next to something that isn't true", async () => {
     const more = "Excited ferrets hop sideways and bump into nearby objects quite happily.", both = { ...page, text: `${page.text}\n\n${more}` }, fib = "Ferrets always queue for dinner in order of how tidy they are.";
     const facts = [{ page: 1, quote, line: "A group of ferrets is known as a business.", fib }, { page: 1, quote: more, line: "Excited ferrets hop sideways and bump into nearby objects.", fib }];

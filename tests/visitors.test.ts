@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { PATIENCE } from "../convex/guests";
+import { dayOf } from "../shared/smalltalk";
 import { STEPS } from "../shared/guest";
 import { knownQuiz } from "../shared/facts";
 import * as making from "../shared/making";
@@ -53,15 +54,15 @@ describe("making somebody", () => {
     const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
     await t.mutation(internal.guests.late, { id });
     expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", standin: true });
-    await t.mutation(internal.guests.written, { id, guest: good() });
+    await t.mutation(internal.guests.arrive, { id, guest: good(), whose: null });
     await t.mutation(internal.guests.looked, { id, fact: { text: "x", site: "x", url: "https://x.test" } });
     expect(await see(t, "BCDFGHJK")).toMatchObject({ standin: true, guest: { title: "Your dentist" } });
     expect(PATIENCE).toBe(30_000);
   });
 
-  it("knocks with whoever's ready when the time's up", async () => {
+  it("leaves them be if they were already here when the time's up", async () => {
     const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
-    await t.mutation(internal.guests.written, { id, guest: good() });
+    await t.mutation(internal.guests.arrive, { id, guest: good(), whose: null });
     await t.mutation(internal.guests.late, { id });
     expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", standin: false, guest: { title: "Your plumber" } });
   });
@@ -124,7 +125,7 @@ describe("at the door", () => {
   it("brings their true thing as the paper", async () => {
     const t = start(), id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: FERRETS, topic: "ferrets", state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
     const fact = { text: "A group of ferrets is known as a business.", site: "bbc.co.uk", url: "https://www.bbc.co.uk/x" };
-    await t.mutation(internal.guests.looked, { id, fact }); await t.mutation(internal.guests.written, { id, guest: good() }); await t.mutation(internal.guests.knock, { id });
+    await t.mutation(internal.guests.looked, { id, fact }); await t.mutation(internal.guests.arrive, { id, guest: good(), whose: null }); await t.mutation(internal.guests.knock, { id });
     const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: "BCDFGHJK" });
     expect((await t.query(api.games.view, { code, key: sam }))!.paper).toEqual(fact);
   });
@@ -139,9 +140,10 @@ describe("at the door", () => {
     await later(t);
     expect(await see(t, next, jo)).toMatchObject({ fact });
     // Looked, and there was nothing good, so it's not looked up again either.
-    await t.mutation(internal.guests.remember, { topic: "taxidermy" });
-    const id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJL", key: jo, words: "x", topic: "taxidermy", state: "making", steps: [], began: 0, until: Date.now() + 1e9 }));
-    expect(await t.query(internal.guests.about, { id })).toMatchObject({ known: null, looked: true });
+    await t.mutation(internal.guests.remember, { topic: "Taxidermy!" });
+    expect(await see(t, await forgot(t, "My plumber. Really into taxidermy.", jo), jo)).toMatchObject({ looking: false, fact: null });
+    expect(await see(t, await forgot(t, "My plumber. Really into kites.", jo), jo)).toMatchObject({ looking: true });
+    await later(t);
     vi.setSystemTime(Date.now() + 31 * 86_400_000); await t.mutation(internal.games.tidy, {});
     expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
   });
@@ -167,6 +169,35 @@ describe("at the door", () => {
     const [first, second] = await rounds();
     expect(first!.past).toEqual([]);
     expect(second!.past).toEqual([first!.lines[0]!.text]);
+  });
+
+  describe("when the look-up's slower than they are", () => {
+    const fact = { text: "There's a museum of kettles in the north.", site: "bbc.co.uk", url: "https://www.bbc.co.uk/x" }, quiz = { fact: "Kettles used to whistle in tune.", fib: "Kettles are shy.", url: fact.url };
+    /** At the door, with Firecrawl still out looking. */
+    const early = async (t: T) => {
+      const id = await t.run((ctx) => ctx.db.insert("guests", { code: "BCDFGHJK", key: sam, words: "x", topic: "kettles", looking: true, state: "making", steps: [{ step: "heard", at: 0 }], began: 0, until: Date.now() + 1e9 }));
+      await t.mutation(internal.guests.arrive, { id, guest: good(), whose: null });
+      expect(await see(t, "BCDFGHJK")).toMatchObject({ state: "ready", fact: null });
+      const { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: "BCDFGHJK" });
+      return { id, code, view: async () => (await t.query(api.games.view, { code, key: sam }))! };
+    };
+    it("they knock without it, and it turns up in the paper while they talk", async () => {
+      const t = start(), { id, code, view } = await early(t);
+      expect((await view()).paper).toBeNull();
+      await t.mutation(internal.guests.looked, { id, fact, quiz });
+      expect((await view()).paper).toEqual(fact);
+      expect(await t.run(async (ctx) => (await ctx.db.query("doors").first())!.guest!.fact)).toEqual(fact); // and that's what they'll talk about
+      await t.mutation(api.games.leave, { code, key: sam, tell: true });
+      expect([...(await t.query(api.twos.view, { code, key: sam }))!.lines].sort()).toEqual([quiz.fact, quiz.fib].sort());
+    });
+    it("they get today's paper if there's nothing to find", async () => {
+      const t = start(), { id, view } = await early(t);
+      await t.mutation(internal.news.save, { day: dayOf(Date.now()), lines: ["They've found a goose in the car park at Tesco."], sources: ["https://www.bbc.co.uk/news/goose"], at: Date.now() });
+      await t.mutation(internal.guests.stopLooking, { id });
+      expect((await view()).paper).toMatchObject({ url: "https://www.bbc.co.uk/news/goose" });
+      await t.mutation(internal.guests.looked, { id, fact }); // too late. They've been reading the other one
+      expect((await view()).paper).toMatchObject({ url: "https://www.bbc.co.uk/news/goose" });
+    });
   });
 
   it("goes round to a friend once it's been sent, with a different name each time", async () => {
@@ -210,12 +241,12 @@ describe("what the screen says", () => {
     expect(themOf({ person: "guest", guest: { title: "Your postie", line: "", they: "they" } })).toMatchObject({ the: "your postie", he: "they", hes: "they’re" });
     for (const guest of [null, undefined, { title: "", line: "", they: "she" as const }]) expect(themOf({ person: "guest", guest }).the).toBe("somebody");
   });
-  const at = (...steps: (typeof STEPS)[number][]) => rows({ topic: "ferrets", steps: steps.map((step) => ({ step })), guest: null, fact: null });
+  const at = (looking: boolean, ...steps: (typeof STEPS)[number][]) => rows({ topic: "ferrets", steps: steps.map((step) => ({ step })), guest: null, fact: null, looking });
   it("only ticks what's happened", () => {
-    expect(at("heard").map((r) => [r.step, r.done])).toEqual([["heard", true], ["looked", false], ["written", false]]);
-    expect(at("heard", "written").filter((r) => r.done).map((r) => r.step)).toEqual(["heard", "written"]);
+    expect(at(true, "heard").map((r) => [r.step, r.done])).toEqual([["heard", true], ["looked", false], ["written", false], ["dressed", false]]);
+    expect(at(true, "heard", "dressed").filter((r) => r.done).map((r) => r.step)).toEqual(["heard", "dressed"]);
   });
   it("doesn't pretend it found something out", () => {
-    expect(at("heard", "written", "dressed").some((r) => r.step === "looked")).toBe(false);
+    expect(at(false, "heard", "written", "dressed").some((r) => r.step === "looked")).toBe(false);
   });
 });
