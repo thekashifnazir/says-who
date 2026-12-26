@@ -1,10 +1,9 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { type CardView, type GameView, type Line } from "../shared/game";
+import { type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
 import { against, toSpare } from "./best";
-import { drawCard } from "./card";
 import { nameTime, useClock } from "./clock";
 import { Counting, Pad, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
@@ -22,8 +21,9 @@ import { Ideas, Notepad, Paper, Peek, Real, Street } from "./Notes";
 import { Ring, type Rang } from "./Ring";
 import { useLastWords, useTheirVoice } from "./speak";
 import { coming } from "./studio/coming";
+import { Share } from "./Share";
 import { TalkBox } from "./Talk";
-import { aboutPaper, CLOSED, nextUp, shareUrl, tellingLine, WHO, type Go } from "./types";
+import { aboutPaper, CLOSED, nextUp, tellingLine, WHO, type Go } from "./types";
 
 /**
  * How much room there is. A phone's keyboard covers the page without changing its size, so ask what can really be seen.
@@ -203,7 +203,7 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
       <div className="onward">
         <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour")}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>
         {game.rang && !lost && <Ring from={person} rang={game.rang} good={how === "right"} />}
-        {card && !lost && <Share card={card} code={code} />}
+        {card && !lost && <Share card={card} mine={role === "you"} />}
       </div>
       <Signal />{error}
       <dl className="names">
@@ -221,21 +221,4 @@ function Over({ game, live, go }: { game: GameView & { tells?: string[]; rang?: 
       <More />
     </section>
   );
-}
-
-/** The picture's drawn straight away, because phones only share what's ready when you tap. */
-function Share({ card, code }: { card: CardView; code: string }) {
-  const [file, setFile] = useState<File | null>(null), [note, setNote] = useState("");
-  useEffect(() => { let gone = false; void drawCard(card).then((f) => { if (!gone) setFile(f); }).catch(() => {}); return () => { gone = true; }; }, [card.code]); // eslint-disable-line react-hooks/exhaustive-deps
-  const share = async () => {
-    const url = shareUrl(code), text = `I got a Christmas card from ${WHO[card.person].the.replace("your", "my")}.`;
-    try {
-      if (file && navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], text: `${text} ${url}` });
-      if (navigator.share) return await navigator.share({ url, text });
-      if (file) { const a = document.createElement("a"), at = URL.createObjectURL(file); a.href = at; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(at), 5000); }
-      await navigator.clipboard.writeText(url);
-      setNote(file ? "Picture saved, and the link’s copied." : "Copied the link.");
-    } catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setNote(`Couldn’t share it from here. The link’s ${url}`); }
-  };
-  return <><button className="btn" onClick={() => void share()}>Share the card</button><p className="note" role="status">{note}</p></>;
 }

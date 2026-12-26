@@ -370,6 +370,8 @@ it("gives a link a good title, and only names names once it's over", async () =>
   const { t, code, join, introduce } = await friends();
   const page = async (path = code) => await (await t.fetch(`/door/${path}`)).text();
   expect(await page()).toContain("Your neighbour&#39;s forgotten your name. Don&#39;t tell them.");
+  expect(await page(`${code}?card`)).toContain(`/d/${code}"`); // it isn't a card yet, so it's still an invitation
+  expect(await page()).toContain("/door.jpg");
   await join();
   const name = await secret(t, code);
   expect(await page()).not.toContain(name);
@@ -378,6 +380,8 @@ it("gives a link a good title, and only names names once it's over", async () =>
   expect(await page()).toContain(name);
   expect(await page("nonsense!")).toContain("Have You Two Met?");
   expect(await page()).toContain(`/d/${code}"`);
+  expect(await page()).toContain("/share/wrong.jpg"); // how it went, in a picture
+  expect(await page(`${code}?card`)).toMatch(/url=https?:\/\/[^/"]*\/"/); // a stranger gets the front door
 });
 
 it("keeps the newest twelve cards, and throws everything away after a week", async () => {

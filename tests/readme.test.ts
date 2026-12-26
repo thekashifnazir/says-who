@@ -42,8 +42,8 @@ it("the README's numbers are the saved ones", () => {
     expect(readme).toContain(`| ${label} | ${person(p)} | ${person(p, "right")} |`);
   }
   for (const said of [
-    `**0** names given away | **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} | **${words}** words`,
-    `in ${replies} replies</sub>`, `${longest} at most`, `AIs played all ${games.length} of these games`, `had ${games.length} chats at the door`,
+    `**0** names given away | **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} |`,
+    `in ${replies} replies</sub>`, `A usual reply was ${words} words,** and ${longest} at most`, `AIs played all ${games.length} of these games`, `had ${games.length} chats at the door`,
     `There were 0 in ${replies} replies`, `caught in ${caught} of ${nervous} games`, `**${prewritten}% of replies`,
     `usually took ${seconds(waitMiddle)} seconds,** and 1 in 20 took ${seconds(waitSlow)}`,
   ]) expect(readme).toContain(said);

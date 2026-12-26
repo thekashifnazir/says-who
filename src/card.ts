@@ -3,7 +3,7 @@ import type { CardView } from "../shared/game";
 import { FRONTS, INK } from "./cardart";
 
 export const WIDE = 1080, TALL = 1350;
-const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif';
+const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif', PLAIN = '"Bricolage Grotesque Variable", system-ui, sans-serif';
 const RED = "#c22d17", BLUE = "#2742a6";
 /** Where the writing goes: below the picture, above the name of the game. */
 export const ROOM = { left: 84, right: 996, top: 742, bottom: 1240 };
@@ -88,7 +88,7 @@ export function layout(card: Pick<CardView, "message" | "name" | "called" | "how
 const font = (part: keyof typeof THICK, size: number) => `${THICK[part]} ${size}px ${SERIF}`;
 
 /** Fonts have to be here before a canvas can use them. */
-export const inked = () => Promise.all([font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`].map((f) => document.fonts.load(f, "Love, ’…"))).catch(() => {});
+export const inked = () => Promise.all([font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))).catch(() => {});
 
 export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   canvas.width = WIDE * size;
@@ -125,7 +125,10 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
 
   c.textAlign = "center";
   c.font = `400 40px ${DISPLAY}`; c.fillStyle = BLUE;
-  c.fillText(TITLE, WIDE / 2, 1302);
+  c.fillText(TITLE, WIDE / 2, 1288);
+  // Where to go for one of your own. Pictures get passed on without their links.
+  c.font = `600 23px ${PLAIN}`; c.fillStyle = INK;
+  c.fillText(location.host, WIDE / 2, 1322);
   c.strokeStyle = INK; c.lineWidth = 24; c.lineJoin = "miter";
   c.strokeRect(0, 0, WIDE, TALL);
 }

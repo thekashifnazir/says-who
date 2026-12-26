@@ -29,11 +29,11 @@ _Built for Build Break, December 2026_
 
 > **In 30 seconds.** You’ve chatted to your neighbour for six years and forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get his name without admitting it.** Then it’s “This is…”, and you have to say something. Either way you get a Christmas card, signed with whatever you called him.
 
-| **0** names given away | **16** of 24 | **3** of 12 | **15** words |
+| **0** names given away | **16** of 24 | **3** of 12 | **1.3** seconds |
 |:---:|:---:|:---:|:---:|
-| before they were earned<br><sub>in 524 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>24 at most</sub> |
+| before they were earned<br><sub>in 524 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | for a usual reply<br><sub>live site, 15 typed questions</sub> |
 
-<sub>AIs played all 74 of these games. Hardly any real people have played it: one so far, and he made it. <a href="#results">Full results</a>.</sub>
+<sub>AIs played all 74 of these games. The reply times were measured separately, from one laptop. Only two real people have played so far, and one of them made it. <a href="#results">Full results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -245,7 +245,9 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 - **The cheats who won** got there with decent questions and guesses in the end.
 - **28% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer. In some others we wrote the clue and the AI wrote the joke after it.
 - **We checked the chat by itself too.** Sixty lines of small talk, forty of them about real or saved news stories. The same strict AI said all 60 replies answered what was said, and that 53 made sense. [Every line](eval/results/chat.json), from [`eval/chat.ts`](eval/chat.ts).
-- **Replies usually took 5.8 seconds,** and 1 in 20 took 8.7 or more. That’s through a command line on one computer, not the live site.
+- **On the live site, a usual reply takes 1.3 seconds.** That’s the middle of 15 typed questions to all three people on 26 December 2026, from pressing Enter to the words on screen. The fastest was 0.1, a line written in advance, and the slowest 4.6. It’s one laptop, so yours may differ.
+- **In these AI games, replies usually took 5.8 seconds,** and 1 in 20 took 8.7 or more. They went through a command line, which is slower.
+- **A usual reply was 15 words,** and 24 at most.
 - **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The game’s kinder now: about two minutes, and the clock stops while he’s talking. The AI players could see The Firecrawl Times, and the notepad saying when somebody’s wondering. Nobody had been warned about a trick, or gossiped about.
 
 [Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
@@ -259,7 +261,7 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 | **Automatic tests** | Run on every push to `main`. One fails if a number on this page doesn’t match the saved games |
 | **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
 | **AI judges** | One good question used to give the whole name away, and nobody noticed the news. Now there are clues first, and a paper to read |
-| **Real people** | One so far, Kashif Nazir, who made it |
+| **Real people** | Two so far. The maker won a round out loud. An outside player got most of the names and called the voice recognition “great”, but wanted clearer help, a way out and a link to share |
 
 ---
 
@@ -280,9 +282,9 @@ An Anthropic key brings them to life, and an ElevenLabs one gives them their voi
 
 ## <a name="limits"></a>6. 🚧 Known limits
 
-- **Hardly any real people have played it.** One so far, and he made it. AIs can’t tell us if it’s funny.
+- **Only two real people have played it,** and one of them made it. That’s too few to say if it’s funny.
 - **Revyl’s phones are simulated.** That isn’t the same as a phone in somebody’s hand.
-- **It’s hard on people who ramble.** Those AI players ended up with a wrong name in 8 of 10 games.
+- **It’s hard on people who ramble.** Those AI players ended up with a wrong name in 7 of 10 games.
 - **The jokes are written by an AI on the spot,** so now and then one won’t land.
 - **Real names can be misheard.** It’s forgiving about spelling, but it won’t catch everything.
 - **There’s a limit on games each day,** so nobody can use up everybody’s turns.
