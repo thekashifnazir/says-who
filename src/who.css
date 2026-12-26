@@ -58,3 +58,5 @@
   [data-h~="squat"] .five ul { grid-template-columns: 1fr; gap: 0.3rem; } [data-h~="squat"] .five h2 { font-size: 0.9rem; margin-bottom: 0.25rem; }
   [data-h~="squat"] .five .btn { min-height: 44px; padding-block: 0; }
 }
+/* The front page hangs trouble above the sheet. This sheet scrolls, so there it'd be cut off and nobody would see it. */
+.forget .sheet > .error { position: static; translate: none; transform: none; width: 100%; max-width: 25rem; margin: 0; text-align: center; font-size: 0.95rem; }

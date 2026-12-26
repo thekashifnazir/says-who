@@ -4,7 +4,7 @@ import { MAX_WORDS, type GuestSeen } from "../shared/game.ts";
 import type { Guest, GuestStep } from "../shared/guest.ts";
 import { openerFor } from "../shared/brain.ts";
 import { knownFact } from "../shared/facts.ts";
-import { keenOn, makeGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
+import { beginGuest, keenOn, finishGuest, nameFor, nearest, NotThem, READY_GUESTS, refuses } from "../shared/making.ts";
 import { grim } from "../shared/smalltalk.ts";
 import { findTruth, SOUND } from "../shared/truth.ts";
 import { components, internal } from "./_generated/api";
@@ -43,6 +43,8 @@ export const make = making.define({ args: { id: v.id("guests"), /** Their connec
   // Their first words are ready before they knock. If they can't be, it's tried again on the doorstep.
   if (hello) await step.runAction(internal.speech.prepare, { ...hello, whose }, { retry: false }).catch(() => false);
   await step.runMutation(internal.guests.knock, { id });
+  // They know enough to be getting on with. The rest of them's written while you're finding your slippers.
+  await step.runAction(internal.guests.fill, { id }, { retry: false }).catch(() => null);
   return null;
 });
 
@@ -135,7 +137,7 @@ export const write = internalAction({
     const g = await ctx.runQuery(internal.guests.about, { id }), ask = modelFromSettings({ quick: true, room: 6000, wait: 20_000 });
     if (!g) return null;
     try {
-      const guest = await makeGuest(g.words, ask ?? (() => Promise.reject(new Error("No AI to ask"))));
+      const guest = await beginGuest(g.words, ask ?? (() => Promise.reject(new Error("No AI to ask"))));
       await ctx.runMutation(internal.guests.written, { id, guest });
     } catch (error) {
       if (!(error instanceof NotThem)) throw error; // another go, if there's time
@@ -158,6 +160,33 @@ export const no = internalMutation({
   returns: v.null(),
   handler: async (ctx, { id, sorry }) => {
     if (await unfinished(ctx, id)) await ctx.db.patch("guests", id, { state: "sorry", sorry, words: undefined, guest: undefined, fact: undefined });
+    return null;
+  },
+});
+
+/** The rest of their odd things, and what they'll put on your card. If it's late or no good, they've got ours. */
+export const fill = internalAction({
+  args: { id: v.id("guests") },
+  returns: v.null(),
+  handler: async (ctx, { id }): Promise<null> => {
+    const guest = await ctx.runQuery(internal.guests.unfilled, { id }), ask = modelFromSettings({ quick: true, room: 6000, wait: 20_000 });
+    if (!guest || !ask) return null;
+    const { bits, cards } = await finishGuest(guest, ask);
+    await ctx.runMutation(internal.guests.filled, { id, bits, cards });
+    return null;
+  },
+});
+export const unfilled = internalQuery({ args: { id: v.id("guests") }, returns: v.union(s.guest, v.null()), handler: async (ctx, { id }) => { const g = await ctx.db.get("guests", id); return g?.state === "ready" && !g.standin ? (g.guest ?? null) : null; } });
+export const filled = internalMutation({
+  args: { id: v.id("guests"), bits: s.guest.fields.bits, cards: s.guest.fields.cards },
+  returns: v.null(),
+  handler: async (ctx, { id, bits, cards }) => {
+    const g = await ctx.db.get("guests", id);
+    if (!g?.guest) return null;
+    await ctx.db.patch("guests", id, { guest: { ...g.guest, bits, cards } });
+    // And whoever's already on the doorstep.
+    const doors = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", g.key)).order("desc").take(3);
+    for (const d of doors) if (d.from === g.code && d.guest && d.phase !== "over") await ctx.db.patch("doors", d._id, { guest: { ...d.guest, bits, cards } });
     return null;
   },
 });

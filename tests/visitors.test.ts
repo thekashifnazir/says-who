@@ -6,8 +6,8 @@ import * as making from "../shared/making";
 import { rows } from "../src/rows";
 import { jo, sam, start } from "./helpers";
 
-vi.mock("../shared/making", async (real) => { const all = await real<typeof making>(); return { ...all, makeGuest: vi.fn(all.makeGuest) }; });
-const make = vi.mocked(making.makeGuest), FERRETS = "My dentist. Really into ferrets.";
+vi.mock("../shared/making", async (real) => { const all = await real<typeof making>(); return { ...all, beginGuest: vi.fn(all.beginGuest), finishGuest: vi.fn(all.finishGuest) }; });
+const make = vi.mocked(making.beginGuest), FERRETS = "My dentist. Really into ferrets.";
 type T = ReturnType<typeof start>;
 /** Slowly, or on a busy machine the thirty seconds are up before the real work is done. */
 const later = (t: T) => t.finishAllScheduledFunctions(() => vi.advanceTimersByTime(20), 9000);
@@ -102,6 +102,21 @@ describe("at the door", () => {
     expect(card).toMatchObject({ person: "guest", guest: { title: "Your plumber" }, name: door.name });
     expect(card.message).toContain(door.name);
     expect(card.message).not.toMatch(/\{\w+\}/);
+  });
+
+  it("has the rest of them filled in while they're talking, and keeps everything else", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "x");
+    const bits = ["I iron my towels"], cards = { right: ["Hooray. Love from {name}"], wrong: ["Oh. Love from {called}, apparently"], caught: ["Hm. Love from {name}"], silent: ["Well. Love from {name}"] };
+    vi.mocked(making.finishGuest).mockImplementation(async (g) => ({ ...g, name: "Wrong", voice: "wrong", bits, cards }));
+    const t = start(), from = await made(t), { code } = await t.mutation(api.games.start, { key: sam, person: "guest", guest: from });
+    const id = (await t.run((ctx) => ctx.db.query("guests").first()))!._id, door = () => t.run(async (ctx) => (await ctx.db.query("doors").first())!), { name } = await door();
+    expect((await door()).guest).toMatchObject({ bits, cards, name });
+    await t.mutation(internal.guests.filled, { id, bits: ["I iron my socks"], cards }); // it came back once they were on the step
+    expect((await door()).guest).toMatchObject({ bits: ["I iron my socks"], name });
+    expect((await door()).guest!.voice).not.toBe("wrong");
+    await t.mutation(api.games.introduce, { code, key: sam, words: name! });
+    expect((await t.query(api.games.card, { code }))!.message).toBe(`Hooray. Love from ${name}`);
+    vi.unstubAllEnvs();
   });
 
   it("brings their true thing as the paper", async () => {

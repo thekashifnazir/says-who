@@ -20,7 +20,6 @@ import type * as lib_polite from "../lib/polite.js";
 import type * as lib_quote from "../lib/quote.js";
 import type * as lib_speech from "../lib/speech.js";
 import type * as lib_street from "../lib/street.js";
-import type * as lib_who from "../lib/who.js";
 import type * as limits from "../limits.js";
 import type * as memory from "../memory.js";
 import type * as news from "../news.js";
@@ -47,7 +46,6 @@ declare const fullApi: ApiFromModules<{
   "lib/quote": typeof lib_quote;
   "lib/speech": typeof lib_speech;
   "lib/street": typeof lib_street;
-  "lib/who": typeof lib_who;
   limits: typeof limits;
   memory: typeof memory;
   news: typeof news;
