@@ -16,7 +16,7 @@ import { begun, fitToShow } from "./falls";
  * It's a bonus, so the ending always comes first. If the pictures slow down at all, it's thrown away and there's no button.
  */
 export const W = 720, H = 1280;
-const FPS = 30, BITS = 3_200_000, CARD = 2600, FALL = 1700, CARD_AFTER = 1700; // milliseconds of card at the end, of his face falling, and of card if it did, so it's about as long either way
+const FPS = 30, BITS = 3_200_000, CARD = 2600, FALL = 1900; // milliseconds of card at the end, and of his face falling
 const LONGEST = 20_000; // of filming. Nobody's sharing more than that
 const SMOOTH = 45, KEEPS = 0.85; // it has to be running well before we start, and stay that way
 
@@ -171,7 +171,7 @@ async function showCard(now: Film, card: CardView) {
     c.fillStyle = now.page; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2, 690 + (1 - ease) * 900); c.rotate(-0.03 * ease); c.drawImage(small, -w / 2, -h / 2, w, h); c.restore();
     c.drawImage(now.over.canvas, 0, 0);
-    if (t > (now.fell ? CARD_AFTER : CARD)) wrapUp(true);
+    if (t > CARD) wrapUp(true);
   };
   now.timer = window.setInterval(step, 1000 / FPS);
   step();
