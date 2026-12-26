@@ -84,3 +84,8 @@
 @keyframes struck { from { scale: 2.2; opacity: 0; } } @keyframes fade-off { to { opacity: 0; } } @keyframes worry { 50% { translate: 3px 0; } }
 @media (prefers-reduced-motion: reduce) { .struck, .strikes svg.on, .strikes.close { animation: none; } }
 .play { overflow-x: clip; }
+.idea:has(.tap) { padding-right: 5.1rem; }
+.idea > .tap { position: absolute; right: 0.45rem; top: 50%; translate: 0 -50%; font: 400 1rem/1 var(--display); text-align: center; padding: 0.45rem 0.6rem 0.5rem; background: #ffe04a; border: 3px solid var(--ink); border-radius: 0.8rem; box-shadow: 0 3px 0 var(--ink); }
+.idea:active > .tap { box-shadow: none; }
+.learn .idea { width: fit-content; }
+:is([data-room="low"], [data-room="tiny"]) .idea > .tap { font-size: 0.8rem; padding: 0.2rem 0.45rem; } :is([data-room="low"], [data-room="tiny"]) .learn .idea { display: none; }

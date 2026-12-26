@@ -118,7 +118,7 @@ export function Clock({ left, stopped = false, here = false, whose = "your", gre
   return (
     <div className={`clock ${left <= (here ? LAST : 15) ? "near" : ""} ${quiet ? "quiet" : ""}`}>
       {!quiet && <b role="timer" aria-live="off" aria-label={`${left} seconds left${stopped ? ", stopped while they talk" : ""}`}>{stopped && <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 2v8M8.500 2v8" /></svg>}{left}</b>}
-      {green && !quiet && <small key={String(long)} className="pop" aria-hidden="true">{long && !here ? `seconds till ${whose} partner’s here` : "secs"}</small>}
+      {green && !quiet && <small key={String(long)} className="pop" aria-hidden="true">{long && !here ? `secs till ${whose} partner’s here` : "secs"}</small>}
       {children}
       <span className="sr" aria-live="polite">{call}</span>
       <Twisted />

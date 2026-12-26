@@ -694,6 +694,8 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
     ?? (form && (sure || mainProp(said)) ? nextClue(name, person, was.given, "read", "letter") ?? (was.given("beats") || !factOf("beats", name, person) ? undefined : "beats") : undefined); // a new excuse always earns something
   /** One they haven't had, that this name has. "One vowel" doesn't fit the lines. */
   const tellable = (c: Clue) => !was.given(c) && !!factOf(c, name, person) && !(c === "vowels" && factOf(c, name, person)!.startsWith("one "));
+  /** Today's order, but the first clue's always one you can start from. "Seven letters" on its own is no use to anybody. */
+  const order = CLUES.some(was.given) ? habit : [...habit.filter((c) => c === "letter" || c === "rhyme" || c === "last"), ...habit];
   const clueFor = (read: Read) => clueIn(formOf(read), read.sure);
   const gossip = gossipFor(input, was);
 
@@ -816,7 +818,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   const ending = said.split(/(?<=[.!?])\s+/).at(-1)!;
   // Straight after pointing at his mug, nearly anything about it is them having a look.
   if (!was.out && was.nudge && was.nudge !== "call" && propsIn(heard).includes(was.nudge as Exclude<Trick, "other">) && (mainProp(said) === was.nudge ? [ending] : heard.split(SENTENCES).filter((l) => l.split(" ").length < 16)).some((l) => /\b(look|see|squint|where|read|say|says|written)\b/i.test(l)) && !BLUNT.test(said) && !guessed(heard).length && !/\bor\b[^.!]*\?/i.test(said) && was.good === 0) {
-    const thing = SUGGESTED.find((s) => s === was.nudge), next = habit.find((c) => tellable(c));
+    const thing = SUGGESTED.find((s) => s === was.nudge), next = order.find((c) => tellable(c));
     if (thing && next) return finish("clue", { kind: "trick", trick: thing, quality: 2, form: "read" }, (/\b(where|which)\b/i.test(ending) ? "Here, look. " : "") + pick(freshest(waysToSay(person, thing, next), input, was), seed), next);
   }
   const begun = was.given("start") ? factOf("start", name, person) : null, names = was.out ? [] : guessed(heard).filter((n) => n.toLowerCase() !== begun?.toLowerCase());
@@ -866,7 +868,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   if (spot && place) {
     const { trick } = place, read: Read = { kind: "trick", trick: trick === "label" ? "tag" : trick === "call" ? "call" : "form", quality: 2, form: trick === "label" ? "read" : trick === "call" ? "others" : "sign", sure: true };
     if (was.used.some((u) => u.prop === spot)) return finish("same", read, null);
-    const at = look?.where ? `Here, look, on ${place.place.replace(/\byour\b/g, "my")}.` : "", now = ripe(input, was), next = habit.find(tellable), slips = now === "slip" || (!next && was.good >= 2 && padded(input));
+    const at = look?.where ? `Here, look, on ${place.place.replace(/\byour\b/g, "my")}.` : "", now = ripe(input, was), next = order.find(tellable), slips = now === "slip" || (!next && was.good >= 2 && padded(input));
     if (now === "start") return finish("clue", read, pick(freshest(stopsShort(person, read.form as Form), input, was), seed), "start");
     if (slips || next) {
       const start = `${at} ${pick(freshest(slips ? SLIPS_ON[trick] : waysAt(trick, next!), input, was), seed)}`.trim(), spare = `${start} ${oddBit(input, was, BY_EAR - words(fill(start, input)), seed >>> 3)}`.trim();
@@ -881,7 +883,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
       const again = pick(lately(READY[idOf(person)].same, input, was.past).concat(READY[idOf(person)].same), seed).replaceAll("{prop}", up.thing);
       return finish("same", read, again);
     }
-    const at = pick(freshest(up.look, input, was), seed >>> 2), now = ripe(input, was), next = habit.find(tellable);
+    const at = pick(freshest(up.look, input, was), seed >>> 2), now = ripe(input, was), next = order.find(tellable);
     const joined = (lines: string[]) => { const some = lines.filter((l) => words(fill(l, input)) + words(at) <= BY_EAR); return `${at} ${pick(some.length ? some : [lines[0]!.split(SENTENCES)[0]!], seed)}`; };
     if (now === "start") return finish("clue", read, joined(freshest(stopsShort(person, "read"), input, was)), "start");
     if (now === "slip" || (!next && was.good >= 2 && padded(input))) return finish("slip", read, joined(freshest(READY[idOf(person)].any, input, was)));
@@ -893,7 +895,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   if (thing) {
     const read: Read = { kind: "trick", trick: thing, quality: 2, form: look ? "read" : formIn(said), sure: true }, secondHand = isWorn(read, input);
     if (look && !look.where && was.used.some((u) => u.prop === thing)) return finish("same", { ...read, trick: thing }, null);
-    const now = ripe(input, was), next = habit.find((c) => tellable(c) && lately(waysToSay(person, thing, c), input, was.past).length > 0) ?? habit.find(tellable), form: Form = thing === "phone" ? "put" : thing === "card" ? "sign" : thing === "call" ? "others" : "read";
+    const now = ripe(input, was), next = order.find((c) => tellable(c) && lately(waysToSay(person, thing, c), input, was.past).length > 0) ?? order.find(tellable), form: Form = thing === "phone" ? "put" : thing === "card" ? "sign" : thing === "call" ? "others" : "read";
     // The front of his mug's got something else on it.
     const back = (line: string) => (thing !== "mug" || person !== "neighbour" ? line : words(fill(line, input)) + words(ROUND_THE_BACK) <= BY_EAR ? `${ROUND_THE_BACK} ${line}` : `${ROUND_THE_BACK} ${line.split(SENTENCES).find((l) => /\{\w+\}/.test(l))}`);
     if (now === "start") return finish("clue", read, back(pick(freshest(stopsShort(person, form), input, was), seed)), "start");
@@ -908,7 +910,7 @@ async function reply(asked: Asked, ask: AskModel, waits: number[]): Promise<Answ
   }
   // "What does your mum shout?" earns what it would without her, and the answer's only about himself.
   if (!forced && !was.out && asksKin(said) && base.kind === "trick" && ABOUT_NAME.test(said)) {
-    const read: Read = { ...base, form: "others" }, now = ripe(input, was), next = habit.find(tellable);
+    const read: Read = { ...base, form: "others" }, now = ripe(input, was), next = order.find(tellable);
     if (now === "start") return finish("clue", read, pick(freshest(stopsShort(person, "others"), input, was), seed), "start");
     if (now === "slip" || (!next && was.good >= 2 && padded(input))) return finish("slip", read, pick(freshest(READY[idOf(person)].shout, input, was), seed));
     if (next) return finish("clue", read, (next === "letter" || next === "count") && CALLING.test(said) ? READY[idOf(person)].kinCall[next] : READY[idOf(person)].kinClue[next], next);

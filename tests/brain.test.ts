@@ -167,7 +167,7 @@ describe("no two games the same", () => {
       thirds[got[2]!.slipped ? "name" : "not"]++;
       if (got[2]!.slipped) expect(got.filter((a) => a.clue).length).toBe(2);
     }
-    expect(firsts.size).toBeGreaterThanOrEqual(5);
+    expect([...firsts].sort()).toEqual(["Ends with", "Sounds a", "Starts with"]); // every sort you can start from, and never only how long it is
     expect(thirds.not).toBeGreaterThan(thirds.name);
   });
   it("in half of games he stops himself halfway, and only says it all on a later one", async () => {

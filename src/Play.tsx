@@ -24,7 +24,7 @@ import { Small, Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
-import { hinted, Notepad, Paper, Peek, Real, Sheet, Street, useHint } from "./Notes";
+import { Notepad, Paper, Peek, Real, Sheet, Street, useHint } from "./Notes";
 import { GAP, gave, GENTLY, isGreen, TIPS, useArrivals, useTip } from "./arrive";
 import { Remember } from "./Remember";
 import { Ring, type Rang } from "./Ring";
@@ -141,7 +141,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
   const turns = useArrivals([["brows", solo && game.suspicion > 0], ["know", known], ["tip", solo && tip !== null && !said && !waiting && !folding], ["hint", want && !said && !tip && !folding && !here && solo]], green ? GENTLY : GAP);
   const passing = said ? "said" : folding ? "paper" : turns.has("tip") ? "tip" : turns.has("hint") ? "hint" : "";
   useEffect(() => { setKnows(turns.has("know")); }); // the tip about it waits till it's there
-  useEffect(() => { if (passing === "tip") seen(); if (passing === "hint") hinted(); }, [passing, tip]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (passing === "tip") seen(); }, [passing, tip]); // eslint-disable-line react-hooks/exhaustive-deps
   // A clue's a moment: his words that gave it away light up, and it comes out of the bubble.
   const newest = heard ?? clues.at(-1), [lit, setLit] = useState<{ text: string; at: [number, number] } | null>(null), had = useRef(notes);
   useEffect(() => {

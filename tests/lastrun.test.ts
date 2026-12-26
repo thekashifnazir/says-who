@@ -18,3 +18,9 @@ it("hints don't send you after something you've had", () => {
   const all = ideas({ person: "boss", lines: [{ who: "them", text: "Good evening.", mood: "warm" }, { who: "you", text: "What does your badge say?" }], suspicion: 0, clues: ["Ends with N", "Starts with P"], paper: null } as never).map((i) => i.ask);
   expect(all.indexOf("What's your wifi called?")).toBeGreaterThan(all.indexOf("What do people get your name wrong as?"));
 });
+it("the first clue's never only how long it is", async () => {
+  for (const [person, name] of [["boss", "Siobhan"], ["boss", "Parveen"], ["neighbour", "James"], ["neighbour", "Colin"], ["gym", "Marcus"]] as const) for (const q of ["What does it say on your parcel?", "What does your badge say?", "What does it say on your mug?", "What shall I save your number under?"]) for (const first of ["Good evening.", "Only me!", "Hello, you!"]) {
+    const a = await answer({ person, name, said: q, suspicion: 0, clues: [], lines: [{ who: "them", text: first, mood: "warm" }], smalltalk: [], worn: [], paper: null } as unknown as Asked, async () => null as never);
+    if (a.clue) expect(a.clue, `${name}: ${q} ${a.text}`).not.toMatch(/letters|vowels|syllable/);
+  }
+});

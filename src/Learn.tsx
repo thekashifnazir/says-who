@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Bulb } from "./icons";
 import { Note } from "./Naming";
+import { Tap } from "./Notes";
 import { Signal, Strikes, Top, useScene } from "./bits";
 import { useStart } from "./Home";
 import { hasPlayed } from "./keys";
@@ -126,7 +128,7 @@ function Lesson({ go }: { go: Go }) {
           {step === "door" && <button type="button" className="btn huge press" onClick={() => setNow(press)}>How?</button>}
           {(step === "ask" || step === "clue" || name) && <Note clues={clues} his="his" aim={flying ? "A clue! Here it comes…" : "Find out his name, without asking directly."} onGot={step === "clue" && landed ? () => setNow(press) : undefined} />}
           {canTalk(step) && !flying && <TalkBox key={step} label={name ? "Hold and say his name" : "Hold to talk"} placeholder={name ? "His name" : "Say something"} send="Say it" nudge={step === "ask"} onListening={setListening} onSay={async (words) => { setNow((was) => hears(was, words)); return true; }} />}
-          {step === "ask" && !flying && <div className="or"><span>Try</span><button type="button" onClick={() => setNow(ask(now, next))}>“{EXAMPLES[next]}”</button></div>}
+          {step === "ask" && !flying && <button key={next} type="button" className="idea pop" onClick={() => setNow(ask(now, next))}><i className="bulb" aria-hidden="true"><Bulb /></i><em>Say it, or tap it:</em><b>“{EXAMPLES[next]}”</b><Tap /></button>}
           {name && <div className="or"><span>Is it</span>{NAMES.map((n, i) => <span key={n}>{i > 0 && "or "}<button type="button" disabled={n !== "Keith" && tried.includes(n)} onClick={() => setNow(guessName(now, n))}>{n}</button>{i > 0 && "?"}</span>)}</div>}
           {done && <><Signal />{error}<button type="button" className="btn main huge" disabled={busy} onClick={() => answer("neighbour")}>{busy ? "Coming…" : "Answer the door"}</button></>}
         </>}

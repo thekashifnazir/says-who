@@ -53,7 +53,7 @@ export function tipOf(now: Lesson): string {
   if (nudge) return nudge;
   switch (step) {
     case "door": return AIM;
-    case "ask": return blunt ? `Too direct! That’s a strike. ${KIND[nextWay(now)]}` : asked.length ? `${asked.length === 1 ? "A clue!" : "Another!"} ${KIND[nextWay(now)]}` : "Hold the button and talk to him.";
+    case "ask": return blunt ? `Too direct! That’s a strike. ${KIND[nextWay(now)]}` : asked.length ? `${asked.length === 1 ? "A clue!" : "Another!"} ${KIND[nextWay(now)]}` : "Hold the button and talk to him, or tap a question.";
     case "clue": return "K, teeth, H… it’s Keith! Press “I know his name!”";
     case "guess": return tried.length ? `Not him! Starts with K, sounds like teeth. Try again.` : "Hold the button and say his name.";
     case "right": return "New name, two minutes. Three strikes and the door shuts.";

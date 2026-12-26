@@ -6,7 +6,6 @@ import type { GameView, PersonId } from "../shared/game";
 import { Bulb, Pencil } from "./icons";
 import { ideas } from "./ideas";
 import { due, STAYS } from "./peek";
-import { read, save } from "./keys";
 import { aboutPaper, themOf, WHO } from "./types";
 import "./below.css";
 
@@ -14,10 +13,12 @@ import "./below.css";
 
 const AT_ONCE = 900, SOON = 1500, WASTED = 1800, NEW = 4500, LATER = 9000; // milliseconds of nothing before we offer: before the first clue in your first rounds, in trouble, after a go that earned nothing, in your first rounds, and after that
 type HintProps = { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; green: boolean; onStart: (words: string) => void; /** Says it for them. */ onAsk: (words: string) => void };
+/** A player who'd have liked the hints never knew they were buttons. So there's a button on them. */
+export const Tap = () => <i className="tap" aria-hidden="true">Tap<br />to ask</i>;
 /** One idea for what to try, once they're stuck. The idea's the button: it starts the sentence, opens the paper, or shows the next one. `busy` changes with every key and word. */
 export function useHint({ game, busy, waiting, typing, green, onStart, onAsk }: HintProps): { want: boolean; ask: () => void; hint: ReactNode } {
   const { goes, clues = [], thinking } = game, [on, setOn] = useState(false), [n, setN] = useState(0), [wasted, setWasted] = useState(false), had = useRef({ goes, clues: clues.length });
-  const all = ideas({ ...game, heard: null }), trouble = all.some((i) => i.way === "calm"), first = useState(() => !read("told hint"))[0];
+  const all = ideas({ ...game, heard: null }), trouble = all.some((i) => i.way === "calm");
   useEffect(() => { setN(0); }, [goes, trouble]);
   useEffect(() => { if (thinking || had.current.goes === goes) return; setWasted(had.current.clues === clues.length); had.current = { goes, clues: clues.length }; }, [thinking, goes, clues.length]);
   // Anything typed or said puts it away, and then the quiet's timed again.
@@ -29,10 +30,8 @@ export function useHint({ game, busy, waiting, typing, green, onStart, onAsk }: 
   }, [busy, waiting, trouble, wasted, green, goes, clues.length]);
   const { way, idea, such, start, ask: whole } = all[n % all.length]!;
   const tap = () => { if (whole) onAsk(whole); else if (typing) onStart(start); else setN(n + 1); };
-  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Say:" : wasted && goes > 0 ? `Nice chat, but it won’t get ${themOf(game).his} name. Try:` : first ? "Say this, or tap it:" : "Try:"}</em><b>“{whole}”</b></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
+  return { want: on && !waiting && !game.heard, ask: () => { setOn(true); }, hint: <button key={idea} type="button" className={`idea pop ${way}`} onMouseDown={(e) => { if (typing) e.preventDefault(); }} onClick={tap}><i className="bulb" aria-hidden="true"><Bulb /></i>{whole ? <><em>{way === "calm" ? idea.split(". ")[0] + ". Say:" : wasted && goes > 0 ? `Nice chat, but it won’t get ${themOf(game).his} name. Try:` : "Say it, or tap it:"}</em><b>“{whole}”</b><Tap /></> : <><b>{idea}</b> <span>{typing && <Pencil />}{such}</span></>}</button> };
 }
-/** So "Stuck?" is only said in the first round there's a hint. */
-export const hinted = () => save("told hint", "yes");
 
 /** "Starts with K" says nothing new once there's "Starts with Ke". */
 export const neat = (clues: string[]) => clues.filter((c) => !/^Starts with/.test(c) || !clues.some((d) => d !== c && d.startsWith(c)));
