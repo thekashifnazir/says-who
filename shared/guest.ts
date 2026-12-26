@@ -6,8 +6,8 @@ export type GuestVoice = string; // an id from VOICES in convex/lib/speech.ts, c
 
 /** What the 3D figure's built from. Only things we can draw: the AI picks from these lists, and code checks. */
 export const HEADS = ["round", "tall", "square", "pear"] as const;
-export const HAIRS = ["none", "short", "curly", "bun", "long", "quiff", "fringe", "wisps", "headscarf"] as const;
-export const HATS = ["none", "crown", "bobble", "cap", "beret", "chef", "hardhat", "trilby", "headband"] as const;
+export const HAIRS = ["none", "short", "curly", "bun", "long", "quiff", "fringe", "wisps", "rollers"] as const;
+export const HATS = ["none", "crown", "bobble", "cap", "beret", "chef", "hardhat", "trilby", "headband", "goggles"] as const;
 export const FACES = ["none", "moustache", "beard", "stubble", "glasses", "bigglasses", "monocle"] as const;
 export const TOPS = ["cardigan", "apron", "whitecoat", "uniform", "jumper", "suit", "overalls", "hivis", "waistcoat"] as const;
 export const HOLDS = ["parcel", "mug", "clipboard", "toolbox", "tray", "instrument", "ball", "book", "plant", "bag", "umbrella", "basket"] as const;
@@ -16,7 +16,21 @@ export type GuestLook = {
   head: (typeof HEADS)[number]; hair: (typeof HAIRS)[number]; hat: (typeof HATS)[number]; face: (typeof FACES)[number];
   top: (typeof TOPS)[number]; holds: (typeof HOLDS)[number]; pet: (typeof PETS)[number];
   skin: 0 | 1 | 2 | 3 | 4 | 5; hairColour: 0 | 1 | 2 | 3 | 4 | 5; topColour: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  /** What they're into, in a word: "ferrets", "opera", "drones". It's printed after "I ♥" on what they're holding and on a badge, so anybody's hobby shows, whatever it is. */
+  love?: string;
 };
+
+/**
+ * Some hats with some hair and a beard could be taken for a faith or a people, and nobody's look here is a joke about either. Those
+ * get a bobble hat instead. It's the same whatever their skin, and it only ever changes the hat. Call it on every look that's made.
+ */
+export function kind(look: GuestLook): GuestLook {
+  const { hair, hat, face } = look, bearded = face === "beard" || face === "stubble", loose = hair === "long" || hair === "wisps";
+  const mistaken = (hat === "trilby" && (bearded || loose || hair === "curly")) // locks at the sides under a brim, beard or not
+    || (hat === "headband" && (bearded || hair === "long")) || (hat === "beret" && (bearded || face === "moustache"))
+    || (bearded && (loose || hair === "bun") && hat !== "bobble" && hat !== "chef" && !(hat === "crown" && hair !== "long")); // and that's no hat as well
+  return mistaken ? { ...look, hat: "bobble" } : look;
+}
 
 export type Guest = {
   /** "Your dentist". Ours, tidied from what they said: a role, never anybody's real name. */

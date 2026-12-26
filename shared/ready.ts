@@ -1,4 +1,5 @@
-import type { PersonId } from "./game.ts";
+import { ANYBODY } from "./anybody.ts";
+import type { Who } from "./game.ts";
 
 /**
  * Lines written by hand. The AI writes its own slips and hints, to fit the exact question, and sees two of these for the style.
@@ -73,7 +74,8 @@ export const PROP: Record<Trick, string> = {
   card: "card", song: "singing", namesake: "famous one", order: "order", story: "story", other: "question",
 };
 
-export const READY: Record<PersonId, Lines> = {
+export const READY: Record<Who, Lines> = {
+  guest: ANYBODY,
   neighbour: {
     slip: {
       label: [

@@ -1,3 +1,4 @@
+import { ALL_GUEST_NAMES } from "./guestnames.ts";
 import { ORDER, PEOPLE } from "./people.ts";
 
 /** Speech to text spells names its own way. First is the proper one, the rest are the same name. */
@@ -11,6 +12,7 @@ const SPELLINGS = [
   "philippa phillipa philipa filippa phillippa", "carmen karmen", "beatrice beatriz beatris", "siobhan shivaun shevaun chevonne shivon shavon shevonne siobahn shivorn",
   "geraldine jeraldine", "leila layla laila leyla", "parveen parvin perveen", "thandi tandy tandi thandie tandie", "soraya suraya zoraya",
   "geoff jeff geof", "stephen steven stephan", "sean shaun shawn", "ann anne", "niamh neve neeve", "john jon", "catherine katherine kathryn katharine cathryn", "hugh hugh huw",
+  "tamsin tamzin", "paulette paulet", "colette collette", "noreen norene norine", "nadine nadeen nadene", "rukhsana ruksana ruxana", "jules jools", "frankie franky franki", "charlie charley", "billie billy", "morgan morgen", "jordan jordon", "casey kasey kaycee", "noor nour nur",
 ].map((group) => group.split(" "));
 
 /** Everyday words it gets misheard as. Fine for "this is...", but no use for spotting a slip: coffee isn't Kofi. */
@@ -65,7 +67,7 @@ export function says(name: string, text: string): boolean {
   return joined.split(" ").some((run) => run.includes(want)) || words.includes(back);
 }
 
-const KNOWN = new Set([...PROPER.keys(), ...ORDER.flatMap((id) => PEOPLE[id].names.map(plain))]);
+const KNOWN = new Set([...PROPER.keys(), ...ORDER.flatMap((id) => PEOPLE[id].names.map(plain)), ...ALL_GUEST_NAMES.map(plain)]);
 /** Every name we'd recognise in there, each once. */
 export const knownNames = (text: string) => [...new Set(wordsIn(text).filter((w) => KNOWN.has(w)).map((w) => PROPER.get(w) ?? w))];
 
