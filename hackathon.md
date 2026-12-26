@@ -2,7 +2,7 @@
 
 - **Project:** Have You Two Met?
 - **Event:** Build Break
-- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's 90 seconds away. Talk to him, out loud, and get the name out of him without admitting it. Then introduce them. Either way, you get a Christmas card.
+- **What it does:** A spoken comedy game. You've chatted to your neighbour for six years and forgotten his name, and your partner's about 90 seconds away. Talk to him, out loud, and get the name out of him without admitting it. Then introduce them. Either way, you get a Christmas card.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** https://github.com/thekashifnazir/says-who
 - **Frontend:** Convex static hosting

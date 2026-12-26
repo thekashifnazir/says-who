@@ -2,7 +2,7 @@
 
 # 🚪 Have You Two Met?
 
-**You’ve known him six years. What’s his name?<br>Your partner’s 90 seconds away, and you’ll have to introduce them.**
+**You’ve known him six years. What’s his name?<br>Your partner’s about 90 seconds away, and you’ll have to introduce them.**
 
 _Built for Build Break, December 2026_
 
@@ -61,7 +61,7 @@ _Built for Build Break, December 2026_
 | Part | What happens |
 |---|---|
 | **They knock** | The door opens and they talk first. Your partner starts up the path |
-| **You chat** | Hold the button and talk, or type. You’ve got 90 seconds |
+| **You chat** | Hold the button and talk, or type. You’ve got about 90 seconds, unless your partner drops the shopping |
 | **A clever question** | You get a clue for your notepad: the first letter, how long it is, what it sounds like. Ask a few different ones and the name slips out |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 15 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
