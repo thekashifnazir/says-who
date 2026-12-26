@@ -5,16 +5,18 @@
  *   node eval/record.ts --go --only gym --most 20
  *   node eval/record.ts --go --sample 60       a spread of everything, to listen to first
  *   node eval/record.ts --go --prod            files the finished ones on the live site. Anything already on this Mac isn't paid for again
+ *   node eval/record.ts --go --here            records them, but only keeps them on this Mac. For when the server hasn't got the new code yet
  *   node eval/record.ts --go --relevel         does the levelling again from the first takes, and files them. Nothing's paid for
  * It leaves out the rarest lines, because a new one's made in half a second: --rank 5 does them all.
  * Each clip's read back by Whisper on this Mac. A wrong one gets two more goes, and then it's left out, so the game says that line live.
+ * Your partner's lines are the ones the whole game leads up to, so they get three takes each, and the best one's kept.
  */
 import { execFile } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { filed } from "../convex/lib/speech.ts";
-import type { PersonId } from "../shared/game.ts";
+import type { Speaker } from "../shared/game.ts";
 import { ORDER, PEOPLE } from "../shared/people.ts";
 import { sameName } from "../shared/names.ts";
 import { letters, library, type Piece } from "./lines.ts";
@@ -28,7 +30,7 @@ const SHELF = arg("shelf", `${homedir()}/Movies/says-who-footage/voices/library`
 const APP = arg("app", process.cwd()), WHISPER = arg("whisper", `${homedir()}/.cache/hackathon-kit/whisper/ggml-small.en.bin`), GOES = 3;
 mkdirSync(`${SHELF}/raw`, { recursive: true });
 
-type Note = { hash: string; person: PersonId; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
+type Note = { hash: string; person: Speaker; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
 const ledger: Note[] = existsSync(LEDGER) ? readFileSync(LEDGER, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Note) : [];
 let spent = ledger.reduce((n, l) => n + l.letters, 0);
 
@@ -86,7 +88,7 @@ async function hear(list: string[]): Promise<string[]> {
   return heard;
 }
 
-const people = arg("only", ORDER.join(",")).split(",") as PersonId[];
+const people = arg("only", [...ORDER, "partner"].join(",")).split(",") as Speaker[];
 const all = await Promise.all(people.flatMap((p) => library(p)).filter((p) => !p.blank || p.rank <= Number(arg("rank", "2"))).map(async (p) => ({ ...p, hash: await filed(p.person, p.text) })));
 type Job = Piece & { hash: string };
 const sum = (list: Piece[]) => `${list.length.toLocaleString("en-GB")} clips, ${list.reduce((n, p) => n + letters(p), 0).toLocaleString("en-GB")} letters`;
@@ -138,6 +140,7 @@ async function recorded(lot: Job[], go: number) {
 /** One lot at a time. */
 const queued = <T>(work: () => Promise<T>): Promise<T> => { const mine = turn.then(work); turn = mine.catch(() => {}); return mine; };
 async function upload(ready: Job[]) {
+  if (on("here")) return;
   const clips = ready.map((p) => ({ person: p.person, hash: p.hash, sound: readFileSync(path(p.hash)).toString("base64") }));
   while (clips.length) { // a command can only be so long
     let size = 0, n = 0;
@@ -145,8 +148,33 @@ async function upload(ready: Job[]) {
     await server("speech:add", { clips: clips.splice(0, n) });
   }
 }
+/** Three takes of each. The words have to be right. After that it's the middle one for length, because the others have rushed it or dragged it. */
+async function bestOf(jobs: Job[]) {
+  const take = (p: Job, go: number) => `${SHELF}/raw/${p.hash}-${go}.mp3`, seen = new Map<string, { file: string; match: number; seconds: number }[]>();
+  for (let go = 1; go <= GOES; go++) {
+    const need = jobs.filter((p) => !existsSync(take(p, go))), cost = need.reduce((n, p) => n + letters(p), 0);
+    if (spent + cost > CEILING) { stop = `That's the ceiling: ${spent.toLocaleString("en-GB")} letters.`; return; }
+    const got = need.length ? await queued(() => recorded(need, go)) : [];
+    need.forEach((p, i) => { const sound = got[i]; if (typeof sound === "string") { writeFileSync(take(p, go), Buffer.from(sound, "base64")); spent += letters(p); } });
+    const there = jobs.filter((p) => existsSync(take(p, go))), words = await hear(there.map((p) => take(p, go)));
+    await Promise.all(there.map(async (p, i) => {
+      const heard = words[i]!, match = score(p.text, heard), { seconds } = await measure(take(p, go));
+      seen.set(p.hash, [...(seen.get(p.hash) ?? []), { file: take(p, go), match, seconds }]);
+      appendFileSync(LEDGER, `${JSON.stringify({ hash: p.hash, person: p.person, text: p.text, tag: p.tag, letters: letters(p), ok: match >= PASS, match, heard, go, seconds } satisfies Note)}\n`);
+    }));
+  }
+  await Promise.all(jobs.map(async (p) => {
+    const fine = (seen.get(p.hash) ?? []).filter((t) => t.match >= PASS), top = Math.max(...fine.map((t) => t.match)), good = fine.filter((t) => t.match === top).sort((a, b) => a.seconds - b.seconds);
+    const best = good[good.length >> 1];
+    if (!best) return;
+    copyFileSync(best.file, `${SHELF}/raw/${p.hash}.mp3`);
+    await level(best.file, path(p.hash), p.text);
+  }));
+}
 async function crowd(jobs: Job[]) {
-  let need = jobs.filter((p) => !existsSync(path(p.hash)));
+  const special = on("prod") ? [] : jobs.filter((p) => p.person === "partner" && !existsSync(path(p.hash)));
+  if (special.length) await bestOf(special);
+  let need = jobs.filter((p) => !existsSync(path(p.hash)) && !special.includes(p));
   for (let go = 1; need.length && go <= GOES && !stop; go++) {
     const cost = need.reduce((n, p) => n + letters(p), 0);
     if (spent + cost > CEILING) { stop = `That's the ceiling: ${spent.toLocaleString("en-GB")} letters.`; return; }
@@ -168,7 +196,7 @@ async function crowd(jobs: Job[]) {
     }));
     need = again;
   }
-  bad += need.length;
+  bad += need.length + special.filter((p) => !existsSync(path(p.hash))).length;
   const ready = jobs.filter((p) => existsSync(path(p.hash)));
   if (ready.length) await upload(ready);
   filedNow += ready.length;
