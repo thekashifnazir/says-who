@@ -17,24 +17,24 @@ const FIRST = 6000, LATER = 11000; // milliseconds of nothing before we offer: t
  * One idea for what to try, and "Give me a hint" for the next one. It's there all through your first game with each of them, except
  * while you're getting on with it. After that it waits till you're stuck, or in trouble. `busy` changes with every key and word.
  */
-export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, onGot, children }: { game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; /** They've got the name, and they're going for it. */ onGot: () => void; children?: ReactNode }) {
+export function Ideas({ game, busy, waiting, typing, onStart, onPaper, onCalm, onGot, hold, children }: { /** The paper's got the floor. */ hold: boolean; game: GameView & { heard?: string | null }; busy: unknown; waiting: boolean; typing: boolean; onStart: (words: string) => void; onPaper: () => boolean; onCalm: (on: boolean) => void; /** They've got the name, and they're going for it. */ onGot: () => void; children?: ReactNode }) {
   const { code, person, goes } = game, key = `first ${person}`, first = useState(() => { const was = read(key); if (!was) save(key, code); return !was || was === code; })[0];
-  const [on, setOn] = useState(first), [n, setN] = useState(0), begun = useRef(false), all = ideas(game), trouble = all.some((i) => i.way === "calm");
+  const [on, setOn] = useState(first), [asked, setAsked] = useState(false), [n, setN] = useState(0), begun = useRef(false), all = ideas(game), trouble = all.some((i) => i.way === "calm");
   useEffect(() => { setN(0); }, [goes, trouble, game.heard]);
   // Anything typed or said puts it away, and then the quiet's timed again.
   useEffect(() => {
-    if (begun.current) setOn(false); else begun.current = true;
+    if (begun.current) { setOn(false); setAsked(false); } else begun.current = true;
     if (waiting) return;
     const t = setTimeout(() => setOn(true), first ? FIRST : trouble ? 1500 : LATER);
     return () => clearTimeout(t);
   }, [busy, waiting, trouble, first]);
-  const { way, idea, such, start } = all[n % all.length]!, shown = (on || way === "got") && !waiting, starts = typing || (way === "calm" && Boolean(game.paper)), words = <><b>{idea}</b> <span>{typing && way !== "got" && <Pencil />}{such}</span></>;
+  const { way, idea, such, start } = all[n % all.length]!, shown = (way === "got" || asked || (on && !hold)) && !waiting, starts = typing || (way === "calm" && Boolean(game.paper)), words = <><b>{idea}</b> <span>{typing && way !== "got" && <Pencil />}{such}</span></>;
   useEffect(() => { onCalm(shown && way === "calm"); }, [shown, way]); // eslint-disable-line react-hooks/exhaustive-deps
   const tap = () => { if (way === "got") return onGot(); if (way === "calm" && onPaper()) return; if (typing) onStart(start); };
   return (
     <div className="ideas">
       <div className="now" aria-live="polite">{!shown ? children : way === "got" || starts ? <button key={idea} type="button" className={`idea ${way}`} onClick={tap}>{words}</button> : <div key={idea} className="idea">{words}</div>}</div>
-      <button type="button" className="chip hint" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (shown) setN(n + 1); else setOn(true); }}><Bulb /><span>{"Give\u00a0me a\u00a0hint"}</span></button>
+      <button type="button" className="chip hint" onMouseDown={(e) => e.preventDefault()} onClick={() => { if (shown) setN(n + 1); else { setOn(true); setAsked(true); } }}><Bulb /><span>{"Give\u00a0me a\u00a0hint"}</span></button>
     </div>
   );
 }
@@ -66,12 +66,12 @@ const Masthead = () => <div className="masthead"><h2>The Firecrawl Times</h2><p>
 
 /** What's been shown, by game, so going back to the chat or a refresh of the screen doesn't start it off again. */
 const shows = new Map<string, Shown>();
-type PeekProps = { game: GameView; /** Not the time for it: they're introducing somebody. */ away: boolean; talking: boolean; busy: unknown; waiting: boolean; button: RefObject<HTMLButtonElement | null> };
+type PeekProps = { game: GameView; /** Not the time for it: they're introducing somebody. */ away: boolean; talking: boolean; busy: unknown; waiting: boolean; button: RefObject<HTMLButtonElement | null>; /** True while it's on its way or out, so the hint can wait its turn. */ onCome: (coming: boolean) => void };
 /**
  * The paper puts its head round the door, so there's something to chat about, then folds itself up into its button so you
  * know where it lives. It never takes the focus, and it never comes while you're in the middle of something.
  */
-export function Peek({ game, away, talking, busy, waiting, button }: PeekProps) {
+export function Peek({ game, away, talking, busy, waiting, button, onCome }: PeekProps) {
   const { code, person, paper, suspicion, lines } = game, [what, setWhat] = useState<"news" | "calm" | null>(null), card = useRef<HTMLDivElement>(null), held = useRef(false);
   const began = useRef(Date.now()), heard = useRef(0), typed = useRef(0), first = useRef(true);
   useEffect(() => { heard.current = Date.now(); }, [talking, waiting, lines.length]);
@@ -104,6 +104,10 @@ export function Peek({ game, away, talking, busy, waiting, button }: PeekProps) 
     return () => { clearInterval(tick); held.current = false; };
   }, [what]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (away) setWhat(null); }, [away]);
+  // The hint waits for it, but not for ever, and not once you've got going without it.
+  const goes = game.goes > 0, [late, setLate] = useState(false), coming = Boolean(paper) && (what !== null || (!late && !goes && !shows.get(code)?.first));
+  useEffect(() => { const t = setTimeout(() => setLate(true), 14_000); return () => clearTimeout(t); }, []);
+  useEffect(() => { onCome(coming); }, [coming]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!paper) return null;
   const why = what === "calm" ? `Chat about this. It calms ${WHO[person].he === "he" ? "him" : "her"} down.` : "Something to chat about";
   const keep = (e: { preventDefault: () => void }) => e.preventDefault(); // or a phone would put its keyboard away

@@ -82,15 +82,16 @@ it("writes down two or three facts in our words, in a space that can't be traced
 it("two rounds: the gym regular's heard, and what he brings up is what fits, though no words match", async () => {
   const t = start();
   await roundOne(t);
-  const g = await open(t, "gym"), said = await g.say("What does the sticker on your locker say?");
+  const g = await open(t, "gym"), opening = await g.last(), said = await g.say("What does the sticker on your locker say?");
+  expect(opening).toMatch(/your neighbour says you introduced him as Barbara/i); // he was rung up about that. The rest is Supermemory's pick
   expect(searches()[0]!.body).toMatchObject({ query: "What does the sticker on your locker say?", searchMode: "chunks", filter: { field: "from", operator: "neq", value: "gym" } });
   expect(said).toMatch(/your neighbour says you're very interested in parcels/i);
   expect(await g.door()).toMatchObject({ suspicion: 0, heard: 1 });
   expect((await g.door()).clues).toHaveLength(1); // he's heard, and he answers all the same
   await g.say("Cold out, isn't it?");
-  expect(await g.say("Have you ever mixed up two people?")).toMatch(/your neighbour says you introduced him as Barbara/i);
-  for (const words of ["How's your garden?", "Lovely day.", "Busy?"]) expect(await g.say(words)).not.toMatch(/your neighbour/i); // two's plenty
-  expect((await rows(t)).filter((r) => r.told)).toHaveLength(2);
+  expect(await g.say("How's your garden?")).toMatch(/your neighbour says you asked after his shed/i);
+  for (const words of ["Have you ever mixed up two people?", "Lovely day.", "Busy?"]) expect(await g.say(words)).not.toMatch(/your neighbour/i); // two's plenty
+  expect((await rows(t)).filter((r) => r.told)).toHaveLength(3);
 });
 
 it("still gossips with Supermemory down, slow or not there, ten seconds later", async () => {
@@ -120,9 +121,11 @@ it("comes up in every second and third round, and never the same thing twice", a
       for (const [round, person] of people.entries()) {
         const g = await open(t, person);
         for (const words of chat) await g.say(words);
-        const lines = (await g.door()).lines.filter((l) => l.who === "them").flatMap((l) => /(?:neighbour|gym|boss) says (you[^.]*)/i.exec(l.text)?.[1] ?? []);
+        const [opening, ...rest] = (await g.door()).lines.filter((l) => l.who === "them");
+        if (round) expect(opening!.text).toMatch(/says you/); // they were rung up about it
+        const lines = rest.flatMap((l) => /(?:neighbour|gym|boss) says (you[^.]*)/i.exec(l.text)?.[1] ?? []);
         expect(lines.length, JSON.stringify((await g.door()).lines)).toBe((await g.door()).heard ?? 0);
-        if (round) expect(lines.length).toBeGreaterThan(0); else expect(lines).toEqual([]);
+        if (!round) expect(lines).toEqual([]);
         expect(lines.length).toBeLessThanOrEqual(2);
         told.push(...lines.map((l) => `${person} ${l}`));
         await g.called(["Barbara", "Kevin", "Susan"][round]!);

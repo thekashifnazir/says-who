@@ -68,6 +68,9 @@ export function noteFor({ from, kind, what }: Fact): string {
   }
 }
 
+/** What a question about something makes them think you're keen on: "parcels". */
+export const keenOn = (f: Fact) => (f.kind === "trick" || f.kind === "keen" ? PROPS[f.what as Prop][1] : "");
+
 const HIM = { he: "him", she: "her" }, HIS = { he: "his", she: "her" };
 /** Who told them, as each of them would put it. */
 const SAYS: Record<PersonId, Partial<Record<PersonId, string>>> = {
@@ -121,8 +124,14 @@ const HELLOS: Record<PersonId, string[]> = {
   gym: ["Alright! Heard about you.", "It's you! You're famous."],
   boss: ["Good evening. Your name came up.", "Ah, good. You're in. I've been briefed."],
 };
-/** Now and then it's the first thing they say. */
-export const greeting = (person: PersonId, fact: Fact, seed: number) => `${pick(HELLOS[person], seed)} ${capital(source(person, fact.from))} says ${clause(fact)}. ${pick(ENDS[person], seed >>> 3)}`;
+/** For when they've been rung up about you, and you were there to see it. */
+export const RUNG: Record<PersonId, string[]> = {
+  neighbour: ["Only me! I've just put the phone down.", "Evening! I've had a phone call about you."],
+  gym: ["Hello! I've just had a call about you.", "It's you! My phone's still warm."],
+  boss: ["Good evening. I've taken a call about you.", "Ah, good. You're in. My phone rang."],
+};
+/** Now and then it's the first thing they say. If they've been rung up, it always is. */
+export const greeting = (person: PersonId, fact: Fact, seed: number, rung = false) => `${pick((rung ? RUNG : HELLOS)[person], seed)} ${capital(source(person, fact.from))} says ${clause(fact)}. ${pick(ENDS[person], seed >>> 3)}`;
 
 /** Could this give today's name away? Then nobody repeats it. */
 export const safe = (fact: Fact, name: string) => !says(name, `${clause(fact)} ${fact.what}`);

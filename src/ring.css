@@ -1,0 +1,28 @@
+/* A phone call about you, once the card's landed. It has its room from the start, so nothing moves when it comes. */
+.ring { flex: 1 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 0.6rem; text-align: left; background: var(--board); color: var(--on-board); border: 3px solid var(--ink); border-radius: 1rem; padding: 0.35rem 0.5rem; animation: ring-in 0.45s 1.3s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.ring svg { flex: none; width: 2.7rem; height: 2.7rem; fill: var(--hot); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; overflow: visible; animation: ringing 0.9s 1.5s 3; }
+.ring circle { fill: var(--paper); }
+.ring .ding { stroke: var(--logo); fill: none; }
+.ring p { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
+.ring b { font-size: 0.8rem; line-height: 1.1; color: var(--label-b); }
+.ring q { quotes: "“" "”"; font-weight: 700; font-size: 0.98rem; line-height: 1.18; text-wrap: balance; }
+.ring i { flex: none; width: 3.3rem; height: 3.3rem; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--who); background: var(--who) 50% 14% / 118% auto no-repeat; }
+@keyframes ring-in { from { opacity: 0; transform: translateY(1.2rem) scale(0.9); } }
+@keyframes ringing { 0%, 60%, 100% { rotate: 0deg; } 10%, 30%, 50% { rotate: -9deg; } 20%, 40% { rotate: 9deg; } }
+/* On a phone, the door and the card give up a little, so the way on and the call are both on the screen. */
+@media (max-width: 799px) {
+  .on-result:has(.ring) > .stage { height: calc(var(--vh, 100svh) * 0.18); min-height: 7rem; }
+  .result:has(.ring) .post { --card-room: calc(var(--vh, 100svh) * 0.82 - 21.2rem); }
+  .result:has(.ring):has(.spare) .post { --card-room: calc(var(--vh, 100svh) * 0.82 - 24rem); }
+  .result:has(.ring) .post .mantel.just-one { --card: clamp(7.6rem, calc(var(--card-room) * 0.8), 13.5rem); }
+  .result:has(.ring) .onward .huge { padding-block: 0.4rem; font-size: 1.16rem; }
+  .ring { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.5rem; padding: 0.3rem 0.5rem 0.4rem; }
+  .ring p { display: contents; }
+  .ring b { grid-area: 1 / 1 / auto / -1; font-size: 0.78rem; text-align: center; }
+  .ring q { grid-area: 2 / 2; align-self: center; font-size: 0.92rem; line-height: 1.15; }
+  .ring svg { grid-area: 2 / 1; width: 2.2rem; height: 2.2rem; }
+  .ring i { grid-area: 2 / 3; width: 2.7rem; height: 2.7rem; }
+}
+/* On a laptop the two buttons keep each other company, and the call's underneath. */
+@media (min-width: 800px) { .ring { order: 3; } }
+@media (prefers-reduced-motion: reduce) { .ring, .ring svg { animation: none; } }

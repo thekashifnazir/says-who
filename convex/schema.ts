@@ -52,6 +52,8 @@ export default defineSchema({
     wary: v.optional(v.array(v.string())),
     slack: v.optional(v.boolean()),
     wondering: v.optional(v.boolean()), // too many questions in a row, and not enough chat
+    /** They've rung the next one up about you, and what they said. Gone once it's been brought up. */
+    rang: v.optional(v.object({ to: person, fact, gossip: v.id("gossip"), told: v.optional(v.boolean()) })),
     memories: v.optional(v.array(v.string())), // the wrong name you used last time, if it's them again. Never sent to a phone
     /** The recordings for the line they've just said, in order, with a gap for each that's still being made. After the last line, it's what they say as it ends. */
     voice: v.optional(v.object({ line: v.number(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),

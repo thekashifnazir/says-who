@@ -73,7 +73,7 @@ export function library(person: PersonId): Piece[] {
   add(SUGGESTED.map(pointsAt), "plain", 1);
   for (const from of ORDER) {
     if (from === person) continue;
-    for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed)], "gossip", f.what ? 2 : 1);
+    for (const f of facts(from)) for (let seed = 0; seed < 48; seed++) add([tell(person, f, seed, []), warned(person, f, seed), greeting(person, f, seed), greeting(person, f, seed, true)], "gossip", f.what ? 2 : 1);
   }
   for (const how of ["right", "wrong", "silent"] as const) add([lastWords(how, "{name}")], ({ right: "pleased", wrong: "sorry", silent: "plain" } as const)[how], 0);
   return [...all.values()].filter((p) => /\p{L}/u.test(p.text)).sort((a, b) => Number(a.blank) - Number(b.blank) || a.rank - b.rank);

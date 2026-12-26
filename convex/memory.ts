@@ -1,6 +1,6 @@
 import { v, type Infer } from "convex/values";
 import type { Ending, PersonId } from "../shared/game.ts";
-import { factsOf, noteFor, safe } from "../shared/gossip.ts";
+import { factsOf, noteFor, safe, type Fact } from "../shared/gossip.ts";
 import { says } from "../shared/names.ts";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -55,13 +55,14 @@ async function trouble(ctx: ActionCtx, error: unknown) {
 const vNote = v.object({ id: v.id("gossip"), text: v.string(), from: person });
 
 /** As a solo game ends. Convex has the facts first, so nothing's ever sent that we don't know to delete. */
-export async function keep(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null) {
+export async function keep(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called: string | null): Promise<{ fact: Fact; id: Id<"gossip"> } | undefined> {
   const facts = factsOf({ person: door.person, lines: door.lines, story: door.paper?.text ?? null, how, called: ordinary(called) });
-  if (!facts.length) return;
+  if (!facts.length) return undefined;
   const sent = Boolean(env.SUPERMEMORY_API_KEY) && (await limits.limit(ctx, "playerMemory", { key: door.you })).ok && (await limits.limit(ctx, "dayMemory")).ok;
   const notes: Infer<typeof vNote>[] = []; // the best one goes in last, because the newest is told first
   for (const f of facts.toReversed()) notes.push({ id: await ctx.db.insert("gossip", { key: door.you, fact: f, sent, told: false }), text: noteFor(f), from: f.from });
   if (sent) await ctx.scheduler.runAfter(0, internal.memory.store, { key: door.you, notes });
+  return { fact: facts[0]!, id: notes.at(-1)!.id };
 }
 
 export const store = internalAction({
