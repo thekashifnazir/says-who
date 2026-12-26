@@ -22,6 +22,11 @@
 .bt-say { display: grid; gap: 0.6rem; justify-items: start; max-width: 36rem; font-size: 1.08rem; }
 .bt-job { font: 400 1.5rem/1.15 var(--display); }
 .bt-live { display: flex; align-items: center; gap: 0.7rem; background: var(--ink); color: #fff; padding: 0.45rem 0.9rem 0.45rem 0.7rem; rotate: -1deg; line-height: 1.25; font-size: 1rem; }
+.bt-chat { display: grid; gap: 0.8rem; justify-items: start; width: 100%; }
+.bt-chat q { justify-self: end; max-width: 24rem; background: #fff; border: var(--line); border-radius: 1.2rem 1.2rem 0.2rem 1.2rem; padding: 0.7rem 1rem; font: 400 1.35rem/1.2 var(--display); quotes: "“" "”"; rotate: 1deg; }
+.bt-versus { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.bt-versus li { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; gap: 0.6rem; line-height: 1.25; }
+.bt-versus b { font: 400 2.6rem/1 var(--display); text-align: right; }
 .bt-live b { font: 400 2.3rem/1 var(--display); color: #ffe04a; }
 .built details { width: 100%; }
 .built summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; padding: 0 0.9rem; border: var(--line); background: #fff; color: var(--ink); cursor: pointer; }

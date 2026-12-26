@@ -30,7 +30,7 @@
 
 **What to look for:** the name isn't sent to your phone until the game's over, unless they say it out loud. Look at the network traffic. `tests/game.test.ts` tries to cheat.
 
-It isn't the first game about a forgotten name. Reunion, on itch.io, is close. The rest is in `docs/prior-art.md`.
+It isn't the first game about a forgotten name. Reunion, on itch.io, is close. See `docs/prior-art.md`.
 
 ## How well it works
 
@@ -56,7 +56,7 @@ Each ends with what's been seen working on the live site.
 
 - **Convex:** runs the whole game, and keeps the name.
   - One query feeds every phone, and leaves the name out unless you're the friend hiding it or it's over (`view` in `convex/games.ts`).
-  - The clock's a component we made, `convex/components/pausableClock/`: a countdown you can hold, let go and move, and old timers do nothing. It's reusable, with its own README and tests, and the game runs on it. It isn't on npm.
+  - The clock's a component we made, `convex/components/pausableClock/`: a countdown you can hold, let go and move, and old timers do nothing. It's reusable, with its own README and tests, and the game runs on it.
   - If the AI takes over 12 seconds a stand-in answers, and the late one's thrown away (`answered`).
   - Presence tells each friend whether the other's still there (`convex/presence.ts`). An HTTP action gives chat apps a preview of the link (`convex/http.ts`).
   - Wrong first names are counted live for the whole street (`convex/lib/street.ts`).
@@ -65,8 +65,8 @@ Each ends with what's been seen working on the live site.
   - *Seen live, 26 December 2026, 12:32 UTC:* its `street` query counted 112 rounds finished that day, tests included.
 - **AssemblyAI:** the way you play, as above. It listens for a hundred first names, the same for everybody. *Seen live, 26 December 2026:* whole spoken rounds on one connection each, one of them by the maker.
 - **Firecrawl:** The Firecrawl Times, today's paper, and it's part of the game: chat about the story and an eyebrow comes back down. It reads three BBC pages and the Met Office, searches for cheerful stories, and photographs each real page with the headline lit up (`convex/lib/outside.ts`). Code checks each line's in its story, names nobody and isn't grim (`shared/smalltalk.ts`). *Seen live, 26 December 2026:* that day's real story in the paper.
-- **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it (`plainFit` in `shared/gossip.ts`). *Seen live, 25 December 2026:* nine searches out of nine answered, in 399 to 479 ms. "The sticker on your locker" brought up "Your neighbour says you're very interested in parcels".
-- **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen in Sentry, 26 December 2026:* about 5,400 timings in a day, practice and live together (`docs/media/sentry.webp`), and a report that Supermemory hadn't answered in 1.5 seconds. It had also recorded a crash in the old game, `navigator.share is not a function`. An AI player found that too, and dd18d2a fixed it. Looking it up again showed the same gap was back in `src/Share.tsx`, so that's closed.
+- **Supermemory:** the three of them gossip about you, and it picks the bit that fits what you've just said, by meaning (`fitting` in `convex/memory.ts`). If it's slow or off, a word match does it. *Run for real, 26 December 2026* (`eval/results/remember.json`): the right memory came up in 25 of 30 situations, against 14 for the word match. Its weak spot: when nothing fits, it offers something anyway. *Seen live that day:* asked about Christmas vegetables, the boss said "a man from your gym says you can't stand sprouts".
+- **Sentry:** browser crashes, a code when a partner fails, how long each answer took, and a check-in from the hourly clean-up. Never what anybody said (`convex/alerts.ts`, `src/main.tsx`). *Seen in Sentry, 26 December 2026:* about 5,400 timings in a day, practice and live together, and a report that Supermemory hadn't answered in 1.5 seconds. It also had a crash from the old game, `navigator.share is not a function`. An AI player found that too (dd18d2a). The gap had come back in `src/Share.tsx`, so that's closed.
 - **Revyl:** `npm run test:phone` plays the live site on a simulated phone: the tutorial, a typed question, giving up, the results (`verify/doorstep.mts`). *Seen live, 26 December 2026:* passed on an iPhone and a Pixel 7. It found four faults, with before and after pictures in `docs/phone-test/`: a dark picture (fixed in cc653d5), names printed over his face (e550fc1), the text box half hidden by a keyboard, and an arrow on top of "Copy link" (both 3538231).
 
 One more tool that isn't in the partner list:
@@ -90,7 +90,7 @@ One more tool that isn't in the partner list:
 
 - **That it's fun.** By 26 December 2026 two real people had played, and one's the maker.
 - **That it works on a real phone in a noisy room.** Revyl's were simulated.
-- **That Supermemory's week-old notes get deleted.** The code's there and tested, but none's a week old.
+- **The weekly clear-out at Supermemory.** Deleting works, but no note's a week old yet.
 - **How the longer clock plays.** The saved games came before it.
 
 ## Log

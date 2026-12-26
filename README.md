@@ -225,9 +225,22 @@ It’s a Convex component we made, [`convex/components/pausableClock`](convex/co
 
 <br>
 
-It’s sent the same short sentences Convex keeps about how a game went, plus what you say next, so it can find the one that fits. The notes have nothing you typed in them, except a wrong first name if it’s on our list of ordinary ones.
+**In a real round on 26 December 2026,** the player asked your partner’s boss about Christmas vegetables. The question never said sprouts. She said, “a man from your gym says you can’t stand sprouts.”
 
-We tried it on the live site on 25 December 2026. Nine searches out of nine answered, in 399 to 479 milliseconds. Notes are deleted after a week, but none’s been a week old yet, so that hasn’t happened for real.
+The same day we put 30 situations to the real service. Did the right memory come up?
+
+| | Supermemory | Plain word match |
+|---|---|---|
+| **Right** | **25** of 30 | 14 of 30 |
+| Same meaning, different words | 17 of 18 | 2 of 18 |
+| Nothing fits, so it should stay quiet | 0 of 4 | 4 of 4 |
+
+- **Its weak spot** is that last row. It always offers something.
+- **It usually took 485 milliseconds,** and 654 at most.
+- **Deleting works.** Three test streets had 9 notes each, then none. “Make them forget”, on [What the street knows about you](https://enchanted-avocet-117.eu-west-1.convex.site/street), emptied the page after that real round. No note’s been a week old yet, so we haven’t seen the weekly clear-out.
+- **What it’s sent:** short notes on how each game went and a few things you let slip, like a pet or something you can’t stand. They’re picked off our own lists and written in our words, never yours. What you say is sent too, to find the note that fits.
+
+[Every answer](eval/results/remember.json), from [`eval/remember.ts`](eval/remember.ts).
 
 </details>
 

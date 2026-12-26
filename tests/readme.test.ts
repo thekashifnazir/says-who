@@ -92,3 +92,10 @@ it("both use the game's name, and the build log's short enough to be read", () =
   expect(log).toContain(`**Project:** ${TITLE}`);
   expect(log.length).toBeLessThan(12_000);
 });
+
+it("Supermemory's numbers are the saved ones", () => {
+  type Mark = { right: number; of: number; sameMeaning: number; nothingFits: number };
+  const { marks } = JSON.parse(readFileSync("eval/results/remember.json", "utf8")) as { marks: { superrag: Mark & { middleWait: number; longestWait: number }; "word match": Mark } }, a = marks.superrag, b = marks["word match"];
+  for (const said of [`**${a.right}** of ${a.of} | ${b.right} of ${b.of} |`, `| ${a.sameMeaning} of 18 | ${b.sameMeaning} of 18 |`, `| ${a.nothingFits} of 4 | ${b.nothingFits} of 4 |`, `usually took ${a.middleWait} milliseconds,** and ${a.longestWait} at most`]) expect(readme).toContain(said);
+  expect(log).toContain(`in ${a.right} of ${a.of} situations, against ${b.right}`);
+});
