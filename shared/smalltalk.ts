@@ -44,7 +44,7 @@ export function ageOf(when: string, now: number): number | null {
 }
 
 /** The words a person would read. Picture descriptions go too: they're about the photo, not the story. */
-function plain(markdown: string): string {
+export function plain(markdown: string): string {
   return markdown
     .replace(/!\[[^\]]*\]\([^)]*\)[^\n]*/g, " ")
     .replace(/\[([^\][]*)\]\([^)]*\)/g, "$1")

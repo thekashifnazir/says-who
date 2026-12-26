@@ -29,6 +29,7 @@ import { allowed, connection } from "./limits";
 import { fitting, grudge, heardBy, keep, tellOnce, vHeard } from "./memory";
 import { forget, storyFor } from "./news";
 import * as s from "./schema";
+import { offerToday } from "./twos";
 import { asideFor, forPhone, tidyClips, voice } from "./speech";
 
 /**
@@ -155,6 +156,7 @@ async function finish(ctx: MutationCtx, door: Doc<"doors">, how: Ending, called:
   // Whatever you called him, your partner believes you. If you gave up, they never got here. What's said between friends is never sent to be spoken.
   if (!gaveUp) await voice(ctx, { doorId: door._id, person: "partner", line: 1, text: afterwards(how, door.code, aloud(how === "right" ? name : door.mode === "solo" ? called : null)), mood: feels(how), whose: await connection(ctx) });
   if (door.mode !== "solo") return;
+  await offerToday(ctx, door);
   await count(ctx, door.person, how, called);
   const kept = await keep(ctx, door, gaveUp ? "caught" : how, called); // they do know you'd forgotten
   if (kept) await ctx.db.patch("doors", door._id, { rang: { to: rings(door.person), fact: kept.fact, gossip: kept.id } });

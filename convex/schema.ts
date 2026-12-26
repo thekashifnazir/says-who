@@ -18,6 +18,9 @@ export const fact = v.object({
 /** What moved the clock. The words and the seconds are in shared/arrival.ts. */
 export const twistKind = v.union(v.literal("dropped"), v.literal("gnome"), v.literal("gate"), v.literal("dancing"), v.literal("running"), v.literal("sliding"));
 export const twist = v.object({ at: v.number(), seconds: v.number(), kind: twistKind });
+/** Something true off a real page, and something made up. See shared/twos.ts. `boxes` is where the true one is in the photo. */
+export const box = v.object({ x: v.number(), y: v.number(), w: v.number(), h: v.number() });
+export const two = { fact: v.string(), fib: v.string(), url: v.string(), boxes: v.array(box), shot: v.optional(v.id("_storage")) };
 export const mode = v.union(v.literal("solo"), v.literal("friend"));
 
 export default defineSchema({
@@ -71,6 +74,8 @@ export default defineSchema({
     quit: v.optional(v.object({ by: v.union(v.literal("you"), v.literal("them")), told: v.boolean() })),
     /** For the end: the line that let the name out, as the AI wrote it, with its gap. Or that it was one of ours, or that you said it first. */
     gap: v.optional(v.object({ by: v.union(v.literal("ai"), v.literal("us"), v.literal("you")), line: v.optional(v.string()) })),
+    /** The quiz at the end. `first` is whether the true one's on top, and `pick` is the one they tapped. Which is which stays here till then. */
+    two: v.optional(v.object({ ...two, first: v.boolean(), pick: v.optional(v.union(v.literal(0), v.literal(1))) })),
     thrown: v.optional(v.number()), // how many of the AI's lines our checks wouldn't have
     /** The same for your partner, who only ever says two things. */
     aside: v.optional(v.object({ line: v.number(), text: v.string(), files: v.array(v.union(v.id("_storage"), v.null())), coming: v.boolean() })),
@@ -105,6 +110,7 @@ export default defineSchema({
     lines: v.array(v.string()),
     sources: v.array(v.string()), // one for each line
     pictures: v.optional(v.array(v.union(v.id("_storage"), v.null()))), // and so are these
+    twos: v.optional(v.array(v.object(two))), // the day's true ones and made-up ones. Their photos go when the day does
     at: v.number(),
   }).index("by_day", ["day"]),
 
