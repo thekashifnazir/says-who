@@ -12,8 +12,8 @@ import { hush, metered, mumble, speakers, takeOver, unmeter } from "./mumble";
 export type Voice = { line: number; coming: boolean; clips: (string | null)[] } | null;
 export type Talk = GameView & { voice?: Voice };
 
-export const SOON = 1800; // milliseconds from the words to the voice. It's nearly always quicker
-const NEXT = 1500; // how long he'll pause for his next sentence before he gives up on it
+export const SOON = 5000; // milliseconds he'll wait for his voice while it's being made. It's nearly always here in one or two
+const NEXT = 6000; // and for his next sentence, because half a line's worse than a pause
 const GAP = 0.22; // seconds between one sentence and the next
 const LOUD = 0.11; // how loud a clip's made, near enough, whoever recorded it
 
@@ -66,20 +66,25 @@ function sentence(code: string, line: number, at: number, audio: AudioContext, m
   });
 }
 
+/** Games where we've heard his real voice. After that he never mumbles: it sounds broken, and the words are there to read. */
+const spoken = new Set<string>();
+
 /** Says a line that's just turned up. Never while the microphone's open, or it'd hear them instead of you. */
 export async function speak(game: Talk, line: number, text: string, mood: Mood): Promise<void> {
   const { code, person } = game, on = speakers();
   hush();
   if (isListening()) return;
   // With the sound off there's nothing to fetch, but the mouth still moves.
-  if (!on || game.mode === "friend" || latest?.code !== code) return await mumble(text, person, mood);
+  const instead = async () => { if (!spoken.has(code) || !on) await mumble(text, person, mood); };
+  if (!on || game.mode === "friend" || latest?.code !== code) return await instead();
   const { audio, out } = on;
   let stopped = false, stop = () => {};
   const { started, finished } = takeOver(() => { stopped = true; stop(); });
   const first = await sentence(code, line, 0, audio, SOON);
   if (stopped) return;
   if (isListening()) return finished();
-  if (!first || first === "end") { finished(); return await mumble(text, person, mood); }
+  if (!first || first === "end") { finished(); return await instead(); }
+  spoken.add(code);
 
   // Now he's started, he says as much as turns up, and doesn't change voice halfway.
   const fade = new GainNode(audio), node = new AnalyserNode(audio, { fftSize: 1024 }), mine = { node, data: new Float32Array(1024) };

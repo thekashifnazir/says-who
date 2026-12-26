@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 type T = ReturnType<typeof start>;
-const soon = async (t: T) => { for (let i = 0; i < 3; i++) { await vi.advanceTimersByTimeAsync(1); await t.finishInProgressScheduledFunctions(); } };
+const soon = async (t: T) => { for (let i = 0; i < 3; i++) { await vi.advanceTimersByTimeAsync(1); const all = t.finishInProgressScheduledFunctions(); await vi.advanceTimersByTimeAsync(400); await all; } };
 const clips = (t: T) => t.run((ctx) => ctx.db.query("clips").collect());
 const files = (t: T) => t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);
 async function record(t: T, person: PersonId, ...texts: string[]) {
@@ -130,6 +130,7 @@ it("says so straight away if the voice isn't coming, tells us once a day, and ne
   for (const text of ["Marvellous marrow.", "Purple gnome."]) {
     says(text);
     await g.say("Hi");
+    await vi.advanceTimersByTimeAsync(400); await soon(t); // it has another go first
     expect((await g.view()).voice).toMatchObject({ coming: false, clips: [null] });
   }
   await soon(t);
@@ -138,6 +139,26 @@ it("says so straight away if the voice isn't coming, tells us once a day, and ne
   expect(await clips(t)).toEqual([]);
   vi.stubEnv("ELEVENLABS_API_KEY", "");
   expect((await (await open(t)).view()).voice).toEqual({ line: 0, coming: false, clips: [null] }); // no key, so mumble at once
+});
+
+it("has another go if they're busy, and doesn't bother if they've said no for good", async () => {
+  const t = start(), g = await open(t);
+  await soon(t);
+  let no = 1, tries = 0;
+  vi.stubGlobal("fetch", async (url: string) => { if (!url.includes("elevenlabs")) return new Response(""); tries++; return no-- > 0 ? new Response("", { status: 429 }) : new Response(new Blob(["x"])); });
+  says("A brand new thing to say.");
+  await t.action(api.games.say, { code: g.code, key: sam, words: "Hi" });
+  await vi.advanceTimersByTimeAsync(1);
+  await vi.waitFor(() => expect(tries).toBe(1));
+  expect((await g.view()).voice!.coming).toBe(true);
+  await vi.advanceTimersByTimeAsync(400); await soon(t);
+  expect((await g.view()).voice).toMatchObject({ coming: false, clips: [expect.any(String)] });
+  expect(tries).toBe(2);
+  vi.stubGlobal("fetch", async (url: string) => { if (url.includes("elevenlabs")) tries++; return new Response("", { status: 401 }); });
+  says("Another brand new thing.");
+  await g.say("Hi");
+  expect((await g.view()).voice).toMatchObject({ coming: false, clips: [null] });
+  expect(tries).toBe(3);
 });
 
 it("counts letters: each connection has its share, and recordings are free", async () => {

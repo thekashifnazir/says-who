@@ -1,8 +1,8 @@
 /** Their voices, and how a line's found in the library. Shared by the server and eval/record.ts, so there's nothing from Convex in here. */
 import type { Ending, Mood, PersonId } from "../../shared/game.ts";
 
-/** Change a voice or how it's used, and put VERSION up: old recordings are then left behind, and new ones made. */
-export const VERSION = 1;
+/** Change how somebody sounds, and put their number up: their old recordings are left behind, and new ones made. Nobody else's change. */
+export const VERSIONS: Record<PersonId, number> = { neighbour: 1, gym: 2, boss: 2 };
 export const VOICES: Record<PersonId, string> = { neighbour: "HxjqnzQog6Noo5wmWIIu", gym: "VelGm2IREM6vWElCPWk1", boss: "vitLwiR4Xj0u76RBN4vj" };
 export const SETTINGS = { stability: 0.4, similarity_boost: 0.85, style: 0.5 };
 /** The same for recordings and for lines Claude's just come up with. Their quick model's half a second sooner, but it's a different man: five notes lower, and in a hurry. */
@@ -19,7 +19,7 @@ export const spoken = (text: string) => text.replace(/[‘’]/g, "'").replace(/
 
 /** What a clip's filed under. It's never sent to a phone: anybody could work it out from a guess at the line. */
 export async function filed(person: PersonId, text: string): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSION, person, VOICES[person], MODEL, spoken(text)].join("|")));
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([VERSIONS[person], person, VOICES[person], MODEL, spoken(text)].join("|")));
   return [...new Uint8Array(hash)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
