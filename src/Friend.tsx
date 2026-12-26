@@ -59,7 +59,7 @@ export function SendLink({ game, go }: { game: GameView; go: Go }) {
         <Signal />
         <p className="waiting" role="status">Waiting for their knock<i aria-hidden="true"><b /><b /><b /></i></p>
         <div className="row">
-          {shares && <button className="btn main huge" onClick={() => void navigator.share({ url, text }).catch(() => {})}>Send the link</button>}
+          {shares && <button className="btn bold huge" onClick={() => void navigator.share({ url, text }).catch(() => {})}>Send the link</button>}
           <button className={`btn ${shares ? "" : "main huge"}`} onClick={() => void copy()}>{copied ? "Copied ✓" : shares ? "Copy it" : "Copy the link"}</button>
         </div>
         <p className="sr" role="status">{copied ? "Copied" : ""}</p>

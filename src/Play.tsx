@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { PARTNER, type GameView, type Line } from "../shared/game";
 import { NO_SIGNAL, Path, Signal, Suspicion, Top, useArrive, useJob, useOffline, useScene, useShareableAddress } from "./bits";
-import { against, toSpare } from "./best";
+import { against, beaten, secs, took, toSpare } from "./best";
 import { useFilmAsking, useFilmEnding, useFilmFall } from "./clip";
 import { nameTime, useClock } from "./clock";
 import { begun, useHisFace } from "./falls";
 import { Counting, Pad, useStillGoing } from "./Naming";
 import { Hider, SendLink, StillThere } from "./Friend";
 import { useStart } from "./Home";
-import { Chats } from "./icons";
+import { Again, Chats, Else, Pair } from "./icons";
 import { hasForgotten, hasPlayed, playerKey } from "./keys";
 import { cool } from "./listen";
 import { Mantelpiece } from "./Mantelpiece";
@@ -18,7 +18,7 @@ import { Menu } from "./Menu";
 import { Gap, type Blank } from "./Gap";
 import { More } from "./More";
 import { Asked } from "./Asked";
-import { Went } from "./Went";
+import { Small, Went } from "./Went";
 import { useMumbling } from "./mumble";
 import { useMusic, useRoundMusic } from "./music";
 import { useEnding } from "./noises";
@@ -32,7 +32,6 @@ import { Share } from "./Share";
 import { True } from "./True";
 import { TalkBox } from "./Talk";
 import { LONG } from "./patience";
-import { SendRound } from "./SendRound";
 import { aboutPaper, bodyOf, capital, CLOSED, homeOf, nextUp, tellingLine, themOf, WHO, type Go } from "./types";
 
 /**
@@ -188,6 +187,8 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
   const sent = useQuery(api.games.card, { code }), asked = game.quotes?.card, card = useMemo(() => (sent && asked ? { ...sent, asked } : sent), [sent, asked]); // your own words are only on your own copy
   const { answer, busy, error } = useStart(go), spare = card?.spare, extra = card?.extra ?? 0, // a longer game's no fair, so the extra doesn't count
      record = useMemo(() => (role === "you" && person !== "guest" && spare && spare > extra ? against(person, code, spare - extra) : ""), [role, person, code, spare, extra]);
+  // Somebody made up comes with a dare: yours to send, or one you were sent.
+  const from = useQuery(api.guests.coming, person === "guest" && game.from ? { code: game.from, key: playerKey() } : "skip"), time = person === "guest" && how === "right" && card ? took(card.spare, game.total) : null, sender = role === "you" && Boolean(from && (from.mine || from.code.length === 1)), dared = role === "you" && from && !from.mine ? beaten(time, from.beat) : "";
   const talking = useMumbling(), title = useRef<HTMLHeadingElement>(null);
   const last = { right: `${name}! That’s me!`, wrong: `It’s… ${name}.`, silent: `It’s ${name}, by the way.`, caught: lastOf(game.lines, "them")?.text ?? "You don’t know my name, do you?" }[how];
   useEffect(() => { cool(); hasPlayed(); }, []);
@@ -222,31 +223,30 @@ function Over({ game, live, go }: { game: GameView & { from?: string | null; quo
     <section className={`result ${how}`}>
       <Top go={go} />
       <h1 ref={title} tabIndex={-1}>{heading}</h1>
-      {card?.spare && <p className="spare">With {toSpare(card.spare)}.{saved && ` Halved, for starting with ${first}.`}{record && <> <b>{record}</b></>}</p>}
+      {time ? <p className="spare">You got it in {secs(time)}.{(dared || sender) && <> <b>{dared || "Dare a friend to beat that."}</b></>}</p> : dared && <p className="spare"><b>{dared}</b></p>}
+      {card?.spare && !time && <p className="spare">With {toSpare(card.spare)}.{saved && ` Halved, for starting with ${first}.`}{record && <> <b>{record}</b></>}</p>}
       {lost && <p>You said “{lost}”, but it didn’t get through in time. Not your fault. Have that one again.</p>}
       {card && !lost && <div className="post"><Mantelpiece cards={[card]} /></div>}
       <div className="onward">
-        {mine && made && game.from && !lost ? <SendRound code={game.from} the={themOf(game).the} />
-        : ask && !lost ? <button className="btn main huge" onClick={() => go("/who")}>Now, who have <em>you</em> forgotten?</button>
+        {(ask || (mine && made)) && !lost ? <button className="btn main huge" onClick={() => go("/who")}>{made ? "Make up another" : "Make up your own"}</button>
         : <button className="btn main huge" disabled={busy} onClick={() => answer(lost ? person : mine ? next : "neighbour", lost ? game.from ?? undefined : undefined)}>{lost ? "Same again" : mine ? <span className="next" data-who={next}><i aria-hidden="true" />{`Next: ${WHO[next].the}`}</span> : "Answer a door yourself"}</button>}
+        {card && !lost && <Share card={card} mine={mine} clip={clip} dare={sender ? { code: game.from!, the: themOf(game).the, took: time } : null} />}
         {game.rang && person !== "guest" && !lost && <Ring from={person} rang={game.rang} good={how === "right"} />}
-        {card && !lost && <Share card={card} mine={role === "you"} clip={clip} />}
       </div>
       {game.gap && name && !lost && <Gap them={themOf(game)} name={name} gap={game.gap} go={go} />}
       {mine && game.mode === "solo" && !lost && <True code={code} />}
       <Signal />{error}
-      {name && mine && !lost && <Remember code={code} name={name} />}
       <Went buttons={<>
-        {mine && !lost && <button className="btn" disabled={busy} onClick={() => answer(person, game.from ?? undefined)}>Same again</button>}
-        {mine && !lost && made && <button className="btn" onClick={() => go("/who")}>Who else have you forgotten?</button>}
-        {ask && !lost && <button className="btn" disabled={busy} onClick={() => answer(next)}>Next: {WHO[next].the}</button>}
-        <button className="btn" onClick={() => go("/friend")}>Play a friend</button>
+        {mine && !lost && <Small icon={<Again />} disabled={busy} onClick={() => answer(person, game.from ?? undefined)}>Same again</Small>}
+        {mine && !lost && <Small icon={<Else />} onClick={() => go("/")}>Somebody else</Small>}
+        <Small icon={<Pair />} onClick={() => go("/friend")}>Play a friend</Small>
       </>}>
         <dl className="names">
           {how === "caught" ? <div><dt>You asked</dt><dd>Too much</dd></div> : <div><dt>{mine ? "You said" : "Introduced as"}</dt><dd>{first && `${first}, then `}{ending?.called || lost || "Nothing"}</dd></div>}
           <div className="real"><dt>Really called</dt><dd>{name}</dd></div>
         </dl>
         {tell && <p className="slip"><b>{hid && how !== "caught" ? "Where you slipped" : tell.title}</b> {/[“"]|^['‘]/.test(tell.text) ? tell.text : `“${tell.text}”`}{tell.more?.map((t, i) => <span key={i}>“{t}”</span>)}</p>}
+        {name && mine && !lost && <Remember code={code} name={name} />}
         {game.quotes && <Asked person={homeOf(person)} asked={game.quotes.asked} shown={how === "caught" && tell ? [tell.text, ...(tell.more ?? [])] : []} />}
         {game.clues && game.clues.length > 0 && <Notepad clues={game.clues} big />}
         {person !== "guest" && <Street person={person} but={ending?.called} />}

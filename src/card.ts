@@ -5,7 +5,6 @@ import { underIt } from "../shared/asked";
 import { pauseNote } from "../shared/met";
 import { FRONTS } from "../shared/fronts";
 import { FIRST, INK } from "./cardart";
-import { homeOf } from "./types";
 
 export const WIDE = 1080, TALL = 1350;
 const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif', PLAIN = '"Bricolage Grotesque Variable", system-ui, sans-serif';
@@ -33,7 +32,7 @@ export function parts(card: Written): { message: string; signature: string; note
     note: wrong ? `It’s ${card.name}.` : "",
     pause: pauseNote(card.pause),
     asked: card.asked ? `“${card.asked}”` : "", // exactly as it was on their screen
-    under: card.asked ? underIt(homeOf(card.person ?? "neighbour"), card.asked) : "",
+    under: card.asked ? underIt(card.person ?? "neighbour", card.asked) : "",
   };
 }
 

@@ -10,7 +10,7 @@ export function ClipBox({ clip, label, onSend, onClose }: { clip: File; label: s
       <div>
         {src && <video src={src} controls autoPlay playsInline aria-label="How it ended, about twelve seconds, with captions" />}
         <p>Your voice isn’t in it. It’s only on this device till you send it.</p>
-        <div className="share"><button type="button" className="btn main" onClick={onSend}>{label}</button><button type="button" className="btn" onClick={() => box.current?.close()}>Close</button></div>
+        <div className="share"><button type="button" className="btn bold" onClick={onSend}>{label}</button><button type="button" className="btn" onClick={() => box.current?.close()}>Close</button></div>
       </div>
     </dialog>
   );

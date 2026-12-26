@@ -1,4 +1,4 @@
-import type { PersonId } from "../shared/game";
+import { SECONDS, type PersonId } from "../shared/game";
 import { read, save } from "./keys";
 
 /** Your quickest go with each of them, kept in this browser. More seconds to spare is quicker. */
@@ -19,4 +19,9 @@ export function against(person: PersonId, code: string, spare: number): string {
   save(`best ${person}`, JSON.stringify(best));
   return says;
 }
+/** How long it took: what they were given, less what was left. Both ends of a dare are counted like this, here and in guests.ts. */
+export const took = (spare = 0, total = SECONDS) => Math.max(1, total - spare);
+export const secs = (n: number) => `${n} second${n === 1 ? "" : "s"}`;
+/** Against whoever sent them round. */
+export const beaten = (mine: number | null, beat: number | null | undefined) => (!beat ? "" : mine === null ? `${secs(beat)} is still the time to beat.` : mine < beat ? `That beats ${beat}!` : mine === beat ? "So did they. Rematch." : `${secs(beat)} was the time to beat.`);
 export const toSpare = (spare: number) => `${spare} second${spare === 1 ? "" : "s"} to spare`;

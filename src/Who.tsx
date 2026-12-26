@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { STEPS } from "../shared/guest";
 import { NO_SIGNAL, Signal, Top, useArrive, useJob, useOffline, useScene } from "./bits";
+import { secs } from "./best";
 import { Knocks, useKnocks, useStart } from "./Home";
 import { forgetting, playerKey } from "./keys";
 import { useMusic } from "./music";
@@ -44,10 +45,10 @@ function Ask({ go }: { go: Go }) {
   return (
     <section className="front welcome forget">
       <Top go={go} />
-      <h1 ref={title} tabIndex={-1} className="logo">Who have you forgotten?</h1>
+      <h1 ref={title} tabIndex={-1} className="logo">Make up your own</h1>
       <div className="sheet">
         {sorry ? <Instead sorry={sorry} busy={busy} onYes={() => void ask(sorry.instead)} onNo={clear} /> : <>
-          <p>Who are they, and what do they love?</p>
+          <p>Say who, and what they love. They’ll knock, and you’ve forgotten their name too. <span className="then">Then dare a friend to get it.</span></p>
           <Signal />{error}{start.error}
           <TalkBox both label="Hold and say who" placeholder="My dentist. Ferrets." send="Go" wait={offline ? NO_SIGNAL : busy ? "One second…" : undefined} onSay={ask} />
           <div className="like" role="group" aria-label="Try one of these">{LIKE.map(([says, asks]) => <button key={says} type="button" className="chip" disabled={off} onClick={() => void ask(asks)}>{says.split(/(?<=\.) /).map((s) => <span key={s}>{s}</span>)}</button>)}</div>
@@ -80,7 +81,7 @@ function Coming({ code, go }: { code: string; go: Go }) {
   if (them?.state === "making") live.current = true;
   if (them === undefined) return <Shut go={go}><p aria-busy="true">Just looking…</p></Shut>;
   if (told) return <Shut go={go}><h1>Gone for good.</h1><p>Thanks for telling us. Nobody else can open that door now.</p><button className="btn main" onClick={() => go("/")}>Answer another door</button></Shut>;
-  if (!them) return <Shut go={go}><h1>They’ve gone.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/who")}>Who have you forgotten?</button></Shut>;
+  if (!them) return <Shut go={go}><h1>They’ve gone.</h1><p>That link’s run out, or it was never right.</p><button className="btn main" onClick={() => go("/who")}>Make up your own</button></Shut>;
   if (them.state === "sorry" && them.sorry) return <NotThem sorry={them.sorry} go={go} />;
   return <AtTheDoor them={them} live={live.current} go={go} onReported={() => setTold(true)} />;
 }
@@ -99,7 +100,7 @@ function NotThem({ sorry, go }: { sorry: Sorry; go: Go }) {
 
 /** The front door, with somebody taking shape behind the glass. When they're done, they knock, and it's up to you. */
 function AtTheDoor({ them, live, go, onReported }: { them: Them; live: boolean; go: Go; onReported: () => void }) {
-  const { code, guest, mine, standin } = them, steps = usePaced(them.steps, live, them.state === "ready"), here = them.state === "ready" && steps.length === them.steps.length, words = themOf({ person: "guest", guest });
+  const { code, guest, mine, standin } = them, best = them.beat, steps = usePaced(them.steps, live, them.state === "ready"), here = them.state === "ready" && steps.length === them.steps.length, words = themOf({ person: "guest", guest });
   const { answer, busy, error } = useStart(go), beat = useKnocks(), report = useMutation(api.guests.report), job = useJob(), dressed = here || steps.some((s) => s.step === "dressed" || s.step === "knocking");
   const title = useArrive<HTMLHeadingElement>(here);
   useScene({ ...CLOSED, person: "guest", guest: { ...(dressed ? bodyOf(guest).guest : {}), ...(here ? {} : { made: Math.min(steps.length, STEPS.length - 1) }) } });
@@ -112,7 +113,7 @@ function AtTheDoor({ them, live, go, onReported }: { them: Them; live: boolean; 
         {!here ? <ol className="ticks" aria-live="polite">{rows({ ...them, steps, fact: steps.some((s) => s.step === "looked") ? them.fact : null }).map((r) => (
           <li key={r.step} className={`${r.done ? "done" : "now"} ${r.fact ? "true" : ""}`}>{r.fact && <b>True!</b>}{r.text}{r.fact && <small>{r.fact.site}</small>}</li>
         ))}</ol> : <>
-          <p className="intro">{standin && <span>Yours got lost on the way, so here’s somebody close. </span>}{guest?.line} You’ve forgotten {words.his} name. Act normal.</p>
+          <p className="intro">{!mine && code.length > 1 && <span className="dare">A friend’s dared you. {best ? `They got the name in ${secs(best)}.` : ""} </span>}{standin && <span>Yours got lost on the way, so here’s somebody close. </span>}{guest?.line} You’ve forgotten {words.his} name. Act normal.</p>
           <Signal />{error}{job.error}
           <button type="button" className="btn main huge" disabled={busy} onClick={() => answer("guest", code)}>{busy ? "Coming…" : "Answer the door"}</button>
           {mine ? <button type="button" className="link" onClick={() => go("/who")}>Somebody else</button>

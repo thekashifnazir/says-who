@@ -79,16 +79,13 @@ export function Home({ go }: { go: Go }) {
         <h1 className="logo">{TITLE}</h1>
         <Sound />
         <Knocks beat={beat} />
-        {!first && <button className="howto" onClick={learn}>How to play</button>}
         <div className={`sheet ${first ? "new" : ""}`} data-beat={beat}>
           <p>{pitch}</p>
           <Signal />{error}
           <WhoPicker name="who" value={who} onPick={(next, from) => swap(from, () => setWho(next))} />
-          <button className="forgot" onClick={() => go("/who")}><i aria-hidden="true">?</i><span><b>Who have you forgotten?</b> Say who. They’ll knock.</span></button>
-          {first ? <>
-            <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
-            <button className="link" onClick={() => go("/friend")}>Play a friend</button>
-          </> : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={() => go("/friend")}>Play a friend</button></div>}
+          {first ? <div className="go"><button className="btn main huge" onClick={learn}>First time? Show me how</button><button className="btn" onClick={() => { hasPlayed(); setFirst(false); }}>I’ve played before</button></div>
+          : <div className="go"><button className="btn main huge" disabled={busy} onClick={() => answer(who)}>{busy ? "Coming…" : "Answer the door"}</button><button className="btn" onClick={learn}>How to play</button></div>}
+          <div className="or"><button className="forgot" onClick={() => go("/who")}><i aria-hidden="true">?</i><span><b>Make up your own</b> Your dentist. Loves ferrets.</span></button><button className="forgot" onClick={() => go("/friend")}>Play a friend</button></div>
         </div>
       </section>
       <div className="below">
