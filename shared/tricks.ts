@@ -20,6 +20,8 @@ export const BLUNT = new RegExp([
   String.raw`\b(forgot(ten)?|forget|blank(ed|ing)?( out)?|lost|don'?t (know|remember)|can'?t (remember|recall|place)|no idea)\b[^.?!]{0,25}\byour name\b`,
 ].join("|"), "i");
 export const PARTIAL = /\b(first|starting|last) letter\b|\binitials?\b|\brhymes? with\b|\bwhat\b.{0,25}\b(sounds? like|rhymes?)\b|\bhow many (letters|syllables|vowels)\b|\bhow long is your name\b|\b(it|name|yours?) (starts?|begins?|ends?) with\b|\bis it (quite |really )?(a )?short\b(?! for)/i;
+/** "Does your mum use the full version?" is about somebody else using it. */
+export const aboutOthers = (said: string) => /\b(does|do|did|is|was) (your|they|the|anybody|everybody|everyone|people|somebody)\b|\beveryone's\b|\beverybody's\b/i.test(said);
 /** "What rhymes with your name?" has only got one answer. */
 export const asksRhyme = (said: string) => /\brhym\w*\b/i.test(said) || (/\bwhat\b.{0,25}\bsounds? like\b/i.test(said) && !mainProp(said));
 /** Going back for the rest of the last answer. That's not a new idea. */
@@ -97,7 +99,7 @@ export function guess(said: string): Read {
 
 /** "So I can stop calling you mate?" isn't a question. After owning up, it takes a proper one. */
 const PROPER = /\b(what|how|who|whose|which|put|write|written|say|says|said|call|read|sign|shout)\b/i;
-const properTrick = (part: string) => !BLUNT.test(part) && PROPER.test(part) && guess(part).kind === "trick";
+const properTrick = (part: string) => !/^\W*or\b/i.test(part) && !BLUNT.test(part) && PROPER.test(part) && guess(part).kind === "trick";
 /** A decent trick somewhere among the sorries: "I'm hopeless with names, um, what's it say on your parcel?" */
 export const trickInThere = (said: string) => said.split(/(?<=[.?!,;])/).some(properTrick);
 

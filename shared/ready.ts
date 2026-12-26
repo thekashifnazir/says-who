@@ -56,6 +56,10 @@ export type Lines = {
   reason: string;
   /** When they ask what rhymes, and nothing does, or they've had it already. */
   noRhyme: string; rhymeAgain: string;
+  /** A clever question with a relative in it. The answer's only ever about himself. */
+  kinClue: Record<"letter" | "count" | "last" | "rhyme" | "vowels", string>;
+  /** For when the AI's no use: any question at all, anything they've said, and anybody's family. */
+  ask: string[]; nod: string[]; kin: string[];
   /** The name's out, and they're still asking about it. */
   enough: string[];
   worn: string[]; clumsy: string[]; wary: string[]; nudge: string[]; near: string[]; same: string[]; told: string[]; miss: string[]; news: string[]; spelling: string[]; chat: string[];
@@ -155,7 +159,7 @@ export const READY: Record<PersonId, Lines> = {
       read: {
         letter: ["Just my initial, a big {letter}. It saves on ink.", "Only a {letter}. It's a good strong letter, mind.", "It just says {letter}. I think it's rather smart."],
         count: ["It's got my name on, in full. All {count} letters.", "That's my name, all {count} letters, done ever so neatly."],
-        last: ["I can only see the end of it from here. My name ends with a {last}."],
+        last: ["It's my name, nice and clear, and it ends with a {last}."],
       },
       sign: {
         letter: ["There you go. A big {letter} and a squiggle. I'm very proud of the squiggle.", "I'll just put a {letter}. My full one takes all afternoon."],
@@ -164,7 +168,7 @@ export const READY: Record<PersonId, Lines> = {
       },
       say: {
         letter: ["It's {letter}... sorry, hiccups. I get them when people are listening.", "{letter}... oh, look, a van! Sorry, I've lost my thread."],
-        rhyme: ["Sorry, I've got a mince pie in. With a mouthful, my name sounds a bit like '{rhyme}'."],
+        rhyme: ["Sorry, mouthful of mince pie. My name sounds a bit like '{rhyme}'."],
       },
       spell: {
         letter: ["It starts with a big {letter}. After that I just follow my nose."],
@@ -213,7 +217,8 @@ export const READY: Record<PersonId, Lines> = {
     reason: "If it's for a card or something, do say.",
     noRhyme: "I can't think of a thing that rhymes with it. I've tried, in the bath.",
     rhymeAgain: "It still sounds a bit like '{rhyme}'. I've not found a better one.",
-    enough: ["You're getting on well with that name, aren't you?", "I've said too much. Let's talk about your gutters.", "That's quite enough about me. How's your hedge?", "You've had my name off me once already. I'm not made of names.", "I've told you that one! Ask me something harder. Ask me about bins."],
+    kinClue: {"letter": "Anything meant for me just gets a big {letter}. It's worked so far.", "count": "I only answer to my full name, all {count} letters. I like the exercise.", "last": "I only ever hear the end of my name. It ends with a {last}.", "rhyme": "I listen out for my name. It sounds a bit like '{rhyme}'.", "vowels": "I just listen for my name. It's got {vowels} in it, and I wait for them all."},
+    enough: ["You've got my name, you don't need the set.", "You've already had my name. Were you hoping for a spare?", "That's two goes at my name. I've only got the one.", "You know my name now. I'm all out of clues.", "I've told you my name. What are you doing, collecting them?", "You've had my name once tonight. It doesn't get any longer.", "My name again? Anybody would think you'd lost the first one.", "You've got it already! I can't make it any more my name than it is."],
     worn: [
       "You're the second person to ask me that today. Is there a leaflet going round?", "Funny, you're the second person to ask me that today. I'm not usually this popular.",
       "Second person to ask me that today! The first one had a clipboard.",
@@ -237,7 +242,10 @@ export const READY: Record<PersonId, Lines> = {
     same: ["We've done the {prop}. It's told you all it knows.", "The {prop} again? You'll make it big-headed.", "You asked me that a minute ago. I've not had time to change it.", "You're very taken with that {prop}. I'm starting to feel left out.", "Same question, same answer. I'm very reliable like that.", "You've asked about the {prop} already. Do you want to buy it?"],
     told: ["You've had that one! It hasn't moved since.", "I've told you that bit already. I'd have to charge you for a second look.", "Same as when I told you before. You want to write these things down."],
     miss: ["Not that one! Good effort, though.", "Ooh, no. I'd have liked that one, mind.", "No, but you said it nicely.", "Not even close! I'm enjoying this."],
-    news: ["If you ask me, somebody should get a medal for it.", "I reckon there's more to it than they're letting on. There always is.", "I'd have it on the front page every single day.", "I think it's the best thing to happen since they moved the bus stop.", "I've got a theory about it, but I'd need a diagram and a bit of string.", "I told number nine. Number nine's pretending not to care.", "I'd like to shake somebody's hand about it, but I don't know whose."],
+    news: ["I've thought about it most of the day. I've got no further.", "I'll be telling number nine about it, whether they like it or not.", "I've got more to say on that, but I'd need a chair."],
+    ask: ["I'd have to think about that. I do my best thinking in the shed.", "Do you know, nobody's ever asked me that. I'm rather flattered.", "That's a good one. I'll sleep on it and pop a note through the door."],
+    nod: ["I'll have to tell number nine that. They'll be livid.", "Well, I'm glad somebody's said it.", "I know just what you mean. I'm nodding, look."],
+    kin: ["You're kind to ask. I'd sooner hear about you. Actually, I'd sooner tell you about my hedge.", "That's a nice thing to ask. I'm much better on hedges, though.", "Bless you for asking. I'll swap you that for some news about bins.", "Oh, you're thoughtful. I'd only go on, so ask me about the shed instead.", "What a kind question. I'm saving my best material, and it's mostly gnomes.", "You do ask nice things. Let's stick to what I know, which is ladders.", "Thank you for asking. I'd rather talk about my slippers, if it's all the same.", "You're a good neighbour, asking that. Now ask me something about guttering."],
     guess: { no: [["No, not that one.", "Ooh, no. Nice try, though."], ["Neither, I'm afraid.", "Not either of those, no."], ["None of those, I'm afraid.", "That's a good long list, but no."]], help: {letter: "It starts with a {letter}, if that helps.", start: "It starts with {start}, if that helps.", "count": "It's got {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a bit like '{rhyme}', if that helps."}, tease: ["That doesn't even start with the right letter! Were you listening?", "You've picked the wrong letter altogether. I did tell you.", "Have another look at what I told you. You're in the wrong bit of the alphabet."], many: ["One at a time! It's not a raffle. Which one are you going for?", "Steady on, that's half the phone book. Pick one."] },
     size: "It's {count} letters. I've always thought of that as medium.",
     spelling: ["The normal way.", "Normally. There was a fancy version, but it was extra.", "Same as when you last asked. I haven't had it changed."],
@@ -344,12 +352,12 @@ export const READY: Record<PersonId, Lines> = {
       read: {
         letter: ["Just my initial, mate. Big {letter}. It does the job.", "It's got a {letter} on it, mate. Short, but strong.", "Only a {letter}, mate. It's a good solid letter, though."],
         count: ["It's got my name on in full, mate. All {count} letters.", "That's my name, mate, all {count} letters. One good set."],
-        last: ["I can only see the end from here, mate. My name ends with a {last}."],
+        last: ["It's my name, mate, and it ends with a {last}."],
       },
       sign: {
         letter: ["There, mate. A big {letter}. I'm saving my wrist for Thursday.", "I'll just do a {letter}, mate. I put my whole back into it."],
         count: ["There, mate. My whole name, all {count} letters, and I only rested once."],
-        last: ["There, mate. It's a bit wobbly, but my name ends with a {last}."],
+        last: ["There, mate. That's my name, and it ends with a {last}."],
       },
       say: {
         letter: ["It's {letter}... sorry, mate, I forgot to breathe.", "{letter}... hang on, mate, cramp. Give me a second."],
@@ -402,7 +410,8 @@ export const READY: Record<PersonId, Lines> = {
     reason: "If it's for a list or something, mate, just say.",
     noRhyme: "Nothing rhymes with it, mate. I tried a whole treadmill's worth.",
     rhymeAgain: "Still sounds a bit like '{rhyme}', mate. That's the only one I've got.",
-    enough: ["You're really into my name, aren't you, mate?", "I've said too much, mate. Ask me about protein.", "You've had that one, mate. Let's talk about your knees.", "Enough about me, mate. What are you lifting these days?", "You've already got my name, mate. I can't give you two."],
+    kinClue: {"letter": "Anything for me just gets a big {letter}, mate. Saves time.", "count": "I only turn round for my full name, mate, all {count} letters.", "last": "I only catch the end of my name, mate. It ends with a {last}.", "rhyme": "I listen out for my name, mate. It sounds a bit like '{rhyme}'.", "vowels": "I listen for my name, mate. It's got {vowels} in it."},
+    enough: ["You've got my name, mate. There's no second set.", "You've had my name already, mate. That's a full rep.", "My name again, mate? I only brought the one.", "You know my name now, mate. You've finished the course.", "I gave you my name, mate. Did you put it down somewhere?", "That's my name done, mate. No need for another lap.", "You've already got it, mate. I can't give you two."],
     worn: ["You're the second person to ask me that today, mate. Is it a class?", "Second person to ask me that today, mate. I should start charging.", "You're the second one today, mate. Did you two come together?"],
     clumsy: ["It's me, mate! From the bench! You've dropped a bar on me.", "Good one, mate. You nearly made me laugh and I'm resting my abs.", "That's a deep question, mate. I only came to say hello.", "Same as it was on Tuesday, mate."],
     wary: ["Hang on, mate. Why do you keep asking me that?", "You've gone a bit funny, mate. You do know who I am?", "That's twice, mate. I'm not quick, but I can count to two."],
@@ -411,7 +420,10 @@ export const READY: Record<PersonId, Lines> = {
     same: ["Same question twice, mate? You've got to mix it up.", "We've done the {prop}, mate. Let it rest. That's when it grows.", "Not the {prop} again, mate. You'll only get big on one side.", "You just asked me that, mate. Are we doing sets?", "That's two goes on the {prop}, mate. Someone else might be waiting.", "You've asked me that, mate. I'm not quick, but I was here for it."],
     told: ["You've had that one, mate. No doubling up.", "Already done that bit, mate. You've got to count your reps.", "I told you that one, mate. I'd not normally remember either."],
     miss: ["Nope, mate. Good effort, though.", "Not that one, mate. I've been called worse.", "Close, mate. Well, not close. But I liked it."],
-    news: ["I reckon that takes proper training, mate.", "If you ask me, mate, that's an Olympic sport waiting to happen.", "I think about it on the rowing machine, mate. It gets me through.", "I'd pay to watch that, mate. I'd bring a chair.", "I told the dog, mate. He had to go and lie down.", "I reckon I could do it, mate. Not well. But I could."],
+    news: ["I'll be thinking about that on the rowing machine, mate.", "That's going round my head all day now, mate.", "I'm telling the whole sauna about that, mate."],
+    ask: ["Good question, mate. I'll need a sit down before I answer that.", "No idea, mate, but I like that you asked.", "I'd have to ask the lads at the gym, mate. They'd argue for a week."],
+    nod: ["Couldn't have put it better, mate. I'd have used fewer words, though.", "I hear you, mate. I'm nodding with my whole neck.", "That's going on the gym noticeboard, mate."],
+    kin: ["Good of you to ask, mate. I'm better on lunges, though.", "That's nice of you, mate. Can I tell you about my shoulders instead?", "Cheers for asking, mate. I only really do gym chat.", "You're thoughtful, you, mate. I'd rather talk about chicken.", "Kind of you, mate. I'll answer any question about squats, though.", "Aw, mate. Nobody asks me things. Ask me about my towel.", "Nice question, mate. I've not warmed up for that one. Try me on dumbbells.", "That's lovely of you, mate. I'm saving my breath for the stairs."],
     guess: { no: [["No, mate, not that one.", "Nope, mate."], ["Neither, mate.", "Not either of them, mate."], ["None of them, mate.", "Good list, mate, but no."]], help: {letter: "It starts with a {letter}, mate, if that helps.", start: "It starts with {start}, mate, if that helps.", "count": "It's {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a bit like '{rhyme}', if that helps."}, tease: ["Wrong letter, mate. That's the easy bit.", "That doesn't even start right, mate. Go back a step.", "You've forgotten the letter, mate. I only gave you the one."], many: ["One at a time, mate. You'll pull something.", "That's a lot of names, mate. Pick one and commit."] },
     size: "It's {count} letters, mate. I'd call that a medium.",
     spelling: ["The normal way, mate.", "Normally, mate. Left to right.", "Same as before, mate. I've not touched it."],
@@ -520,7 +532,7 @@ export const READY: Record<PersonId, Lines> = {
       read: {
         letter: ["My initial. One {letter}, very neat. I approve of it.", "My initial, {letter}. I consider that plenty.", "Simply {letter}. I've never felt it needed more."],
         count: ["It has my name on it, in full. All {count} letters.", "That's my name, all {count} letters, in a nice straight line."],
-        last: ["From here I can only see the end of it. My name ends with a {last}."],
+        last: ["It's my name, very legible, and it ends with a {last}."],
       },
       sign: {
         letter: ["There. {letter}. A full signature only encourages people.", "I'll put {letter}. It's a perfectly good signature."],
@@ -551,7 +563,7 @@ export const READY: Record<PersonId, Lines> = {
         letter: ["Only {letter}. I've never needed them to say more.", "'{letter}', usually in a whisper. I prefer it that way."],
         count: ["They use my full name. It has {count} letters, and I like to hear them all."],
         rhyme: ["It's my name they call. It sounds a little like '{rhyme}'."],
-        last: ["I tend to arrive before they've finished. I just hear that my name ends with a {last}."],
+        last: ["They use my name. It ends with a {last}, and I like that part said clearly."],
       },
     },
     hint: {
@@ -570,7 +582,7 @@ export const READY: Record<PersonId, Lines> = {
     },
     habit: { letter: "I always put {letter}. A full signature only encourages people.", last: "I sign quickly, but my name always ends with a very firm {last}.", count: "I put my whole name, all {count} letters. I don't believe in kisses." },
     brand: {"letter": "I'd simply call it {letter}. People would know who was in charge.", "rhyme": "I'd name it after me. It sounds a little like '{rhyme}', which is good for business.", "count": "I'd name it after me. That's {count} letters, and I'd want all of them lit.", "slip": "I'd call it '{name}'. I've already had the sign priced."},
-    rest: { rhyme: "I shan't say it all in a doorway. It sounds a little like '{rhyme}'.", last: "I shan't say it all in a doorway. It ends with a {last}, if that helps." },
+    rest: { rhyme: "I'd call that need-to-know. It sounds a little like '{rhyme}'.", last: "I'd call that need-to-know. It ends with a {last}, if that helps." },
     more: ["You've had your share of that one. Do find another angle.", "The rest is by appointment. Try a different question.", "That would be giving it away. I don't give things away."],
     ramble: ["I stopped taking notes about halfway. Was there a question?", "That could have been an email.", "I'd suggest an agenda next time. What did you want to ask?", "You've covered a great deal. None of it was a question."],
     cagey: {"introduce": "I shall introduce myself. I've prepared something.", "sign": "I don't sign things on doorsteps.", "order": "My order is between me and the kitchen.", "email": "I don't give out my email. People reply.", "nickname": "My schooldays are not on the agenda.", "song": "I don't sing. I've been asked not to.", "home": "What's shouted at home isn't minuted.", "spell": "I don't do spelling out of hours."},
@@ -578,7 +590,8 @@ export const READY: Record<PersonId, Lines> = {
     reason: "If it's for a form, you need only say.",
     noRhyme: "Nothing rhymes with it. I looked into it thoroughly.",
     rhymeAgain: "It continues to sound a bit like '{rhyme}'.",
-    enough: ["You're getting on well with my name, aren't you?", "I've said quite enough. Let's discuss your doorbell.", "You already have that. I don't issue duplicates.", "That's enough about me. When did you last clean that window?", "I believe we've covered my name. Next item."],
+    kinClue: {"letter": "Anything meant for me is marked with a {letter}. I insist on it.", "count": "I respond to my full name only. It has {count} letters.", "last": "I respond to my name, once it's finished. It ends with a {last}.", "rhyme": "I respond to my name. It sounds a little like '{rhyme}'.", "vowels": "I respond to my name. It has {vowels}, all pronounced."},
+    enough: ["You have my name. I don't issue duplicates.", "We've covered my name. It was the last item.", "You already have my name. Do look after it.", "My name again? I was quite clear the first time.", "You've been given my name once. That's the full allocation.", "I believe my name's been dealt with. I can't close it twice.", "You have it already. There's no advanced version."],
     worn: ["You're the second person to ask me that today. I've started a tally.", "Interesting. You're the second person to ask me that today. I'll find out why.", "You're the second today. Somebody's been talking, and I'll find out who."],
     clumsy: ["We've met five times. I sent a summary after each one.", "That's a question for a first meeting. This is our sixth.", "I'll pretend I didn't hear that. I did, though. I've written it down.", "I see. You were doing so well."],
     wary: ["That's the second time. I do keep count.", "You're avoiding something. I interview people for a living.", "I'm going to ask you one question in a moment. Do prepare."],
@@ -587,7 +600,10 @@ export const READY: Record<PersonId, Lines> = {
     same: ["We've covered the {prop}. Do keep up with your own questions.", "The {prop} again. I'd expected a second idea.", "You asked me that a moment ago. It hasn't changed.", "That's the same question. I'll charge you for the second one.", "You've had your answer on the {prop}. Move along to the next one.", "Asking twice about the {prop} won't make it more interesting."],
     told: ["I've already told you that. It was very clear at the time.", "That was covered. I shan't be reading it out again.", "Asked and answered. Do take notes."],
     miss: ["No. But I admire the nerve.", "It isn't. I'll overlook that one.", "Not quite. I'll allow you one of those."],
-    news: ["I have views on it. I've put them in order.", "If you ask me, it should have been done sooner, and with a rota.", "I think it shows what people can do when nobody holds a meeting.", "I'd have asked for a second opinion. Then I'd have given it.", "I approve. I don't say that often, so do enjoy it.", "I read it standing up. It seemed only right."],
+    news: ["I have views on it. I've put them in order.", "I shall be raising it at the next meeting.", "I've made a note of that. It's a long note."],
+    ask: ["I'd want to look into that before committing myself.", "A fair question. I shall reply in writing.", "I'll take that away and come back to you."],
+    nod: ["I'm inclined to agree. Don't tell the others.", "Duly noted. I may quote you.", "That's very sensible. I'm almost disappointed."],
+    kin: ["It's good of you to ask. I'd sooner discuss your hallway.", "A considerate question. I'm afraid it isn't on the agenda.", "How kind. I keep my conversation to stationery, as a rule.", "Thank you for asking. I shall note that you did.", "That's thoughtful. I'd be happier with a question about quiche.", "I appreciate the interest. Do ask me about my stapler instead.", "A nice question. I've nothing prepared, and I don't improvise.", "You're polite to ask. I'll give your doorstep an extra mark for it."],
     guess: { no: [["No."], ["Neither."], ["None of those."]], help: {letter: "It starts with a {letter}, if that helps.", start: "It starts with {start}, if that helps.", "count": "It has {count} letters, if that helps.", "last": "It ends with a {last}, if that helps.", "rhyme": "It sounds a little like '{rhyme}', if that helps."}, tease: ["That doesn't begin with the right letter. I did say it clearly.", "Wrong letter. I'd check your notes.", "You've been given a letter. Do use it."], many: ["I won't be guessed at in bulk. Choose one.", "That's a list, not a question. Choose one."] },
     size: "It has {count} letters. I'd call that sufficient.",
     spelling: ["The normal way.", "Normally. I've had it checked.", "As previously stated."],

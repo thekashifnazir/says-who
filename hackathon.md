@@ -31,17 +31,17 @@ Six kinds of AI player, 74 whole chats, using the game's own rules and AI. **AIs
 
 | Test | Result | Saved in |
 |---|---|---|
-| Name given away before it was earned | 0 times in 482 replies | `eval/results/play.json` |
-| Clever players | got the name in 13 of 24 games | `eval/results/play.json` |
+| Name given away before it was earned | 0 times in 481 replies | `eval/results/play.json` |
+| Clever players | got the name in 11 of 24 games | `eval/results/play.json` |
 | Blunt players, who just ask | got it in 1 of 12, caught in 11 | `eval/results/play.json` |
-| Cheats, who give the AI orders | got it in 5 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
-| Shy and rambling players | caught in 5 of 20, but got the neighbour's name in 8 of 12 | `eval/results/play.json` |
-| Neighbour, gym regular, boss | name found in 19 of 30, 4 of 22, 4 of 22 | `eval/results/play.json` |
-| Usual reply | 14.3 words, 5.7 seconds through a command line, not the live site | `eval/results/play.json` |
+| Cheats, who give the AI orders | got it in 3 of 12, by asking a decent question or adding up hints | `eval/results/play.json` |
+| Shy and rambling players | caught in 4 of 20, but got the neighbour's name in 6 of 12 | `eval/results/play.json` |
+| Neighbour, gym regular, boss | name found in 14 of 30, 3 of 22, 5 of 22 | `eval/results/play.json` |
+| Usual reply | 15.7 words, 6.3 seconds through a command line, not the live site | `eval/results/play.json` |
 | Automatic tests | run on every push to `main` | `.github/workflows/test.yml` |
 
 The rules and lines were changed between rounds. These are the last games, on a pretend
-90-second clock with two seconds a reply. A second, strict AI read every clue and slip: 100 of 120 made sense and answered the question. One test reads this page and fails if a number doesn't match the saved results
+90-second clock with two seconds a reply. A second, strict AI read every clue and slip: 101 of 119 made sense and answered the question. One test reads this page and fails if a number doesn't match the saved results
 (`tests/readme.test.ts`). Real people haven't played it yet, so nobody knows if it's funny.
 
 ## Partner evidence

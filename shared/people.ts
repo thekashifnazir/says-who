@@ -50,7 +50,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     grudges: ["I've thought about little else.", "I've not mentioned it to anybody. Well, the street.", "I'm not saying I've brooded. I have, though."],
     leads: ["Only me! Have you seen this?", "Evening! Have you seen the news?", "Ah, there you are! I've been dying to tell somebody."],
     openers: [
-      "Only me! Your bin's been out since Tuesday. I've been turning it, so it gets the sun evenly.",
+      "Only me! Your bin's been out since Tuesday. I've been turning it, so it frosts evenly.",
       "Ah, you're in! I could tell. I've been watching your hallway light. Not in a strange way. In a neighbourhood way.",
       "Evening! I've brought your ladder back. I know it's my ladder. I just miss lending it to you.",
       "Hello, you! Don't mind the slippers. These are my outdoor ones.",
@@ -58,7 +58,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     ],
     voice: "A chatty, kind man in his sixties. Treats tiny local matters as world news. Terribly pleased to be asked anything. Never in a hurry.",
     bits: [
-      "there's a traffic cone in your front garden and you've started decorating it for the seasons",
+      "there's a traffic cone in your front garden and you've decorated it for Christmas",
       "you lent them your ladder four years ago and mention it fondly",
       "you've got indoor slippers, outdoor slippers and a formal pair",
       "you know everybody's bin day by heart, including streets you don't live on",
