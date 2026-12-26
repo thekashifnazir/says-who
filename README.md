@@ -8,28 +8,32 @@ _Built for Build Break, December 2026_
 
 ![Convex](https://img.shields.io/badge/runs_on-Convex-ee342f)
 ![AssemblyAI](https://img.shields.io/badge/hears_you-AssemblyAI-2742a6)
+![ElevenLabs](https://img.shields.io/badge/speaks-ElevenLabs-14213d)
 ![Firecrawl](https://img.shields.io/badge/finds_small_talk-Firecrawl-ff6f57)
+![Supermemory](https://img.shields.io/badge/picks_the_gossip-Supermemory-c79200)
 ![Sentry](https://img.shields.io/badge/watched_by-Sentry-362d59)
 [![Tests](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml/badge.svg)](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-4c9a2a)
 
-[**Play it**](https://enchanted-avocet-117.eu-west-1.convex.site) · [**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
+### [▶ Play it](https://enchanted-avocet-117.eu-west-1.convex.site)
+
+[**How it works**](#how) · [**Results**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
 
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. A front door with a button, Answer the door. The neighbour in a paper crown, giving his name away as he answers a question. The same man covered in green gunge after being called Kevin. And his Christmas card, signed Love from Kevin, apparently, with Kevin crossed out."></a>
+  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Four moments on a phone. The front door, with KNOCK KNOCK! across it and three people to choose from. The neighbour letting out that he’s Winston, one eyebrow up, because that’s three questions in a row. The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Winston."></a>
   <br>
-  <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Answer the door</b></a>. No sign-up, and you can type instead of talking.</sub>
+  <sub>▶ <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><b>Answer the door</b></a>. No sign-up. Talk, or type if you’d rather. They answer out loud.</sub>
 </p>
 
-> **In 30 seconds.** You’ve chatted to your neighbour for six years and you’ve forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get the name out of him without admitting it.** Ask something clever and he lets it slip. Ask “what’s your name again?” and he gets suspicious. Then it’s “This is…”, and you have to say something. Either way he sends you a Christmas card, signed with whatever you called him.
+> **In 30 seconds.** You’ve chatted to your neighbour for six years and forgotten his name. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get his name without admitting it.** Then it’s “This is…”, and you have to say something. Either way you get a Christmas card, signed with whatever you called him.
 
 | **0** names given away | **11** of 24 | **1** of 12 | **15.7** words |
 |:---:|:---:|:---:|:---:|
 | before they were earned<br><sub>in 481 replies</sub> | clever players got the name<br><sub>AIs, told to be sneaky</sub> | blunt players got it<br><sub>AIs, told to just ask</sub> | in a usual reply<br><sub>29 at most</sub> |
 
-<sub>AIs played all 74 of these games. Real people haven’t played it yet. Full tables in <a href="#results">Results</a>.</sub>
+<sub>AIs played all 74 of these games. Hardly any real people have played it: one so far, and he made it. <a href="#results">Full results</a>.</sub>
 
 > 💡 Every section opens with a one-line answer. Click any ▸ line for the detail.
 
@@ -37,11 +41,14 @@ _Built for Build Break, December 2026_
 
 | Do this | You’ll see |
 |---|---|
-| [Answer the door](https://enchanted-avocet-117.eu-west-1.convex.site) | Ask what’s on his parcel label and you’ll get a clue. Then try something else, like what the pub team used to shout |
-| Ask “How’s it spelt?” | It won’t help, unless you say what it’s for |
-| Ask three clever questions in a row, or two at the boss’s | You still get your clue, but an eyebrow goes up. A bit of real chat in between keeps it down |
+| [Answer the door](https://enchanted-avocet-117.eu-west-1.convex.site) | Ask what’s on his parcel label, and a clue goes on your notepad |
+| Tap “Stuck?” | An idea, like “Where’s his name written down?”, not a question to copy |
+| Ask three clever questions in a row, or two at the boss’s | You still get your clue, but an eyebrow goes up |
+| Chat about today’s paper | The eyebrow comes back down |
 | Get it wrong on purpose | Green gunge, then a card from somebody who isn’t called that |
-| [Play a friend](https://enchanted-avocet-117.eu-west-1.convex.site/friend) | They’re the neighbour, on their own phone, with a secret name to keep. Two browsers will do |
+| [Play a friend](https://enchanted-avocet-117.eu-west-1.convex.site/friend) | They hide the name, on their own phone. Two browsers will do |
+
+There’s a [comic of how it works](https://enchanted-avocet-117.eu-west-1.convex.site/how) and a page on [how it’s built](https://enchanted-avocet-117.eu-west-1.convex.site/built).
 
 ### Contents
 
@@ -61,19 +68,33 @@ _Built for Build Break, December 2026_
 | Part | What happens |
 |---|---|
 | **They knock** | The door opens and they talk first. Your partner starts up the path |
-| **You chat** | Hold the button and talk, or type. You’ve got about 90 seconds, unless your partner drops the shopping |
-| **A clever question** | You get a clue for your notepad: the first letter, how long it is, what it sounds like. Ask a few different ones and the name slips out |
+| **You chat** | Hold the button and talk, or type. You’ve got about 90 seconds |
+| **A clever question** | If the honest answer has their name in it, it’s a good one, however daft. It usually earns a clue: a letter, how long it is, what it sounds like |
+| **A few more** | They let the name slip, sometimes after stopping halfway through it |
 | **A clumsy one** | An eyebrow goes up. Three and it’s “You don’t know my name, do you?”, and it’s over |
 | **“This is…”** | You get 15 seconds to say a name. Right, and you’re friends for life. Wrong, and there’s gunge |
 | **The card** | It goes on your mantelpiece, and you can share it as a picture |
 
-**Three people, each harder.** Your neighbour is chatty and lets things slip. The gym regular is enormous, sincere, and has just taken up reading. Your partner’s boss notices when you’re fishing.
+### Pick who’s knocking
 
-**They talk about you.** Get the neighbour’s name wrong, or go on about parcels, and the next one at your door may have heard. A trick they’ve been warned about costs you a go. Good gossip buys you a little slack.
+| Who | Colours | What they’re like |
+|---|---|---|
+| **Your neighbour** | Coral and blue | Chatty. Lets things slip. Start here |
+| **The gym regular** | Green and orange | Enormous, sincere, and just taken up reading |
+| **Your partner’s boss** | Purple and gold | Notices when you’re fishing |
 
-**Word gets round.** What worked on one person won’t work on the next.
+### Why no two games are the same
 
-**With a friend,** you send a link. They get a secret name and play the person at your door from their own phone. The clock starts when they knock. Anybody else with the link can watch.
+| What changes | How |
+|---|---|
+| **The name** | Not one you’ve had in your last few games |
+| **The clues** | They come out in a different order. In about half of games, they half say the name first |
+| **Your partner** | A new coat, hat and walk each time |
+| **The clock** | In up to two rounds in three, they’re held up or they hurry: 5 to 8 seconds either way |
+| **The gossip** | The three of them talk about you, so your best trick might not work twice |
+| **The paper** | Real, light stories from the day’s news. They’ll bring one up, and sometimes ask you something back |
+
+**With a friend,** you send a link. They get a secret name and play the person at your door. The clock starts when they turn up. Anybody else with the link can watch. In these games nobody’s words are read out.
 
 > Forgetting a name isn’t a new idea for a game. [What we found when we looked](docs/prior-art.md).
 
@@ -115,13 +136,36 @@ The attempts to cheat are in [`tests/game.test.ts`](tests/game.test.ts) and [`te
 
 <br>
 
-1. You hold the button. AssemblyAI turns what you say into words as you say it, and finishes when you let go.
+1. You hold the button. One microphone connection does the whole round, and nothing’s sent down it while the button’s up. AssemblyAI turns what you say into words as you say it, and finishes when you let go.
 2. Your line goes up at once. Convex passes the chat to Claude, with the name taken out.
 3. Claude says what sort of question it was, scores a trick from 1 to 3, and writes a reply.
-4. Code works out what you’ve earned. The neighbour gives in to a fair question. The boss wants a good one, and you’ll need more than one go.
-5. The reply’s checked, the name’s filled in if it’s allowed, and they say it out loud, in a voice made with ElevenLabs.
+4. Code works out what you’ve earned. The neighbour gives in to a fair question. The boss wants a good one. Nobody gives up the name on the first go.
+5. The reply’s checked, the name’s filled in if it’s allowed, and it goes on the screen. Then they say it.
 
 If Claude’s slow or down, there are lines written in advance for every kind of question, so there’s always somebody at the door ([`shared/ready.ts`](shared/ready.ts)).
+
+</details>
+
+<details>
+<summary><b>How they talk</b></summary>
+
+<br>
+
+- **Ready-written lines are recorded ahead,** a sentence at a time, with ElevenLabs’ `eleven_v4`. The game joins them up.
+- **New lines are made on the spot** with `eleven_v4_turbo`, in the same voice, and start on the first sentence that’s ready. They’re kept and reused, and go once nobody’s said them for a week.
+- **The words never wait for the voice.** They’re on the screen first.
+- **The mumble’s only a backup.** You’ll hear it if the voice can’t be made, or takes too long.
+
+It’s in [`convex/speech.ts`](convex/speech.ts), [`convex/lib/speech.ts`](convex/lib/speech.ts) and [`src/speak.ts`](src/speak.ts). The tests are in [`tests/speech.test.ts`](tests/speech.test.ts).
+
+</details>
+
+<details>
+<summary><b>How the clock moves without breaking</b></summary>
+
+<br>
+
+The end of the round is a job booked on the server. If your partner drops the shopping, a new one’s booked, and the old one finds it’s out of date and does nothing. It happens once a round at most, never while they’re thinking of an answer, and never near the end. [`tests/arrival.test.ts`](tests/arrival.test.ts) tries each way it could go wrong.
 
 </details>
 
@@ -133,13 +177,24 @@ If Claude’s slow or down, there are lines written in advance for every kind of
 
 | Tool | Its job | If it’s down | Where |
 |---|---|---|---|
-| [Convex](https://convex.dev) | Runs the game, keeps the name and the clock, joins two phones, counts what the whole street’s calling them, hosts the site | Nothing runs | `convex/` |
-| [AssemblyAI](https://www.assemblyai.com) | Turns your voice into words | ElevenLabs listens, or you type | [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
-| [Firecrawl](https://firecrawl.dev) | Brings today’s paper: a true, light story, with a photo of its page. Chat about it and they calm down | Lines from the last week, or spare ones | [`convex/news.ts`](convex/news.ts), [`convex/lib/outside.ts`](convex/lib/outside.ts) |
-| [Sentry](https://sentry.io) | Tells us when something breaks, and how long replies take. Never what you said | The game carries on | [`convex/alerts.ts`](convex/alerts.ts), [`src/main.tsx`](src/main.tsx) |
-| [Supermemory](https://supermemory.ai) | Optional. The three of them gossip about you. It picks which bit of gossip fits what you’ve just said, by meaning. It’s sent the same short sentences Convex keeps, with nothing you typed in them but a wrong name off our list. On the live site on 25 December 2026, nine searches out of nine answered, in 399 to 479 milliseconds. Notes are meant to be deleted after a week, but none’s a week old, so that hasn’t happened for real yet | A plain word match picks instead | [`convex/memory.ts`](convex/memory.ts) |
-| Claude | Plays the person at the door, and picks the small talk | Lines written in advance | [`shared/brain.ts`](shared/brain.ts), [`shared/smalltalk.ts`](shared/smalltalk.ts) |
-| [ElevenLabs](https://elevenlabs.io) | Gives the three of them their voices, and listens if AssemblyAI can’t | They mumble, and you type | [`convex/speech.ts`](convex/speech.ts), [`src/ears.ts`](src/ears.ts), [`convex/voice.ts`](convex/voice.ts) |
+| [Convex](https://convex.dev) | Runs the game, keeps the name and the clock, joins two phones, counts wrong names for the whole street, stores the voices, hosts the site | Nothing runs | `convex/` |
+| [AssemblyAI](https://www.assemblyai.com) | Turns your voice into words, as you talk | ElevenLabs listens, or you type | [`src/ears.ts`](src/ears.ts), [`src/listen.ts`](src/listen.ts) |
+| Claude | Plays the person at the door, and picks the small talk | Lines written in advance | [`shared/brain.ts`](shared/brain.ts) |
+| [ElevenLabs](https://elevenlabs.io) | Gives the three of them their voices, and it’s the backup microphone | They mumble, and the words are on the screen | [`convex/speech.ts`](convex/speech.ts) |
+| [Firecrawl](https://firecrawl.dev) | Finds today’s light news, and photographs each story’s real page | The last good day’s, up to a week old, or spare lines | [`convex/news.ts`](convex/news.ts) |
+| [Supermemory](https://supermemory.ai) | Picks the gossip that fits what you’ve just said, by meaning | A plain word match | [`convex/memory.ts`](convex/memory.ts) |
+| [Sentry](https://sentry.io) | Tells us when something breaks, and how long replies take. Never what you said | The game carries on | [`convex/alerts.ts`](convex/alerts.ts) |
+
+<details>
+<summary><b>What Supermemory’s sent, and whether it works</b></summary>
+
+<br>
+
+It’s sent the same short sentences Convex keeps about how a game went, plus what you say next, so it can find the one that fits. The notes have nothing you typed in them, except a wrong first name if it’s on our list of ordinary ones.
+
+We tried it on the live site on 25 December 2026. Nine searches out of nine answered, in 399 to 479 milliseconds. Notes are deleted after a week, but none’s been a week old yet, so that hasn’t happened for real.
+
+</details>
 
 <details>
 <summary><b>How the small talk stays light, and true</b></summary>
@@ -156,7 +211,7 @@ If a day gives fewer than three good lines, it uses the last good day’s, up to
 
 ## <a name="results"></a>4. 📊 How well it works
 
-**Being clever works, just asking mostly doesn’t, and the name never got out early.** AIs played, not people.
+**Being clever works about half the time, just asking mostly doesn’t, and the name never got out early.** AIs played, not people.
 
 Six kinds of AI player had 74 chats at the door with the game’s own rules and AI.
 
@@ -184,17 +239,27 @@ Six kinds of AI player had 74 chats at the door with the game’s own rules and 
 - **It takes a few good questions.** The name never slips before the third good idea, at any door, and in about half of games he only says the start of it first. Before that you get clues, and you can always guess from those. Clever winners needed 3 to 5.
 - **A second AI read every clue and slip,** and was told to be strict. It said 101 of 119 made sense and answered the question. The other 18 were muddled, or answered a slightly different question.
 - **It’s kindest at the first door.** Once you’ve got a clue, a fair wrong guess earns the next one from the neighbour, now and then from the gym regular, and never from the boss. The shy and rambling ones got the neighbour’s name in 6 of 12 games. The gym regular and the boss caught them in 4 of 8. Overall they were caught in 4 of 20 games.
-- **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. We also told the AI players to ask shorter questions, more like a person at a door. These are the last games we ran. The AI players could see what you’d see: today’s paper, and the notepad saying when somebody’s wondering. It’s not a test on fresh ground.
+- **The rules were changed along the way.** We ran rounds of games, changed the rules and the lines, and ran more. It’s not a test on fresh ground.
+- **They’ve changed a little since, too.** After these games, more kinds of question started earning a clue, and the gym regular got new lines. The clock that moves came later as well.
 - **“Given away” means** their reply had the name in it when the rules hadn’t let it slip. There were 0 in 481 replies. If you ask well, or put the hints together, you’re meant to get it.
 - **The cheats who won** got there with decent questions and guesses in the end.
 - **24% of replies were lines written in advance,** used when the AI’s own line broke a rule or code already knew the answer. In some others we wrote the clue and the AI wrote the joke after it.
 - **We checked the chat by itself too.** Sixty lines of small talk, forty of them about real or saved news stories. The same strict AI said all 60 replies answered what was said, and that 53 made sense. [Every line](eval/results/chat.json), from [`eval/chat.ts`](eval/chat.ts).
 - **Replies usually took 6.3 seconds,** and 1 in 20 took 8.8 or more. That’s through a command line on one computer, not the live site.
-- **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The live site answers in one to two seconds. Nobody had been warned about a trick, or gossiped about.
+- **It was typed, on a pretend clock.** Each go cost the time it takes to say it, at two and a half words a second, plus two seconds for the reply, till 90 seconds were up. The AI players could see today’s paper, and the notepad saying when somebody’s wondering. Nobody had been warned about a trick, or gossiped about.
 
 [Every game, word for word](eval/results/play.json). The players are in [`eval/play.ts`](eval/play.ts).
 
 </details>
+
+### Other checks
+
+| Check | What it found |
+|---|---|
+| **Automatic tests** | Run on every push to `main`. One fails if a number on this page doesn’t match the saved games |
+| **[Revyl](https://www.revyl.com), on a simulated iPhone 18 Pro Max and Pixel 7** | The results slid over his face, and shadows turned the picture dark on the iPhone. Both fixed. [Before](docs/media/results-before.webp) and [after](docs/media/results-after.webp) |
+| **AI judges** | One good question used to give the whole name away, and nobody noticed the news. Now there are clues first, and a paper to read |
+| **Real people** | One so far, Kashif Nazir, who made it |
 
 ---
 
@@ -209,20 +274,21 @@ npm run dev        # second terminal
 npm test
 ```
 
-An Anthropic key brings them to life. The keys are listed in [`.env.example`](.env.example), and putting it online is in [`docs/going-live.md`](docs/going-live.md).
+An Anthropic key brings them to life, and an ElevenLabs one gives them their voices. The keys are listed in [`.env.example`](.env.example), and putting it online is in [`docs/going-live.md`](docs/going-live.md).
 
 ---
 
 ## <a name="limits"></a>6. 🚧 Known limits
 
-- **It hasn’t been played by real people yet.** AIs have played it, and that can’t tell us if it’s funny.
-- **It’s probably too hard on people who hesitate or ramble.** The shy AI players mostly got caught.
+- **Hardly any real people have played it.** One so far, and he made it. AIs can’t tell us if it’s funny.
+- **Revyl’s phones are simulated.** That isn’t the same as a phone in somebody’s hand.
+- **It’s hard on people who ramble.** Those AI players ended up with a wrong name in 8 of 10 games.
 - **The jokes are written by an AI on the spot,** so now and then one won’t land.
 - **Real names can be misheard.** It’s forgiving about spelling, but it won’t catch everything.
-- **There’s a limit on games each day,** because it runs on free plans and credits.
+- **There’s a limit on games each day,** so nobody can use up everybody’s turns.
 - **English only,** and the jokes are very British.
-- **Chats, cards and links last about a week.** Then they’re deleted.
+- **Chats, cards and links last about a week.** Then they’re deleted. The recordings of ready-written lines stay.
 
 ---
 
-Made by [Kashif Nazir](https://kashifnazir.com). The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Credits](CREDITS.md) · [Licence](LICENSE) · [Build log](hackathon.md)
+Made by [Kashif Nazir](https://kashifnazir.com). The code is AI-generated under his direction. [Prior art](docs/prior-art.md) · [Credits](CREDITS.md) · [Security](SECURITY.md) · [Licence](LICENSE) · [Build log](hackathon.md)
