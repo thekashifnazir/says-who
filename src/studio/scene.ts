@@ -11,7 +11,7 @@ import { sfx } from "./sfx";
 import { street, type Lights } from "./street";
 import { blob, box, CORAL, ease, flat, INK, pixel, put, shadowsWork, SKY, toy, WHITE, YELLOW } from "./toys";
 
-export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean };
+export type Cue = { person: PersonId; open: boolean; mood: Mood; talking: boolean; listening: boolean; suspicion: number; partner: number; ending: Ending | null; /** They've got the paper up. */ reading?: boolean; /** What they've turned up with: see props.ts. */ tonight?: string | null };
 export type Doorstep = { cue: (c: Cue) => void; look: (x: number, y: number) => void; resize: () => void; run: (on: boolean) => void; dispose: () => void; stats: () => { fps: number; ratio: number; calls: number; triangles: number } };
 /** How long they stare before the gunge comes, in seconds. */
 export const STARE = 2.3;
@@ -52,7 +52,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
   // What the frosted glass sees: the same view, very small.
   const blur = new T.WebGLRenderTarget(64, 64, { type: T.HalfFloatType });
   let out: ReturnType<typeof street> | null = null, inside: ReturnType<typeof hall> | null = null, lights: Lights[] = [];
-  let who = new Person(first.person);
+  let who = new Person(first.person); who.bring(first.tonight ?? null);
   const partner = new Partner(), gunge = new Gunge();
   scene.add(who.group, partner.group, gunge.mesh);
   // No real shadows on this phone? A soft patch on the snow by them, and one by the gnome.
@@ -235,6 +235,7 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     cue(c) {
       const was = cue; cue = c;
       if (c.person !== who.id) { scene.remove(who.group); bin(who.group); who = new Person(c.person); raps = 0; scene.add(who.group); build(); cam.set = false; settle(); } // their own hall comes with them
+      who.bring(c.tonight ?? null);
       if (!shown && c.open !== was.open) { opened = c.open ? 99 : 0; hinge = c.open ? 1 : 0; cam.set = false; inside!.snap(); } // the still picture has already changed
       else if (c.open !== was.open) { opened = 0; if (c.open) { if (!still) sfx.open(); } else { heard = 0; partner.reset(); squeaked = false; } }
       if (c.suspicion < was.suspicion && c.open && was.open && !c.ending && c.person === was.person) sigh();

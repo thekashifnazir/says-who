@@ -3,7 +3,7 @@ import type { CardView } from "../shared/game";
 import { PEOPLE } from "../shared/people";
 import { toSpare } from "./best";
 import { inked, paint, parts, TALL, WIDE } from "./card";
-import { FRONTS } from "./cardart";
+import { FRONTS } from "../shared/fronts";
 import "./mantelpiece.css";
 
 const LEAN = [-2.2, 1.6, -0.8, 2.4, -1.5, 0.9];
@@ -17,12 +17,12 @@ export function label(card: CardView): string {
 
 function Picture({ card, size }: { card: CardView; size: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { code, message, how, name, called, person, asked } = card;
+  const { code, message, how, name, called, person, front, pause, asked } = card;
   useEffect(() => {
     let gone = false;
     void inked().then(() => { if (!gone && ref.current) paint(ref.current, card, size); });
     return () => { gone = true; };
-  }, [code, message, how, name, called, person, asked, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [code, message, how, name, called, person, front, pause, asked, size]); // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} width={WIDE * size} height={TALL * size} aria-hidden="true" />;
 }
 
@@ -91,7 +91,7 @@ export function Mantelpiece({ cards }: { cards: CardView[] }) {
       <dialog ref={box} className="bigcard" aria-label="A Christmas card" onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         {open && (
           <div>
-            <div role="img" aria-label={`${FRONTS[open.person].says}. ${label(open)}`}><Picture card={open} size={1} /></div>
+            <div role="img" aria-label={`${(FRONTS[open.person][open.front ?? 0] ?? FRONTS[open.person][0]!).says}. ${label(open)}`}><Picture card={open} size={1} /></div>
             <button type="button" className="btn main" onClick={() => box.current?.close()}>Put it back</button>
           </div>
         )}

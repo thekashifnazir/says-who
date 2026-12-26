@@ -44,6 +44,16 @@ it("fits every card everybody can send, with their longest names", () => {
   }
 });
 
+it("has room for the message, the right name, the pause and what they asked, all at once, whichever front it's on", () => {
+  for (const id of ORDER) for (const how of ["right", "wrong", "silent"] as const) for (const message of PEOPLE[id].cards[how]) for (const name of PEOPLE[id].names) {
+    const called = how === "wrong" ? "Bartholomew" : how === "right" ? name : null;
+    const words = check({ ...card(message.replaceAll("{name}", name).replaceAll("{called}", called ?? ""), how, name, called), pause: 9, person: id, asked: "If I got you a tattoo of yourself, what would it say underneath, then?" } as ReturnType<typeof card>);
+    expect(words.at(-1)!.part).toBe("under");
+    expect(words.map((w) => w.text).join(" ")).toContain("After a 9 second pause.");
+    expect(Math.min(...words.map((w) => w.size)), message).toBeGreaterThan(24); // still big enough to read on a phone
+  }
+});
+
 it("fits very long and very silly ones", () => {
   check(card(`${"I have been your neighbour for six years and here we are again. ".repeat(8)}Love from Geraldine`, "right", "Geraldine"));
   check(card(`${"W".repeat(200)}. Love from ${"a".repeat(90)}, apparently`, "wrong", "Siobhan", "a".repeat(90)));

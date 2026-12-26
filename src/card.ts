@@ -2,7 +2,8 @@ import { TITLE } from "../shared/title";
 import type { CardView } from "../shared/game";
 import { underIt } from "../shared/asked";
 import { pauseNote } from "../shared/met";
-import { FRONTS, INK } from "./cardart";
+import { FRONTS } from "../shared/fronts";
+import { FIRST, INK } from "./cardart";
 
 export const WIDE = 1080, TALL = 1350;
 const SERIF = '"Source Serif 4 Variable", "Source Serif 4", Georgia, serif', DISPLAY = '"Bagel Fat One", sans-serif', PLAIN = '"Bricolage Grotesque Variable", system-ui, sans-serif';
@@ -85,7 +86,7 @@ export function layout(card: Written, measure: Measure): Word[] {
     const down = n.tall ? under + n.tall + 6 * scale : under, p = block(pause ? [{ text: pause, crossed: false }] : [], "pause", 46 * scale, 1, down);
     const far = p.tall ? down + p.tall : n.tall ? under + n.tall : under - 14 * scale;
     // What they asked goes last, like a PS.
-    const q = block(tokens(asked, ""), "asked", 50 * scale, 1.12, far + 26 * scale), o = block(tokens(ours, ""), "under", 40 * scale, 1.1, far + 26 * scale + q.tall);
+    const q = block(tokens(asked, ""), "asked", 52 * scale, 1.12, far + 26 * scale), o = block(tokens(ours, ""), "under", 46 * scale, 1.1, far + 26 * scale + q.tall);
     return { words: [a, b, n, p, q, o].flatMap((x) => x.words), tall: q.tall ? far + 26 * scale + q.tall + o.tall : far, wide: Math.max(...[a, b, n, p, q, o].map((x) => x.wide)) };
   };
   let best = all(1.24, 99);
@@ -97,8 +98,9 @@ export function layout(card: Written, measure: Measure): Word[] {
 
 const font = (part: keyof typeof THICK, size: number) => `${THICK[part]} ${size}px ${SERIF}`;
 
-/** Fonts have to be here before a canvas can use them. */
-export const inked = () => Promise.all([font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))).catch(() => {});
+let drawn: typeof import("./cardmore").DRAW | null = null;
+/** Fonts have to be here before a canvas can use them, and so do the rest of the pictures. */
+export const inked = () => Promise.all([import("./cardmore").then((m) => { drawn = m.DRAW; }), ...[font("message", 60), font("signature", 60), `400 60px ${DISPLAY}`, `600 23px ${PLAIN}`].map((f) => document.fonts.load(f, "Love, ’…"))]).catch(() => {});
 
 export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   canvas.width = WIDE * size;
@@ -108,8 +110,8 @@ export function paint(canvas: HTMLCanvasElement, card: CardView, size = 1) {
   c.scale(size, size);
   c.fillStyle = "#fff";
   c.fillRect(0, 0, WIDE, TALL);
-  const front = FRONTS[card.person];
-  front.draw(c, card.how);
+  const picture = drawn?.[card.person][card.front ?? 0], front = FRONTS[card.person][picture ? (card.front ?? 0) : 0]!; // if the others won't load, there's always the first
+  (picture ?? FIRST[card.person])(c, card.how);
 
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
   let big = 132;

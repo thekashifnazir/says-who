@@ -5,6 +5,7 @@ import type { Ending, Mood, PersonId } from "../../shared/game";
 import { babble, Face, LOOKS, type Look, type LookName, type Surf } from "./face";
 import { GUNGE } from "./gunge";
 import { newMove, Restless, WAYS, type Move, type Room } from "./moves";
+import { dress } from "./props";
 import { ball, box, CORAL, ease, flat, frontOf, INK, part, print, put, SKY, squircle, toy, WHITE, words, YELLOW } from "./toys";
 
 /* ---------------- arms ---------------- */
@@ -12,7 +13,7 @@ const KNUCKLE = new T.CapsuleGeometry(0.075, 0.5, 3, 6);
 const HAND = ball(1, 20);
 class Limb {
   hand = new T.Group();
-  private a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
+  /** Shoulder to elbow. */ readonly a: T.Mesh; private b: T.Mesh; private cuff: T.Mesh;
   private up = new T.Vector3(0, 1, 0); private d = new T.Vector3(); private e = new T.Vector3(); private elbow = new T.Vector3();
   private long: number;
   constructor(parent: T.Object3D, o: { sleeve: number; skin: number; cuff: number; thick: number; fist: number }, private from: T.Vector3) {
@@ -79,6 +80,7 @@ type Looks = {
   /** What they do with their hands when they're making a point, and when they've remembered whose parcel it is. */
   chat: Pose; clutch: Pose; headY: number;
   /** Gets flattened on the glass. */ nose: T.Object3D;
+  /** The one thing that can be left at home, if they've brought something better. */ spare?: T.Object3D;
   extra?: (t: number, dt: number, s: Now, m: Move) => void;
 };
 export type Now = { mood: Mood; suspicion: number; talking: boolean; listening: boolean; ending: Ending | null; since: number; closed: boolean; still: boolean; pointer: [number, number]; partner: number; naming?: "" | "ask" | "wait" | "stare";
@@ -186,9 +188,9 @@ function gym(): Looks {
   shaker.add(part(new T.CylinderGeometry(0.25, 0.21, 0.66, 28), 0xeef3ff), put(part(new T.CylinderGeometry(0.256, 0.225, 0.36, 28), 0xffb3c8, { line: "none" }), 0, -0.13, 0));
   shaker.add(put(part(new T.CylinderGeometry(0.27, 0.27, 0.16, 28), CORAL), 0, 0.38, 0), put(part(new T.CylinderGeometry(0.09, 0.11, 0.14, 16), CORAL, { line: "thin" }), 0.09, 0.5, 0));
   hold(arms[1], shaker, 0, 0.18, 0.2);
-  return { torso, head, face, arms, nose, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
+  return { torso, head, face, arms, nose, spare: bell, headY: 2.98, rest: { lx: -0.62, ly: 0.6, lz: 1.02, rx: 1.0, ry: 1.12, rz: 0.92 }, chat: { lx: -0.64, ly: 0.8, lz: 1.02, rx: 1.08, ry: 1.42, rz: 0.9 }, clutch: { lx: -0.35, ly: 1.0, lz: 1.05, rx: 0.42, ry: 0.95, rz: 1.05 },
     extra: (t, _dt, s, m) => { // can't stop training
-      const busy = s.still || s.ending || s.closed || s.mood === "suspicious" ? 0 : 1 - m.lk;
+      const busy = s.still || s.ending || s.closed || !bell.visible || s.mood === "suspicious" ? 0 : 1 - m.lk;
       arms[0].hand.position.y += busy * Math.max(0, Math.sin(t * 3.1)) * 0.42; arms[0].hand.position.z -= busy * Math.max(0, Math.sin(t * 3.1)) * 0.12;
       shaker.rotation.z = busy * (Math.sin(t * 0.7) > 0.6 ? Math.sin(t * 30) * 0.16 : 0) - (s.ending === "wrong" ? Math.min(1.4, s.since * 0.6) : 0);
     } };
@@ -304,6 +306,15 @@ export class Person {
     const goo = toy(GUNGE, { rim: 0.9, glow: 0.12 });
     for (const [x, y, w, h] of [[-0.5, -0.24, 0.15, 0.12], [-0.53, -0.38, 0.055, 0.13], [0.55, -0.32, 0.08, 0.07]] as const) { const m = part(squircle(w, h, 0.06, 2.1), goo, { line: "thin", cast: false }); m.visible = false; l.head.add(put(m, x, y, 0.66 * Math.sqrt(Math.max(0.1, 1 - x * x)))); this.flecks.push(m); }
   }
+  private dressed = { instead: false, up: 0, undo: () => {} }; private tonight: string | null = null;
+  /** What they've brought with them tonight. */
+  bring(tonight: string | null) {
+    if (tonight === this.tonight) return;
+    this.tonight = tonight; this.dressed.undo();
+    const { torso, head, arms, spare } = this.l;
+    this.dressed = dress({ torso, head, left: arms[0].hand, right: arms[1].hand, sleeve: arms[1].a }, tonight);
+    if (spare) spare.visible = !this.dressed.instead;
+  }
   fleck(k: number) { for (const [i, m] of this.flecks.entries()) { m.visible = k > 0; if (i === 1) m.scale.y = 0.3 + k; } }
 
   update(t: number, dt: number, s: Now) {
@@ -312,6 +323,7 @@ export class Person {
     const m = still ? CALM : this.restless.step(dt, s), way = WAYS[this.id], sway = still || ending ? 1 : way.sway, loud = still || ending ? 1 : way.loud * (s.mood === "proud" || s.mood === "suspicious" ? 1.35 : 1);
     let gx = s.pointer[0] * 0.35, gy = s.pointer[1] * 0.25, talk = 0, quick = 9;
     wear(look, LOOKS[s.mood as LookName]); Object.assign(want, l.rest);
+    if (this.id === "boss") want.ry += this.dressed.up; else want.ly += this.dressed.up;
     b.x = w(0.8) * 0.045 * sway; b.y = w(1.9) * 0.018; b.z = doubt * 0.8; b.yaw = w(0.5) * 0.05 * sway; b.roll = w(0.8) * -0.015 * sway; b.pitch = doubt * 0.09; b.hy = b.hx = 0; b.hz = w(1.1) * 0.02 * sway;
     // One: a single eyebrow goes up. Two: the eyes narrow and they lean in. Three: more of both.
     if (wonder && doubt === 0 && s.mood !== "suspicious") { look.happy = look.tilt = look.mouth = 0; look.brow = 0.05; look.cock = 1; look.smile = Math.min(look.smile, 0.25); look.width = Math.min(look.width, 0.8); }
