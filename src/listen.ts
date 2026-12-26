@@ -126,6 +126,8 @@ export async function warm(): Promise<void> {
   rest();
   await readyMic().catch(() => {});
 }
+/** Did they let us have it? A browser that won't say what it's been told can still be asked this. */
+export const worked = async () => Boolean((await mic?.catch(() => null))?.working());
 
 /** Lets go of the microphone and the connection. Call it when the talking's over. */
 export function cool() {

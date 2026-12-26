@@ -175,6 +175,8 @@ export function createDoorstep(canvas: HTMLCanvasElement, first: Cue, still: boo
     const [fx, fy] = faceAt(p, W, H, !shut);
     if (Math.abs(fx - faceX) + Math.abs(fy - faceY) > 1) { faceX = fx; faceY = fy; onFace(fx, fy); }
 
+    at.copy(partner.group.position); at.y += 4.35; at.project(camera); coming.head.x = shut ? 0 : ((at.x + 1) / 2) * W; coming.head.y = ((1 - at.y) / 2) * H;
+
     wiping = Math.min(1, wiping + dt / WIPE);
     const goo = ending === "wrong" ? since - stare : wiping < 1 ? 5 : -1;
     if (goo > 0.12 && !landed) { landed = true; sfx.splat(); }

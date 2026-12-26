@@ -8,10 +8,13 @@
 .learn .opening span { font-size: 1.12rem; animation: say 0.45s 1.8s both; }
 .learn.at-door .press { animation: say 0.4s 2.6s both; }
 @keyframes say { from { opacity: 0; translate: 0 0.5rem; } }
-.there { position: absolute; translate: -50% -100%; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.8rem; padding: 0.1rem 0.6rem 0.15rem; font-weight: 700; font-size: 0.95rem; white-space: nowrap; animation: say 0.4s 1.8s both; }
-.there::after { content: ""; position: absolute; left: calc(50% - 0.4rem); bottom: -0.5rem; width: 0.65rem; height: 0.65rem; background: inherit; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; }
+/* It can hang off the edge, but it mustn't make the page any wider. */
+.out-there { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.there { position: absolute; left: 0; top: 0; margin: 0; width: 0; }
+.there span { position: absolute; bottom: 0.7rem; left: 0; translate: -50% 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.8rem; padding: 0.1rem 0.6rem 0.15rem; font-weight: 700; font-size: 0.95rem; white-space: nowrap; animation: pop-in 0.4s 1.8s both; }
+.there span::after { content: ""; position: absolute; left: calc(50% - 0.4rem); bottom: -0.5rem; width: 0.65rem; height: 0.65rem; background: inherit; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; }
+@keyframes pop-in { from { opacity: 0; scale: 0.5; } }
 .learn .this { margin-bottom: 0.2rem; }
-.learn .turn { font-size: 2.6rem; line-height: 1; }
 .learn .huge { width: 100%; font-size: 1.6rem; white-space: nowrap; }
 .learn .press { white-space: normal; text-wrap: balance; background: var(--paper); color: var(--ink); }
 /* What's just turned up, and an arrow that can't be missed. */
@@ -20,6 +23,7 @@
 @keyframes arrive { from { scale: 0.4; opacity: 0; } }
 @keyframes nudge { to { translate: 0.5rem 0; } }
 .learn .talk { max-width: none; }
+.learn .look-here .btn { background: var(--main); }
 /* Small, because it's the button above they're for. */
 .or { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 0.7rem; background: var(--panel); color: var(--on-panel); border: 3px solid var(--ink); border-radius: 1rem; padding: 0.05rem 0.9rem; font-size: 0.98rem; }
 .or button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0 0.2rem; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
@@ -32,5 +36,5 @@
 /* The keyboard's up, so it's what to do, the box, and his face. */
 :is([data-room="low"], [data-room="tiny"]) .learn .or { display: none; }
 :is([data-room="low"], [data-room="tiny"]) .learn .tip { font-size: 0.95rem; padding: 0.25rem 0.6rem 0.35rem; }
-@media (prefers-reduced-motion: reduce) { .learn .tip, .learn .look-here, .learn .look-here::after, .learn .opening span, .learn.at-door .press, .there { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .learn .tip, .learn .look-here, .learn .look-here::after, .learn .opening span, .learn.at-door .press, .there span { animation: none; } }
 .learn .aim { width: fit-content; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.8rem; padding: 0.15rem 0.7rem 0.2rem; font-weight: 700; }

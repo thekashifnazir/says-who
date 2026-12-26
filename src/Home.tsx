@@ -11,6 +11,7 @@ import { fresh, hasPlayed, isNew, playerKey } from "./keys";
 import { Pair } from "./icons";
 import { useMusic } from "./music";
 import { inTime, TooSlow } from "./patience";
+import { ready } from "./ready";
 import { CLOSED, WHO, type Go } from "./types";
 import { WhoPicker } from "./WhoPicker";
 
@@ -23,6 +24,7 @@ export function useStart(go: Go) {
   const start = useMutation(api.games.start), leave = useMutation(api.games.leave), job = useJob(), warm = useWarm(), tries = useRef(0);
   useEffect(() => () => { tries.current = -1; }, []);
   const answer = (person: Who, guest?: string) => void job.run(async () => {
+    if (!(await ready())) return; // sound and microphone, before their first door
     const mine = ++tries.current;
     await Promise.all([inTime(loadPlay()), warm()]); // the clock starts when they do, so be ready first
     const asked = start({ key: playerKey(), person, ...(guest ? { guest } : {}) }), enter = ({ code }: { code: string }) => { fresh.add(code); hasPlayed(); go(`/d/${code}`); };

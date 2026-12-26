@@ -46,7 +46,7 @@ export function tipOf({ step, asked, tried, blunt, nudge }: Lesson): string {
   switch (step) {
     case "door": return AIM;
     case "ask": return blunt ? "Too direct! Hold the button and ask about his parcel." : "Hold the button and talk to him.";
-    case "clue": return "A clue! When you know his name, press this.";
+    case "clue": return "A clue! That’ll do. Press “I know his name!”";
     case "guess": return tried.length ? `That’s what happens! It ${asked === "coach" ? "sounds like teeth" : tried.at(-1) === "Dave" ? "starts with K" : "sounds like teeth"}. Try again.` : "Hold the button and say his name.";
     case "right": return "New name this time, and you’ll need a few clues.";
   }
@@ -76,7 +76,7 @@ export function hears(now: Lesson, said: string): Lesson {
   // "What's the name on your parcel?" has the word in it, and it's exactly the idea.
   if (!direct && (onSomething(said) || SHOUTED.test(said))) return ask(now, onSomething(said) ? "parcel" : "coach");
   if ((direct || /\byour (first |real |full )?name\b/i.test(said)) && !now.blunt) return { ...now, blunt: true, missed: undefined, nudge: undefined, eyebrows: 1 };
-  if (now.missed || now.blunt) return { ...ask(now, "parcel"), nudge: "Say you asked about his parcel. A clue! Press this." };
+  if (now.missed || now.blunt) return { ...ask(now, "parcel"), nudge: "Say you asked about his parcel. Press “I know his name!”" };
   return { ...now, missed: true, nudge: "He’s chatty! Now ask what’s on his parcel." };
 }
 /** The line he's on. If he didn't follow you, he says so. */

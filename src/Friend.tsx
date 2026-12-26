@@ -1,3 +1,4 @@
+import { ready } from "./ready";
 import usePresence from "@convex-dev/presence/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -47,7 +48,7 @@ export function SendLink({ game, go }: { game: GameView; go: Go }) {
       <Top go={go} />
       <div className="pitch small"><h1 ref={title} tabIndex={-1}>Your friend’s forgotten your name.</h1><p>You’re {who.replace(/^your/, "their")}. You’ll get a secret name. Don’t give it away.</p></div>
       <div className="gap" />
-      <div className="knock"><Signal />{error}<button className="btn main huge" disabled={busy} onClick={() => void run(async () => { await warm(); await join({ code, key: playerKey() }); })}>{busy ? "Coming…" : "Knock on their door"}</button></div>
+      <div className="knock"><Signal />{error}<button className="btn main huge" disabled={busy} onClick={() => void run(async () => { if (!(await ready())) return; await warm(); await join({ code, key: playerKey() }); })}>{busy ? "Coming…" : "Knock on their door"}</button></div>
     </section>
   );
   return (
