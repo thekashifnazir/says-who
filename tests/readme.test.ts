@@ -8,7 +8,6 @@ type Game = { kind: string; person: string; how: string; name: string; slippedAt
 type Results = { games: number; replies: number; leaks: string[]; words: number; longest: number; prewritten: number; waitMiddle: number; waitSlow: number; transcripts: Game[] };
 const results = JSON.parse(readFileSync("eval/results/play.json", "utf8")) as Results;
 const games = results.transcripts;
-const count = (test: (g: Game) => boolean) => games.filter(test).length;
 const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
 it("the saved totals are the saved games", () => {
