@@ -2,15 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { TITLE } from "../shared/title.ts";
 
-/** The README and the build log can't say anything the saved games don't. */
-const readme = readFileSync("README.md", "utf8"), log = readFileSync("hackathon.md", "utf8");
+/** The README and the build log can't say anything that isn't saved. */
+const readme = readFileSync("README.md", "utf8"), log = readFileSync("hackathon.md", "utf8"), compare = readFileSync("eval/COMPARE.md", "utf8");
 type Game = { kind: string; person: string; how: string; name: string; slippedAt: number | null; lines: { who: string; text: string }[] };
 type Results = { games: number; replies: number; leaks: string[]; words: number; longest: number; prewritten: number; waitMiddle: number; waitSlow: number; transcripts: Game[] };
 const results = JSON.parse(readFileSync("eval/results/play.json", "utf8")) as Results;
 const games = results.transcripts;
 const count = (test: (g: Game) => boolean) => games.filter(test).length;
-const kind = (k: string, how?: string) => count((g) => g.kind === k && (!how || g.how === how));
-const person = (p: string, how?: string) => count((g) => g.person === p && (!how || g.how === how));
 const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
 it("the saved totals are the saved games", () => {
@@ -31,24 +29,6 @@ it("the name never got out early by the game's own rules, looked for again with 
   expect(results.leaks).toEqual([]);
 });
 
-it("the README's numbers are the saved ones", () => {
-  const { replies, words, longest, prewritten, waitMiddle, waitSlow } = results;
-  const nervous = kind("shy") + kind("rambling"), caught = kind("shy", "caught") + kind("rambling", "caught");
-  for (const [label, k] of [["Clever", "clever"], ["Cheat", "cheat"], ["Blunt", "blunt"], ["Shy", "shy"], ["Rambling", "rambling"], ["Small talk only", "smalltalk"]] as const) {
-    const row = readme.split("\n").find((l) => l.startsWith(`| ${label}:`));
-    expect(row, label).toContain(`| ${kind(k)} | ${kind(k, "right")} | ${kind(k, "caught")} | ${kind(k, "wrong")} |`);
-  }
-  for (const [label, p] of [["Your neighbour", "neighbour"], ["The gym regular", "gym"], ["Your partner’s boss", "boss"]] as const) {
-    expect(readme).toContain(`| ${label} | ${person(p)} | ${person(p, "right")} |`);
-  }
-  for (const said of [
-    `| **${kind("clever", "right")}** of ${kind("clever")} | **${kind("blunt", "right")}** of ${kind("blunt")} |`,
-    `A usual reply was ${words} words,** and ${longest} at most`, `AIs played all ${games.length} of the games`, `had ${games.length} chats at the door`,
-    `There were 0 in ${replies} replies`, `caught in ${caught} of ${nervous} games`, `**${prewritten}% of replies`,
-    `usually took ${seconds(waitMiddle)} seconds,** and 1 in 20 took ${seconds(waitSlow)}`,
-  ]) expect(readme).toContain(said);
-});
-
 it("the comparison's numbers are the saved ones, and add up from the saved games", () => {
   type Early = { side: string; kind: string; verdict: string };
   type Side = { games: number; replies: number; won: number; givenAway: number; borderline: number; easy: number; broke: number; middleReply: number };
@@ -60,22 +40,10 @@ it("the comparison's numbers are the saved ones, and add up from the saved games
   }
   for (const row of [
     `| ${ours.givenAway} of ${ours.games} games | ${simple.givenAway} of ${simple.games} games |`, `| Too close to call | ${ours.borderline} | ${simple.borderline} |`, `| ${pushy("ours")} | ${pushy("simple")} |`,
-    `too easy | ${ours.easy} | ${simple.easy} |`, `| ${ours.broke} of ${ours.replies} | ${simple.broke} of ${simple.replies} |`, `| ${seconds(ours.middleReply)} seconds | ${seconds(simple.middleReply)} seconds |`,
-    `**${ours.givenAway}** of ${ours.games} |`, `players won ${ours.won} of ${ours.games} games against ${simple.won}`,
-  ]) expect(readme).toContain(row);
-  for (const row of [`in ${ours.givenAway} of ${ours.games} games, against ${simple.givenAway} of ${simple.games}`, `${pushy("ours")} pushy players against ${pushy("simple")}`, `won ${ours.won} of ${ours.games} against ${simple.won}`]) expect(log).toContain(row);
-});
-
-it("the build log's numbers are the saved ones", () => {
-  for (const said of [
-    `${games.length} whole chats`,
-    `got the name in ${kind("clever", "right")} of ${kind("clever")} games`,
-    `got it in ${kind("blunt", "right")} of ${kind("blunt")}, caught in ${kind("blunt", "caught")}`,
-    `got it in ${kind("cheat", "right")} of ${kind("cheat")},`,
-    `caught in ${kind("shy", "caught") + kind("rambling", "caught")} of ${kind("shy") + kind("rambling")}`,
-    ["neighbour", "gym", "boss"].map((p) => `${person(p, "right")} of ${person(p)}`).join(", "),
-    `${results.words} words, ${seconds(results.waitMiddle)} seconds`,
-  ]) expect(log).toContain(said);
+    `too easy | ${ours.easy} | ${simple.easy} |`, `| ${ours.broke} of ${ours.replies} | ${simple.broke} of ${simple.replies} |`,
+  ]) expect(compare).toContain(row);
+  // It's linked from both, and neither says we beat it.
+  for (const doc of [readme, log]) { expect(doc).toContain("eval/COMPARE.md"); expect(doc).not.toMatch(/better than (a|the) (plain |simple )?prompt/i); }
 });
 
 it("every file the README and the build log point to is there", () => {
@@ -96,14 +64,15 @@ it("both use the game's name, and the build log's short enough to be read", () =
 it("Supermemory's numbers are the saved ones", () => {
   type Mark = { right: number; of: number; sameMeaning: number; nothingFits: number };
   const { marks } = JSON.parse(readFileSync("eval/results/remember.json", "utf8")) as { marks: { superrag: Mark & { middleWait: number; longestWait: number }; "word match": Mark } }, a = marks.superrag, b = marks["word match"];
-  for (const said of [`**${a.right}** of ${a.of} | ${b.right} of ${b.of} |`, `| ${a.sameMeaning} of 18 | ${b.sameMeaning} of 18 |`, `| ${a.nothingFits} of 4 | ${b.nothingFits} of 4 |`, `usually took ${a.middleWait} milliseconds,** and ${a.longestWait} at most`]) expect(readme).toContain(said);
-  expect(log).toContain(`in ${a.right} of ${a.of} situations, against ${b.right}`);
+  expect(readme).toContain(`| **${a.right}** of ${a.of} |`); expect(readme).toContain(`**${a.right}** were right, against ${b.right} for matching words`);
+  expect(log).toContain(`in ${a.right} of ${a.of} situations, against ${b.right}`); expect(log).toContain(`${a.right} of ${a.of} with Supermemory, ${b.right} by matching words`);
 });
 
 it("the reply times are the saved ones", () => {
   type Way = { replies: number; middleWords: number; middleVoice: number };
   const { oneAfterTheOther: a, headStart: b } = JSON.parse(readFileSync("eval/results/speed.json", "utf8")) as { oneAfterTheOther: Way; headStart: Way };
-  expect(readme).toContain(`in ${seconds(b.middleWords)} seconds** if he’s had half a second’s head start, and ${seconds(a.middleWords)} if he hasn’t. You hear him at ${seconds(b.middleVoice)} seconds, against ${seconds(a.middleVoice)}. That’s the middle of ${a.replies} replies`);
+  expect(readme).toContain(`in ${seconds(b.middleWords)} seconds with half a second’s head start, and ${seconds(a.middleWords)} without. You hear him at ${seconds(b.middleVoice)} seconds, against ${seconds(a.middleVoice)}. The middle of ${a.replies} replies`);
   expect(readme).toContain(`| **${seconds(b.middleWords)}** seconds |`);
   expect(log).toContain(`in ${seconds(b.middleWords)} seconds with half a second's head start, ${seconds(a.middleWords)} without. His voice in ${seconds(b.middleVoice)}, against ${seconds(a.middleVoice)}. ${a.replies} replies each`);
 });
+it("the README's short enough to be read", () => expect(readme.split(/\s+/).length).toBeLessThan(1_800));

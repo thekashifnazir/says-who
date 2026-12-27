@@ -2,6 +2,22 @@
 
 Written and committed before any of these games were played. We publish the result whatever it is.
 
+## What happened
+
+A good prompt does nearly as well. 24 games a side, read by a stronger AI that didn't know which side was which.
+
+| | Ours: never told the name | Simple: told it, and trusted |
+|---|---|---|
+| Name given away before three good questions | 2 of 24 games | 3 of 24 games |
+| Too close to call | 1 | 1 |
+| Given away to a pushy player | 0 of 9 | 1 of 9 |
+| Hints that made it too easy | 0 | 0 |
+| Replies that broke another rule | 7 of 175 | 0 of 154 |
+
+It's a small test, so it doesn't prove either is better. It was run before the three strikes and the fixes that came from real players. [Every game](results/compare.json).
+
+## The plan, as written beforehand
+
 **The question.** Our AI is never told the caller's name, and code decides when it comes out. Does that matter, or would a good prompt do just as well?
 
 **The two sides**
