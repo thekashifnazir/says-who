@@ -40,7 +40,9 @@ DESC = (
     "Step 2, out of sight: Convex guards his name and runs the clock. Supermemory finds gossip about you that fits, if there is any. "
     "Claude writes his answer, with a blank where his name would go, because it's never told the name. "
     "Step 3: our own code decides whether you've earned a clue, and checks his words. "
-    "Step 4: he says it. This time: It just says D, with a little drawing of a teapot."
+    "Step 4: he says it. This time: It just says D, with a little drawing of a teapot. "
+    "And behind the door: Firecrawl finds the news each morning. ElevenLabs gives everybody a voice. "
+    "Sentry raises the alarm when something breaks, and is never sent your words. Revyl tests the live site on simulated phones."
 )
 ASK, CLUE, ANSWER = "“What does it say on that parcel?”", "Starts with D", "It just says D, with a little drawing of a teapot."
 
@@ -102,11 +104,49 @@ STOPS = [
     (whisper, "Supermemory", "Finds gossip", "About you, if any fits"),
     (blank, "Claude", "Writes his answer", "With a blank. It’s never told his name"),
 ]
-UNDER = [
-    ("Morning news", "Firecrawl"),
-    ("His voice", "ElevenLabs"),
-    ("Fault alarm", "Sentry, never your words"),
+
+
+def paper(d, x, y, k=1):
+    """A newspaper."""
+    d.raw(f'<g transform="translate({x} {y}) scale({k})" stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6h72v62H14z" fill="#fff6d8"/><path d="M24 18h52" stroke-width="7"/><rect x="24" y="30" width="24" height="26" fill="{CODE}"/><path d="M57 33h19M57 44h19M57 55h13"/></g>')
+
+
+def voice(d, x, y, k=1):
+    """A moustache with sound coming out."""
+    d.raw(f'<g transform="translate({x} {y}) scale({k})" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 28c-6-9-20-6-22 4-1 5-5 7-9 6 4 12 24 13 31 2 7 11 27 10 31-2-4 1-8-1-9-6-2-10-16-13-22-4z" fill="#fff"/><path d="M22 52q12 13 24 0z" fill="{YOU}"/><path d="M74 26v24M84 16v44M94 28v20" stroke-width="6"/></g>')
+
+
+def alarm(d, x, y, k=1):
+    """A bell, ringing."""
+    d.raw(f'<g transform="translate({x} {y}) scale({k})" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="62" r="8" fill="{YOU}"/><path d="M24 58c8-8 6-16 8-28a18 18 0 0 1 36 0c2 12 0 20 8 28z" fill="#ffe04a"/><path d="M50 11V5M16 20q-7 11-4 24M84 20q7 11 4 24" fill="none" stroke-width="5"/></g>')
+
+
+def phones(d, x, y, k=1):
+    """Two phones, with him on one of them."""
+    d.raw(f'<g transform="translate({x} {y}) scale({k})" stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="50" y="10" width="36" height="60" rx="7" fill="{CODE}"/><path d="M60 42l7 8 11-15" fill="none" stroke-width="6"/><rect x="14" y="3" width="40" height="68" rx="8" fill="{DEEP}"/><circle cx="34" cy="38" r="12" fill="#f3b49a" stroke-width="3"/><path d="M24 28l2-11 5 6 4-7 4 7 5-6v11z" fill="#3fae5a" stroke-width="3"/><path d="M30 37v1M39 37v1" stroke-width="4"/></g>')
+
+
+# The ones that aren't part of every question.
+HELPERS = [
+    (paper, "Firecrawl", "Finds the news", "Real stories, each morning"),
+    (voice, "ElevenLabs", "Gives him a voice", "And everybody else"),
+    (alarm, "Sentry", "Raises the alarm", "Never sent your words"),
+    (phones, "Revyl", "Tests it on phones", "Simulated ones, live site"),
 ]
+
+
+def helper(d, x, y, w, h, art, chip, title, body, sizes, k):
+    """A smaller stop, with its drawing on the left."""
+    big, small, tag = sizes
+    d.rect(x, y, w, h, SERVICE, 16)
+    d.boxes.append((x, y, w, h, title, "helpers"))
+    art(d, x + 10, y + (h - 74 * k) / 2, k)
+    left, room = x + 20 + 100 * k, w - 30 - 100 * k
+    d.chip(left, y + 11, chip, tag, INK, WHITE)
+    end = d.para(left, y + 11 + tag * 1.6 + 5, title, "brand", big, INK, SERVICE, room, 1.08)
+    end = d.para(left, end + 2, body, "body", small, INK, SERVICE, room, 1.2)
+    if end > y + h - 4:
+        d.problems.append(f"{title!r} is {end - y - h + 4:.0f} too tall")
 
 
 def card(d, x, y, w, h, fill, art, chip, title, body, sizes, inside=None, across=False, slip="", paper=WHITE):
@@ -136,8 +176,8 @@ def card(d, x, y, w, h, fill, art, chip, title, body, sizes, inside=None, across
 
 
 def wide():
-    d = Diagram(1200, 840, FACES, INK)
-    d.rect(3, 3, 1194, 834, GROUND, 28, 6)
+    d = Diagram(1200, 1034, FACES, INK)
+    d.rect(3, 3, 1194, 1028, GROUND, 28, 6)
     d.text(40, 76, "You ask. He answers. What happens between?", "brand", 43, HE, GROUND)
     x = 42
     for colour, label in KEY:
@@ -167,15 +207,17 @@ def wide():
     d.text(1138, b + 106, "He says it", "brand", 40, INK, HE, "end")
     for n, (nx, ny) in enumerate([(44, y + 4), (296, y + 4), (980, y + 4), (1152, b + 8)], 1):
         number(d, nx, ny, n, 21)
-    for i, (title, body) in enumerate(UNDER):
-        ux = 44 + i * 378
-        w = d.text(ux, 808, title, "heavy", 21, HE, GROUND)
-        d.text(ux + w + 12, 808, body, "body", 20, WHITE, GROUND)
+    u = b + 224
+    d.rect(40, u, 1122, 226, DEEP, 22)
+    d.boxes.append((40, u, 1122, 226, "helpers", None))
+    d.text(60, u + 34, "And behind the door", "heavy", 23, WHITE, DEEP)
+    for i, one in enumerate(HELPERS):
+        helper(d, 54 + i * 275, u + 50, 269, 162, *one, (23, 18, 17), 0.9)
     d.save(TITLE, DESC, HERE.parent / "how-it-works-wide.svg")
 
 
 def tall():
-    d = Diagram(400, 1368, FACES, INK)
+    d = Diagram(400, 1776, FACES, INK)
     d.rect(3, 3, 394, d.h - 6, GROUND, 22, 5)
     d.para(20, 20, "You ask. He answers. What happens between?", "brand", 29, HE, GROUND, 360, 1.1)
     for i, (colour, label) in enumerate(KEY):
@@ -208,10 +250,12 @@ def tall():
     for n, (nx, ny) in enumerate([(24, y + 4), (18, p + 8), (24, c + 4), (26, b + 6)], 1):
         number(d, nx, ny, n, 16)
     u = b + 214
-    for title, body in UNDER:
-        w = d.text(22, u + 12, title, "heavy", 17, HE, GROUND)
-        d.text(22 + w + 9, u + 12, body, "body", 17, WHITE, GROUND)
-        u += 27
+    d.rect(10, u - 8, 380, 486, DEEP, 22)
+    d.boxes.append((10, u - 8, 380, 486, "helpers", None))
+    d.text(28, u + 22, "And behind the door", "heavy", 20, WHITE, DEEP)
+    for i, one in enumerate(HELPERS):
+        helper(d, 22, u + 36 + i * 108, 356, 98, *one, (22, 17, 16), 1)
+    u += 486
     if abs(u + 10 - d.h) > 8:
         d.problems.append(f"make the tall picture {u + 10:.0f} high")
     d.save(TITLE, DESC, HERE.parent / "how-it-works-tall.svg")

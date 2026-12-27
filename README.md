@@ -21,9 +21,9 @@ _Built for Build Break, December 2026_
 </div>
 
 <p align="center">
-  <a href="https://enchanted-avocet-117.eu-west-1.convex.site"><img src="docs/media/play.webp" width="860" alt="Five moments on a phone. The front door, with KNOCK KNOCK! across it. The neighbour, with a clue on your notepad: starts with C. A red stamp, Strike one! That’s not his name. The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Clive."></a>
+  <a href="https://youtu.be/MXZy8EAtxJc"><img src="docs/media/film.webp" width="860" alt="Watch the film, two minutes. Your neighbour on the doorstep in a paper crown, holding a pie, with a sticker: Hello, my name is, and three question marks. You’ve forgotten his name. Talk to him, out loud. Get it without asking."></a>
   <br>
-  <sub>No sign-up. Talk, or type if you’d rather. They answer out loud.</sub>
+  <sub>▶ Press for the film, 2 minutes. Or <a href="https://enchanted-avocet-117.eu-west-1.convex.site/try">go and meet him</a>: no sign-up, and you can type if you’d rather.</sub>
 </p>
 
 > **In 30 seconds.** You’ve chatted to him for six years and you’ve no idea what he’s called. Now he’s on your doorstep, and your partner’s coming up the path. **Talk to him, out loud, and get his name without asking for it.** Ask outright, or get it wrong, and that’s a strike. Three and the door shuts. Either way you get a Christmas card, signed with whatever you called him.
@@ -48,6 +48,8 @@ _Built for Build Break, December 2026_
 ## <a name="game"></a>1. 🎮 The game
 
 **Fish for the name, without looking like you’re fishing.**
+
+<p align="center"><img src="docs/media/play.webp" width="860" alt="Five moments on a phone. The front door, with KNOCK KNOCK! across it. The neighbour, with a clue on your notepad: starts with C. A red stamp, Strike one! That’s not his name. The same man in green gunge after “This is… Kevin”. And his Christmas card: Love from Kevin, apparently, with Kevin crossed out. It’s Clive."></p>
 
 - **Each kind of question gets a different clue.** What’s on his mug, who shouts for him, what his wifi’s called. So what you ask is the puzzle.
 - **Three strikes.** Asking his name, calling him the wrong one, or question after question with no chat.
@@ -75,7 +77,7 @@ Forgetting a name isn’t a new idea for a game. [What we found when we looked](
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/media/how-it-works-tall.svg">
-  <img src="docs/media/how-it-works-wide.svg" width="100%" alt="One question’s journey. You talk, and AssemblyAI turns it into words. Out of sight, Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Our own code decides if you’ve earned a clue, and checks his words. Then he says it.">
+  <img src="docs/media/how-it-works-wide.svg" width="100%" alt="One question’s journey. You talk, and AssemblyAI turns it into words. Out of sight, Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Our own code decides if you’ve earned a clue, and checks his words. Then he says it. Behind the door, Firecrawl finds the news, ElevenLabs gives everybody a voice, Sentry raises the alarm if something breaks, and Revyl tests it on simulated phones.">
 </picture>
 
 | The AI | Plain code |

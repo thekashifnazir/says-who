@@ -90,8 +90,8 @@ export function Built() {
       <div className="bt-in bt-top">
         <h1>How it’s built</h1>
         <picture>
-          <source media="(min-width: 1000px)" srcSet={wide} width="1200" height="840" />
-          <img src={tall} width="400" height="1368" alt="One question’s journey. One: you talk, and AssemblyAI turns it into words. Two, out of sight: Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Three: our own code decides if you’ve earned a clue, and checks his words. Four: he says it. “It just says D, with a little drawing of a teapot.”" />
+          <source media="(min-width: 1000px)" srcSet={wide} width="1200" height="1034" />
+          <img src={tall} width="400" height="1776" alt="One question’s journey. One: you talk, and AssemblyAI turns it into words. Two, out of sight: Convex guards his name and runs the clock, Supermemory finds any gossip that fits, and Claude writes his answer with a blank, because it’s never told his name. Three: our own code decides if you’ve earned a clue, and checks his words. Four: he says it. “It just says D, with a little drawing of a teapot.” Behind the door, Firecrawl finds the news, ElevenLabs gives everybody a voice, Sentry raises the alarm if something breaks, and Revyl tests it on simulated phones." />
         </picture>
       </div>
 
