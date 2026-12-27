@@ -5,6 +5,7 @@
 - **What it does:** A spoken comedy game. You've forgotten your neighbour's name, and your partner's about two minutes away. Get it out of him by chatting, out loud, without him noticing. Ask outright, or get it wrong, and that's a strike. Three and the door shuts. He really answers what you say, and the AI playing him has never been told his name.
 - **Live app:** https://enchanted-avocet-117.eu-west-1.convex.site
 - **Repo:** https://github.com/thekashifnazir/says-who
+- **Video:** https://youtu.be/MXZy8EAtxJc (2 minutes)
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://enchanted-avocet-117.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/presence, @convex-dev/rate-limiter, @convex-dev/workflow, and our own convex-pausable-clock, on npm

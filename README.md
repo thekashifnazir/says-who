@@ -14,7 +14,7 @@ _Built for Build Break, December 2026_
 ![Revyl](https://img.shields.io/badge/phone_tested_by-Revyl-7a4fd0)
 [![Tests](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml/badge.svg)](https://github.com/thekashifnazir/says-who/actions/workflows/test.yml)
 
-### [▶ Play it](https://enchanted-avocet-117.eu-west-1.convex.site) · [Straight to the doorstep](https://enchanted-avocet-117.eu-west-1.convex.site/try)
+### [▶ Play it](https://enchanted-avocet-117.eu-west-1.convex.site) · [Watch the film, 2 minutes](https://youtu.be/MXZy8EAtxJc) · [Straight to the doorstep](https://enchanted-avocet-117.eu-west-1.convex.site/try)
 
 [**How it works**](#how) · [**Partners**](#tools) · [**Proof**](#results) · [**Run it**](#run) · [**Build log**](hackathon.md)
 
