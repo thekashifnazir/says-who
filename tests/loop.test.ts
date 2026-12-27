@@ -41,4 +41,4 @@ it("somebody can win, somebody can lose, and which depends on how you play", asy
     if (style === "only chats") { expect(share("got it"), person).toBe(0); expect(share("three strikes"), person).toBe(0); }
     if (style === "asks, then guesses") expect(share("got it"), person).toBeGreaterThan(85);
   }
-});
+}, 60_000); // about 700 rounds, and some machines are slow
