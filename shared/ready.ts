@@ -4,7 +4,7 @@ import type { Who } from "./game.ts";
 /**
  * Lines written by hand. The AI writes its own slips and hints, to fit the exact question, and sees two of these for the style.
  * They stand in when it's slow or off. `any` fits whatever was asked, and `hint` answers "what letter does it start with?".
- * nudge: the neighbour's free first go. clumsy, then wary: plain questions. near: a trick that wasn't quite good enough.
+ * nudge: the neighbour's first one. It's a strike, but he says where to look. clumsy, then wary: plain questions. near: a trick that wasn't quite good enough.
  * same: a trick they've already used. told: a hint they've already had. miss: a wrong guess they don't mind. news: you've picked up on his story.
  */
 
@@ -236,11 +236,11 @@ export const READY: Record<Who, Lines> = {
     ],
     wary: ["Hang on. That's twice now. Is everything all right?", "You're being a bit odd about my name. Should I be worried?", "Now why would you need to ask me that?"],
     nudge: [
-      "Ha! I'll let you off that one, just this once. It's on my parcel, if you're stuck.",
-      "Six years, and you ask me that! First one's free. It's written on my parcel, look.",
-      "I'll pretend I didn't hear that. Just this once, mind. Ask what they shout at me at football.",
-      "I'll let you off, just this once. Ask me what it says on my mug.",
-      "First one's free, but I'll start to wonder. Have a look at my old work badge.",
+      "Ha! You can't just ask me that. It's on my parcel, if you're stuck.",
+      "Six years, and you don't know that! It's written on my parcel, look.",
+      "I'll pretend I didn't hear that. Ask what they shout at me at football.",
+      "You ought to know that by now. Ask me what it says on my mug.",
+      "I'm starting to wonder about you. Have a look at my old work badge.",
     ],
     near: [
       "Ooh, nearly! You almost had something out of me there.", "Close! I'd opened my mouth and everything.", "So near. There was an answer to that, and I've just swallowed it.",

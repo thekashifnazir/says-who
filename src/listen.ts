@@ -8,6 +8,7 @@
 import { pic } from "./pic";
 import { assemblyai, elevenlabs, type Ear, type Heard } from "./ears";
 import { hush } from "./mumble";
+import { whyNot, type Trouble } from "./ready";
 
 export { NAMES_TO_LISTEN_FOR } from "./ears";
 export type Pass = { via: "assemblyai" | "elevenlabs"; token: string };
@@ -23,6 +24,9 @@ const OLD = 300_000; // a line lasts five and a half minutes, so don't start a t
 const IDLE = 25_000; // nobody's talked for a while, so let go of the microphone. The line stays
 
 let mic: Promise<Mic> | null = null;
+let trouble: Trouble | null = null;
+/** Why the microphone didn't open, the last time it was tried. */
+export const micTrouble = () => trouble;
 let line: Promise<Line> | null = null;
 let busy = false;
 /** Is the button down? They keep quiet while it is. */
@@ -99,7 +103,7 @@ async function readyMic(): Promise<Mic> {
   had?.close();
   const next = openMic();
   mic = next;
-  next.catch(() => { if (mic === next) mic = null; });
+  next.then(() => { trouble = null; }, (error) => { trouble = whyNot(error); if (mic === next) mic = null; });
   return await next;
 }
 

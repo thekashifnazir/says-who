@@ -1,7 +1,7 @@
 import { type Answer, type Asked, fitsClues } from "./brain.ts";
 import { factOf, noteOf } from "./clues.ts";
 import { CAUGHT } from "./game.ts";
-import { guessed, sameName, says } from "./names.ts";
+import { calledHim, guessed, sameName, says } from "./names.ts";
 import { READY } from "./ready.ts";
 import { BLUNT } from "./tricks.ts";
 
@@ -10,7 +10,7 @@ const CALLED = /^\W*(?:(?:[Hh]i|[Hh]iya|[Hh]ello|[Hh]ey|[Ee]vening|[Aa]lright|[T
 const NOT_ME = ["{wrong}? Who's {wrong}?", "{wrong}? No. Do I look like a {wrong}?", "I'm not {wrong}. Is there somebody behind me?"];
 /** The wrong name they've just called him, if they have. `known` says whether a word's really somebody's first name. */
 export function wrongName(said: string, name: string, known: (word: string) => boolean): string | null {
-  const plain = said.replace(/’/g, "'").trim(), one = CALLED.exec(plain)?.[1];
+  const plain = said.replace(/’/g, "'").trim(), one = CALLED.exec(plain)?.[1] ?? calledHim(plain);
   return [...guessed(plain), ...(one ? [one] : [])].find((n) => known(n) && !says(name, n) && !sameName(n, name)) ?? null;
 }
 
@@ -38,6 +38,7 @@ export function strikes(asked: Asked, got: Answer, known: (word: string) => bool
   if (!struck) return { ...got, suspicion };
   const lost = typeof person === "string" ? READY[person].caught : ["You don't know my name, do you? And I came all this way."];
   // If he took it for a hello, he hasn't noticed he's been called the wrong thing. He has now.
-  const noticed = wrong && got.trick !== "guess" && !got.clue ? { text: NOT_ME[lines.length % NOT_ME.length]!.replaceAll("{wrong}", wrong) } : {};
+  const noticed = wrong && got.trick !== "guess" && !got.clue ? { text: NOT_ME[lines.length % NOT_ME.length]!.replaceAll("{wrong}", wrong) }
+    : wrong && READY[typeof person === "string" ? person : "guest"].nudge.includes(got.text) ? { text: `${wrong}? No! ${got.text}` } : {}; // so it's plain he heard it, and then where to look
   return { ...got, ...noticed, free: undefined, suspicion, mood: "suspicious", ...(suspicion >= CAUGHT && got.suspicion < CAUGHT ? { text: lost[lines.length % lost.length]!, clue: undefined } : {}) };
 }

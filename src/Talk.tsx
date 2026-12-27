@@ -2,11 +2,12 @@ import { useAction } from "convex/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { MAX_WORDS } from "../shared/game";
-import { allowedAlready, NO_MIC, NO_SIGNAL } from "./bits";
+import { allowedAlready, NO_SIGNAL, useTrouble } from "./bits";
 import { Keys, Voice } from "./icons";
 import { keepTyping, mic, playerKey, prefersTyping } from "./keys";
 import { cool, listen, type Listening } from "./listen";
 import { hush } from "./mumble";
+import { noMic, whyNot } from "./ready";
 import { sayError } from "./types";
 import "./round.css";
 
@@ -19,7 +20,7 @@ type Turn = { gone: AbortController; line: Listening | null; heard: string; done
 /** The microphone, one turn at a time. It keeps what you say while it's still connecting. */
 function useEars(said: (words: string) => void, refused: (why: string) => void, live?: (words: string) => void, ahead?: (words: string) => void) {
   const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const hear = useAction(api.voice.hear);
+  const hear = useAction(api.voice.hear), tell = useTrouble();
   const [ears, setEars] = useState<"off" | "opening" | "on" | "closing">("off"), [text, setText] = useState("");
   const turn = useRef<Turn | null>(null), latest = useRef({ said, refused, live, ahead });
   latest.current = { said, refused, live, ahead };
@@ -50,7 +51,8 @@ function useEars(said: (words: string) => void, refused: (why: string) => void, 
     } catch (e) {
       if (turn.current !== t) return;
       off();
-      latest.current.refused(e instanceof DOMException || e instanceof TypeError ? NO_MIC : `${sayError(e)} You can type it instead.`);
+      const why = whyNot(e); tell(why);
+      latest.current.refused(e instanceof DOMException || e instanceof TypeError ? noMic(why) : `${sayError(e)} You can type it instead.`);
     }
   };
   const cancel = () => { const t = turn.current; if (!t) return; off(); t.gone.abort(); void t.line?.stop(); };
@@ -97,10 +99,10 @@ type TalkProps = {
 };
 /** Hold to talk, tap to talk, press Space to talk, or type. */
 export function TalkBox({ onSay, onLive, onAhead, more = false, label, placeholder, send, wait, both = false, stage = "chat", nudge = false, chose = false, hurry, onCut, onListening, onHearing, begin, onTyping, onStir }: TalkProps) {
-  const [typing, setTyping] = useState(() => mic.refused || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused ? NO_MIC : "");
-  useEffect(() => { mic.refused = false; }, []); // said once is enough
+  const [typing, setTyping] = useState(() => Boolean(mic.refused) || prefersTyping()), [draft, setDraft] = useState(""), [note, setNote] = useState(mic.refused);
+  useEffect(() => { mic.refused = ""; }, []); // said once is enough
   const pressed = useRef(0), touched = useRef(false), moved = useRef(false), box = useRef<HTMLInputElement>(null), deaf = useRef(0), typed = useRef(-1e9), part = useRef(stage), typedLast = useRef(false);
-  const swap = (to: boolean) => { cancel(); if (to) cool(); keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
+  const swap = (to: boolean, chosen = true) => { cancel(); if (to) cool(); if (chosen) keepTyping(to); setTyping(to); setNote(""); moved.current = to; };
   useEffect(() => { onTyping?.(typing); }, [typing]); // eslint-disable-line react-hooks/exhaustive-deps
   // Never on top of their own words. It has to happen inside the tap, or a phone won't bring its keyboard up.
   const begun = useRef(""), only = draft === begun.current;
@@ -113,7 +115,7 @@ export function TalkBox({ onSay, onLive, onAhead, more = false, label, placehold
   useEffect(() => { if (typing && moved.current) box.current?.focus(); }, [typing]);
   const { ears, text, start, finish, cancel } = useEars(
     (words) => { typedLast.current = false; if (words) void onSay(words); else setNote("Didn’t catch that. Have another go."); },
-    (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true); setNote(why); } },
+    (why) => { if (both) { setNote(why); box.current?.focus(); } else { swap(true, false); setNote(why); } },
     onLive, onAhead,
   );
   // Time's up. It's the same box, so whoever's typing keeps their place and their keyboard.

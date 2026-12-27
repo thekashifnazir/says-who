@@ -1023,7 +1023,8 @@ describe("what happens", () => {
       const first = await answer(asked({ said }), generous);
       expect(first, said).toMatchObject({ slipped: false, suspicion: 0 });
       expect(first.clue).toBeUndefined();
-      expect(first.text).toMatch(/just this once|first one's free/i); // so nobody's left wondering
+      expect(first.text).not.toMatch(/just this once|free/i); // the screen says it's a strike, so he can't say it isn't
+      expect(first.text).toMatch(/parcel|football|mug|badge/);
       expect(await answer(asked({ said, person: "gym", name: "Kofi" }), generous), said).toMatchObject({ slipped: false, suspicion: 1 });
     }
   });

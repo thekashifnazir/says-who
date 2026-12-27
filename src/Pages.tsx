@@ -25,7 +25,7 @@ export const Privacy = () => (
       <li><strong>Got the name wrong?</strong> If you said an ordinary first name, it’s counted on the street’s board, and nobody can see it was you.</li>
       <li><strong>Our copies go in about a week:</strong> chats, cards and notes. Claude (Anthropic), AssemblyAI and ElevenLabs keep theirs for as long as their own rules say.</li>
       <li><strong>Your internet connection.</strong> We keep a scrambled number for it, so nobody can use up everybody’s turns.</li>
-      <li><strong>If something breaks,</strong> Sentry gets a report, with what you said left out.</li>
+      <li><strong>If something breaks,</strong> Sentry gets a report, with what you said left out. If your microphone won’t start, we’re told why in one word, like “blocked”.</li>
       <li><strong>The news photos</strong> belong to the sites they came from, and link back to them.</li>
     </ul>
     <p>Rather not talk out loud? Tap “Type instead”. It’s the same game.</p>

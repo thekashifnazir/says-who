@@ -1,3 +1,4 @@
+import { FIRST_NAMES } from "./firstnames.ts";
 import { ALL_GUEST_NAMES } from "./guestnames.ts";
 import { ORDER, PEOPLE } from "./people.ts";
 
@@ -120,8 +121,25 @@ const title = (w: string) => (w[0]!.toUpperCase() + w.slice(1)).slice(0, 24);
 
 const NOT_NAMES = new Set("christmas boxing santa monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december tesco starbucks costa english british scottish welsh irish maybe honestly anyway still what where when how why who did does are was were would could should shall will sounds something someone anything nothing lovely merry happy right quick fair ooh oooh ahh hiya blimey gosh bless cheers thanks thank plain read tell give come pop sign spell say put let look have has can could you your they that this there then here some any all rhyl mind well just looks from".split(" "));
 const CUES = new Set("is it it's its was be like for not or maybe perhaps um er erm called a you're be, and".split(" "));
+/** Names that are words as well, so they need their capital: "Is it may?", "Hi, will you be long?" */
+const WORDS_TOO = new Set("art bill bob dale dawn dean drew faith frank gene grace grant guy harry hazel heather holly hope ivy jack jean joy june lily mark max may miles nick olive pat penny poppy ray rich rob robin rose sandy sky sue summer victor will".split(" "));
+const isFirst = (word: string) => { const w = plain(word); return (FIRST_NAMES.has(w) || KNOWN.has(w)) && !NOT_NAMES.has(w) && (/^\p{Lu}/u.test(word) || !WORDS_TOO.has(w)); };
+const NAME = String.raw`([\p{L}]{3,})(?![\p{L}'])`;
+const ASKED_IF = new RegExp(String.raw`(?<![\p{L}'])(?:(?:is|isn't) (?:it|your name)|it's|your name(?:'s| is)|(?:are|aren't) you|you're|you are)(?: (?:called|not|really|maybe|perhaps|actually))?,? ${NAME}(?=\s*(?:$|[,.?!]|(?:isn't|then|or|and|right|by any|maybe|no|yeah|innit|again|mate)(?![\p{L}])))`, "giu");
+const HELLO = new RegExp(String.raw`^\W*(?:hi|hiya|hello|hey|(?:good )?(?:morning|evening|afternoon)|alright|all right|thanks|thank you|cheers|bye|(?:merry|happy) christmas)(?: there)?[, ]+${NAME}`, "iu");
+const HOW_ARE_YOU = new RegExp(String.raw`\b(?:how(?: are|'re)? (?:we|you|things)|how have you been|how's (?:it going|things|tricks|life|your \w+)|(?:are )?you (?:alright|all right|ok|okay|well)|(?:nice|good|lovely) to see you|see you)(?:,? [\p{L}']+){0,3}?(?<!\b(?:and|with|for|about|to|from|of|is|was|like|see|seen|my|your))[, ]+${NAME}\W*$`, "iu");
+/** What they've called him in passing, typed any old how: "how are we today pete". Not somebody they're only talking about. */
+export function calledHim(said: string): string | null {
+  const t = said.replace(/’/g, "'").trim(), n = HELLO.exec(t)?.[1] ?? HOW_ARE_YOU.exec(t)?.[1] ?? new RegExp(`^\\W*${NAME}\\W*$`, "u").exec(t)?.[1];
+  return n && isFirst(n) ? title(n) : null;
+}
+
 /** The names they're trying out: "Is it Mark, or Martin?" Only when it sounds like a guess. */
 export function guessed(said: string): string[] {
+  const straight = [...said.replace(/’/g, "'").matchAll(ASKED_IF)].map((m) => m[1]!).filter(isFirst).map(title);
+  return [...new Set([...straight, ...listed(said)])];
+}
+function listed(said: string): string[] {
   if (!/\?|\bis it\b|\bit's\b/i.test(said)) return [];
   const out: string[] = [];
   let run = -9;
@@ -130,6 +148,7 @@ export function guessed(said: string): string[] {
     if (FILLER.has(plain(word)) || NOT_NAMES.has(plain(word))) continue;
     const follows = said.slice(m.index + word.length), near = m.index - run < 9; // the next in a list
     const alone = before.split(/[.?!]/).at(-1)!.trim().split(/\s+/).length <= 3; // "No, sorry, Kirsty?", but not "Did it get to Leeds?"
+    if (/\b(seen|see|know|met|meet|with|about|for|from|to|and)$/i.test(before) && !out.length) continue; // "Have you seen Dave?" is about somebody else
     if (CUES.has(cue) || (alone && /^\s*\?/.test(follows)) || near) { out.push(word); run = m.index + word.length; }
   }
   return [...new Set(out)];

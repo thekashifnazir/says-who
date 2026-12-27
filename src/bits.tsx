@@ -1,9 +1,11 @@
-import { useConvexConnectionState } from "convex/react";
+import { useConvexConnectionState, useMutation } from "convex/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { api } from "../convex/_generated/api";
 import { CAUGHT, LAST } from "../shared/game";
 import { TITLE } from "../shared/title";
-import { mic, prefersTyping } from "./keys";
-import { warm } from "./listen";
+import { mic, playerKey, prefersTyping } from "./keys";
+import { micTrouble, warm } from "./listen";
+import { micNow, noMic, type Trouble } from "./ready";
 import { Twisted } from "./Twisted";
 import { sayError, shareUrl, type Go, type Scene } from "./types";
 import { setMuted, useMuted } from "./voice";
@@ -131,18 +133,26 @@ export async function allowedAlready() {
   try { return (await navigator.permissions.query({ name: "microphone" as PermissionName })).state === "granted"; } catch { return false; }
 }
 
-export const NO_MIC = "No microphone here, so type it instead. It’s just as good.";
+const told = new Set<Trouble>();
+/** Lets us know why a microphone didn't start: one word, once a visit, and never any sound. */
+export function useTrouble() {
+  const tell = useMutation(api.voice.trouble);
+  return (why: Trouble | null) => { if (!why || told.has(why)) return; told.add(why); void tell({ key: playerKey(), why }).catch(() => {}); };
+}
 /**
  * Call it from the tap that starts a game. If the browser has to ask about the microphone, it waits for the answer,
  * so nobody loses seconds to a pop-up. It won't wait for ever.
  */
 export function useWarm() {
+  const tell = useTrouble();
   return async () => {
     if (prefersTyping()) return;
-    const ready = warm();
+    mic.refused = "";
+    const ready = warm().then(() => tell(micTrouble()));
     if (await allowedAlready()) return;
-    await Promise.race([ready, new Promise((r) => setTimeout(r, 12_000))]);
-    try { mic.refused = (await navigator.permissions.query({ name: "microphone" as PermissionName })).state === "denied"; } catch { /* we'll find out when they press it */ }
+    if (await Promise.race([ready, new Promise((r) => setTimeout(() => r("late"), 12_000))]) === "late") return tell("unanswered");
+    const why = micTrouble(), now = await micNow();
+    if (now === "no" || now === "none" || why === "none") mic.refused = noMic(now === "no" ? "blocked" : "none"); // or they only waved the question away, so the button can ask again
   };
 }
 

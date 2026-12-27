@@ -252,7 +252,7 @@ function soFar(input: Asked) {
     /** They've had their clue from what he's up to tonight. */
     upUsed: !!up && lines.some((l, i) => l.who === "you" && (asksTonight(up, l.text) || /\bwhere\b.*\byour name\b/i.test(l.text)) && !!lines[i + 1] && (lines[i + 1]!.mood === "proud" || saysFishy(person, lines[i + 1]!.text))),
     /** The thing he's just pointed at, letting them off. */
-    nudge: READY[idOf(person)].nudge.includes(lastLine) ? mainProp(lastLine.split(/[.!] /).at(-1)!) : undefined,
+    nudge: READY[idOf(person)].nudge.some((l) => lastLine.endsWith(l)) ? mainProp(lastLine.split(/[.!] /).at(-1)!) : undefined,
     /** Plain questions in a row, up to now. */
     blunt: yours.length - 1 - clever,
     lines, nudged, given, used, good, partials, spellings, spelt, followed, thin, misses,

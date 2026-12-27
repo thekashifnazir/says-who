@@ -6,9 +6,12 @@ import { who } from "./schema";
 export const address = query({ args: {}, returns: v.union(v.string(), v.null()), handler: () => env.SENTRY_DSN ?? null });
 
 export const failure = v.union(
-  v.literal("reply-failed"), v.literal("replies-used-up"), v.literal("mic-pass-failed"), v.literal("mic-fell-back"),
+  v.literal("reply-failed"), v.literal("replies-used-up"), v.literal("mic-pass-failed"), v.literal("mic-fell-back"), v.literal("mic-in-browser"),
   v.literal("news-failed"), v.literal("voice-failed"), v.literal("voice-used-up"), v.literal("memory-failed"),
 );
+
+/** The same words as Trouble in src/ready.ts. */
+export const micTrouble = v.union(v.literal("blocked"), v.literal("none"), v.literal("busy"), v.literal("stuck"), v.literal("line"), v.literal("unanswered"));
 
 const hex = (n: number) => crypto.randomUUID().replaceAll("-", "").slice(0, n);
 
@@ -91,12 +94,12 @@ export const tidied = internalAction({
  * can't see it. A fixed code and a status number. Never what anybody said.
  */
 export const report = internalAction({
-  args: { code: failure, status: v.optional(v.number()) },
+  args: { code: failure, status: v.optional(v.number()), /** For a microphone that never started. */ why: v.optional(micTrouble) },
   returns: v.null(),
-  handler: async (_ctx, { code, status }) => {
+  handler: async (_ctx, { code, status, why }) => {
     await send("event", (id) => ({
       event_id: id, timestamp: Date.now() / 1000, platform: "javascript", environment, level: "error", logger: "convex",
-      message: code, fingerprint: [code], tags: { where: "server", status: String(status ?? "none") },
+      message: code, fingerprint: why ? [code, why] : [code], tags: { where: why ? "browser" : "server", status: String(status ?? "none"), ...(why ? { why } : {}) },
     }));
     return null;
   },

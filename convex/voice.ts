@@ -1,6 +1,7 @@
 import { ConvexError, v, type Infer } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, env, type ActionCtx } from "./_generated/server";
+import { action, env, mutation, type ActionCtx } from "./_generated/server";
+import { micTrouble } from "./alerts";
 import { checkKey } from "./lib/host.ts";
 import { allowed, limits } from "./limits";
 
@@ -75,5 +76,18 @@ export const hear = action({
   handler: async (ctx, { key, backup }): Promise<Pass> => {
     checkKey(key);
     return await passFor(ctx, key, backup);
+  },
+});
+
+/** Why a microphone didn't start in somebody's browser, so we hear about it. One word from a list. Never any sound, or which browser it was. */
+export const trouble = mutation({
+  args: { key: v.string(), why: micTrouble },
+  returns: v.null(),
+  handler: async (ctx, { key, why }) => {
+    checkKey(key);
+    if (!(await limits.limit(ctx, "browserTrouble", { key })).ok || !(await limits.limit(ctx, "dayTrouble")).ok) return null;
+    console.warn(`Microphone: ${why}`);
+    await ctx.scheduler.runAfter(0, internal.alerts.report, { code: "mic-in-browser", why });
+    return null;
   },
 });

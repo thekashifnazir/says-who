@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { doneAsking, howToAllow, isAsking, micNow, micWords, needsReady, ready } from "../src/ready";
+import { keepTyping, prefersTyping } from "../src/keys";
+import { doneAsking, howToAllow, isAsking, micNow, micWords, needsReady, noMic, ready, whyNot } from "../src/ready";
+import { api } from "../convex/_generated/api";
+import { sam, start } from "./helpers";
 
 const nav = (state: string | null) => ({ mediaDevices: { getUserMedia: () => {} }, permissions: { query: async () => { if (!state) throw new Error("no such permission"); return { state }; } } }) as unknown as Navigator;
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", ANDROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36", LAPTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
@@ -23,4 +26,29 @@ it("asks once ever, waits for an answer, and backing out isn't one", async () =>
   expect(needsReady()).toBe(true);
   const first = ready(), second = ready(); expect(isAsking()).toBe(true); doneAsking(false); expect(await first).toBe(false); expect(await second).toBe(false); expect(needsReady()).toBe(true);
   const again = ready(); doneAsking(true); expect(await again).toBe(true); expect(needsReady()).toBe(false); expect(isAsking()).toBe(false); expect(await ready()).toBe(true); expect(isAsking()).toBe(false);
+});
+
+const INSIDE = [IPHONE.replace(" Version/18.1", "").replace(" Safari/604.1", ""), ANDROID.replace("Android 10; K", "Android 14; Pixel 8; wv")];
+it("inside another app, it says to open a real browser", () => {
+  expect(howToAllow(INSIDE[0]!)).toMatch(/open this page in Safari/); expect(howToAllow(INSIDE[1]!)).toMatch(/open this page in Chrome/);
+  expect(micWords("none", false, INSIDE[0]!).small).toMatch(/Safari/);
+});
+it("asked, and refused without a question: it says how to put it right, not only to ask again", () => { expect(micWords("ask", true, ANDROID).small).toBe(howToAllow(ANDROID)); });
+it("knows why the microphone didn't start, and says nothing about anything else", () => {
+  const dom = (name: string) => new DOMException("x", name);
+  expect(["NotAllowedError", "NotFoundError", "NotReadableError"].map((n) => whyNot(dom(n)))).toEqual(["blocked", "none", "busy"]);
+  expect(whyNot(new TypeError("undefined is not an object"))).toBe("none"); expect(whyNot(new Error("The microphone wouldn't start."))).toBe("stuck"); expect(whyNot(new Error("The microphone service took too long."))).toBe("line");
+  expect(whyNot(new Error("Left before it started."))).toBeNull();
+  expect(noMic("blocked", ANDROID)).toContain(howToAllow(ANDROID));
+});
+it("only remembers typing when they chose it, and forgets what the old version kept after a failure", () => {
+  vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "say" ? "type" : null), setItem: () => {} });
+  expect(prefersTyping()).toBe(false); keepTyping(true); expect(prefersTyping()).toBe(true); keepTyping(false); expect(prefersTyping()).toBe(false);
+});
+it("takes a reason and nothing else, a few times a day from each browser", async () => {
+  const t = start(), warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  for (let i = 0; i < 9; i++) await t.mutation(api.voice.trouble, { key: sam, why: "blocked" });
+  expect(warn.mock.calls).toEqual(Array.from({ length: 5 }, () => ["Microphone: blocked"]));
+  await expect(t.mutation(api.voice.trouble, { key: sam, why: "what they said" as never })).rejects.toThrow();
+  warn.mockRestore();
 });
