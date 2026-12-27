@@ -73,7 +73,7 @@ export function ideas({ person, guest, lines, suspicion, wondering = false, clue
   // They've only just chatted about it, so give it a moment to work.
   if ((wondering || suspicion > 0) && !(paper && aboutPaper(last, paper.text))) out.push({
     way: "calm", idea: `${wondering ? `${cap(hes)} wondering` : "Lose a strike"}. Chat about ${paper ? "the paper" : `${his} day`}.`,
-    such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ", ask: paper ? "What’s in the paper today?" : "How’s your day been?",
+    such: paper ? cap(subject(paper.text) ? `it’s ${subject(paper.text)}` : "tap to read it") : "Bins, weather, Christmas…", start: paper ? "Did you see " : "How’s your ", ask: paper ? (/\?$/.test(paper.text) && person !== "guest" ? paper.text : "What’s in the paper today?") : "How’s your day been?",
   });
   // Real ways in, in a different order every round. The parcel comes first, because it's right there in front of you.
   const opened = lines[0]?.text ?? "", mix = (s: string) => [...(opened + s)].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);

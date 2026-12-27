@@ -166,9 +166,9 @@ async function latest(ctx: QueryCtx) {
 /** The pairs that came with the same paper. */
 export const twosToday = async (ctx: QueryCtx) => (await paperNow(ctx))?.twos ?? [];
 
-/** The story for one game's paper: a real one, not the weather, and not the one they had last time. Null if there isn't one. */
-export async function storyFor(ctx: MutationCtx, last?: string) {
-  const stories = (await latest(ctx)).filter(({ line, url }) => line !== last && URL.canParse(url) && !isWeather(url));
+/** The story for one game's paper: a real one, not the weather, and not one they've had lately, unless there's nothing else. Null if there isn't one. */
+export async function storyFor(ctx: MutationCtx, /** Newest first. */ had: string[] = []) {
+  const real = (await latest(ctx)).filter(({ line, url }) => URL.canParse(url) && !isWeather(url)), fresh = real.filter(({ line }) => !had.includes(line)), stories = fresh.length ? fresh : real.filter(({ line }) => line !== had[0]);
   const one = stories[Math.floor(Math.random() * stories.length)];
   return one ? { text: one.line, site: new URL(one.url).hostname.replace(/^www\./, ""), url: one.url, ...(one.picture ? { picture: one.picture } : {}) } : null;
 }

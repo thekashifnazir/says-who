@@ -98,12 +98,13 @@ const named = new Map<string, string>();
 const SECOND_THOUGHTS = 5;
 function Doorstep({ game, go }: { game: GameView & { heard?: string | null; before?: number | null }; go: Go }) {
   const { code, person, role } = game, key = playerKey();
-  const say = useAction(api.games.say), think = useAction(api.games.think), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce), notYet = useMutation(api.games.notYet), finished = useMutation(api.games.finished);
+  const say = useAction(api.games.say), think = useAction(api.games.think), another = useMutation(api.games.another), ready = useMutation(api.games.ready), introduce = useMutation(api.games.introduce), notYet = useMutation(api.games.notYet), finished = useMutation(api.games.finished);
   const offline = useOffline(), [cut, setCut] = useState(""), [chose, setChose] = useState(""), chat = useJob(), naming = useJob(); // apart, so a slow answer can't hold up the name
   const { left, partner, stopped } = useClock(game), talking = useMumbling(), [listening, setListening] = useState(false);
   const here = game.phase === "introduce", { his, he } = themOf(game);
   const theirs = lastOf(game.lines, "them"), yours = lastOf(game.lines, "you");
   const thinking = !here && (game.thinking || chat.busy), clues = game.clues ?? [], solo = game.mode === "solo" && role === "you";
+  const [noMore, setNoMore] = useState(false); // stories left to turn to
   const [hearing, setHearing] = useState(false), pondering = !here && solo && (thinking || hearing); // from the moment they let go, so nobody wonders if it worked
   const [typing, setTyping] = useState(false), [stirs, stir] = useState(0), [begin, setBegin] = useState<{ words: string } | undefined>(), corner = useRef<HTMLButtonElement>(null);
   // They pick the paper up when you do, and whenever it's what you're both on about.
@@ -164,7 +165,7 @@ function Doorstep({ game, go }: { game: GameView & { heard?: string | null; befo
       <Top go={go} menu={<Menu game={game} go={go} button={corner} known={role === "you" && !here && !turns.has("know") ? gotIt : undefined} tucked={[
         ...(solo && !here ? [{ icon: <Bulb />, words: "Give me a hint", onClick: ask }] : []), { icon: <Chats />, words: "Chat so far", onClick: () => setOpen("chat") }, ...(paper && !here ? [{ icon: <News />, words: "The Firecrawl Times", onClick: openPaper }] : []),
       ]} />}><Clock left={left} stopped={stopped && !here} here={here} green={green}>{solo && !here && <Strikes level={game.suspicion} why={slip.current} he={he} />}</Clock></Top>
-      {open === "paper" && paper && <Paper story={paper} he={he} onClose={() => setOpen("")} />}
+      {open === "paper" && paper && <Paper story={paper} he={he} busy={waiting} onClose={() => setOpen("")} onAsk={() => { stir((n) => n + 1); void chat.run(() => say({ code, key, words: /\?$/.test(paper.text) ? paper.text : `Did you see this in the paper? ${paper.text}` })); }} onTurn={person === "guest" || noMore ? undefined : () => void another({ code, key }).then((yes) => { if (!yes) setNoMore(true); }).catch(() => {})} />}
       {open === "chat" && <Sheet className="before" label="Chat so far" onClose={() => setOpen("")}><h2>Chat so far</h2><ol>{game.lines.map((l, i) => <li key={i} className={l.who}><span className="sr">{l.who === "you" ? "You: " : "At the door: "}</span>{l.text}</li>)}</ol></Sheet>}
       {here && game.aside ? <Bubble by="partner" box={bubble} text={game.aside.text} thinking={false} /> : <Bubble box={bubble} text={theirs?.text ?? (role === "you" ? "Your friend’s at the door. Say hello!" : "…")} thinking={pondering || thinking} lit={lit?.text === theirs?.text ? lit?.at : undefined} />}
       <div className="gap" />

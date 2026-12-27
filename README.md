@@ -51,7 +51,7 @@ _Built for Build Break, December 2026_
 
 - **Each kind of question gets a different clue.** What’s on his mug, who shouts for him, what his wifi’s called. So what you ask is the puzzle.
 - **Three strikes.** Asking his name, calling him the wrong one, or question after question with no chat.
-- **Small talk takes a strike off.** That’s what the paper’s for.
+- **Small talk takes a strike off.** That’s what the paper’s for: up to eight real stories a day, and you can turn the page.
 - **Three people knock:** your neighbour, a gym regular, and your partner’s boss, who only stands for two hints. Or make up your own.
 - **They talk about you.** Whoever you’ve just left rings the next one up, so your best trick might not work twice.
 - **Play a friend,** and they get the secret name on their own phone.

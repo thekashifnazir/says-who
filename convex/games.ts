@@ -87,9 +87,9 @@ function after(door: Doc<"doors">, fact: Fact<Who>, spent?: string): Partial<Doc
 async function open(ctx: MutationCtx, door: Doc<"doors">, them?: string, /** Something about what they love is still being looked up, and it'll bring its own paper. */ waiting = false) {
   const lately = await ctx.db.query("doors").withIndex("by_you", (q) => q.eq("you", door.you)).order("desc").take(8);
   // On your own, they've got something to say for themselves, and it might be about today's paper.
-  const alone = door.mode === "solo", last = lately.find((d) => d._id !== door._id && d.paper)?.paper;
+  const alone = door.mode === "solo", had = lately.filter((d) => d._id !== door._id).flatMap((d) => [...(d.paper ? [d.paper.text] : []), ...(d.turned ?? [])]);
   // Somebody made up has their own true thing to talk about, if there was time to find one.
-  const { person, guest } = door, paper = guest?.fact ?? (alone && !waiting ? await storyFor(ctx, last?.text) : null);
+  const { person, guest } = door, paper = guest?.fact ?? (alone && !waiting ? await storyFor(ctx, had) : null);
   // Somebody rang them about you, and you saw it happen, so it's the first thing they say.
   const caller = alone ? lately.find((d) => d.rang?.to === person && !d.rang.told) : undefined, rang = caller?.rang;
   const used = lately.map((d) => d.name), names = (guest || person === "guest" ? [guest?.name ?? ""] : PEOPLE[person].names).filter((n) => !rang || safe(rang.fact, n)), fresh = names.filter((n) => !used.includes(n)), name = pick(fresh.length ? fresh : names);
@@ -336,7 +336,7 @@ export const guessing = internalMutation({
   returns: v.union(v.null(), v.object({ id: v.id("ahead"), about: vAbout })),
   handler: async (ctx, { code, key, words }) => {
     const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS), gist = gistOf(said);
-    if (!gist || door.mode !== "solo" || !during(door, "door") || door.thinking !== undefined || door.goes >= MAX_GOES || door.lines.length >= MAX_LINES) return null;
+    if (!gist || MORE_NEWS.test(said) || door.mode !== "solo" || !during(door, "door") || door.thinking !== undefined || door.goes >= MAX_GOES || door.lines.length >= MAX_LINES) return null;
     const go = door.goes + 1, had = await ctx.db.query("ahead").withIndex("by_door_and_go", (q) => q.eq("doorId", door._id).eq("go", go)).collect();
     if (had.length >= AHEADS || had.some((h) => h.gist === gist)) return null;
     const id = await ctx.db.insert("ahead", { doorId: door._id, go, gist });
@@ -393,10 +393,11 @@ export const heard = internalMutation({
   args: { code: v.string(), key: v.string(), words: v.string() },
   returns: v.union(v.null(), vAbout),
   handler: async (ctx, { code, key, words }) => {
-    const door = await mine(ctx, code, key, "you"), said = trimTo(words, MAX_WORDS);
+    let door = await mine(ctx, code, key, "you"); const said = trimTo(words, MAX_WORDS);
     if (!said || !during(door, "door")) return null;
     if (door.thinking !== undefined) throw new ConvexError("Hang on, let them answer.");
     if (door.goes >= MAX_GOES || door.lines.length >= MAX_LINES) throw new ConvexError("That's plenty of chat. Time to introduce them.");
+    if (MORE_NEWS.test(said) && (await turnPage(ctx, door))) door = (await ctx.db.get("doors", door._id))!;
     const go = door.goes + 1, solo = door.mode === "solo";
     await ctx.db.patch("doors", door._id, { goes: go, lines: [...door.lines, { who: "you", text: said }], ...(solo ? { thinking: go } : {}) });
     if (!solo) return null;
@@ -500,6 +501,24 @@ export const ready = mutation({
 /**
  * "Not yet!" Back to chatting, with the clock where it would have been anyway, so there's never any time to be gained.
  */
+const PAGES = 6;
+/** Turns the page: another of the day's stories, that they haven't had this round. True if there was one. */
+async function turnPage(ctx: MutationCtx, door: Doc<"doors">): Promise<boolean> {
+  const { paper, turned = [] } = door;
+  if (!paper || door.guest || door.mode !== "solo" || turned.length >= PAGES) return false;
+  const had = [paper.text, ...turned], next = await storyFor(ctx, had);
+  if (!next || had.includes(next.text)) return false;
+  await ctx.db.patch("doors", door._id, { paper: next, turned: had });
+  return true;
+}
+export const another = mutation({
+  args: { code: v.string(), key: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { code, key }) => { const door = await mine(ctx, code, key, "you"); return during(door, "door") && door.thinking === undefined ? await turnPage(ctx, door) : false; },
+});
+/** "Any other news?" is asking for a new story, so he has one ready before he answers. */
+const MORE_NEWS = /\b(any|what|some|got|tell me)\b.{0,20}\b(other|more|else|different|another)\b.{0,24}\b(news|stor(y|ies)|headlines?|paper)\b|\b(anything|what) else\b.{0,24}\b(news|paper|happening)\b|\bturn the page\b/i;
+
 export const notYet = mutation({
   args: { code: v.string(), key: v.string() },
   returns: v.null(),

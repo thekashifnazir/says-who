@@ -121,18 +121,21 @@ export function Peek({ game, free, talking, busy, waiting, green, button, onCome
 }
 
 /** Something that opens over the door, from the menu. It's only there while it's open. */
-export function Sheet({ className, label, onClose, children }: { className: string; label: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ className, label, onClose, children, foot }: { className: string; label: string; onClose: () => void; children: ReactNode; /** Buttons to go before the way back. They're given a way to shut it. */ foot?: (shut: () => void) => ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { box.current?.showModal(); box.current!.scrollTop = 0; }, []);
   return (
     <dialog ref={box} className={className} aria-label={label} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
-      <div>{children}<button type="button" className="btn main" onClick={() => box.current?.close()}>Back to the door</button></div>
+      <div>{children}{foot?.(() => box.current?.close())}<button type="button" className={`btn ${foot ? "" : "main"}`} onClick={() => box.current?.close()}>Back to the door</button></div>
     </dialog>
   );
 }
 /** Today's true story. */
-export const Paper = ({ story, he, onClose }: { story: Story; he: string; onClose: () => void }) => (
-  <Sheet className="paper" label="The Firecrawl Times, today’s paper" onClose={onClose}>
+export const Paper = ({ story, he, onClose, onAsk, onTurn, busy }: { story: Story; he: string; onClose: () => void; /** Says it for them. */ onAsk: () => void; /** Another story, if there can be one. */ onTurn?: () => void; busy: boolean }) => (
+  <Sheet className="paper" label="The Firecrawl Times, today’s paper" onClose={onClose} foot={(shut) => <>
+    <button type="button" className="btn main" disabled={busy} onClick={() => { shut(); onAsk(); }}>{he === "he" ? "Ask him about it" : "Ask her about it"}</button>
+    {onTurn && <button type="button" className="btn" disabled={busy} onClick={onTurn}>Another story</button>}
+  </>}>
     <Masthead />
     <Picture story={story} />
     <p className="story">{story.text}</p>

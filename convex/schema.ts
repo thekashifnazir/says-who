@@ -96,6 +96,7 @@ export default defineSchema({
     clues: v.optional(v.array(v.string())), // for the notepad: "Starts with M"
     tells: v.optional(v.array(v.string())), // what you said each time an eyebrow went up
     paper: v.optional(v.object({ text: v.string(), site: v.string(), url: v.string(), picture: v.optional(v.id("_storage")) })), // today's story, in solo games
+    turned: v.optional(v.array(v.string())), // stories they've already had this round, once they've turned the page
     // Gossip: how much they've passed on this game, the tricks they've been warned about, and whether somebody's put in a good word.
     heard: v.optional(v.number()),
     wary: v.optional(v.array(v.string())),

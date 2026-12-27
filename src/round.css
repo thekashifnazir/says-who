@@ -89,3 +89,6 @@
 .idea:active > .tap { box-shadow: none; }
 .learn .idea { width: fit-content; }
 :is([data-room="low"], [data-room="tiny"]) .idea > .tap { font-size: 0.8rem; padding: 0.2rem 0.45rem; } :is([data-room="low"], [data-room="tiny"]) .learn .idea { display: none; }
+/* The paper's last two buttons share a row, so there's room for the photo. */
+.paper:not(.real) > div { grid-template-columns: 1fr 1fr; } .paper:not(.real) > div > * { grid-column: 1 / -1; }
+.paper:not(.real) > div > .btn:not(.main) { grid-column: auto; padding-inline: 0.4rem; } .paper:not(.real) > div > .main + .btn:last-child { grid-column: 1 / -1; }
