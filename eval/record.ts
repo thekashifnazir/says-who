@@ -27,7 +27,7 @@ const on = (key: string) => process.argv.includes(`--${key}`);
 
 const CEILING = Number(arg("ceiling", "450000")); // letters, over every run
 const SHELF = arg("shelf", `${homedir()}/Movies/says-who-footage/voices/library`), LEDGER = `${SHELF}/ledger.jsonl`;
-const APP = arg("app", process.cwd()), WHISPER = arg("whisper", `${homedir()}/.cache/hackathon-kit/whisper/ggml-small.en.bin`), GOES = 3;
+const APP = arg("app", process.cwd()), WHISPER = arg("whisper", process.env.WHISPER_MODEL ?? "ggml-small.en.bin"), GOES = 3;
 mkdirSync(`${SHELF}/raw`, { recursive: true });
 
 type Note = { hash: string; person: Voiced; text: string; tag?: string; letters: number; ok: boolean; heard: string; go: number; match?: number } & Partial<Sound> & { tempo?: number };
