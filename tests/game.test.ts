@@ -313,7 +313,7 @@ it("one connection can't use up everybody's answers, and still gets a reply", as
   expect(await talk("203.0.113.1", kim)).toBe("Without the AI"); // a new browser doesn't help
   expect(paid).toHaveBeenCalledTimes(1500);
   expect(await talk("203.0.113.2", jo)).toBe("Hello");
-});
+}, 60_000); // it plays 1,500 replies, and GitHub's machine is slower than ours
 
 it("one connection can't open doors all day", async () => {
   const t = start(), from = t.withRequestMetadata({ ip: "203.0.113.1" });
